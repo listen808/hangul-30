@@ -179,3 +179,51 @@ hangul30-2026-12-30.h30        # 本质是 zip
 - 每次升级前自动备份 `hangul30.db`，保留最近 7 份。
 - 卸载不删数据（安卓默认会删私有目录，导出包是唯一保险）。
 - 仓库不配 remote；备份 = 整个目录打 zip 存到自己的移动硬盘或私有网盘。
+
+---
+
+## 十、发布前检查清单（M6 逐项打勾，缺一项不发）
+
+**Windows**
+
+1. `npm ci` 干净安装 → `npm run build` → `npm run tauri build` 三步全绿。
+2. 在一台**没装 Node / Rust / WebView2** 的干净 Win10 上安装，打开不白屏。
+3. 断网后走完：拼读 → 复习 → 录音 → 导出，全部可用。
+4. 拒绝麦克风 → 复习与拼读仍可用；重新授权 → 录音恢复。
+5. 导出 `.h30` → 在另一台机器导入，进度与录音都在。
+6. 安装包 ≤ 45 MB；冷启动 ≤ 1.5 s；连续 2 小时无内存异常增长。
+
+**Android**
+
+1. `npx cap sync android` → `./gradlew assembleRelease` → 签名 APK。
+2. 真机 Android 10 / 13 / 16 各一台，侧载安装成功（未知来源提示路径写进说明）。
+3. 飞行模式下：复习、听辨、录音、导入/导出全部可用。
+4. 返回键、竖屏锁定、360 dp 小屏、刘海/挖孔屏排版正常。
+5. 权限拒绝与重新授权两条路径都验证；录音被来电打断后可重录。
+6. 卸载前提示导出；APK ≤ 45 MB。
+
+**内容与合规**
+
+1. `node scripts/build.mjs` 校验通过：40 字母、5 组分类、7 代表音、260 张卡、150 句、30 句型。
+2. `audio/manifest.yaml` 每条都有 `license` 与署名；无 `synthetic` 混进对立对/字母。
+3. 仓库内无第三方课程音视频、教材页、真题；`git status` 干净。
+4. `CHANGELOG.md` 记录本次改动；版本号 `0.x.y` 只随壳或逻辑变更递增。
+5. 升级安装前自动备份 `hangul30.db`，保留最近 7 份。
+
+---
+
+## 十一、故障排查表（按症状查）
+
+| 症状 | 最可能的原因 | 处理 |
+| --- | --- | --- |
+| `tauri build` 报 `link.exe not found` | 缺 MSVC C++ 组件 | 装 VS Build Tools 的「使用 C++ 的桌面开发」 |
+| 装完白屏 | 缺 WebView2，或资源用了绝对路径 | 内置 bootstrapper；检查 `base` 与相对路径 |
+| SQLite 打开失败 | capability 未注册、目录无写权限 | 查 `tauri.conf.json` 的 plugin 权限；确认 `%APPDATA%` 可写 |
+| 录音无声 | 权限被拒、采样率不匹配 | 查 `RECORD_AUDIO`；统一 44.1 kHz 单声道 |
+| APK 覆盖安装失败 | 签名或 applicationId 冲突 | 先卸载旧版；不要中途改包名 |
+| 中文/韩文显示成方框 | 字体子集缺字 | 补 Noto Sans KR 回退，或扩大子集 |
+| 音频与动画不同步 | 未预加载下一题 | 提前 1 题 decode；播放前 `await` 就绪 |
+| 导入包报错 | schema 版本不匹配或包损坏 | 走迁移脚本；校验 `manifest.checksum`，失败不动原库 |
+| Gradle 卡在下载 | 网络被墙 | 配阿里云/腾讯 Maven 镜像；或先只发 Windows |
+| 包体超 45 MB | 音频码率过高、误塞 ONNX/FFmpeg | 音频降 48 kbps；剔除非必要依赖；拆非首屏资源 |
+| 手机录音被系统杀掉 | 后台限制、锁屏 | 分句录、每句独立文件、加 Wake Lock |

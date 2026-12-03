@@ -28,7 +28,7 @@
 | 路线 | 具体资源 | 能解决什么 | 短板 | 建议占比 |
 | --- | --- | --- | --- | --- |
 | A. 自录 | 手机或电脑自带麦克风，安静房间 | 40 个字母音 + 40 组最小对立对（ㅂ/ㅃ/ㅍ、ㄷ/ㄸ/ㅌ、ㅈ/ㅉ/ㅊ、ㅅ/ㅆ、ㄱ/ㄲ/ㅋ）+ 7 个收音 | 需要本人录音，30–40 分钟一次性投入 | **字母与对立对 100% 用 A** |
-| B. 本地 TTS | Piper + `ko_KR-kss-medium` | 200 词、150 句、30 句型的批量音频，可随时重生成 | 紧音/送气区分不牢，语调偏平 | 词汇与句子约 90% 用 B |
+| B. 本地 TTS | Piper + `ko_KR-kss-medium` | 170 张词卡 + 例句、150 句的批量音频，可随时重生成 | 紧音/送气区分不牢，语调偏平 | 词汇与句子约 90% 用 B |
 | C. 开放语料 | Lingua Libre、Common Voice、KSS | 真人示范、听辨题素材、语调参考 | 覆盖零散、需逐条核验许可、要切分对齐 | 补充与抽检，不超过 10% |
 
 **为什么不用 Zeroth 的 52 小时**：那是新闻朗读，且是整句，要取单词得做强制对齐，成本高于收益。它的真正价值是**发音词典（lexicon）与语言模型**，可用来校验 g2pk2 生成的发音，不入音频。
@@ -166,7 +166,7 @@ curl.exe -L -o content/raw/ko_50k.txt `
 | 6 | 自录 40 音 + 40 对立对 | 约 5 MB | `audio/recordings/` | 发音与听辨题库 |
 | 7 | `audio/manifest.yaml` | 几 KB | `audio/` | 每条音频的来源/许可/是否合成 |
 
-合计随包体积可控在 70 MB 上下（安卓 APK 目标 < 80 MB）。
+合计需压进 **45 MB 以内**（预算与分解见 `03` 第九节；音频 33MB + 壳 12MB + 字体 3MB 已接近上限，超了先降音频码率）。
 
 ---
 
@@ -220,3 +220,56 @@ curl.exe -L -o content/raw/ko_50k.txt `
 | Beginning Korean 1 | https://open.umn.edu/opentextbooks/textbooks/beginning-korean-1 |
 | YSK 系列（Penn） | https://web.sas.upenn.edu/ys-korean/about/ |
 | YSK（WashU Pressbooks） | https://wustl.pressbooks.pub/koreanfirstlevel1/ |
+
+---
+
+## 十二、核验状态表（哪些已核、哪些还得回原页）
+
+| 资源 | 状态 | 依据 | 待办 |
+| --- | --- | --- | --- |
+| krdict 许可（공공누리 1유형） | 已核 | 官方中文 API 文档 + 版权政策页 | 申请 Key 后核对字段名与配额 |
+| krdict 字段（word_grade / translation） | 部分核 | 文档字段说明 | 拉一条真实 XML 响应验证 |
+| FrequencyWords 许可 | 已核 | 仓库 README + 实际下载 50,000 行 | 无 |
+| Lingua Libre 平台默认许可 | 已核 | 平台说明 | 抽样文件页（已见 CC0 与 CC BY-SA 各一例），批量前逐条过 |
+| Common Voice 许可 | 已核 | 数据集页与 FAQ | 确认当前分发入口（Data Collective） |
+| Zeroth-Korean 许可与规模 | 已核 | HF 数据集卡 | 只取 lexicon，不下载 2.68 GiB 音频 |
+| KSS 许可 | 已核 | HF 数据集卡（CC BY-NC-SA 4.0） | 无（仅自用，不随包） |
+| Piper 代码许可 | 已核 | 仓库 LICENSE（MIT） | 无 |
+| Piper `ko_KR-kss-medium` 权重许可 | 部分核 | 第三方评测 + voices 目录 | 打开 voice 的 MODEL_CARD 原文确认 |
+| Pretendard 许可 | 已核 | v1.3.9 LICENSE（OFL 1.1） | 打包时附 LICENSE |
+| kimchi-grammar | 已核 | 仓库 LICENSE（CC-BY 4.0） | 引用时署名 |
+| 教材 OER（Beginning Korean 1 / YSK） | 已核 | Open Textbook Library 条目 | 只看结构，不复制正文 |
+| kengdic | 已核（无许可） | 仓库无 LICENSE | 不采用 |
+
+---
+
+## 十三、许可兼容矩阵（能不能混着装进一个包）
+
+| 你的用途 | CC0 | CC BY | CC BY-SA | CC BY-NC(-SA) | OFL | MIT / Apache / BSD | 공공누리 1유형 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 本地自用（不分发） | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 随包发给朋友（非商用） | ✅ | ✅ 需署名 | ✅ 需署名 + 衍生同协议 | ✅ 需署名 + 非商用 + 同协议 | ✅ 附许可、改名 | ✅ 保留声明 | ✅ 标出处 |
+| 商用或售卖 | ✅ | ✅ 需署名 | ✅ 可商用，但衍生须同协议 | ❌ | ✅ 保留字体名规则 | ✅ | ✅ 标出处 |
+| 修改后公开 | ✅ | ✅ 标注修改 | ✅ 同协议 | ✅ 非商用 + 同协议 | ✅ 改名 | ✅ 标注修改 | ✅ 标注修改 |
+
+**混装规则**：一个目录里同时有 CC BY-SA 与 CC BY-NC 的音频时，整包按**最严**执行（NC-SA）。所以 `audio/` 必须按来源分目录：`self/`、`tts/`、`cc0/`、`cc-by-sa/`，各自独立 manifest，避免「一条 NC 污染整包」。
+
+**三条判定口诀**：
+1. NC 的只能自用，出包前必须换。
+2. SA 的会传染同目录衍生，别和别的许可混放。
+3. 每条音频都要能说出作者、链接、许可、改了什么。
+
+---
+
+## 十四、音频流水线（脚本级顺序）
+
+```
+1. 自录     record-checklist.md 逐条录：40 音 + 40 组对立对（约 35 分钟）
+2. 归一化   ffmpeg -i in.wav -ac 1 -ar 44100 -b:a 64k out.mp3（自录保留 wav 源）
+3. TTS      piper --model ko_KR-kss-medium.onnx --output_file out.wav < text.txt
+4. 校验     时长偏差 ≤15%、采样率 44.1k、无静音段 >0.5s
+5. manifest 写 license / source / synthetic / card_id（缺 license 直接失败）
+6. 抽查     每天抽 10 条人耳过一遍，重点听紧音/送气/连音
+```
+
+`scripts/gen-audio.mjs` 只做三件事：读 `content/cards.yaml` 找缺音频的卡、调 Piper 生成、写 manifest。**不联网、不调用任何在线 TTS**，保证可重跑、可审计。

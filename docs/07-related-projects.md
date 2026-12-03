@@ -79,7 +79,7 @@
 
 | 项目 | 栈 | 许可 | 韩语能力 | 可借 / 风险 |
 | --- | --- | --- | --- | --- |
-| **OpenKoto** | Tauri + React + Rust，五端，Win 包 267 MB | **Apache-2.0** | 100+ 语言含韩语，无韩语课程 | 借 Tauri 配置/目录/打包；**注意 267 MB 说明它塞了 FFmpeg/ONNX，我们必须剔到 80 MB 内** |
+| **OpenKoto** | Tauri + React + Rust，五端，Win 包 267 MB | **Apache-2.0** | 100+ 语言含韩语，无韩语课程 | 借 Tauri 配置/目录/打包；**注意 267 MB 说明它塞了 FFmpeg/ONNX，我们必须压到 45 MB 内** |
 | **Lute v3** | Python + Flask，1,626 星 | **MIT** | 任意语言，按空格/词典分词 | 借 term 状态机（新/学习中/已知）+ 阅读进度；韩语无专用分词，说明「按空格」对韩语够用 |
 | **LinguaCafe** | Vue + Docker 四服务，1,436 星 | **GPL-3.0** | 27 语言，深度看词典 | 只读；服务端架构与我们的离线单机相反，GPL 也堵死分发 |
 | **Anki / AnkiDroid** | Rust 核心 + 各端壳 | AGPL-3.0 / GPL-3.0 | 通用 | 不碰代码，只用 **fsrs-rs**（BSD-3，crate `fsrs` 7.0.0）做调度 |
@@ -147,7 +147,7 @@
 1. `fsrs-rs` 当调度内核（BSD-3）。
 2. `hangulx` 或 `python-jamo` 做字母分解合成。
 3. `kimchi-grammar` 的 YAML 结构 + 易混点清单（CC-BY 4.0，署名）。
-4. OpenKoto 的 Tauri 双端工程结构（Apache-2.0），但把包体从 267 MB 压到 80 MB 内。
+4. OpenKoto 的 Tauri 双端工程结构（Apache-2.0），但把包体从 267 MB 压到 45 MB 内。
 
 **不做**
 1. 不做 5,000 词大词库（HanGeul 的战场，做不过）。
@@ -173,7 +173,7 @@
 | 风险 | 具体表现 | 缓解 |
 | --- | --- | --- |
 | 功能被覆盖 | HanGeul 若加中文和 30 天模式；DailyHangeul 已在用 30 天叙事 | 护城河不是功能数量，是「离线 + 中文 + 许可干净 + 无账号」；这四项商业产品结构上不会同时做 |
-| 包体失控 | Tauri 项目容易塞进 FFmpeg/ONNX，OpenKoto 已 267 MB | M6 设硬门槛：Win 安装包 < 40 MB、APK < 80 MB，超了先砍依赖 |
+| 包体失控 | Tauri 项目容易塞进 FFmpeg/ONNX，OpenKoto 已 267 MB | M6 设硬门槛：Windows 安装包与 APK 均 ≤ 45 MB（预算见 `03` 第九节），超了先砍依赖与音频码率 |
 | 双端维护成本 | Tauri 2 + Capacitor 8 每年大版本升级 | 内容与代码分离；课程可导出 Anki/PDF，App 坏了内容还在 |
 | 音频供给 | 自录 80 条是唯一不可外包环节 | 先录 40 音与 40 组对立对；TTS 只做词句，随时可重生成 |
 | 学不会（最大风险） | 工具做完，人没学会 | 验收标准内置（`README` 第 3 节），D7/D14/D30 三次盲测，未达标就降级计划而不是加功能 |
