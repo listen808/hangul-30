@@ -89,9 +89,22 @@
 | Learn Korean Hangul《For Chinese Speakers》 | 词汇高迁移、语法低迁移；六大陷阱（语序/助词/词尾/阶称/拼写/罗马音） | https://learn-korean-hangul.com/culture/korean-vs/for-chinese-speakers/ |
 | 同上《Korean vs Chinese》 | 8 维对比表；汉字词「约半数以上」的说法与口径差异 | https://learn-korean-hangul.com/culture/korean-vs/vs-chinese/ |
 
+## 九、对标创作者（Candy 老师 / 言趣韩语）
+
+| 来源 | 支持了什么 | 链接 |
+| --- | --- | --- |
+| B 站《全 500 集 韩语零基础全套教程》 | 课程大纲 87 个选集：发音 15 讲（松音/紧音/送气音/词首略送气/无归属辅音 + 基本元音/元音对比/y 行/w 行 + ㅢ、ㅈㅉㅊㅅㅆ、连音、ㅇ、ㅎ 弱化），语法入门 42 讲（22 场景 × 单词课+语法课），专项 20+ 讲 | https://www.bilibili.com/video/BV1oALa6sE8u/ |
+| B 站《全 748 集 2026 最新版》 | 同一体系的长版本，含 TOPIK 核心语法与口语场景 | https://m.bilibili.com/video/BV1vW5m6AEBc |
+| 言趣教育官网《Candy 老师》 | 9 年以上教学经验、TOPIK 6、抖音 40.5 万 / B 站 5.1 万 / 小红书 10.9 万粉；「中国人学韩语有多简单」系列 | https://www.yanquedu.com/korean-teacher/37.html |
+| 言趣教育《韩语学院》 | 课程体系：初级 0→TOPIK2 180 课时、中级 0→TOPIK4 400 课时、高级 0→TOPIK6 568 课时 | https://m.yanquedu.com/korean |
+| 抖音百科《Candy》 | 任职机构与多平台账号信息，交叉校验身份 | https://m.baike.com/wiki/Candy/7117469906492691752 |
+| 抖音短链 `v.douyin.com/zV_qV0U368U` | 打开为图文中间页（滑块验证），非视频，无法提取语音与画面 | https://v.douyin.com/zV_qV0U368U/ |
+
+**使用方式**：只吸收「教学顺序、知识点分组、场景划分」，不复制她的讲稿、板书、讲义、资料包与音频。
+
 ---
 
-## 九、合规边界（硬规则）
+## 十、合规边界（硬规则）
 
 ### 可以进仓库
 
@@ -107,6 +120,8 @@
 - TOPIK 真题原文与听力音频（版权归 NIIED，只能在备考时按官方渠道使用）。
 - 影视剧、综艺、K-pop 的台词/歌词与音轨。
 - 未授权的真人录音（包括「找韩国朋友录一段」但未取得书面许可的）。
+- Candy 老师 / 言趣韩语的课程视频、讲稿、板书截图、配套 PDF、四十音字帖、资料包与课程音频；B 站视频页明确标注「未经作者授权，禁止转载」。
+- 抖音图文帖中的图文内容（同样适用转载限制）。
 
 ### 引用而非搬运
 

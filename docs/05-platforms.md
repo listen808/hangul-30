@@ -1,0 +1,181 @@
+# 双端构建方案：Windows 桌面 + Android 手机
+
+> 结论：一套 Web 内核（HTML/CSS/JS）装进两个原生壳——Windows 用 Tauri 2，Android 用 Capacitor 8。不做两套代码，不为平台写分支逻辑，只在四个适配点分叉：存储、文件、麦克风、分享。
+> 仓库只在本机，APK 与安装包都手动侧载，不接应用商店、不做自动更新。
+
+---
+
+## 一、共享内核原则
+
+```
+app/
+├── src/                 # 页面、组件、调度器、适配层接口（两端完全一致）
+│   ├── pages/           # 九个页面
+│   ├── core/            # 计划拼装、FSRS、拼读判定、录音状态机
+│   ├── platform/        # adapter.ts：storage / files / mic / share
+│   └── styles/          # 响应式：>=900px 桌面布局，<900px 手机单列
+├── assets/              # 字体、图标、音频（软链到 audio/）
+└── platforms/
+    ├── windows/         # Tauri：src-tauri/（Rust 仅放插件配置）
+    └── android/         # Capacitor：android/（Gradle 工程）
+```
+
+**禁止**：在 `src/` 里写 `if (windows)`。平台差异只允许出现在 `platform/adapter.ts` 的实现文件里。
+
+| 适配点 | Windows 实现 | Android 实现 |
+| --- | --- | --- |
+| storage | `tauri-plugin-sql`（SQLite 文件在 `%APPDATA%\hangul30\`） | `@capacitor-community/sqlite`（app 私有目录） |
+| files | `tauri-plugin-fs` + 系统保存对话框 | `@capacitor/filesystem` + 系统分享 |
+| mic | `navigator.mediaDevices`（WebView2）+ 权限桥 | `MediaRecorder` + `RECORD_AUDIO` 权限 |
+| share | 复制到剪贴板 / 打开资源管理器 | 系统分享面板（发到微信/文件管理器） |
+
+---
+
+## 二、Windows 端（Tauri 2）
+
+### 环境
+
+| 依赖 | 版本 | 说明 |
+| --- | --- | --- |
+| Node | 22 LTS | 与当前机器一致 |
+| Rust | stable + `x86_64-pc-windows-msvc` | 只需安装一次，之后不写 Rust 代码 |
+| MSVC Build Tools | 2022 | Tauri 编译依赖 |
+| WebView2 | 系统自带或内置 bootstrapper | Win10 1803+ 多数已有 |
+
+### 关键配置
+
+| 项 | 取值 |
+| --- | --- |
+| 窗口 | 默认 1100×760，最小 900×640，可缩放 0.9–1.5 |
+| 安装包 | NSIS（首选）+ MSI（备用），单文件、可选安装目录 |
+| 标识 | `com.hangul30.app` |
+| 数据目录 | `%APPDATA%\hangul30\`：`hangul30.db`、`recordings\`、`backup\` |
+| 权限 | 只申请麦克风；不申请网络（局域网同步时临时开本地端口） |
+| 更新 | 关闭自动更新，版本手动替换安装包 |
+
+### 打包
+
+```
+npm install
+npm run build            # 生成 app/dist
+npm run tauri build      # 产出 target/release/bundle/nsis/*.exe 与 msi/*.msi
+```
+
+验收：在一台没装 Node、没装 Rust 的干净 Win10 上安装 → 打开 → 断网 → 拼读、录音、导出全部可用。
+
+---
+
+## 三、Android 端（Capacitor 8）
+
+### 环境
+
+| 依赖 | 版本 | 说明 |
+| --- | --- | --- |
+| JDK | 21 | Gradle 需要 |
+| Android SDK | Platform 35 + Build-Tools 35 | 用 Android Studio 或 cmdline-tools |
+| Gradle | 由 wrapper 固定 | 不手动升级 |
+
+### 关键配置
+
+| 项 | 取值 |
+| --- | --- |
+| minSdk / targetSdk | 26 / 35 |
+| 屏幕 | 锁定竖屏；适配 360dp 宽的小屏 |
+| 权限 | `RECORD_AUDIO`；`INTERNET` + `ACCESS_NETWORK_STATE` 仅在启用局域网同步时需要 |
+| 存储 | 全部走 app 私有目录，不申请外部存储权限 |
+| 返回键 | 映射为页面返回，根页面二次确认退出 |
+| 签名 | 本地 keystore（`.gitignore` 排除），侧载安装，不进制作者签名体系 |
+
+### 打包
+
+```
+npx cap sync android
+cd app/platforms/android
+./gradlew assembleRelease       # 产出 app-release.apk
+```
+
+验收：真机（Android 10 与 14 各一台）安装 → 飞行模式 → 复习、听辨、录音、导入导出全部可用。
+
+---
+
+## 四、双端差异清单（必须在实现里显式处理）
+
+| 能力 | 桌面 | 手机 | 处理 |
+| --- | --- | --- | --- |
+| 한글 输入 | 内置两벌式软键盘 + 系统 IME | 不要求输入 | 手机题型改「选音节块」 |
+| 录音 | 桌面可长时间录（1 分钟自介） | 单段 ≤ 60 秒，避免后台被杀 | 分句录，自动拼接 |
+| 影子跟读 | 0.8x/1.0x + 逐句循环 | 只保留 0.8x，锁屏不暂停 | 手机用 Wake Lock |
+| 长文讲解 | 完整显示 | 折叠成卡片，一屏一题 | 同一份内容，两种渲染 |
+| 数据导出 | 存到「文档」目录 | 走系统分享 | 统一 `.h30` 包格式 |
+| 提醒 | 系统通知（可选） | 系统通知（可选） | 均需用户授权，不默认开启 |
+
+---
+
+## 五、进度同步（本地、无云）
+
+`.h30` 包结构：
+
+```
+hangul30-2026-12-30.h30        # 本质是 zip
+├── progress.json               # meta + card_state + session + checkpoint + mistake
+├── recordings/                 # 可选，录音与自评分数
+└── manifest.json               # 版本、设备、导出时间、校验和
+```
+
+| 方式 | 步骤 | 冲突处理 |
+| --- | --- | --- |
+| 手动导出/导入 | 桌面导出 → 微信/数据线传到手机 → 手机导入 | 比较 `manifest.exportedAt`，新的覆盖，旧的自动备份为 `hangul30.db.bak-<ts>` |
+| 局域网直传（M6 可选） | 桌面「开启同步」→ 显示二维码（`http://192.168.x.x:8730` + 一次性 token）→ 手机扫码 POST | 同上；端口只绑内网，60 秒无请求自动关闭 |
+
+不做的事：账号、云盘、自动合并、多人共用。单人单机工具，同步只是搬运。
+
+---
+
+## 六、测试矩阵（M6 必过）
+
+| 维度 | 用例 |
+| --- | --- |
+| 系统 | Win10 22H2、Win11 23H2；Android 10、13、16 |
+| 屏幕 | 桌面 1280×800 / 1920×1080 / 缩放 125%；手机 360dp、412dp |
+| 网络 | 飞行模式全程可用；局域网同步在无外网时可用 |
+| 权限 | 拒绝麦克风后仍能复习与拼读；重新授权后录音恢复 |
+| 数据 | 导入旧版本库触发迁移；导入损坏包给出明确报错且不覆盖原库 |
+| 音频 | 蓝牙耳机切换、静音模式、媒体音量 0 时的提示 |
+| 长时 | 手机连续 40 分钟复习不被系统杀；桌面连续 2 小时无内存增长异常 |
+
+---
+
+## 七、工作量与顺序
+
+| 步骤 | 内容 | 预估 |
+| --- | --- | --- |
+| 1 | 共用内核跑通（浏览器里先用） | 与 M2–M5 合并 |
+| 2 | Tauri 壳：窗口、SQLite、文件、录音权限 | 1–2 天 |
+| 3 | Windows 安装包 + 干净机验收 | 0.5 天 |
+| 4 | Capacitor 壳：竖屏、权限、返回键、分享 | 1–2 天 |
+| 5 | APK 签名 + 真机验收 | 0.5 天 |
+| 6 | 导出/导入 + 局域网直传 | 1 天 |
+
+环境搭建是最容易卡住的一步：Rust 工具链与 Android SDK 各约 20–40 分钟下载，建议一次装好再做壳。
+
+---
+
+## 八、风险与降级
+
+| 风险 | 表现 | 降级 |
+| --- | --- | --- |
+| Rust 编译失败（MSVC 缺失） | `tauri build` 报 link.exe 找不到 | 装 VS Build Tools 的「C++ 桌面开发」组件；仍不行就先发 PWA |
+| Android SDK 下载慢 | Gradle 首次构建卡在下载 | 配国内镜像；或先只做 Windows |
+| WebView2 在旧机器缺失 | 装完白屏 | 安装包带 bootstrapper，检测后静默安装 |
+| 手机录音被系统中断 | 来电/锁屏导致录音截断 | 分句录、每句独立文件、失败可重录 |
+| 双端字体不一致 | 韩文排版错位 | 打包 Pretendard（SIL OFL）子集，两端同一字体 |
+| 侧载被拦截 | 安卓提示「未知来源」 | 安装说明里写清开启路径；不上架、不签名分发 |
+
+---
+
+## 九、发布与维护
+
+- 版本号 `0.x.y`：内容更新不算新版本，只有壳或逻辑变更才升。
+- 每次升级前自动备份 `hangul30.db`，保留最近 7 份。
+- 卸载不删数据（安卓默认会删私有目录，导出包是唯一保险）。
+- 仓库不配 remote；备份 = 整个目录打 zip 存到自己的移动硬盘或私有网盘。
