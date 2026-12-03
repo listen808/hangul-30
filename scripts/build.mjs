@@ -293,11 +293,37 @@ if (cards.length !== BUDGET.cards) {
 
 // ---------- 音频 ----------
 let missingAudio = 0
+let fixedCardAudio = 0
+const audioMap = {}
 for (const c of cards) {
   if (!c.audio) continue
-  if (!fs.existsSync(path.join(ROOT, c.audio))) missingAudio++
+  if (!fs.existsSync(path.join(ROOT, c.audio))) {
+    missingAudio++
+    continue
+  }
+  fixedCardAudio++
+  if (c.deck === 'phonology.rules') {
+    audioMap[c.answer?.pronounced ?? c.prompt] = c.audio
+    audioMap[c.prompt] = c.audio
+  } else {
+    audioMap[c.prompt] = c.audio
+  }
 }
-if (missingAudio) warn(`音频缺失 ${missingAudio} 条（M4 前允许，发布前必须补齐）`)
+let missingPhraseAudio = 0
+let fixedPhraseAudio = 0
+for (const s of scenes) {
+  ;(s.items ?? []).forEach((it, i) => {
+    const rel = `audio/phrases/${s.id}-${String(i + 1).padStart(2, '0')}.mp3`
+    if (fs.existsSync(path.join(ROOT, rel))) {
+      audioMap[it.kr] = rel
+      fixedPhraseAudio++
+    } else {
+      missingPhraseAudio++
+    }
+  })
+}
+if (missingAudio) warn(`卡片音频缺失 ${missingAudio} 条（M4 前允许，发布前必须补齐）`)
+if (missingPhraseAudio) warn(`场景音频缺失 ${missingPhraseAudio} 条（M4 前允许）`)
 
 // ---------- 输出 ----------
 const bundle = {
@@ -310,6 +336,7 @@ const bundle = {
   phrases: { scenes },
   plan: { weeks: planWeeks, days: planDays },
   cards,
+  audioMap,
   indices: {
     decks: [...new Set(cards.map((c) => c.deck))],
     scenes: scenes.map((s) => s.id),
@@ -322,6 +349,9 @@ const bundle = {
     words: words.length,
     phrases: scenes.reduce((n, s) => n + (s.items?.length ?? 0), 0),
     planDays: planDays.length,
+    audio: fixedCardAudio + fixedPhraseAudio,
+    cardAudio: fixedCardAudio,
+    phraseAudio: fixedPhraseAudio,
     cards: cards.length
   }
 }
@@ -329,7 +359,7 @@ const bundle = {
 const report = [
   `字母 ${bundle.stats.letters}/40  音变规则 ${bundle.stats.rules}/4  例词 ${rules.reduce((n, r) => n + (r.examples?.length ?? 0), 0)}/20`,
   `句型 ${bundle.stats.patterns}/30  词 ${bundle.stats.words}/170  句 ${bundle.stats.phrases}/150`,
-  `计划 ${bundle.stats.planDays}/30  卡片 ${bundle.stats.cards}/260  音频缺失 ${missingAudio}`
+  `计划 ${bundle.stats.planDays}/30  卡片 ${bundle.stats.cards}/260  音频 ${bundle.stats.cardAudio}/230 卡 + ${bundle.stats.phraseAudio}/150 句（缺失 ${missingAudio}）`
 ]
 console.log('— 构建报告 —')
 report.forEach((l) => console.log(l))

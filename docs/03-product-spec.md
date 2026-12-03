@@ -291,26 +291,22 @@ CREATE TABLE external_ref(
 
 迁移规则：`schema` 只增不减；新增字段必须给默认值；迁移脚本按 `schema` 版本顺序执行，失败则回滚并保留 `.bak`。
 
-### 4.7 `audio/manifest.yaml`（音频的身份证）
+### 4.7 `audio/manifest.json`（音频的身份证）
 
-```yaml
-version: 1
-items:
-  - id: "a-v-0001"
-    file: "audio/vocab/v-0001.mp3"
-    kind: "word"                 # word | example | letter | minimal-pair | phrase
-    source: "self"               # self | licensed | synthetic
-    speaker: "male-1"            # synthetic 时填 voice 名，如 ko_KR-kss-medium
-    license: "CC0-1.0"           # 必填，不确定就留空 → 构建失败
-    attribution: "自录，2026-12"  # 署名/来源链接
-    duration_ms: 820
-    sample_rate: 44100
-    bitrate: 64
-    synthetic: false
-    card_id: "v-0001"            # 关联卡片，纯练习音频可为空
+实际产物为 JSON（脚本 `scripts/make-audio.py` 生成），全局记录音色与许可，逐条记录路径与文本：
+
+```json
+{
+  "voice": "ko-KR-SunHiNeural",
+  "rate": "-5%",
+  "synthetic": true,
+  "license": "Edge TTS 合成音，仅个人离线学习；不随仓库分发，发布前替换字母音。",
+  "generatedAt": "2026-12-04T20:00:00+08:00",
+  "items": [{ "path": "audio/vocab/v-0001.mp3", "text": "사랑", "key": "v-0001" }]
+}
 ```
 
-**校验规则**（`build.mjs` 强制执行）：`license` 为空直接失败；`synthetic: true` 的条目不得进入 `minimal-pair` 与 `letter` 两类；`duration_ms` 与扫描实际文件时长偏差 > 15% 报警；`card_id` 不存在报警；同一 `file` 被两条引用失败。无 manifest 条目的文件不得进包。
+**当前校验规则**（`build.mjs`）：230 张卡的 `audio` 文件必须存在，150 句场景音按 `<scene>-NN.mp3` 计数；缺失只警告，发布前应升为失败。逐条的 `source / speaker / duration / bitrate` 尚未强制，等真人音替换时再补；`synthetic: true` 的条目不得作为最小对立对或发布版字母音。无 manifest 条目的文件不得进包。
 
 ---
 

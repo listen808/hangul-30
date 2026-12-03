@@ -9,6 +9,8 @@ import { fileURLToPath } from 'node:url'
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const WEB = path.join(ROOT, 'app', 'web')
 const BUNDLE = path.join(ROOT, 'data', 'content.bundle.json')
+const AUDIO = path.join(ROOT, 'audio')
+const WEB_AUDIO = path.join(WEB, 'audio')
 
 if (!fs.existsSync(BUNDLE)) {
   console.error('缺少 data/content.bundle.json，请先运行 node scripts/build.mjs')
@@ -37,6 +39,17 @@ out = inject(out, '/*__FSRS__*/', fsrs)
 out = inject(out, '/*__APP__*/', app)
 
 const target = path.join(WEB, 'index.html')
+
+fs.rmSync(WEB_AUDIO, { recursive: true, force: true })
+for (const sub of ['letters', 'phonology', 'vocab', 'phrases']) {
+  const src = path.join(AUDIO, sub)
+  if (fs.existsSync(src)) fs.cpSync(src, path.join(WEB_AUDIO, sub), { recursive: true })
+}
+if (fs.existsSync(path.join(AUDIO, 'manifest.json'))) {
+  fs.mkdirSync(WEB_AUDIO, { recursive: true })
+  fs.cpSync(path.join(AUDIO, 'manifest.json'), path.join(WEB_AUDIO, 'manifest.json'))
+}
+
 fs.writeFileSync(target, out, 'utf8')
 
 const kb = Math.round(Buffer.byteLength(out) / 1024)

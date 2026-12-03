@@ -2,7 +2,7 @@
 
 一个人、30 天、从零到「能读、能开口」的韩语学习工具，跑在 Windows 电脑和安卓手机上。
 
-当前进度：M0 设计、M1 数据骨架、M2 共用 Web 内核、**M3 FSRS 调度（ts-fsrs 6，四档评分）** 已完成；0.3.0 产出 **Android debug APK（4.3 MB，含自绘图标与返回键处理）** 与 **Windows 便携版 zip（Edge 应用窗口）**。SQLite、230 条音频、录音与真机验收仍未完成；Tauri 原生安装包因本机缺 MSVC 暂未编译，仓库仍只在本机、不配置远端。
+当前进度：M0 设计、M1 数据骨架、M2 共用 Web 内核、M3 FSRS 调度、**M4 离线音频（380 条，4.51 MB）** 已完成；0.4.0 产出 **Android debug APK** 与 **Windows 便携版 zip（含音频）**。SQLite、录音、真人字母音与真机验收仍未完成；Tauri 原生安装包因本机缺 MSVC 暂未编译，仓库仍只在本机、不配置远端。
 
 ---
 
@@ -66,21 +66,23 @@ hangul-30/
 │   └── 08-execution-plan.md      # M1–M6 排期、DoD、风险阈值
 ├── content/                   # 学习内容（人写，机器读）
 │   ├── raw/                   # 第三方原始数据 + 许可登记（不随包）
-│   ├── hangul.yaml            # 字母、笔顺、代表音
-│   ├── phonology.yaml         # 音变规则与例词
-│   ├── cards.yaml             # 词汇卡（SRS 条目）
-│   ├── phrases.yaml           # 场景句库
-│   └── grammar.yaml           # 语法点 + 替换练习
-├── app/                       # 双端共用的界面与逻辑（M2 起）
-│   ├── src/                   # 页面、组件、调度器
-│   ├── assets/                # 字体、图标、预生成音频
-│   └── platforms/             # windows(tauri) / android(capacitor) 的壳配置
-├── scripts/                   # 内容校验、打包、音频生成
-├── data/                      # 构建产物（不入库，除 schema 快照）
-└── audio/                     # 音频资产与 manifest
+│   ├── hangul.yaml            # 40 音、笔顺、代表音
+│   ├── phonology.yaml         # 4 条音变规则与 20 例
+│   ├── grammar.yaml           # 30 句型 × 5 例句
+│   ├── vocab.yaml             # 170 词
+│   ├── phrases.yaml           # 12 场景 150 句
+│   └── plan.yaml              # 30 天逐日计划
+├── app/
+│   ├── web/                   # 共用内核：index.html、app.js、styles.css、audio/
+│   └── README.md              # 构建与未做清单
+├── android/                   # Capacitor 安卓工程
+├── scripts/                   # 内容校验、Web 内联、音频生成、SRS 模拟、图标
+├── data/                      # 构建产物（不入库）
+├── audio/                     # 380 条 MP3 + manifest.json（MP3 不入库）
+└── dist/                      # APK 与 Windows 便携包（不入库）
 ```
 
-本期只落地 `README.md` 与 `docs/`；`content/`、`app/`、`scripts/` 是目录占位，M1 起逐层填。
+M0–M4 均已落地；`app/web/index.html` 是可双击的离线产物，`audio/` 与其同级。
 
 ## 6. 分期计划
 
@@ -90,7 +92,7 @@ hangul-30/
 | M1 数据骨架 | `content/hangul.yaml` 全量 40 音 + 音变 20 例 + 校验脚本 | **完成** |
 | M2 拼读器 | 字母表、拼块生成器、盲拼听写（含内置한글软键盘） | **字母表完成；软键盘与盲拼待做** |
 | M3 SRS | FSRS 6 调度、四档评分、每日队列、旧状态迁移 | **Web 内核完成；SQLite 待原生壳** |
-| M4 语料 | 150 场景句、30 句型、打包音频 | **文本完成；230 条音频待补** |
+| M4 语料 | 150 场景句、30 句型、打包音频 | **380 条离线音频完成；字母音待换真人** |
 | M5 输出 | 录音、回放、自评量表、进度看板 | 待启动 |
 | M6 双端打包 | Windows 安装包 + Android APK，真机验收 | **APK 与 Windows 便携版完成；真机验收待做** |
 

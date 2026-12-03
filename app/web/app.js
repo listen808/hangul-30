@@ -242,23 +242,71 @@
     return u
   }
 
-  function speak(text) {
-    if (!synth) { toast('这个浏览器不支持语音播放'); return }
-    synth.cancel()
+  var currentAudio = null
+  function stopSpeech() {
     speechToken++
+    if (synth) synth.cancel()
+    if (currentAudio) {
+      currentAudio.onended = null
+      currentAudio.onerror = null
+      try { currentAudio.pause() } catch (e) {}
+      currentAudio = null
+    }
+  }
+  function speakTTS(text) {
+    if (!synth) { toast('这个浏览器不支持语音播放'); return }
     synth.speak(utter(text))
+  }
+  function speakTTSWithEnd(text, onEnd) {
+    if (!synth) { onEnd(); return }
+    var u = utter(text)
+    u.onend = onEnd
+    synth.speak(u)
+  }
+
+  function playOne(text, onEnd, token) {
+    var src = C.audioMap && C.audioMap[text]
+    if (!src || !window.Audio) { speakTTSWithEnd(text, onEnd); return }
+    var a = new Audio(src)
+    currentAudio = a
+    var settled = false
+    function finish() {
+      if (settled) return
+      settled = true
+      if (currentAudio === a) currentAudio = null
+      onEnd()
+    }
+    a.onended = finish
+    a.onerror = function () {
+      if (settled) return
+      settled = true
+      if (currentAudio === a) currentAudio = null
+      if (token === speechToken) speakTTSWithEnd(text, onEnd)
+      else onEnd()
+    }
+    var p = a.play()
+    if (p && p.catch) p.catch(function () {
+      if (settled) return
+      settled = true
+      if (currentAudio === a) currentAudio = null
+      if (token === speechToken) speakTTSWithEnd(text, onEnd)
+      else onEnd()
+    })
+  }
+
+  function speak(text) {
+    stopSpeech()
+    var token = speechToken
+    playOne(text, function () {}, token)
   }
 
   function playSequence(texts) {
-    if (!synth) { toast('这个浏览器不支持语音播放'); return }
-    synth.cancel()
-    var token = ++speechToken
+    stopSpeech()
+    var token = speechToken
     var i = 0
     function next() {
       if (token !== speechToken || i >= texts.length) return
-      var u = utter(texts[i])
-      u.onend = function () { i++; setTimeout(next, 120) }
-      synth.speak(u)
+      playOne(texts[i++], function () { setTimeout(next, 120) }, token)
     }
     next()
   }
@@ -571,7 +619,7 @@
     return '<div class="page">' +
       '<span class="eyebrow">Hangul · 40 音</span>' +
       '<h1 style="margin-top:6px">字母表</h1>' +
-      '<p class="muted small" style="margin:6px 0 12px">先认形状，再记代表音；点开一个字母看例词。发音用系统韩语语音，离线可用。</p>' +
+      '<p class="muted small" style="margin:6px 0 12px">先认形状，再记代表音；点开一个字母看例词。发音优先用离线音频，缺的用系统韩语语音。</p>' +
       '<div class="segmented">' +
         '<button class="' + (tab === 'consonant' ? 'on' : '') + '" data-action="letter-tab" data-kind="consonant">辅音 19</button>' +
         '<button class="' + (tab === 'vowel' ? 'on' : '') + '" data-action="letter-tab" data-kind="vowel">元音 21</button>' +
@@ -618,7 +666,8 @@
     var reviews = totalReviews()
     var streak = calcStreak()
     var started = state.startDate
-    var tts = !synth ? '浏览器不支持语音' : koVoice ? '韩语语音已就绪' : '未找到韩语语音，会用系统默认音'
+    var fixedAudio = (C.stats && C.stats.audio) || Object.keys(C.audioMap || {}).length
+    var tts = fixedAudio ? ('离线音频 ' + fixedAudio + ' 条；缺的用系统语音') : (!synth ? '浏览器不支持语音' : koVoice ? '韩语语音已就绪' : '未找到韩语语音，会用系统默认音')
     var pctRaw = learned / CARDS.length * 100
     var pct = pctRaw > 0 && pctRaw < 10 ? pctRaw.toFixed(1) : Math.round(pctRaw)
 
@@ -655,7 +704,7 @@
       '</section>' +
       '<div class="footer-note">' +
         'SRS 用 FSRS 6 调度：目标留存 90%，忘记 / 模糊 / 记住三档，最长间隔 60 天；旧版固定间隔记录在首次评分时迁移。' +
-        '<br>音频：字母与词汇卡已有路径，但 230 条音频 M4 才补齐；现在用系统语音兜底。' +
+        '<br>音频：230 张卡与 150 句场景已固定为离线 MP3（合成音，字母音发布前替换为自录）；缺的用系统语音兜底。' +
         '<br>内容版本 ' + esc(C.builtAt.slice(0, 10)) + ' · ' + CARDS.length + ' 卡 · ' + C.phrases.scenes.reduce(function (n, s) { return n + s.items.length }, 0) + ' 句' +
       '</div>' +
       '</div>'

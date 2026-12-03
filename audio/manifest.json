@@ -1,0 +1,1909 @@
+{
+ "voice": "ko-KR-SunHiNeural",
+ "rate": "-5%",
+ "synthetic": true,
+ "license": "Microsoft Edge TTS 合成音，仅个人离线学习；不随仓库分发，发布前用自录音替换字母音。",
+ "generatedAt": "2026-12-04T05:18:47+08:00",
+ "items": [
+  {
+   "path": "audio/letters/ㄱ.mp3",
+   "text": "기역. 가.",
+   "key": "a-ㄱ"
+  },
+  {
+   "path": "audio/letters/ㄴ.mp3",
+   "text": "니은. 나.",
+   "key": "a-ㄴ"
+  },
+  {
+   "path": "audio/letters/ㄷ.mp3",
+   "text": "디귿. 다.",
+   "key": "a-ㄷ"
+  },
+  {
+   "path": "audio/letters/ㄹ.mp3",
+   "text": "리을. 라.",
+   "key": "a-ㄹ"
+  },
+  {
+   "path": "audio/letters/ㅁ.mp3",
+   "text": "미음. 마.",
+   "key": "a-ㅁ"
+  },
+  {
+   "path": "audio/letters/ㅂ.mp3",
+   "text": "비읍. 바.",
+   "key": "a-ㅂ"
+  },
+  {
+   "path": "audio/letters/ㅅ.mp3",
+   "text": "시옷. 사.",
+   "key": "a-ㅅ"
+  },
+  {
+   "path": "audio/letters/ㅇ.mp3",
+   "text": "이응. 아.",
+   "key": "a-ㅇ"
+  },
+  {
+   "path": "audio/letters/ㅈ.mp3",
+   "text": "지읒. 자.",
+   "key": "a-ㅈ"
+  },
+  {
+   "path": "audio/letters/ㅊ.mp3",
+   "text": "치읓. 차.",
+   "key": "a-ㅊ"
+  },
+  {
+   "path": "audio/letters/ㅋ.mp3",
+   "text": "키읔. 카.",
+   "key": "a-ㅋ"
+  },
+  {
+   "path": "audio/letters/ㅌ.mp3",
+   "text": "티읕. 타.",
+   "key": "a-ㅌ"
+  },
+  {
+   "path": "audio/letters/ㅍ.mp3",
+   "text": "피읖. 파.",
+   "key": "a-ㅍ"
+  },
+  {
+   "path": "audio/letters/ㅎ.mp3",
+   "text": "히읗. 하.",
+   "key": "a-ㅎ"
+  },
+  {
+   "path": "audio/letters/ㄲ.mp3",
+   "text": "쌍기역. 까.",
+   "key": "a-ㄲ"
+  },
+  {
+   "path": "audio/letters/ㄸ.mp3",
+   "text": "쌍디귿. 따.",
+   "key": "a-ㄸ"
+  },
+  {
+   "path": "audio/letters/ㅃ.mp3",
+   "text": "쌍비읍. 빠.",
+   "key": "a-ㅃ"
+  },
+  {
+   "path": "audio/letters/ㅆ.mp3",
+   "text": "쌍시옷. 싸.",
+   "key": "a-ㅆ"
+  },
+  {
+   "path": "audio/letters/ㅉ.mp3",
+   "text": "쌍지읒. 짜.",
+   "key": "a-ㅉ"
+  },
+  {
+   "path": "audio/letters/ㅏ.mp3",
+   "text": "아. 가.",
+   "key": "a-ㅏ"
+  },
+  {
+   "path": "audio/letters/ㅑ.mp3",
+   "text": "야. 갸.",
+   "key": "a-ㅑ"
+  },
+  {
+   "path": "audio/letters/ㅓ.mp3",
+   "text": "어. 거.",
+   "key": "a-ㅓ"
+  },
+  {
+   "path": "audio/letters/ㅕ.mp3",
+   "text": "여. 겨.",
+   "key": "a-ㅕ"
+  },
+  {
+   "path": "audio/letters/ㅗ.mp3",
+   "text": "오. 고.",
+   "key": "a-ㅗ"
+  },
+  {
+   "path": "audio/letters/ㅛ.mp3",
+   "text": "요. 교.",
+   "key": "a-ㅛ"
+  },
+  {
+   "path": "audio/letters/ㅜ.mp3",
+   "text": "우. 구.",
+   "key": "a-ㅜ"
+  },
+  {
+   "path": "audio/letters/ㅠ.mp3",
+   "text": "ㅠ. 규.",
+   "key": "a-ㅠ"
+  },
+  {
+   "path": "audio/letters/ㅡ.mp3",
+   "text": "으. 그.",
+   "key": "a-ㅡ"
+  },
+  {
+   "path": "audio/letters/ㅣ.mp3",
+   "text": "이. 기.",
+   "key": "a-ㅣ"
+  },
+  {
+   "path": "audio/letters/ㅐ.mp3",
+   "text": "애. 개.",
+   "key": "a-ㅐ"
+  },
+  {
+   "path": "audio/letters/ㅒ.mp3",
+   "text": "얘. 걔.",
+   "key": "a-ㅒ"
+  },
+  {
+   "path": "audio/letters/ㅔ.mp3",
+   "text": "에. 게.",
+   "key": "a-ㅔ"
+  },
+  {
+   "path": "audio/letters/ㅖ.mp3",
+   "text": "예. 계.",
+   "key": "a-ㅖ"
+  },
+  {
+   "path": "audio/letters/ㅘ.mp3",
+   "text": "와. 과.",
+   "key": "a-ㅘ"
+  },
+  {
+   "path": "audio/letters/ㅙ.mp3",
+   "text": "왜. 괘.",
+   "key": "a-ㅙ"
+  },
+  {
+   "path": "audio/letters/ㅝ.mp3",
+   "text": "워. 궈.",
+   "key": "a-ㅝ"
+  },
+  {
+   "path": "audio/letters/ㅞ.mp3",
+   "text": "웨. 궤.",
+   "key": "a-ㅞ"
+  },
+  {
+   "path": "audio/letters/ㅚ.mp3",
+   "text": "외. 괴.",
+   "key": "a-ㅚ"
+  },
+  {
+   "path": "audio/letters/ㅟ.mp3",
+   "text": "위. 귀.",
+   "key": "a-ㅟ"
+  },
+  {
+   "path": "audio/letters/ㅢ.mp3",
+   "text": "의. 의.",
+   "key": "a-ㅢ"
+  },
+  {
+   "path": "audio/phonology/liaison-01.mp3",
+   "text": "한구거",
+   "key": "p-liaison-01"
+  },
+  {
+   "path": "audio/phonology/liaison-02.mp3",
+   "text": "바블",
+   "key": "p-liaison-02"
+  },
+  {
+   "path": "audio/phonology/liaison-03.mp3",
+   "text": "오시",
+   "key": "p-liaison-03"
+  },
+  {
+   "path": "audio/phonology/liaison-04.mp3",
+   "text": "지베",
+   "key": "p-liaison-04"
+  },
+  {
+   "path": "audio/phonology/liaison-05.mp3",
+   "text": "채글",
+   "key": "p-liaison-05"
+  },
+  {
+   "path": "audio/phonology/nasalization-01.mp3",
+   "text": "궁물",
+   "key": "p-nasalization-01"
+  },
+  {
+   "path": "audio/phonology/nasalization-02.mp3",
+   "text": "한궁말",
+   "key": "p-nasalization-02"
+  },
+  {
+   "path": "audio/phonology/nasalization-03.mp3",
+   "text": "밤만",
+   "key": "p-nasalization-03"
+  },
+  {
+   "path": "audio/phonology/nasalization-04.mp3",
+   "text": "암문",
+   "key": "p-nasalization-04"
+  },
+  {
+   "path": "audio/phonology/nasalization-05.mp3",
+   "text": "단는",
+   "key": "p-nasalization-05"
+  },
+  {
+   "path": "audio/phonology/tensification-01.mp3",
+   "text": "학끼",
+   "key": "p-tensification-01"
+  },
+  {
+   "path": "audio/phonology/tensification-02.mp3",
+   "text": "국빱",
+   "key": "p-tensification-02"
+  },
+  {
+   "path": "audio/phonology/tensification-03.mp3",
+   "text": "밥찝",
+   "key": "p-tensification-03"
+  },
+  {
+   "path": "audio/phonology/tensification-04.mp3",
+   "text": "옫짱",
+   "key": "p-tensification-04"
+  },
+  {
+   "path": "audio/phonology/tensification-05.mp3",
+   "text": "집빱",
+   "key": "p-tensification-05"
+  },
+  {
+   "path": "audio/phonology/h-weakening-01.mp3",
+   "text": "조아서",
+   "key": "p-h-weakening-01"
+  },
+  {
+   "path": "audio/phonology/h-weakening-02.mp3",
+   "text": "조아요",
+   "key": "p-h-weakening-02"
+  },
+  {
+   "path": "audio/phonology/h-weakening-03.mp3",
+   "text": "시러요",
+   "key": "p-h-weakening-03"
+  },
+  {
+   "path": "audio/phonology/h-weakening-04.mp3",
+   "text": "마나요",
+   "key": "p-h-weakening-04"
+  },
+  {
+   "path": "audio/phonology/h-weakening-05.mp3",
+   "text": "괜찬씀니다",
+   "key": "p-h-weakening-05"
+  },
+  {
+   "path": "audio/vocab/v-0001.mp3",
+   "text": "안녕하세요",
+   "key": "v-0001"
+  },
+  {
+   "path": "audio/vocab/v-0002.mp3",
+   "text": "감사합니다",
+   "key": "v-0002"
+  },
+  {
+   "path": "audio/vocab/v-0003.mp3",
+   "text": "죄송합니다",
+   "key": "v-0003"
+  },
+  {
+   "path": "audio/vocab/v-0004.mp3",
+   "text": "괜찮아요",
+   "key": "v-0004"
+  },
+  {
+   "path": "audio/vocab/v-0005.mp3",
+   "text": "네",
+   "key": "v-0005"
+  },
+  {
+   "path": "audio/vocab/v-0006.mp3",
+   "text": "아니요",
+   "key": "v-0006"
+  },
+  {
+   "path": "audio/vocab/v-0007.mp3",
+   "text": "저",
+   "key": "v-0007"
+  },
+  {
+   "path": "audio/vocab/v-0008.mp3",
+   "text": "이름",
+   "key": "v-0008"
+  },
+  {
+   "path": "audio/vocab/v-0009.mp3",
+   "text": "나라",
+   "key": "v-0009"
+  },
+  {
+   "path": "audio/vocab/v-0010.mp3",
+   "text": "중국",
+   "key": "v-0010"
+  },
+  {
+   "path": "audio/vocab/v-0011.mp3",
+   "text": "한국",
+   "key": "v-0011"
+  },
+  {
+   "path": "audio/vocab/v-0012.mp3",
+   "text": "사람",
+   "key": "v-0012"
+  },
+  {
+   "path": "audio/vocab/v-0013.mp3",
+   "text": "학생",
+   "key": "v-0013"
+  },
+  {
+   "path": "audio/vocab/v-0014.mp3",
+   "text": "회사원",
+   "key": "v-0014"
+  },
+  {
+   "path": "audio/vocab/v-0015.mp3",
+   "text": "일",
+   "key": "v-0015"
+  },
+  {
+   "path": "audio/vocab/v-0016.mp3",
+   "text": "이",
+   "key": "v-0016"
+  },
+  {
+   "path": "audio/vocab/v-0017.mp3",
+   "text": "삼",
+   "key": "v-0017"
+  },
+  {
+   "path": "audio/vocab/v-0018.mp3",
+   "text": "사",
+   "key": "v-0018"
+  },
+  {
+   "path": "audio/vocab/v-0019.mp3",
+   "text": "오",
+   "key": "v-0019"
+  },
+  {
+   "path": "audio/vocab/v-0020.mp3",
+   "text": "하나",
+   "key": "v-0020"
+  },
+  {
+   "path": "audio/vocab/v-0021.mp3",
+   "text": "둘",
+   "key": "v-0021"
+  },
+  {
+   "path": "audio/vocab/v-0022.mp3",
+   "text": "시",
+   "key": "v-0022"
+  },
+  {
+   "path": "audio/vocab/v-0023.mp3",
+   "text": "분",
+   "key": "v-0023"
+  },
+  {
+   "path": "audio/vocab/v-0024.mp3",
+   "text": "살",
+   "key": "v-0024"
+  },
+  {
+   "path": "audio/vocab/v-0025.mp3",
+   "text": "개",
+   "key": "v-0025"
+  },
+  {
+   "path": "audio/vocab/v-0026.mp3",
+   "text": "원",
+   "key": "v-0026"
+  },
+  {
+   "path": "audio/vocab/v-0027.mp3",
+   "text": "번",
+   "key": "v-0027"
+  },
+  {
+   "path": "audio/vocab/v-0028.mp3",
+   "text": "몇",
+   "key": "v-0028"
+  },
+  {
+   "path": "audio/vocab/v-0029.mp3",
+   "text": "번호",
+   "key": "v-0029"
+  },
+  {
+   "path": "audio/vocab/v-0030.mp3",
+   "text": "일어나다",
+   "key": "v-0030"
+  },
+  {
+   "path": "audio/vocab/v-0031.mp3",
+   "text": "먹다",
+   "key": "v-0031"
+  },
+  {
+   "path": "audio/vocab/v-0032.mp3",
+   "text": "가다",
+   "key": "v-0032"
+  },
+  {
+   "path": "audio/vocab/v-0033.mp3",
+   "text": "오다",
+   "key": "v-0033"
+  },
+  {
+   "path": "audio/vocab/v-0034.mp3",
+   "text": "하다",
+   "key": "v-0034"
+  },
+  {
+   "path": "audio/vocab/v-0035.mp3",
+   "text": "자다",
+   "key": "v-0035"
+  },
+  {
+   "path": "audio/vocab/v-0036.mp3",
+   "text": "보다",
+   "key": "v-0036"
+  },
+  {
+   "path": "audio/vocab/v-0037.mp3",
+   "text": "마시다",
+   "key": "v-0037"
+  },
+  {
+   "path": "audio/vocab/v-0038.mp3",
+   "text": "읽다",
+   "key": "v-0038"
+  },
+  {
+   "path": "audio/vocab/v-0039.mp3",
+   "text": "쓰다",
+   "key": "v-0039"
+  },
+  {
+   "path": "audio/vocab/v-0040.mp3",
+   "text": "듣다",
+   "key": "v-0040"
+  },
+  {
+   "path": "audio/vocab/v-0041.mp3",
+   "text": "말하다",
+   "key": "v-0041"
+  },
+  {
+   "path": "audio/vocab/v-0042.mp3",
+   "text": "물",
+   "key": "v-0042"
+  },
+  {
+   "path": "audio/vocab/v-0043.mp3",
+   "text": "밥",
+   "key": "v-0043"
+  },
+  {
+   "path": "audio/vocab/v-0044.mp3",
+   "text": "김치",
+   "key": "v-0044"
+  },
+  {
+   "path": "audio/vocab/v-0045.mp3",
+   "text": "커피",
+   "key": "v-0045"
+  },
+  {
+   "path": "audio/vocab/v-0046.mp3",
+   "text": "차",
+   "key": "v-0046"
+  },
+  {
+   "path": "audio/vocab/v-0047.mp3",
+   "text": "고기",
+   "key": "v-0047"
+  },
+  {
+   "path": "audio/vocab/v-0048.mp3",
+   "text": "빵",
+   "key": "v-0048"
+  },
+  {
+   "path": "audio/vocab/v-0049.mp3",
+   "text": "과일",
+   "key": "v-0049"
+  },
+  {
+   "path": "audio/vocab/v-0050.mp3",
+   "text": "사과",
+   "key": "v-0050"
+  },
+  {
+   "path": "audio/vocab/v-0051.mp3",
+   "text": "우유",
+   "key": "v-0051"
+  },
+  {
+   "path": "audio/vocab/v-0052.mp3",
+   "text": "계란",
+   "key": "v-0052"
+  },
+  {
+   "path": "audio/vocab/v-0053.mp3",
+   "text": "국",
+   "key": "v-0053"
+  },
+  {
+   "path": "audio/vocab/v-0054.mp3",
+   "text": "반찬",
+   "key": "v-0054"
+  },
+  {
+   "path": "audio/vocab/v-0055.mp3",
+   "text": "음식",
+   "key": "v-0055"
+  },
+  {
+   "path": "audio/vocab/v-0056.mp3",
+   "text": "맛있다",
+   "key": "v-0056"
+  },
+  {
+   "path": "audio/vocab/v-0057.mp3",
+   "text": "어디",
+   "key": "v-0057"
+  },
+  {
+   "path": "audio/vocab/v-0058.mp3",
+   "text": "여기",
+   "key": "v-0058"
+  },
+  {
+   "path": "audio/vocab/v-0059.mp3",
+   "text": "거기",
+   "key": "v-0059"
+  },
+  {
+   "path": "audio/vocab/v-0060.mp3",
+   "text": "저기",
+   "key": "v-0060"
+  },
+  {
+   "path": "audio/vocab/v-0061.mp3",
+   "text": "역",
+   "key": "v-0061"
+  },
+  {
+   "path": "audio/vocab/v-0062.mp3",
+   "text": "버스",
+   "key": "v-0062"
+  },
+  {
+   "path": "audio/vocab/v-0063.mp3",
+   "text": "지하철",
+   "key": "v-0063"
+  },
+  {
+   "path": "audio/vocab/v-0064.mp3",
+   "text": "택시",
+   "key": "v-0064"
+  },
+  {
+   "path": "audio/vocab/v-0065.mp3",
+   "text": "공항",
+   "key": "v-0065"
+  },
+  {
+   "path": "audio/vocab/v-0066.mp3",
+   "text": "학교",
+   "key": "v-0066"
+  },
+  {
+   "path": "audio/vocab/v-0067.mp3",
+   "text": "회사",
+   "key": "v-0067"
+  },
+  {
+   "path": "audio/vocab/v-0068.mp3",
+   "text": "집",
+   "key": "v-0068"
+  },
+  {
+   "path": "audio/vocab/v-0069.mp3",
+   "text": "화장실",
+   "key": "v-0069"
+  },
+  {
+   "path": "audio/vocab/v-0070.mp3",
+   "text": "은행",
+   "key": "v-0070"
+  },
+  {
+   "path": "audio/vocab/v-0071.mp3",
+   "text": "병원",
+   "key": "v-0071"
+  },
+  {
+   "path": "audio/vocab/v-0072.mp3",
+   "text": "얼마",
+   "key": "v-0072"
+  },
+  {
+   "path": "audio/vocab/v-0073.mp3",
+   "text": "이거",
+   "key": "v-0073"
+  },
+  {
+   "path": "audio/vocab/v-0074.mp3",
+   "text": "그거",
+   "key": "v-0074"
+  },
+  {
+   "path": "audio/vocab/v-0075.mp3",
+   "text": "저거",
+   "key": "v-0075"
+  },
+  {
+   "path": "audio/vocab/v-0076.mp3",
+   "text": "있다",
+   "key": "v-0076"
+  },
+  {
+   "path": "audio/vocab/v-0077.mp3",
+   "text": "없다",
+   "key": "v-0077"
+  },
+  {
+   "path": "audio/vocab/v-0078.mp3",
+   "text": "카드",
+   "key": "v-0078"
+  },
+  {
+   "path": "audio/vocab/v-0079.mp3",
+   "text": "돈",
+   "key": "v-0079"
+  },
+  {
+   "path": "audio/vocab/v-0080.mp3",
+   "text": "현금",
+   "key": "v-0080"
+  },
+  {
+   "path": "audio/vocab/v-0081.mp3",
+   "text": "봉투",
+   "key": "v-0081"
+  },
+  {
+   "path": "audio/vocab/v-0082.mp3",
+   "text": "사이즈",
+   "key": "v-0082"
+  },
+  {
+   "path": "audio/vocab/v-0083.mp3",
+   "text": "여보세요",
+   "key": "v-0083"
+  },
+  {
+   "path": "audio/vocab/v-0084.mp3",
+   "text": "전화",
+   "key": "v-0084"
+  },
+  {
+   "path": "audio/vocab/v-0085.mp3",
+   "text": "시간",
+   "key": "v-0085"
+  },
+  {
+   "path": "audio/vocab/v-0086.mp3",
+   "text": "날씨",
+   "key": "v-0086"
+  },
+  {
+   "path": "audio/vocab/v-0087.mp3",
+   "text": "친구",
+   "key": "v-0087"
+  },
+  {
+   "path": "audio/vocab/v-0088.mp3",
+   "text": "가족",
+   "key": "v-0088"
+  },
+  {
+   "path": "audio/vocab/v-0089.mp3",
+   "text": "어머니",
+   "key": "v-0089"
+  },
+  {
+   "path": "audio/vocab/v-0090.mp3",
+   "text": "아버지",
+   "key": "v-0090"
+  },
+  {
+   "path": "audio/vocab/v-0091.mp3",
+   "text": "동생",
+   "key": "v-0091"
+  },
+  {
+   "path": "audio/vocab/v-0092.mp3",
+   "text": "방",
+   "key": "v-0092"
+  },
+  {
+   "path": "audio/vocab/v-0093.mp3",
+   "text": "책",
+   "key": "v-0093"
+  },
+  {
+   "path": "audio/vocab/v-0094.mp3",
+   "text": "영화",
+   "key": "v-0094"
+  },
+  {
+   "path": "audio/vocab/v-0095.mp3",
+   "text": "컴퓨터",
+   "key": "v-0095"
+  },
+  {
+   "path": "audio/vocab/v-0096.mp3",
+   "text": "음악",
+   "key": "v-0096"
+  },
+  {
+   "path": "audio/vocab/v-0097.mp3",
+   "text": "운동",
+   "key": "v-0097"
+  },
+  {
+   "path": "audio/vocab/v-0098.mp3",
+   "text": "공부",
+   "key": "v-0098"
+  },
+  {
+   "path": "audio/vocab/v-0099.mp3",
+   "text": "지갑",
+   "key": "v-0099"
+  },
+  {
+   "path": "audio/vocab/v-0100.mp3",
+   "text": "가방",
+   "key": "v-0100"
+  },
+  {
+   "path": "audio/vocab/v-0101.mp3",
+   "text": "우산",
+   "key": "v-0101"
+  },
+  {
+   "path": "audio/vocab/v-0102.mp3",
+   "text": "시장",
+   "key": "v-0102"
+  },
+  {
+   "path": "audio/vocab/v-0103.mp3",
+   "text": "백화점",
+   "key": "v-0103"
+  },
+  {
+   "path": "audio/vocab/v-0104.mp3",
+   "text": "가게",
+   "key": "v-0104"
+  },
+  {
+   "path": "audio/vocab/v-0105.mp3",
+   "text": "좋다",
+   "key": "v-0105"
+  },
+  {
+   "path": "audio/vocab/v-0106.mp3",
+   "text": "싫다",
+   "key": "v-0106"
+  },
+  {
+   "path": "audio/vocab/v-0107.mp3",
+   "text": "크다",
+   "key": "v-0107"
+  },
+  {
+   "path": "audio/vocab/v-0108.mp3",
+   "text": "작다",
+   "key": "v-0108"
+  },
+  {
+   "path": "audio/vocab/v-0109.mp3",
+   "text": "많다",
+   "key": "v-0109"
+  },
+  {
+   "path": "audio/vocab/v-0110.mp3",
+   "text": "적다",
+   "key": "v-0110"
+  },
+  {
+   "path": "audio/vocab/v-0111.mp3",
+   "text": "비싸다",
+   "key": "v-0111"
+  },
+  {
+   "path": "audio/vocab/v-0112.mp3",
+   "text": "싸다",
+   "key": "v-0112"
+  },
+  {
+   "path": "audio/vocab/v-0113.mp3",
+   "text": "바쁘다",
+   "key": "v-0113"
+  },
+  {
+   "path": "audio/vocab/v-0114.mp3",
+   "text": "어렵다",
+   "key": "v-0114"
+  },
+  {
+   "path": "audio/vocab/v-0115.mp3",
+   "text": "쉽다",
+   "key": "v-0115"
+  },
+  {
+   "path": "audio/vocab/v-0116.mp3",
+   "text": "재미있다",
+   "key": "v-0116"
+  },
+  {
+   "path": "audio/vocab/v-0117.mp3",
+   "text": "피곤하다",
+   "key": "v-0117"
+  },
+  {
+   "path": "audio/vocab/v-0118.mp3",
+   "text": "만나다",
+   "key": "v-0118"
+  },
+  {
+   "path": "audio/vocab/v-0119.mp3",
+   "text": "기다리다",
+   "key": "v-0119"
+  },
+  {
+   "path": "audio/vocab/v-0120.mp3",
+   "text": "시작하다",
+   "key": "v-0120"
+  },
+  {
+   "path": "audio/vocab/v-0121.mp3",
+   "text": "끝나다",
+   "key": "v-0121"
+  },
+  {
+   "path": "audio/vocab/v-0122.mp3",
+   "text": "배우다",
+   "key": "v-0122"
+  },
+  {
+   "path": "audio/vocab/v-0123.mp3",
+   "text": "가르치다",
+   "key": "v-0123"
+  },
+  {
+   "path": "audio/vocab/v-0124.mp3",
+   "text": "사다",
+   "key": "v-0124"
+  },
+  {
+   "path": "audio/vocab/v-0125.mp3",
+   "text": "타다",
+   "key": "v-0125"
+  },
+  {
+   "path": "audio/vocab/v-0126.mp3",
+   "text": "걷다",
+   "key": "v-0126"
+  },
+  {
+   "path": "audio/vocab/v-0127.mp3",
+   "text": "웃다",
+   "key": "v-0127"
+  },
+  {
+   "path": "audio/vocab/v-0128.mp3",
+   "text": "씻다",
+   "key": "v-0128"
+  },
+  {
+   "path": "audio/vocab/v-0129.mp3",
+   "text": "요리하다",
+   "key": "v-0129"
+  },
+  {
+   "path": "audio/vocab/v-0130.mp3",
+   "text": "청소하다",
+   "key": "v-0130"
+  },
+  {
+   "path": "audio/vocab/v-0131.mp3",
+   "text": "여행하다",
+   "key": "v-0131"
+  },
+  {
+   "path": "audio/vocab/v-0132.mp3",
+   "text": "사랑하다",
+   "key": "v-0132"
+  },
+  {
+   "path": "audio/vocab/v-0133.mp3",
+   "text": "좋아하다",
+   "key": "v-0133"
+  },
+  {
+   "path": "audio/vocab/v-0134.mp3",
+   "text": "싫어하다",
+   "key": "v-0134"
+  },
+  {
+   "path": "audio/vocab/v-0135.mp3",
+   "text": "생각하다",
+   "key": "v-0135"
+  },
+  {
+   "path": "audio/vocab/v-0136.mp3",
+   "text": "알다",
+   "key": "v-0136"
+  },
+  {
+   "path": "audio/vocab/v-0137.mp3",
+   "text": "모르다",
+   "key": "v-0137"
+  },
+  {
+   "path": "audio/vocab/v-0138.mp3",
+   "text": "살다",
+   "key": "v-0138"
+  },
+  {
+   "path": "audio/vocab/v-0139.mp3",
+   "text": "열다",
+   "key": "v-0139"
+  },
+  {
+   "path": "audio/vocab/v-0140.mp3",
+   "text": "닫다",
+   "key": "v-0140"
+  },
+  {
+   "path": "audio/vocab/v-0141.mp3",
+   "text": "소개",
+   "key": "v-0141"
+  },
+  {
+   "path": "audio/vocab/v-0142.mp3",
+   "text": "취미",
+   "key": "v-0142"
+  },
+  {
+   "path": "audio/vocab/v-0143.mp3",
+   "text": "직업",
+   "key": "v-0143"
+  },
+  {
+   "path": "audio/vocab/v-0144.mp3",
+   "text": "계획",
+   "key": "v-0144"
+  },
+  {
+   "path": "audio/vocab/v-0145.mp3",
+   "text": "발음",
+   "key": "v-0145"
+  },
+  {
+   "path": "audio/vocab/v-0146.mp3",
+   "text": "연습",
+   "key": "v-0146"
+  },
+  {
+   "path": "audio/vocab/v-0147.mp3",
+   "text": "노래",
+   "key": "v-0147"
+  },
+  {
+   "path": "audio/vocab/v-0148.mp3",
+   "text": "드라마",
+   "key": "v-0148"
+  },
+  {
+   "path": "audio/vocab/v-0149.mp3",
+   "text": "메뉴",
+   "key": "v-0149"
+  },
+  {
+   "path": "audio/vocab/v-0150.mp3",
+   "text": "값",
+   "key": "v-0150"
+  },
+  {
+   "path": "audio/vocab/v-0151.mp3",
+   "text": "인원",
+   "key": "v-0151"
+  },
+  {
+   "path": "audio/vocab/v-0152.mp3",
+   "text": "주문",
+   "key": "v-0152"
+  },
+  {
+   "path": "audio/vocab/v-0153.mp3",
+   "text": "길",
+   "key": "v-0153"
+  },
+  {
+   "path": "audio/vocab/v-0154.mp3",
+   "text": "왼쪽",
+   "key": "v-0154"
+  },
+  {
+   "path": "audio/vocab/v-0155.mp3",
+   "text": "오른쪽",
+   "key": "v-0155"
+  },
+  {
+   "path": "audio/vocab/v-0156.mp3",
+   "text": "직진",
+   "key": "v-0156"
+  },
+  {
+   "path": "audio/vocab/v-0157.mp3",
+   "text": "목소리",
+   "key": "v-0157"
+  },
+  {
+   "path": "audio/vocab/v-0158.mp3",
+   "text": "속도",
+   "key": "v-0158"
+  },
+  {
+   "path": "audio/vocab/v-0159.mp3",
+   "text": "실수",
+   "key": "v-0159"
+  },
+  {
+   "path": "audio/vocab/v-0160.mp3",
+   "text": "준비",
+   "key": "v-0160"
+  },
+  {
+   "path": "audio/vocab/v-0161.mp3",
+   "text": "대화",
+   "key": "v-0161"
+  },
+  {
+   "path": "audio/vocab/v-0162.mp3",
+   "text": "질문",
+   "key": "v-0162"
+  },
+  {
+   "path": "audio/vocab/v-0163.mp3",
+   "text": "대답",
+   "key": "v-0163"
+  },
+  {
+   "path": "audio/vocab/v-0164.mp3",
+   "text": "이야기",
+   "key": "v-0164"
+  },
+  {
+   "path": "audio/vocab/v-0165.mp3",
+   "text": "복습",
+   "key": "v-0165"
+  },
+  {
+   "path": "audio/vocab/v-0166.mp3",
+   "text": "시험",
+   "key": "v-0166"
+  },
+  {
+   "path": "audio/vocab/v-0167.mp3",
+   "text": "점수",
+   "key": "v-0167"
+  },
+  {
+   "path": "audio/vocab/v-0168.mp3",
+   "text": "비교",
+   "key": "v-0168"
+  },
+  {
+   "path": "audio/vocab/v-0169.mp3",
+   "text": "개선",
+   "key": "v-0169"
+  },
+  {
+   "path": "audio/vocab/v-0170.mp3",
+   "text": "목표",
+   "key": "v-0170"
+  },
+  {
+   "path": "audio/phrases/greeting-01.mp3",
+   "text": "안녕하세요.",
+   "key": "greeting-01"
+  },
+  {
+   "path": "audio/phrases/greeting-02.mp3",
+   "text": "저는 왕리예요.",
+   "key": "greeting-02"
+  },
+  {
+   "path": "audio/phrases/greeting-03.mp3",
+   "text": "만나서 반가워요.",
+   "key": "greeting-03"
+  },
+  {
+   "path": "audio/phrases/greeting-04.mp3",
+   "text": "저는 중국 사람이에요.",
+   "key": "greeting-04"
+  },
+  {
+   "path": "audio/phrases/greeting-05.mp3",
+   "text": "한국어를 공부해요.",
+   "key": "greeting-05"
+  },
+  {
+   "path": "audio/phrases/greeting-06.mp3",
+   "text": "이름이 뭐예요?",
+   "key": "greeting-06"
+  },
+  {
+   "path": "audio/phrases/greeting-07.mp3",
+   "text": "어느 나라 사람이에요?",
+   "key": "greeting-07"
+  },
+  {
+   "path": "audio/phrases/greeting-08.mp3",
+   "text": "감사합니다.",
+   "key": "greeting-08"
+  },
+  {
+   "path": "audio/phrases/greeting-09.mp3",
+   "text": "죄송합니다.",
+   "key": "greeting-09"
+  },
+  {
+   "path": "audio/phrases/greeting-10.mp3",
+   "text": "다시 말해 주세요.",
+   "key": "greeting-10"
+  },
+  {
+   "path": "audio/phrases/numbers-01.mp3",
+   "text": "지금 몇 시예요?",
+   "key": "numbers-01"
+  },
+  {
+   "path": "audio/phrases/numbers-02.mp3",
+   "text": "아홉 시예요.",
+   "key": "numbers-02"
+  },
+  {
+   "path": "audio/phrases/numbers-03.mp3",
+   "text": "몇 시에 시작해요?",
+   "key": "numbers-03"
+  },
+  {
+   "path": "audio/phrases/numbers-04.mp3",
+   "text": "열 시에 시작해요.",
+   "key": "numbers-04"
+  },
+  {
+   "path": "audio/phrases/numbers-05.mp3",
+   "text": "몇 개 주세요?",
+   "key": "numbers-05"
+  },
+  {
+   "path": "audio/phrases/numbers-06.mp3",
+   "text": "두 개 주세요.",
+   "key": "numbers-06"
+  },
+  {
+   "path": "audio/phrases/numbers-07.mp3",
+   "text": "몇 살이에요?",
+   "key": "numbers-07"
+  },
+  {
+   "path": "audio/phrases/numbers-08.mp3",
+   "text": "스물두 살이에요.",
+   "key": "numbers-08"
+  },
+  {
+   "path": "audio/phrases/numbers-09.mp3",
+   "text": "하루에 몇 시간 공부해요?",
+   "key": "numbers-09"
+  },
+  {
+   "path": "audio/phrases/numbers-10.mp3",
+   "text": "두 시간 공부해요.",
+   "key": "numbers-10"
+  },
+  {
+   "path": "audio/phrases/daily-01.mp3",
+   "text": "저는 아침 일곱 시에 일어나요.",
+   "key": "daily-01"
+  },
+  {
+   "path": "audio/phrases/daily-02.mp3",
+   "text": "아침을 먹어요.",
+   "key": "daily-02"
+  },
+  {
+   "path": "audio/phrases/daily-03.mp3",
+   "text": "회사에 가요.",
+   "key": "daily-03"
+  },
+  {
+   "path": "audio/phrases/daily-04.mp3",
+   "text": "저녁에 운동해요.",
+   "key": "daily-04"
+  },
+  {
+   "path": "audio/phrases/daily-05.mp3",
+   "text": "열한 시에 자요.",
+   "key": "daily-05"
+  },
+  {
+   "path": "audio/phrases/daily-06.mp3",
+   "text": "책을 읽어요.",
+   "key": "daily-06"
+  },
+  {
+   "path": "audio/phrases/daily-07.mp3",
+   "text": "커피를 마셔요.",
+   "key": "daily-07"
+  },
+  {
+   "path": "audio/phrases/daily-08.mp3",
+   "text": "매일 한국어를 공부해요.",
+   "key": "daily-08"
+  },
+  {
+   "path": "audio/phrases/daily-09.mp3",
+   "text": "친구를 만나요.",
+   "key": "daily-09"
+  },
+  {
+   "path": "audio/phrases/daily-10.mp3",
+   "text": "집에서 쉬어요.",
+   "key": "daily-10"
+  },
+  {
+   "path": "audio/phrases/food-01.mp3",
+   "text": "이거 뭐예요?",
+   "key": "food-01"
+  },
+  {
+   "path": "audio/phrases/food-02.mp3",
+   "text": "비빔밥이에요.",
+   "key": "food-02"
+  },
+  {
+   "path": "audio/phrases/food-03.mp3",
+   "text": "이거 주세요.",
+   "key": "food-03"
+  },
+  {
+   "path": "audio/phrases/food-04.mp3",
+   "text": "하나 주세요.",
+   "key": "food-04"
+  },
+  {
+   "path": "audio/phrases/food-05.mp3",
+   "text": "맛있어요.",
+   "key": "food-05"
+  },
+  {
+   "path": "audio/phrases/food-06.mp3",
+   "text": "조금 매워요.",
+   "key": "food-06"
+  },
+  {
+   "path": "audio/phrases/food-07.mp3",
+   "text": "물 주세요.",
+   "key": "food-07"
+  },
+  {
+   "path": "audio/phrases/food-08.mp3",
+   "text": "밥 더 주세요.",
+   "key": "food-08"
+  },
+  {
+   "path": "audio/phrases/food-09.mp3",
+   "text": "계산해 주세요.",
+   "key": "food-09"
+  },
+  {
+   "path": "audio/phrases/food-10.mp3",
+   "text": "카드로 계산해 주세요.",
+   "key": "food-10"
+  },
+  {
+   "path": "audio/phrases/location-01.mp3",
+   "text": "화장실이 어디예요?",
+   "key": "location-01"
+  },
+  {
+   "path": "audio/phrases/location-02.mp3",
+   "text": "저기예요.",
+   "key": "location-02"
+  },
+  {
+   "path": "audio/phrases/location-03.mp3",
+   "text": "지하철역이 가까워요?",
+   "key": "location-03"
+  },
+  {
+   "path": "audio/phrases/location-04.mp3",
+   "text": "네, 가까워요.",
+   "key": "location-04"
+  },
+  {
+   "path": "audio/phrases/location-05.mp3",
+   "text": "버스로 가요.",
+   "key": "location-05"
+  },
+  {
+   "path": "audio/phrases/location-06.mp3",
+   "text": "여기에서 내려요.",
+   "key": "location-06"
+  },
+  {
+   "path": "audio/phrases/location-07.mp3",
+   "text": "학교까지 얼마나 걸려요?",
+   "key": "location-07"
+  },
+  {
+   "path": "audio/phrases/location-08.mp3",
+   "text": "십 분쯤 걸려요.",
+   "key": "location-08"
+  },
+  {
+   "path": "audio/phrases/location-09.mp3",
+   "text": "택시를 타요.",
+   "key": "location-09"
+  },
+  {
+   "path": "audio/phrases/location-10.mp3",
+   "text": "공항에 가요.",
+   "key": "location-10"
+  },
+  {
+   "path": "audio/phrases/shopping-01.mp3",
+   "text": "이거 얼마예요?",
+   "key": "shopping-01"
+  },
+  {
+   "path": "audio/phrases/shopping-02.mp3",
+   "text": "오천 원이에요.",
+   "key": "shopping-02"
+  },
+  {
+   "path": "audio/phrases/shopping-03.mp3",
+   "text": "너무 비싸요.",
+   "key": "shopping-03"
+  },
+  {
+   "path": "audio/phrases/shopping-04.mp3",
+   "text": "이거 있어요?",
+   "key": "shopping-04"
+  },
+  {
+   "path": "audio/phrases/shopping-05.mp3",
+   "text": "네, 있어요.",
+   "key": "shopping-05"
+  },
+  {
+   "path": "audio/phrases/shopping-06.mp3",
+   "text": "다른 색 있어요?",
+   "key": "shopping-06"
+  },
+  {
+   "path": "audio/phrases/shopping-07.mp3",
+   "text": "카드 돼요?",
+   "key": "shopping-07"
+  },
+  {
+   "path": "audio/phrases/shopping-08.mp3",
+   "text": "봉투 주세요.",
+   "key": "shopping-08"
+  },
+  {
+   "path": "audio/phrases/shopping-09.mp3",
+   "text": "전화로 주문해요.",
+   "key": "shopping-09"
+  },
+  {
+   "path": "audio/phrases/shopping-10.mp3",
+   "text": "잠시만 기다려 주세요.",
+   "key": "shopping-10"
+  },
+  {
+   "path": "audio/phrases/ordering-01.mp3",
+   "text": "어서 오세요.",
+   "key": "ordering-01"
+  },
+  {
+   "path": "audio/phrases/ordering-02.mp3",
+   "text": "몇 분이세요?",
+   "key": "ordering-02"
+  },
+  {
+   "path": "audio/phrases/ordering-03.mp3",
+   "text": "두 명이에요.",
+   "key": "ordering-03"
+  },
+  {
+   "path": "audio/phrases/ordering-04.mp3",
+   "text": "메뉴 좀 주세요.",
+   "key": "ordering-04"
+  },
+  {
+   "path": "audio/phrases/ordering-05.mp3",
+   "text": "뭐가 맛있어요?",
+   "key": "ordering-05"
+  },
+  {
+   "path": "audio/phrases/ordering-06.mp3",
+   "text": "이거 두 개 주세요.",
+   "key": "ordering-06"
+  },
+  {
+   "path": "audio/phrases/ordering-07.mp3",
+   "text": "물 좀 주세요.",
+   "key": "ordering-07"
+  },
+  {
+   "path": "audio/phrases/ordering-08.mp3",
+   "text": "잠깐만 기다리세요.",
+   "key": "ordering-08"
+  },
+  {
+   "path": "audio/phrases/ordering-09.mp3",
+   "text": "얼마예요?",
+   "key": "ordering-09"
+  },
+  {
+   "path": "audio/phrases/ordering-10.mp3",
+   "text": "만 이천 원이에요.",
+   "key": "ordering-10"
+  },
+  {
+   "path": "audio/phrases/ordering-11.mp3",
+   "text": "카드로 할게요.",
+   "key": "ordering-11"
+  },
+  {
+   "path": "audio/phrases/ordering-12.mp3",
+   "text": "영수증 주세요.",
+   "key": "ordering-12"
+  },
+  {
+   "path": "audio/phrases/ordering-13.mp3",
+   "text": "잘 먹었습니다.",
+   "key": "ordering-13"
+  },
+  {
+   "path": "audio/phrases/ordering-14.mp3",
+   "text": "화장실은 어디에 있어요?",
+   "key": "ordering-14"
+  },
+  {
+   "path": "audio/phrases/ordering-15.mp3",
+   "text": "안녕히 계세요.",
+   "key": "ordering-15"
+  },
+  {
+   "path": "audio/phrases/directions-01.mp3",
+   "text": "실례합니다.",
+   "key": "directions-01"
+  },
+  {
+   "path": "audio/phrases/directions-02.mp3",
+   "text": "서울역이 어디예요?",
+   "key": "directions-02"
+  },
+  {
+   "path": "audio/phrases/directions-03.mp3",
+   "text": "이 길로 쭉 가세요.",
+   "key": "directions-03"
+  },
+  {
+   "path": "audio/phrases/directions-04.mp3",
+   "text": "왼쪽으로 가세요.",
+   "key": "directions-04"
+  },
+  {
+   "path": "audio/phrases/directions-05.mp3",
+   "text": "오른쪽에 있어요.",
+   "key": "directions-05"
+  },
+  {
+   "path": "audio/phrases/directions-06.mp3",
+   "text": "지하철을 타세요.",
+   "key": "directions-06"
+  },
+  {
+   "path": "audio/phrases/directions-07.mp3",
+   "text": "몇 호선을 타요?",
+   "key": "directions-07"
+  },
+  {
+   "path": "audio/phrases/directions-08.mp3",
+   "text": "이 호선을 타세요.",
+   "key": "directions-08"
+  },
+  {
+   "path": "audio/phrases/directions-09.mp3",
+   "text": "여기에서 갈아타세요.",
+   "key": "directions-09"
+  },
+  {
+   "path": "audio/phrases/directions-10.mp3",
+   "text": "얼마나 걸려요?",
+   "key": "directions-10"
+  },
+  {
+   "path": "audio/phrases/directions-11.mp3",
+   "text": "이십 분 걸려요.",
+   "key": "directions-11"
+  },
+  {
+   "path": "audio/phrases/directions-12.mp3",
+   "text": "걸어서 갈 수 있어요?",
+   "key": "directions-12"
+  },
+  {
+   "path": "audio/phrases/directions-13.mp3",
+   "text": "네, 금방 갈 수 있어요.",
+   "key": "directions-13"
+  },
+  {
+   "path": "audio/phrases/directions-14.mp3",
+   "text": "저도 거기 가요.",
+   "key": "directions-14"
+  },
+  {
+   "path": "audio/phrases/directions-15.mp3",
+   "text": "정말 고맙습니다.",
+   "key": "directions-15"
+  },
+  {
+   "path": "audio/phrases/phone-01.mp3",
+   "text": "여보세요.",
+   "key": "phone-01"
+  },
+  {
+   "path": "audio/phrases/phone-02.mp3",
+   "text": "왕리 씨세요?",
+   "key": "phone-02"
+  },
+  {
+   "path": "audio/phrases/phone-03.mp3",
+   "text": "네, 맞아요.",
+   "key": "phone-03"
+  },
+  {
+   "path": "audio/phrases/phone-04.mp3",
+   "text": "지금 통화 괜찮아요?",
+   "key": "phone-04"
+  },
+  {
+   "path": "audio/phrases/phone-05.mp3",
+   "text": "네, 괜찮아요.",
+   "key": "phone-05"
+  },
+  {
+   "path": "audio/phrases/phone-06.mp3",
+   "text": "내일 만날 수 있어요?",
+   "key": "phone-06"
+  },
+  {
+   "path": "audio/phrases/phone-07.mp3",
+   "text": "몇 시가 좋아요?",
+   "key": "phone-07"
+  },
+  {
+   "path": "audio/phrases/phone-08.mp3",
+   "text": "세 시 어때요?",
+   "key": "phone-08"
+  },
+  {
+   "path": "audio/phrases/phone-09.mp3",
+   "text": "좋아요.",
+   "key": "phone-09"
+  },
+  {
+   "path": "audio/phrases/phone-10.mp3",
+   "text": "어디에서 만나요?",
+   "key": "phone-10"
+  },
+  {
+   "path": "audio/phrases/phone-11.mp3",
+   "text": "학교 앞에서 만나요.",
+   "key": "phone-11"
+  },
+  {
+   "path": "audio/phrases/phone-12.mp3",
+   "text": "알겠어요.",
+   "key": "phone-12"
+  },
+  {
+   "path": "audio/phrases/phone-13.mp3",
+   "text": "나중에 다시 전화할게요.",
+   "key": "phone-13"
+  },
+  {
+   "path": "audio/phrases/phone-14.mp3",
+   "text": "먼저 끊을게요.",
+   "key": "phone-14"
+  },
+  {
+   "path": "audio/phrases/phone-15.mp3",
+   "text": "나중에 봐요.",
+   "key": "phone-15"
+  },
+  {
+   "path": "audio/phrases/social-01.mp3",
+   "text": "오늘 날씨가 좋아요.",
+   "key": "social-01"
+  },
+  {
+   "path": "audio/phrases/social-02.mp3",
+   "text": "주말에 뭐 해요?",
+   "key": "social-02"
+  },
+  {
+   "path": "audio/phrases/social-03.mp3",
+   "text": "친구와 영화를 봐요.",
+   "key": "social-03"
+  },
+  {
+   "path": "audio/phrases/social-04.mp3",
+   "text": "같이 커피 마실래요?",
+   "key": "social-04"
+  },
+  {
+   "path": "audio/phrases/social-05.mp3",
+   "text": "좋아요, 저도 커피를 좋아해요.",
+   "key": "social-05"
+  },
+  {
+   "path": "audio/phrases/social-06.mp3",
+   "text": "어디에서 살아요?",
+   "key": "social-06"
+  },
+  {
+   "path": "audio/phrases/social-07.mp3",
+   "text": "서울에 살아요.",
+   "key": "social-07"
+  },
+  {
+   "path": "audio/phrases/social-08.mp3",
+   "text": "가족이 많아요?",
+   "key": "social-08"
+  },
+  {
+   "path": "audio/phrases/social-09.mp3",
+   "text": "네, 네 명이에요.",
+   "key": "social-09"
+  },
+  {
+   "path": "audio/phrases/social-10.mp3",
+   "text": "한국어를 배우고 있어요.",
+   "key": "social-10"
+  },
+  {
+   "path": "audio/phrases/social-11.mp3",
+   "text": "왜 한국어를 배워요?",
+   "key": "social-11"
+  },
+  {
+   "path": "audio/phrases/social-12.mp3",
+   "text": "한국 드라마를 좋아해요.",
+   "key": "social-12"
+  },
+  {
+   "path": "audio/phrases/social-13.mp3",
+   "text": "저도 드라마를 좋아해요.",
+   "key": "social-13"
+  },
+  {
+   "path": "audio/phrases/social-14.mp3",
+   "text": "같이 공부해요.",
+   "key": "social-14"
+  },
+  {
+   "path": "audio/phrases/social-15.mp3",
+   "text": "좋아요, 내일 봐요.",
+   "key": "social-15"
+  },
+  {
+   "path": "audio/phrases/travel-01.mp3",
+   "text": "표를 사고 싶어요.",
+   "key": "travel-01"
+  },
+  {
+   "path": "audio/phrases/travel-02.mp3",
+   "text": "어디에서 표를 사요?",
+   "key": "travel-02"
+  },
+  {
+   "path": "audio/phrases/travel-03.mp3",
+   "text": "저기에서 사세요.",
+   "key": "travel-03"
+  },
+  {
+   "path": "audio/phrases/travel-04.mp3",
+   "text": "서울행 표 한 장 주세요.",
+   "key": "travel-04"
+  },
+  {
+   "path": "audio/phrases/travel-05.mp3",
+   "text": "언제 출발해요?",
+   "key": "travel-05"
+  },
+  {
+   "path": "audio/phrases/travel-06.mp3",
+   "text": "오후 두 시에 출발해요.",
+   "key": "travel-06"
+  },
+  {
+   "path": "audio/phrases/travel-07.mp3",
+   "text": "몇 시간 걸려요?",
+   "key": "travel-07"
+  },
+  {
+   "path": "audio/phrases/travel-08.mp3",
+   "text": "세 시간 걸려요.",
+   "key": "travel-08"
+  },
+  {
+   "path": "audio/phrases/travel-09.mp3",
+   "text": "화장실은 저쪽에 있어요.",
+   "key": "travel-09"
+  },
+  {
+   "path": "audio/phrases/travel-10.mp3",
+   "text": "저쪽에 있어요.",
+   "key": "travel-10"
+  },
+  {
+   "path": "audio/phrases/travel-11.mp3",
+   "text": "짐을 맡길 수 있어요?",
+   "key": "travel-11"
+  },
+  {
+   "path": "audio/phrases/travel-12.mp3",
+   "text": "네, 여기에서 맡기세요.",
+   "key": "travel-12"
+  },
+  {
+   "path": "audio/phrases/travel-13.mp3",
+   "text": "출구가 어디예요?",
+   "key": "travel-13"
+  },
+  {
+   "path": "audio/phrases/travel-14.mp3",
+   "text": "저쪽이에요.",
+   "key": "travel-14"
+  },
+  {
+   "path": "audio/phrases/travel-15.mp3",
+   "text": "도와주셔서 고맙습니다.",
+   "key": "travel-15"
+  },
+  {
+   "path": "audio/phrases/intro-01.mp3",
+   "text": "안녕하세요, 저는 왕리예요.",
+   "key": "intro-01"
+  },
+  {
+   "path": "audio/phrases/intro-02.mp3",
+   "text": "중국에서 왔어요.",
+   "key": "intro-02"
+  },
+  {
+   "path": "audio/phrases/intro-03.mp3",
+   "text": "저는 스물두 살이에요.",
+   "key": "intro-03"
+  },
+  {
+   "path": "audio/phrases/intro-04.mp3",
+   "text": "학생이에요.",
+   "key": "intro-04"
+  },
+  {
+   "path": "audio/phrases/intro-05.mp3",
+   "text": "저는 서울에 살아요.",
+   "key": "intro-05"
+  },
+  {
+   "path": "audio/phrases/intro-06.mp3",
+   "text": "한국어를 배워요.",
+   "key": "intro-06"
+  },
+  {
+   "path": "audio/phrases/intro-07.mp3",
+   "text": "제 취미는 음악이에요.",
+   "key": "intro-07"
+  },
+  {
+   "path": "audio/phrases/intro-08.mp3",
+   "text": "주말에 친구를 만나요.",
+   "key": "intro-08"
+  },
+  {
+   "path": "audio/phrases/intro-09.mp3",
+   "text": "저는 한국 드라마를 좋아해요.",
+   "key": "intro-09"
+  },
+  {
+   "path": "audio/phrases/intro-10.mp3",
+   "text": "한국어가 재미있어요.",
+   "key": "intro-10"
+  },
+  {
+   "path": "audio/phrases/intro-11.mp3",
+   "text": "매일 두 시간 공부해요.",
+   "key": "intro-11"
+  },
+  {
+   "path": "audio/phrases/intro-12.mp3",
+   "text": "발음이 아직 어려워요.",
+   "key": "intro-12"
+  },
+  {
+   "path": "audio/phrases/intro-13.mp3",
+   "text": "그래도 재미있어요.",
+   "key": "intro-13"
+  },
+  {
+   "path": "audio/phrases/intro-14.mp3",
+   "text": "열심히 공부할 거예요.",
+   "key": "intro-14"
+  },
+  {
+   "path": "audio/phrases/intro-15.mp3",
+   "text": "잘 부탁드립니다.",
+   "key": "intro-15"
+  }
+ ]
+}

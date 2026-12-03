@@ -7,7 +7,8 @@ app/
 └── web/
     ├── index.template.html   # 页面壳，三个占位符
     ├── styles.css            # 响应式：390px 手机单列 / 720px+ 桌面
-    ├── app.js                # 路由、今日计划、SRS 预览、字母、场景、进度
+    ├── app.js                # 路由、今日计划、FSRS、字母、场景、进度、音频播放
+    ├── audio/                # 构建时从仓库 audio/ 复制，380 条 MP3
     └── index.html            # 构建产物（内联内容 + CSS + JS，可离线打开）
 
 android/                      # Capacitor 8 壳，webDir 指向 app/web
@@ -21,7 +22,7 @@ capacitor.config.json
 - **字母**：19 辅音 / 21 元音分组，点开看罗马字、代表音、例词。
 - **场景**：12 个场景 150 句，逐句发音、整段连播、中文可隐藏。
 - **进度**：本机 localStorage；新卡上限可调；导出/导入 JSON；重置 30 天。
-- **语音**：`speechSynthesis` 的 ko-KR 系统音，离线可用；找不到韩语语音时用系统默认音兜底。
+- **语音**：优先播放 `audio/` 下的离线 MP3（字母、音变、词汇、场景句），缺文件或播放失败才退回 `speechSynthesis` 的 ko-KR 系统音；场景连播逐句串接。
 
 ## 构建
 
@@ -37,6 +38,6 @@ Android 构建需要 `JAVA_HOME` 指向 JDK 21、`ANDROID_HOME` 指向 SDK；本
 ## 还没做
 
 - Tauri 2 桌面壳与 Windows 安装包；当前 Windows 用 `dist/windows/Hangul30.bat` 的 Edge 应用窗口模式。
-- FSRS 已接（M3），剩下 SQLite 与周预算硬约束；字母判分 C1–C8、录音与自评（M4/M5）、真机验收。
-- 230 条音频；Android WebView 的 `speechSynthesis` 兼容性需在真机复测。
+- FSRS 已接（M3），剩下 SQLite 与周预算硬约束；字母判分 C1–C8、录音与自评（M5）、真机验收。
+- 音频已接（M4，380 条合成音）；40 个字母音与最小对立对仍需真人重录；Android WebView 的 MP3 解码与 `speechSynthesis` 兜底需真机复测。
 - 平台适配层：现在直接用 localStorage 与浏览器下载；导出在 Android WebView 里可能不落盘，套壳后换成 storage/files 适配器。

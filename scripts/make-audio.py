@@ -1,0 +1,90 @@
+#!/usr/bin/env python3
+"""生成离线韩语音频：230 张卡 + 150 句场景。
+语音：Microsoft Edge TTS ko-KR-SunHiNeural（神经音，个人离线使用）。
+产物不提交；audio/manifest.json 记录文本、路径与合成标记。
+"""
+import asyncio, json, sys
+from pathlib import Path
+import edge_tts
+
+ROOT = Path(__file__).resolve().parent.parent
+BUNDLE = ROOT / "data" / "content.bundle.json"
+OUT = ROOT
+VOICE = "ko-KR-SunHiNeural"
+RATE = "-5%"
+CONCURRENCY = 4
+
+LETTER_NAMES = {
+    "ㄱ": "기역", "ㄲ": "쌍기역", "ㄴ": "니은", "ㄷ": "디귿", "ㄸ": "쌍디귿",
+    "ㄹ": "리을", "ㅁ": "미음", "ㅂ": "비읍", "ㅃ": "쌍비읍", "ㅅ": "시옷",
+    "ㅆ": "쌍시옷", "ㅇ": "이응", "ㅈ": "지읒", "ㅉ": "쌍지읒", "ㅊ": "치읓",
+    "ㅋ": "키읔", "ㅌ": "티읕", "ㅍ": "피읖", "ㅎ": "히읗",
+    "ㅏ": "아", "ㅐ": "애", "ㅑ": "야", "ㅒ": "얘", "ㅓ": "어", "ㅔ": "에",
+    "ㅕ": "여", "ㅖ": "예", "ㅗ": "오", "ㅘ": "와", "ㅙ": "왜", "ㅚ": "외",
+    "ㅛ": "요", "ㅜ": "우", "ㅝ": "워", "ㅞ": "웨", "ㅟ": "위", "ㅡ": "으",
+    "ㅢ": "의", "ㅣ": "이"
+}
+
+bundle = json.loads(BUNDLE.read_text(encoding="utf-8"))
+jobs = []
+
+for card in bundle["cards"]:
+    audio = card.get("audio")
+    if not audio:
+        continue
+    if card["deck"] == "hangul.letters":
+        name = LETTER_NAMES.get(card["prompt"], card["prompt"])
+        examples = (card.get("answer") or {}).get("examples") or []
+        text = name + (". " + examples[0] + "." if examples else ".")
+    elif card["deck"] == "phonology.rules":
+        text = (card.get("answer") or {}).get("pronounced") or card["prompt"]
+    else:
+        text = card["prompt"]
+    jobs.append((audio, text, card["id"]))
+
+for scene in bundle["phrases"]["scenes"]:
+    for i, item in enumerate(scene["items"], 1):
+        jobs.append((f"audio/phrases/{scene['id']}-{i:02d}.mp3", item["kr"], f"{scene['id']}-{i:02d}"))
+
+sem = asyncio.Semaphore(CONCURRENCY)
+done = 0
+failed = []
+
+async def synth(rel, text, key):
+    global done
+    path = OUT / rel
+    if path.exists() and path.stat().st_size > 1000 and "--force" not in sys.argv:
+        done += 1
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    async with sem:
+        for attempt in range(3):
+            try:
+                await edge_tts.Communicate(text, VOICE, rate=RATE).save(str(path))
+                if path.stat().st_size > 1000:
+                    done += 1
+                    if done % 20 == 0:
+                        print(f"{done}/{len(jobs)}  {rel}", flush=True)
+                    return
+            except Exception as e:
+                if attempt == 2:
+                    failed.append((key, str(e)))
+                await asyncio.sleep(1.5)
+
+async def main():
+    await asyncio.gather(*(synth(*job) for job in jobs))
+    manifest = {
+        "voice": VOICE,
+        "rate": RATE,
+        "synthetic": True,
+        "license": "Microsoft Edge TTS 合成音，仅个人离线学习；不随仓库分发，发布前用自录音替换字母音。",
+        "generatedAt": __import__("datetime").datetime.now().astimezone().isoformat(timespec="seconds"),
+        "items": [{"path": rel, "text": text, "key": key} for rel, text, key in jobs]
+    }
+    (ROOT / "audio" / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"完成 {len(jobs) - len(failed)}/{len(jobs)}，失败 {len(failed)}")
+    for f in failed[:5]:
+        print("失败", f)
+    raise SystemExit(1 if failed else 0)
+
+asyncio.run(main())

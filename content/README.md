@@ -28,7 +28,7 @@ node scripts/build.mjs        # 校验并写 data/content.bundle.json
 node scripts/build.mjs --check  # 只校验，不写文件
 ```
 
-`build.mjs` 会拦下：字母/辅音/元音数量不符、class 或 final_sound 非法、音变例词不足 20、句型不足 5 例、词形重复、prompt 含拉丁字母、场景句数量不符、词汇日分布偏离 84/56/30、卡片 id 重复、同一正面重复。音频缺失只警告（当前 230 条待 M4 补齐；句型卡不配音频）。
+`build.mjs` 会拦下：字母/辅音/元音数量不符、class 或 final_sound 非法、音变例词不足 20、句型不足 5 例、词形重复、prompt 含拉丁字母、场景句数量不符、词汇日分布偏离 84/56/30、卡片 id 重复、同一正面重复。音频缺失只警告（当前 230 张卡 + 150 句均已生成；句型卡不单独配音频）。
 
 写入规则：
 

@@ -1,5 +1,6 @@
 node_modules/
 dist/
+app/web/audio/
 build-android.log
 data/content.bundle.json
 data/schema.snapshot.json
