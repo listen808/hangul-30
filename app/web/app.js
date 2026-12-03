@@ -27,6 +27,15 @@
     n: '名词', v: '动词', adj: '形容词', adv: '副词', num: '数词',
     pron: '代词', phrase: '短语', det: '冠形词'
   }
+  var F = window.FSRS
+  var engine = F ? F.fsrs({
+    request_retention: 0.9,
+    maximum_interval: 60,
+    enable_fuzz: false,
+    enable_short_term: false,
+    learning_steps: [],
+    relearning_steps: []
+  }) : null
   var NAV = [
     ['today', '今日', '◐'],
     ['cards', '卡片', '▤'],
@@ -79,6 +88,81 @@
     try { localStorage.setItem(KEY, JSON.stringify(state)) } catch (e) {}
   }
 
+  /* ---------- FSRS ---------- */
+  function asDate(v, fallback) {
+    var d = v instanceof Date ? v : new Date(v)
+    return isNaN(d.getTime()) ? fallback : d
+  }
+  function fsrsCard(raw) {
+    if (!F) return null
+    var now = new Date()
+    if (!raw) return F.createEmptyCard(now)
+    if (raw.stability == null) {
+      // 旧版固定间隔状态：把 interval 当作初始 stability，保留到期日
+      var last = asDate(raw.last, now)
+      var c = F.createEmptyCard(last)
+      c.due = asDate(raw.due, now)
+      c.stability = Math.max(0.01, Number(raw.interval) || 0.01)
+      c.difficulty = 5
+      c.scheduled_days = Math.max(0, Math.round(Number(raw.interval) || 0))
+      c.reps = Math.max(0, Number(raw.reps) || 0)
+      c.lapses = Math.max(0, Number(raw.lapses) || 0)
+      c.state = c.reps ? 2 : 1
+      c.last_review = last
+      return c
+    }
+    return {
+      due: asDate(raw.due, now),
+      stability: Number(raw.stability) || 0.01,
+      difficulty: Number(raw.difficulty) || 5,
+      elapsed_days: Math.max(0, Number(raw.elapsed_days) || 0),
+      scheduled_days: Math.max(0, Number(raw.scheduled_days) || 0),
+      reps: Math.max(0, Number(raw.reps) || 0),
+      lapses: Math.max(0, Number(raw.lapses) || 0),
+      learning_steps: Math.max(0, Number(raw.learning_steps) || 0),
+      state: Number(raw.state) || 0,
+      last_review: asDate(raw.last_review, now)
+    }
+  }
+  function saveFsrs(card) {
+    return {
+      due: card.due.toISOString(),
+      stability: card.stability,
+      difficulty: card.difficulty,
+      elapsed_days: card.elapsed_days,
+      scheduled_days: card.scheduled_days,
+      reps: card.reps,
+      lapses: card.lapses,
+      learning_steps: card.learning_steps || 0,
+      state: card.state,
+      last_review: card.last_review.toISOString()
+    }
+  }
+  function humanGap(ms) {
+    if (ms <= 0) return '现在'
+    var mins = ms / 60000
+    if (mins < 60) return Math.max(1, Math.round(mins)) + ' 分钟'
+    var days = ms / MS
+    if (days < 1.5) return '1 天'
+    if (days < 30) return Math.round(days) + ' 天'
+    return Math.round(days / 30) + ' 个月'
+  }
+  function preview(raw) {
+    if (!engine) return { again: '明天', hard: '约 2 天', good: '约 3 天', easy: '约 8 天' }
+    try {
+      var now = new Date()
+      var log = engine.repeat(fsrsCard(raw), now)
+      return {
+        again: humanGap(log[F.Rating.Again].card.due - now),
+        hard: humanGap(log[F.Rating.Hard].card.due - now),
+        good: humanGap(log[F.Rating.Good].card.due - now),
+        easy: humanGap(log[F.Rating.Easy].card.due - now)
+      }
+    } catch (e) {
+      return { again: '明天', hard: '约 2 天', good: '约 3 天', easy: '约 8 天' }
+    }
+  }
+
   function dayIndex() {
     var start = new Date(state.startDate + 'T00:00:00')
     var now = new Date()
@@ -94,7 +178,9 @@
     var now = Date.now()
     return CARDS.filter(function (c) {
       var s = state.seen[c.id]
-      return s && typeof s.due === 'number' && s.due <= now
+      if (!s || !s.due) return false
+      var due = s.due instanceof Date ? s.due.getTime() : new Date(s.due).getTime()
+      return isFinite(due) && due <= now
     })
   }
 
@@ -284,7 +370,7 @@
         '<button class="quick" data-nav="phrases"><div class="t">✎ 12 个场景</div><div class="d">150 句，可跟读连播</div></button>' +
         '<button class="quick" data-nav="stats"><div class="t">▦ 进度与导出</div><div class="d">本地保存，可备份 JSON</div></button>' +
       '</div>' +
-      '<div class="footer-note">单词卡采用「预览版间隔」：忘记 10 分钟、模糊 1 天、记住逐次 ×2.2，上限 45 天。M3 会替换为 FSRS。</div>' +
+      '<div class="footer-note">单词卡用 FSRS 6 调度：目标留存 90%，忘记 / 模糊 / 记住三档，最长间隔 60 天。旧版固定间隔记录会在首次评分时自动迁移。</div>' +
       '</div>'
   }
 
@@ -377,7 +463,7 @@
           '<p class="muted small" style="margin:8px 0 18px">已学 ' + learned + ' / ' + CARDS.length + '；新卡上限 ' + state.settings.newLimit + ' 张/天，可在进度页调整。</p>' +
           '<button class="btn primary" data-action="start">开始这一轮</button>' +
         '</div>' +
-        '<div class="footer-note">队列先排到期复习，再排新卡。忘记的卡会在本轮末尾再出现一次；所有间隔只存在本机。</div>' +
+        '<div class="footer-note">队列先排到期复习，再排新卡。忘记的卡按 FSRS 排到下一次到期；所有间隔只存在本机。</div>' +
         '</div>'
     }
 
@@ -397,6 +483,7 @@
 
     var c = session.queue[session.idx]
     var pct = Math.round(session.idx / session.queue.length * 100)
+    var pv = preview(state.seen[c.id])
     return '<div class="page">' +
       '<div class="sessionbar"><span>' + (session.idx + 1) + ' / ' + session.queue.length + '</span>' +
         '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
@@ -406,33 +493,45 @@
         (session.flipped ? cardBack(c) : cardFront(c)) +
         (session.flipped
           ? '<div class="gradebar">' +
-              '<button class="btn again" data-grade="again">忘记<span class="sub">10 分钟后</span></button>' +
-              '<button class="btn" data-grade="hard">模糊<span class="sub">约 1 天</span></button>' +
-              '<button class="btn good" data-grade="good">记住<span class="sub">间隔 ×2.2</span></button>' +
+              '<button class="btn again" data-grade="again">忘记<span class="sub">' + pv.again + '</span></button>' +
+              '<button class="btn" data-grade="hard">模糊<span class="sub">' + pv.hard + '</span></button>' +
+              '<button class="btn good" data-grade="good">记住<span class="sub">' + pv.good + '</span></button>' +
+              '<button class="btn easy" data-grade="easy">简单<span class="sub">' + pv.easy + '</span></button>' +
             '</div>'
           : '<div class="flipbar"><button class="btn primary" style="flex:1" data-action="flip">显示答案</button></div>') +
       '</section>' +
-      '<div class="kbdhint">空格翻面 · 1 忘记 · 2 模糊 · 3 记住</div>' +
+      '<div class="kbdhint">空格翻面 · 1 忘记 · 2 模糊 · 3 记住 · 4 简单</div>' +
       '</div>'
   }
 
   function grade(q) {
     if (!session || session.idx >= session.queue.length) return
     var c = session.queue[session.idx]
-    var s = state.seen[c.id] || { reps: 0, interval: 0, lapses: 0 }
-    if (q === 'again') {
-      s.interval = 0
-      s.lapses = (s.lapses || 0) + 1
-      session.queue.push(c)
-    } else if (q === 'hard') {
-      s.interval = s.reps > 0 && s.interval > 0 ? Math.max(0.5, s.interval * 1.2) : 1
+    var now = new Date()
+    if (engine) {
+      var rating = q === 'again' ? F.Rating.Again : q === 'hard' ? F.Rating.Hard : q === 'easy' ? F.Rating.Easy : F.Rating.Good
+      try {
+        state.seen[c.id] = saveFsrs(engine.repeat(fsrsCard(state.seen[c.id]), now)[rating].card)
+      } catch (e) {
+        toast('调度出错，已保留原进度')
+        return
+      }
     } else {
-      s.interval = s.reps > 0 && s.interval > 0 ? Math.min(45, s.interval * 2.2) : 1
+      var s = state.seen[c.id] || { reps: 0, interval: 0, lapses: 0 }
+      if (q === 'again') {
+        s.interval = 0
+        s.lapses = (s.lapses || 0) + 1
+        session.queue.push(c)
+      } else if (q === 'hard') {
+        s.interval = s.reps > 0 && s.interval > 0 ? Math.max(0.5, s.interval * 1.2) : 1
+      } else {
+        s.interval = s.reps > 0 && s.interval > 0 ? Math.min(45, s.interval * 2.2) : 1
+      }
+      s.reps = (s.reps || 0) + 1
+      s.last = Date.now()
+      s.due = Date.now() + Math.max(0.0069, s.interval) * MS
+      state.seen[c.id] = s
     }
-    s.reps = (s.reps || 0) + 1
-    s.last = Date.now()
-    s.due = Date.now() + Math.max(0.0069, s.interval) * MS
-    state.seen[c.id] = s
     bumpLog(q === 'again')
     session.reviewed++
     session.idx++
@@ -555,7 +654,7 @@
         '<input type="file" id="importFile" accept="application/json,.json" style="display:none">' +
       '</section>' +
       '<div class="footer-note">' +
-        'SRS 为预览版固定间隔（忘记 10 分钟 / 模糊 1 天 / 记住 ×2.2，上限 45 天），不是 FSRS；M3 接入正式调度后会迁移已有 seen 记录。' +
+        'SRS 用 FSRS 6 调度：目标留存 90%，忘记 / 模糊 / 记住三档，最长间隔 60 天；旧版固定间隔记录在首次评分时迁移。' +
         '<br>音频：字母与词汇卡已有路径，但 230 条音频 M4 才补齐；现在用系统语音兜底。' +
         '<br>内容版本 ' + esc(C.builtAt.slice(0, 10)) + ' · ' + CARDS.length + ' 卡 · ' + C.phrases.scenes.reduce(function (n, s) { return n + s.items.length }, 0) + ' 句' +
       '</div>' +
@@ -663,6 +762,7 @@
     if (e.key === '1') grade('again')
     if (e.key === '2') grade('hard')
     if (e.key === '3') grade('good')
+    if (e.key === '4') grade('easy')
   })
 
   window.addEventListener('hashchange', render)

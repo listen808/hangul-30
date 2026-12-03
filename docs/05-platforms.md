@@ -235,8 +235,8 @@ hangul30-2026-12-30.h30        # 本质是 zip
 - 共享内核落地为 `app/web/`：`index.template.html` + `styles.css` + `app.js`，构建时把内容包、CSS、JS 内联成单个 `index.html`（约 168 KB），`file://` 双击即可用，不依赖 fetch 或本地服务器。
 - 页面：今日计划（读 `content/plan.yaml`）、260 卡 SRS 预览、40 音字母表、12 场景 150 句、进度与 JSON 导出/导入。
 - 响应式在 390×900 与 760 宽下实测无横向溢出；390 宽时底部五栏、卡片、字母 5 列均正常。
-- 调度仍是预览版固定间隔，不是 FSRS；语音用 `speechSynthesis` 的 ko-KR，本机已检测到韩语语音。
-- **Android 壳已落地**：Capacitor 8.6.3，`webDir` 指向 `app/web`，包名 `com.hangul30.app`，minSdk 24 / target 36，竖屏锁定，应用名「한글 30」；产出 4.2 MB debug APK（`dist/Hangul30-0.2.0-android-debug.apk`），可直接侧载。本机无模拟器/真机，尚未做安装后运行验证。
-- **Windows 便携版**：`dist/Hangul30-0.2.0-windows-portable.zip`，双击 `Hangul30.bat` 用 Edge 的 `--app` 无边框窗口打开 `index.html`，独立 profile 存在同目录，实测窗口标题与页面正常。
+- 调度已换 ts-fsrs 6（目标留存 90%、四档评分、最长 60 天）；语音用 `speechSynthesis` 的 ko-KR，本机已检测到韩语语音。
+- **Android 壳已落地**：Capacitor 8.6.3，`webDir` 指向 `app/web`，包名 `com.hangul30.app`，minSdk 24 / target 36，竖屏锁定，应用名「한글 30」；0.3.0 产出 4.3 MB debug APK（`dist/Hangul30-0.3.0-android-debug.apk`），带自绘 ㅎ 图标、奶油启动图、状态栏安全区与返回键回退。本机无模拟器/真机，尚未做安装后运行验证。
+- **Windows 便携版**：`dist/Hangul30-0.3.0-windows-portable.zip`，双击 `Hangul30.bat` 用 Edge 的 `--app` 无边框窗口打开 `index.html`，独立 profile 存在同目录，实测窗口标题与页面正常。
 - Android 构建踩坑：AGP 8.13 自带 aapt2 在本机启动失败，已在 `android/gradle.properties` 设 `android.aapt2FromMavenOverride` 指向 Build-Tools 36 的 aapt2；Gradle wrapper 下载被证书链拦住，改用本地 Gradle 8.14.3 发行版构建。
 - 未做：Tauri 2 原生壳（本机缺 MSVC `link.exe`，无法编译）、SQLite、录音、230 条音频、Android 真机上的 TTS / 导出验证。

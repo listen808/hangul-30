@@ -17,7 +17,7 @@ capacitor.config.json
 ## 当前已实现
 
 - **今日**：按开始日期算第 N 天，读取 `content/plan.yaml` 显示三块任务；30 天进度点；待学、到期、连续天数。
-- **卡片**：字母 / 音变 / 句型 / 词汇共 260 张；先复习到期，再按日上限取新卡；忘记 10 分钟、模糊 1 天、记住 ×2.2（预览版固定间隔，还不是 FSRS）。
+- **卡片**：字母 / 音变 / 句型 / 词汇共 260 张；先复习到期，再按日上限取新卡；四档评分（忘记 / 模糊 / 记住 / 简单），ts-fsrs 6（MIT）、目标留存 90%、最长 60 天；旧版固定间隔记录首次评分时迁移。
 - **字母**：19 辅音 / 21 元音分组，点开看罗马字、代表音、例词。
 - **场景**：12 个场景 150 句，逐句发音、整段连播、中文可隐藏。
 - **进度**：本机 localStorage；新卡上限可调；导出/导入 JSON；重置 30 天。
@@ -37,6 +37,6 @@ Android 构建需要 `JAVA_HOME` 指向 JDK 21、`ANDROID_HOME` 指向 SDK；本
 ## 还没做
 
 - Tauri 2 桌面壳与 Windows 安装包；当前 Windows 用 `dist/windows/Hangul30.bat` 的 Edge 应用窗口模式。
-- FSRS 正式调度（M3）、字母判分 C1–C8、录音与自评（M4）、SQLite 多端同步。
+- FSRS 已接（M3），剩下 SQLite 与周预算硬约束；字母判分 C1–C8、录音与自评（M4/M5）、真机验收。
 - 230 条音频；Android WebView 的 `speechSynthesis` 兼容性需在真机复测。
 - 平台适配层：现在直接用 localStorage 与浏览器下载；导出在 Android WebView 里可能不落盘，套壳后换成 storage/files 适配器。
