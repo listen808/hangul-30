@@ -1,0 +1,55 @@
+# 音变规则与例词（4 条主规则 × 5 例 = 20）
+# priority 1 = 30 天内必须掌握；2 = 只认不练。
+version: 1
+rules:
+  - id: liaison
+    name: 连音
+    priority: 1
+    trigger: 终声 + ㅇ 开头的音节
+    formula: 받침 移到下一音节的初声位置
+    tip: 听起来像「把尾巴借给下一个字」，是最自然的一条
+    examples:
+      - {written: "한국어", pronounced: "한구거", zh: "韩语"}
+      - {written: "밥을",   pronounced: "바블",   zh: "饭（宾格）"}
+      - {written: "옷이",   pronounced: "오시",   zh: "衣服（主格）"}
+      - {written: "집에",   pronounced: "지베",   zh: "家里"}
+      - {written: "책을",   pronounced: "채글",   zh: "书（宾格）"}
+
+  - id: nasalization
+    name: 鼻音化
+    priority: 1
+    trigger: 终声 ㄱ/ㄷ/ㅂ + 初声 ㄴ/ㅁ
+    formula: 终声变为同部位的鼻音（ㄱ→ㅇ、ㄷ→ㄴ、ㅂ→ㅁ）
+    tip: 中文母语者最容易漏，因为中文没有「받침 + 鼻音」的连读
+    examples:
+      - {written: "국물",   pronounced: "궁물",   zh: "汤"}
+      - {written: "한국말", pronounced: "한궁말", zh: "韩语"}
+      - {written: "밥만",   pronounced: "밤만",   zh: "只有饭"}
+      - {written: "앞문",   pronounced: "암문",   zh: "前门"}
+      - {written: "닫는",   pronounced: "단는",   zh: "关（定语形）"}
+
+  - id: tensification
+    name: 紧音化
+    priority: 1
+    trigger: 终声 ㄱ/ㄷ/ㅂ + 初声 ㄱ/ㄷ/ㅂ/ㅅ/ㅈ
+    formula: 后一个初声变紧音（ㄲ/ㄸ/ㅃ/ㅆ/ㅉ）
+    tip: 不是「读得重」，而是喉部先收紧再放
+    examples:
+      - {written: "학기",     pronounced: "학끼", zh: "学期"}
+      - {written: "국밥", pronounced: "국빱", zh: "汤饭"}
+      - {written: "밥집", pronounced: "밥찝", zh: "饭馆"}
+      - {written: "옷장", pronounced: "옫짱", zh: "衣柜"}
+      - {written: "집밥", pronounced: "집빱", zh: "家常饭"}
+
+  - id: h-weakening
+    name: ㅎ 弱化
+    priority: 1
+    trigger: ㅎ 在终声或初声位置与元音/辅音相接
+    formula: ㅎ 脱落或与相邻音合并（ㅎ+ㄱ→ㅋ、ㅎ+ㄷ→ㅌ 等）
+    tip: 先记「좋다 读 조타」这一组，再推其他
+    examples:
+      - {written: "좋아서",   pronounced: "조아서",   zh: "因为好"}
+      - {written: "좋아요",   pronounced: "조아요",   zh: "好（敬语）"}
+      - {written: "싫어요",   pronounced: "시러요",   zh: "讨厌（敬语）"}
+      - {written: "많아요",   pronounced: "마나요",   zh: "多（敬语）"}
+      - {written: "괜찮습니다", pronounced: "괜찬씀니다", zh: "没关系（正式）"}

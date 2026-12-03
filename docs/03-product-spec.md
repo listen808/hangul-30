@@ -176,21 +176,23 @@ rules:
 
 四条主音变（liaison / nasalization / tensification / h-weakening）为 `priority: 1`；ㅢ、ㅈㅉㅊㅅㅆ 特殊规则为 2。
 
-### 4.3 `content/cards.yaml`
+### 4.3 卡片来源（`content/*.yaml` 派生，不手写 `cards.yaml`）
+
+卡片不单独维护：`scripts/build.mjs` 从五份内容源派生 260 张，避免同一词在词表和卡表两处改漏。
+
+| 来源 | 卡片 id | deck | 数量 |
+| --- | --- | --- | --- |
+| `hangul.yaml` 每个字母 | `a-<字母>` | `hangul.letters` | 40 |
+| `phonology.yaml` 每个例词 | `p-<rule>-NN` | `phonology.rules` | 20 |
+| `grammar.yaml` 每个句型 | `g-NN` | `grammar.pattern` | 30 |
+| `vocab.yaml` 每个词 | `v-NNNN` | `vocab.core` | 170 |
+
+如需单独补卡（例如临时加一条易错对），可放可选文件 `content/cards.yaml`，字段如下，构建时追加并在 id 唯一性检查中一并校验：
 
 ```yaml
 version: 1
-decks:
-  - id: "hangul.letters"
-    zh: "字母"
-  - id: "vocab.core"
-    zh: "核心词"
-  - id: "vocab.false-friend"
-    zh: "伪朋友"
-  - id: "grammar.pattern"
-    zh: "句型"
 cards:
-  - id: "v-0001"
+  - id: "x-001"
     deck: "vocab.core"
     prompt: "먹다"
     answer:
@@ -198,13 +200,10 @@ cards:
       pos: "verb"
       example_kr: "밥을 먹어요."
       example_zh: "吃饭。"
-      audio: "audio/vocab/v-0001.mp3"
     tags: ["sov", "해요体", "food"]
-    false_friend: false
-    active: true
 ```
 
-约束：`prompt` 禁止拉丁字母；`example_kr` 必填；`audio` 缺失时构建警告，运行时退化为「无音频」而不是在线 TTS。
+约束：`prompt` 禁止拉丁字母；词汇卡 `example_kr` 必填；`audio` 缺失时构建警告，运行时退化为「无音频」而不是在线 TTS。句型卡 `audio: null`（由例词/例句音频覆盖，不单独配），其 `answer.examples` 必须保留全部 5 条例句。
 
 ### 4.4 `content/phrases.yaml`
 

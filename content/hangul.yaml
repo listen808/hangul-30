@@ -1,0 +1,52 @@
+# 40 个基础字母（19 辅音 + 21 元音）
+# 字段契约见 docs/03-product-spec.md 4.1。
+# class 说明：
+#   辅音 plain(松) / tense(紧) / aspirated(送气) / nasal-liquid(无归属：鼻音与流音)
+#   元音 basic / y-series / w-series / compound
+# 「词首略送气」不是字母类别，属于发音规则，见 phonology.yaml。
+# romanization 仅用于检索，不进 UI 主展示。
+# stroke_count 为教学常用值，M2 做笔顺动画前必须人工复核。
+
+version: 1
+letters:
+  - {id: "ㄱ", kind: consonant, class: plain,          romanization: "g/k", initial_sound: "g", final_sound: "k",  stroke_count: 2, examples: ["가", "고", "김"], confusable_with: ["ㄲ", "ㅋ"]}
+  - {id: "ㄴ", kind: consonant, class: nasal-liquid,   romanization: "n",   initial_sound: "n", final_sound: "n",  stroke_count: 1, examples: ["나", "너", "눈"], confusable_with: ["ㄹ", "ㅁ"]}
+  - {id: "ㄷ", kind: consonant, class: plain,          romanization: "d/t", initial_sound: "d", final_sound: "t",  stroke_count: 2, examples: ["다", "도", "두"], confusable_with: ["ㄸ", "ㅌ"]}
+  - {id: "ㄹ", kind: consonant, class: nasal-liquid,   romanization: "r/l", initial_sound: "r", final_sound: "l",  stroke_count: 3, examples: ["라", "로", "루"], confusable_with: ["ㄴ"]}
+  - {id: "ㅁ", kind: consonant, class: nasal-liquid,   romanization: "m",   initial_sound: "m", final_sound: "m",  stroke_count: 3, examples: ["마", "모", "무"], confusable_with: ["ㄴ"]}
+  - {id: "ㅂ", kind: consonant, class: plain,          romanization: "b/p", initial_sound: "b", final_sound: "p",  stroke_count: 4, examples: ["바", "보", "부"], confusable_with: ["ㅃ", "ㅍ"]}
+  - {id: "ㅅ", kind: consonant, class: plain,          romanization: "s",   initial_sound: "s", final_sound: "t",  stroke_count: 2, examples: ["사", "소", "수"], confusable_with: ["ㅆ"]}
+  - {id: "ㅇ", kind: consonant, class: nasal-liquid,   romanization: "-/ng",initial_sound: "",  final_sound: "ng", stroke_count: 1, examples: ["아", "어", "이"], confusable_with: ["ㅎ"]}
+  - {id: "ㅈ", kind: consonant, class: plain,          romanization: "j",   initial_sound: "j", final_sound: "t",  stroke_count: 3, examples: ["자", "조", "주"], confusable_with: ["ㅉ", "ㅊ"]}
+  - {id: "ㅊ", kind: consonant, class: aspirated,      romanization: "ch",  initial_sound: "ch",final_sound: "t",  stroke_count: 4, examples: ["차", "초", "추"], confusable_with: ["ㅈ", "ㅉ"]}
+  - {id: "ㅋ", kind: consonant, class: aspirated,      romanization: "k",   initial_sound: "k", final_sound: "k",  stroke_count: 2, examples: ["카", "코", "쿠"], confusable_with: ["ㄱ", "ㄲ"]}
+  - {id: "ㅌ", kind: consonant, class: aspirated,      romanization: "t",   initial_sound: "t", final_sound: "t",  stroke_count: 3, examples: ["타", "토", "투"], confusable_with: ["ㄷ", "ㄸ"]}
+  - {id: "ㅍ", kind: consonant, class: aspirated,      romanization: "p",   initial_sound: "p", final_sound: "p",  stroke_count: 4, examples: ["파", "포", "푸"], confusable_with: ["ㅂ", "ㅃ"]}
+  - {id: "ㅎ", kind: consonant, class: aspirated,      romanization: "h",   initial_sound: "h", final_sound: "t",  stroke_count: 3, examples: ["하", "호", "후"], confusable_with: ["ㅇ"]}
+  - {id: "ㄲ", kind: consonant, class: tense,          romanization: "kk",  initial_sound: "k", final_sound: "k",  stroke_count: 4, examples: ["까", "꼬", "꾸"], confusable_with: ["ㄱ", "ㅋ"]}
+  - {id: "ㄸ", kind: consonant, class: tense,          romanization: "tt",  initial_sound: "t", final_sound: null, stroke_count: 4, examples: ["따", "또", "뚜"], confusable_with: ["ㄷ", "ㅌ"]}
+  - {id: "ㅃ", kind: consonant, class: tense,          romanization: "pp",  initial_sound: "p", final_sound: null, stroke_count: 5, examples: ["빠", "뽀", "뿌"], confusable_with: ["ㅂ", "ㅍ"]}
+  - {id: "ㅆ", kind: consonant, class: tense,          romanization: "ss",  initial_sound: "s", final_sound: "t",  stroke_count: 4, examples: ["싸", "쏘", "쑤"], confusable_with: ["ㅅ"]}
+  - {id: "ㅉ", kind: consonant, class: tense,          romanization: "jj",  initial_sound: "j", final_sound: null, stroke_count: 5, examples: ["짜", "쪼", "쭈"], confusable_with: ["ㅈ", "ㅊ"]}
+
+  - {id: "ㅏ", kind: vowel, class: basic,     romanization: "a",   initial_sound: null, final_sound: null, stroke_count: 2, examples: ["가", "나", "다"], confusable_with: []}
+  - {id: "ㅑ", kind: vowel, class: y-series,  romanization: "ya",  initial_sound: null, final_sound: null, stroke_count: 3, examples: ["갸", "냐", "댜"], confusable_with: ["ㅏ"]}
+  - {id: "ㅓ", kind: vowel, class: basic,     romanization: "eo",  initial_sound: null, final_sound: null, stroke_count: 2, examples: ["거", "너", "더"], confusable_with: ["ㅗ", "ㅜ"]}
+  - {id: "ㅕ", kind: vowel, class: y-series,  romanization: "yeo", initial_sound: null, final_sound: null, stroke_count: 3, examples: ["겨", "녀", "뎌"], confusable_with: ["ㅓ", "ㅛ"]}
+  - {id: "ㅗ", kind: vowel, class: basic,     romanization: "o",   initial_sound: null, final_sound: null, stroke_count: 2, examples: ["고", "노", "도"], confusable_with: ["ㅓ", "ㅜ"]}
+  - {id: "ㅛ", kind: vowel, class: y-series,  romanization: "yo",  initial_sound: null, final_sound: null, stroke_count: 3, examples: ["교", "뇨", "됴"], confusable_with: ["ㅗ", "ㅕ"]}
+  - {id: "ㅜ", kind: vowel, class: basic,     romanization: "u",   initial_sound: null, final_sound: null, stroke_count: 2, examples: ["구", "누", "두"], confusable_with: ["ㅗ", "ㅡ"]}
+  - {id: "ㅠ", kind: vowel, class: y-series,  romanization: "yu",  initial_sound: null, final_sound: null, stroke_count: 3, examples: ["규", "뉴", "듀"], confusable_with: ["ㅜ"]}
+  - {id: "ㅡ", kind: vowel, class: basic,     romanization: "eu",  initial_sound: null, final_sound: null, stroke_count: 1, examples: ["그", "느", "드"], confusable_with: ["ㅜ", "ㅓ"]}
+  - {id: "ㅣ", kind: vowel, class: basic,     romanization: "i",   initial_sound: null, final_sound: null, stroke_count: 1, examples: ["기", "니", "디"], confusable_with: ["ㅔ", "ㅐ"]}
+  - {id: "ㅐ", kind: vowel, class: compound,  romanization: "ae",  initial_sound: null, final_sound: null, stroke_count: 2, examples: ["개", "내", "대"], confusable_with: ["ㅔ"]}
+  - {id: "ㅒ", kind: vowel, class: y-series,  romanization: "yae", initial_sound: null, final_sound: null, stroke_count: 3, examples: ["걔", "냬", "댸"], confusable_with: ["ㅐ", "ㅖ"]}
+  - {id: "ㅔ", kind: vowel, class: compound,  romanization: "e",   initial_sound: null, final_sound: null, stroke_count: 2, examples: ["게", "네", "데"], confusable_with: ["ㅐ", "ㅣ"]}
+  - {id: "ㅖ", kind: vowel, class: y-series,  romanization: "ye",  initial_sound: null, final_sound: null, stroke_count: 3, examples: ["계", "녜", "뎨"], confusable_with: ["ㅔ", "ㅒ"]}
+  - {id: "ㅘ", kind: vowel, class: w-series,  romanization: "wa",  initial_sound: null, final_sound: null, stroke_count: 4, examples: ["과", "놔", "돠"], confusable_with: ["ㅙ", "ㅝ"]}
+  - {id: "ㅙ", kind: vowel, class: w-series,  romanization: "wae", initial_sound: null, final_sound: null, stroke_count: 5, examples: ["괘", "놰", "돼"], confusable_with: ["ㅘ", "ㅞ"]}
+  - {id: "ㅝ", kind: vowel, class: w-series,  romanization: "wo",  initial_sound: null, final_sound: null, stroke_count: 4, examples: ["궈", "눠", "둬"], confusable_with: ["ㅘ", "ㅞ"]}
+  - {id: "ㅞ", kind: vowel, class: w-series,  romanization: "we",  initial_sound: null, final_sound: null, stroke_count: 5, examples: ["궤", "눼", "훼"], confusable_with: ["ㅙ", "ㅝ"]}
+  - {id: "ㅚ", kind: vowel, class: w-series,  romanization: "oe",  initial_sound: null, final_sound: null, stroke_count: 3, examples: ["괴", "뇌", "되"], confusable_with: ["ㅙ", "ㅟ"]}
+  - {id: "ㅟ", kind: vowel, class: w-series,  romanization: "wi",  initial_sound: null, final_sound: null, stroke_count: 3, examples: ["귀", "뉘", "뒤"], confusable_with: ["ㅚ", "ㅜ"]}
+  - {id: "ㅢ", kind: vowel, class: compound,  romanization: "ui",  initial_sound: null, final_sound: null, stroke_count: 2, examples: ["의", "희", "의사"], confusable_with: ["ㅣ", "ㅡ"]}

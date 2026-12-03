@@ -1,0 +1,14 @@
+{
+  "name": "hangul-30",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "30 天韩语发音训练包：内容数据与双端学习器",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/build.mjs --check"
+  },
+  "devDependencies": {
+    "yaml": "^2.9.1"
+  }
+}

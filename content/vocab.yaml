@@ -1,0 +1,214 @@
+# 170 张建卡词（200 主动词中另外 30 个只出现在句型替换槽）
+# 字段：id / kr / zh / pos / day / example_kr / example_zh / false_friend?
+# pos：n 名词 / v 动词 / a 形容词 / num 数词 / phrase 熟语 / adv 副词
+version: 1
+words:
+  # ---- D8 自我介绍与问候（14）----
+  - {id: v-0001, kr: "안녕하세요", zh: "您好", pos: phrase, day: 8, example_kr: "안녕하세요, 저는 왕리예요.", example_zh: "您好，我是王丽。"}
+  - {id: v-0002, kr: "감사합니다", zh: "谢谢", pos: phrase, day: 8, example_kr: "도와주셔서 감사합니다.", example_zh: "谢谢您帮忙。"}
+  - {id: v-0003, kr: "죄송합니다", zh: "对不起", pos: phrase, day: 8, example_kr: "늦어서 죄송합니다.", example_zh: "来晚了，对不起。"}
+  - {id: v-0004, kr: "괜찮아요", zh: "没关系", pos: phrase, day: 8, example_kr: "괜찮아요, 걱정하지 마세요.", example_zh: "没关系，别担心。"}
+  - {id: v-0005, kr: "네", zh: "是、对", pos: adv, day: 8, example_kr: "네, 맞아요.", example_zh: "是，对的。"}
+  - {id: v-0006, kr: "아니요", zh: "不是", pos: adv, day: 8, example_kr: "아니요, 저는 학생이 아니에요.", example_zh: "不，我不是学生。"}
+  - {id: v-0007, kr: "저", zh: "我（谦称）", pos: n, day: 8, example_kr: "저는 중국 사람이에요.", example_zh: "我是中国人。"}
+  - {id: v-0008, kr: "이름", zh: "名字", pos: n, day: 8, example_kr: "제 이름은 왕리예요.", example_zh: "我叫王丽。"}
+  - {id: v-0009, kr: "나라", zh: "国家", pos: n, day: 8, example_kr: "어느 나라 사람이에요?", example_zh: "你是哪国人？"}
+  - {id: v-0010, kr: "중국", zh: "中国", pos: n, day: 8, example_kr: "저는 중국에서 왔어요.", example_zh: "我从中国来。"}
+  - {id: v-0011, kr: "한국", zh: "韩国", pos: n, day: 8, example_kr: "한국어를 공부해요.", example_zh: "学韩语。"}
+  - {id: v-0012, kr: "사람", zh: "人", pos: n, day: 8, example_kr: "저는 한국 사람이에요.", example_zh: "我是韩国人。"}
+  - {id: v-0013, kr: "학생", zh: "学生", pos: n, day: 8, example_kr: "저는 학생이에요.", example_zh: "我是学生。"}
+  - {id: v-0014, kr: "회사원", zh: "公司职员", pos: n, day: 8, example_kr: "저는 회사원이에요.", example_zh: "我是公司职员。"}
+
+  # ---- D9 数字与时间（15）----
+  - {id: v-0015, kr: "일", zh: "一（汉字数词）", pos: num, day: 9, example_kr: "일 층에 있어요.", example_zh: "在一楼。"}
+  - {id: v-0016, kr: "이", zh: "二（汉字数词）", pos: num, day: 9, example_kr: "이 층에 있어요.", example_zh: "在二楼。"}
+  - {id: v-0017, kr: "삼", zh: "三（汉字数词）", pos: num, day: 9, example_kr: "삼 층에 있어요.", example_zh: "在三楼。"}
+  - {id: v-0018, kr: "사", zh: "四（汉字数词）", pos: num, day: 9, example_kr: "사 층에 있어요.", example_zh: "在四楼。"}
+  - {id: v-0019, kr: "오", zh: "五（汉字数词）", pos: num, day: 9, example_kr: "오 분만 기다려 주세요.", example_zh: "请等五分钟。"}
+  - {id: v-0020, kr: "하나", zh: "一（固有数词）", pos: num, day: 9, example_kr: "하나 주세요.", example_zh: "请给一个。"}
+  - {id: v-0021, kr: "둘", zh: "二（固有数词）", pos: num, day: 9, example_kr: "둘 다 좋아요.", example_zh: "两个都好。"}
+  - {id: v-0022, kr: "시", zh: "点（时间）", pos: n, day: 9, example_kr: "지금 몇 시예요?", example_zh: "现在几点？"}
+  - {id: v-0023, kr: "분", zh: "分（时间）", pos: n, day: 9, example_kr: "십 분 걸려요.", example_zh: "要十分钟。"}
+  - {id: v-0024, kr: "살", zh: "岁", pos: n, day: 9, example_kr: "스물두 살이에요.", example_zh: "二十二岁。"}
+  - {id: v-0025, kr: "개", zh: "个（量词）", pos: n, day: 9, example_kr: "두 개 주세요.", example_zh: "请给两个。"}
+  - {id: v-0026, kr: "원", zh: "韩元", pos: n, day: 9, example_kr: "오천 원이에요.", example_zh: "五千韩元。"}
+  - {id: v-0027, kr: "번", zh: "号", pos: n, day: 9, example_kr: "일 번 버스를 타요.", example_zh: "坐一路公交。"}
+  - {id: v-0028, kr: "몇", zh: "几", pos: num, day: 9, example_kr: "몇 시예요?", example_zh: "几点？"}
+  - {id: v-0029, kr: "번호", zh: "号码", pos: n, day: 9, example_kr: "전화번호가 뭐예요?", example_zh: "电话号码是多少？"}
+
+  # ---- D10 一天的动作（12）----
+  - {id: v-0030, kr: "일어나다", zh: "起床", pos: v, day: 10, example_kr: "아침 일곱 시에 일어나요.", example_zh: "早上七点起床。"}
+  - {id: v-0031, kr: "먹다", zh: "吃", pos: v, day: 10, example_kr: "밥을 먹어요.", example_zh: "吃饭。"}
+  - {id: v-0032, kr: "가다", zh: "去", pos: v, day: 10, example_kr: "학교에 가요.", example_zh: "去学校。"}
+  - {id: v-0033, kr: "오다", zh: "来", pos: v, day: 10, example_kr: "친구가 와요.", example_zh: "朋友来了。"}
+  - {id: v-0034, kr: "하다", zh: "做", pos: v, day: 10, example_kr: "숙제를 해요.", example_zh: "做作业。"}
+  - {id: v-0035, kr: "자다", zh: "睡", pos: v, day: 10, example_kr: "열한 시에 자요.", example_zh: "十一点睡。"}
+  - {id: v-0036, kr: "보다", zh: "看", pos: v, day: 10, example_kr: "영화를 봐요.", example_zh: "看电影。"}
+  - {id: v-0037, kr: "마시다", zh: "喝", pos: v, day: 10, example_kr: "커피를 마셔요.", example_zh: "喝咖啡。"}
+  - {id: v-0038, kr: "읽다", zh: "读", pos: v, day: 10, example_kr: "책을 읽어요.", example_zh: "读书。"}
+  - {id: v-0039, kr: "쓰다", zh: "写", pos: v, day: 10, example_kr: "이름을 쓰세요.", example_zh: "请写名字。"}
+  - {id: v-0040, kr: "듣다", zh: "听", pos: v, day: 10, example_kr: "음악을 들어요.", example_zh: "听音乐。"}
+  - {id: v-0041, kr: "말하다", zh: "说", pos: v, day: 10, example_kr: "천천히 말하세요.", example_zh: "请慢慢说。"}
+
+  # ---- D11 饮食（15）----
+  - {id: v-0042, kr: "물", zh: "水", pos: n, day: 11, example_kr: "물을 주세요.", example_zh: "请给我水。"}
+  - {id: v-0043, kr: "밥", zh: "饭", pos: n, day: 11, example_kr: "밥을 먹어요.", example_zh: "吃饭。"}
+  - {id: v-0044, kr: "김치", zh: "泡菜", pos: n, day: 11, example_kr: "김치가 매워요.", example_zh: "泡菜辣。"}
+  - {id: v-0045, kr: "커피", zh: "咖啡", pos: n, day: 11, example_kr: "커피를 마셔요.", example_zh: "喝咖啡。"}
+  - {id: v-0046, kr: "차", zh: "茶", pos: n, day: 11, example_kr: "차를 마셔요.", example_zh: "喝茶。"}
+  - {id: v-0047, kr: "고기", zh: "肉", pos: n, day: 11, example_kr: "고기를 먹어요.", example_zh: "吃肉。"}
+  - {id: v-0048, kr: "빵", zh: "面包", pos: n, day: 11, example_kr: "빵을 사요.", example_zh: "买面包。"}
+  - {id: v-0049, kr: "과일", zh: "水果", pos: n, day: 11, example_kr: "과일을 좋아해요.", example_zh: "喜欢水果。"}
+  - {id: v-0050, kr: "사과", zh: "苹果", pos: n, day: 11, example_kr: "사과 하나 주세요.", example_zh: "请给一个苹果。"}
+  - {id: v-0051, kr: "우유", zh: "牛奶", pos: n, day: 11, example_kr: "우유를 마셔요.", example_zh: "喝牛奶。"}
+  - {id: v-0052, kr: "계란", zh: "鸡蛋", pos: n, day: 11, example_kr: "계란 두 개 주세요.", example_zh: "请给两个鸡蛋。"}
+  - {id: v-0053, kr: "국", zh: "汤", pos: n, day: 11, example_kr: "국이 뜨거워요.", example_zh: "汤很烫。"}
+  - {id: v-0054, kr: "반찬", zh: "小菜", pos: n, day: 11, example_kr: "반찬이 많아요.", example_zh: "小菜很多。"}
+  - {id: v-0055, kr: "음식", zh: "食物", pos: n, day: 11, example_kr: "한국 음식이 좋아요.", example_zh: "韩国菜好。"}
+  - {id: v-0056, kr: "맛있다", zh: "好吃", pos: a, day: 11, example_kr: "이거 맛있어요.", example_zh: "这个好吃。"}
+
+  # ---- D12 位置与交通（15）----
+  - {id: v-0057, kr: "어디", zh: "哪里", pos: adv, day: 12, example_kr: "화장실이 어디예요?", example_zh: "洗手间在哪？"}
+  - {id: v-0058, kr: "여기", zh: "这里", pos: adv, day: 12, example_kr: "여기 앉으세요.", example_zh: "请坐这儿。"}
+  - {id: v-0059, kr: "거기", zh: "那里（近对方）", pos: adv, day: 12, example_kr: "거기 좋아요.", example_zh: "那里好。"}
+  - {id: v-0060, kr: "저기", zh: "那里（远）", pos: adv, day: 12, example_kr: "저기가 학교예요.", example_zh: "那里是学校。"}
+  - {id: v-0061, kr: "역", zh: "站", pos: n, day: 12, example_kr: "역이 가까워요.", example_zh: "站很近。"}
+  - {id: v-0062, kr: "버스", zh: "公交车", pos: n, day: 12, example_kr: "버스로 가요.", example_zh: "坐公交去。"}
+  - {id: v-0063, kr: "지하철", zh: "地铁", pos: n, day: 12, example_kr: "지하철을 타요.", example_zh: "坐地铁。"}
+  - {id: v-0064, kr: "택시", zh: "出租车", pos: n, day: 12, example_kr: "택시를 타요.", example_zh: "坐出租车。"}
+  - {id: v-0065, kr: "공항", zh: "机场", pos: n, day: 12, example_kr: "공항에 가요.", example_zh: "去机场。"}
+  - {id: v-0066, kr: "학교", zh: "学校", pos: n, day: 12, example_kr: "학교에서 공부해요.", example_zh: "在学校学习。"}
+  - {id: v-0067, kr: "회사", zh: "公司", pos: n, day: 12, example_kr: "회사에 가요.", example_zh: "去公司。"}
+  - {id: v-0068, kr: "집", zh: "家", pos: n, day: 12, example_kr: "집에 있어요.", example_zh: "在家。"}
+  - {id: v-0069, kr: "화장실", zh: "洗手间", pos: n, day: 12, example_kr: "화장실이 어디예요?", example_zh: "洗手间在哪？"}
+  - {id: v-0070, kr: "은행", zh: "银行", pos: n, day: 12, example_kr: "은행에 가요.", example_zh: "去银行。"}
+  - {id: v-0071, kr: "병원", zh: "医院", pos: n, day: 12, example_kr: "병원에 가요.", example_zh: "去医院。"}
+
+  # ---- D13 买东西与电话（13）----
+  - {id: v-0072, kr: "얼마", zh: "多少（钱）", pos: adv, day: 13, example_kr: "이거 얼마예요?", example_zh: "这个多少钱？"}
+  - {id: v-0073, kr: "이거", zh: "这个", pos: n, day: 13, example_kr: "이거 주세요.", example_zh: "请给我这个。"}
+  - {id: v-0074, kr: "그거", zh: "那个", pos: n, day: 13, example_kr: "그거 뭐예요?", example_zh: "那个是什么？"}
+  - {id: v-0075, kr: "저거", zh: "那个（远）", pos: n, day: 13, example_kr: "저거는 비싸요.", example_zh: "那个贵。"}
+  - {id: v-0076, kr: "있다", zh: "有", pos: v, day: 13, example_kr: "시간이 있어요.", example_zh: "有时间。"}
+  - {id: v-0077, kr: "없다", zh: "没有", pos: v, day: 13, example_kr: "시간이 없어요.", example_zh: "没时间。"}
+  - {id: v-0078, kr: "카드", zh: "卡", pos: n, day: 13, example_kr: "카드로 내요.", example_zh: "用卡付。"}
+  - {id: v-0079, kr: "돈", zh: "钱", pos: n, day: 13, example_kr: "돈이 없어요.", example_zh: "没钱。"}
+  - {id: v-0080, kr: "현금", zh: "现金", pos: n, day: 13, example_kr: "현금으로 내요.", example_zh: "用现金付。"}
+  - {id: v-0081, kr: "봉투", zh: "袋子", pos: n, day: 13, example_kr: "봉투 주세요.", example_zh: "请给袋子。"}
+  - {id: v-0082, kr: "사이즈", zh: "尺寸", pos: n, day: 13, example_kr: "사이즈가 커요.", example_zh: "尺寸大。"}
+  - {id: v-0083, kr: "여보세요", zh: "喂（电话）", pos: phrase, day: 13, example_kr: "여보세요, 왕리 씨?", example_zh: "喂，王丽？"}
+  - {id: v-0084, kr: "전화", zh: "电话", pos: n, day: 13, example_kr: "전화를 해요.", example_zh: "打电话。"}
+
+  # ---- D15 名词与句型词（10）----
+  - {id: v-0085, kr: "시간", zh: "时间", pos: n, day: 15, example_kr: "시간이 없어요.", example_zh: "没时间。"}
+  - {id: v-0086, kr: "날씨", zh: "天气", pos: n, day: 15, example_kr: "날씨가 좋아요.", example_zh: "天气好。"}
+  - {id: v-0087, kr: "친구", zh: "朋友", pos: n, day: 15, example_kr: "친구를 만나요.", example_zh: "见朋友。"}
+  - {id: v-0088, kr: "가족", zh: "家人", pos: n, day: 15, example_kr: "가족이 많아요.", example_zh: "家人很多。"}
+  - {id: v-0089, kr: "어머니", zh: "母亲", pos: n, day: 15, example_kr: "어머니가 집에 있어요.", example_zh: "母亲在家。"}
+  - {id: v-0090, kr: "아버지", zh: "父亲", pos: n, day: 15, example_kr: "아버지는 회사원이에요.", example_zh: "父亲是公司职员。"}
+  - {id: v-0091, kr: "동생", zh: "弟弟/妹妹", pos: n, day: 15, example_kr: "동생이 학교에 가요.", example_zh: "弟弟去学校。"}
+  - {id: v-0092, kr: "방", zh: "房间", pos: n, day: 15, example_kr: "방이 작아요.", example_zh: "房间小。"}
+  - {id: v-0093, kr: "책", zh: "书", pos: n, day: 15, example_kr: "책을 읽어요.", example_zh: "读书。"}
+  - {id: v-0094, kr: "영화", zh: "电影", pos: n, day: 15, example_kr: "영화를 봐요.", example_zh: "看电影。"}
+
+  # ---- D16 名词与判断（10）----
+  - {id: v-0095, kr: "컴퓨터", zh: "电脑", pos: n, day: 16, example_kr: "컴퓨터를 써요.", example_zh: "用电脑。"}
+  - {id: v-0096, kr: "음악", zh: "音乐", pos: n, day: 16, example_kr: "음악을 들어요.", example_zh: "听音乐。"}
+  - {id: v-0097, kr: "운동", zh: "运动", pos: n, day: 16, example_kr: "운동해요.", example_zh: "做运动。"}
+  - {id: v-0098, kr: "공부", zh: "学习", pos: n, day: 16, example_kr: "한국어를 공부해요.", example_zh: "学韩语。"}
+  - {id: v-0099, kr: "지갑", zh: "钱包", pos: n, day: 16, example_kr: "지갑이 없어요.", example_zh: "钱包不见了。"}
+  - {id: v-0100, kr: "가방", zh: "包", pos: n, day: 16, example_kr: "가방이 커요.", example_zh: "包很大。"}
+  - {id: v-0101, kr: "우산", zh: "伞", pos: n, day: 16, example_kr: "우산을 사요.", example_zh: "买伞。"}
+  - {id: v-0102, kr: "시장", zh: "市场", pos: n, day: 16, example_kr: "시장에 가요.", example_zh: "去市场。"}
+  - {id: v-0103, kr: "백화점", zh: "百货商店", pos: n, day: 16, example_kr: "백화점에서 사요.", example_zh: "在百货商店买。"}
+  - {id: v-0104, kr: "가게", zh: "小店", pos: n, day: 16, example_kr: "가게가 작아요.", example_zh: "店很小。"}
+
+  # ---- D17 形容词（9）----
+  - {id: v-0105, kr: "좋다", zh: "好", pos: a, day: 17, example_kr: "날씨가 좋아요.", example_zh: "天气好。"}
+  - {id: v-0106, kr: "싫다", zh: "讨厌", pos: a, day: 17, example_kr: "비가 싫어요.", example_zh: "讨厌下雨。"}
+  - {id: v-0107, kr: "크다", zh: "大", pos: a, day: 17, example_kr: "가방이 커요.", example_zh: "包很大。"}
+  - {id: v-0108, kr: "작다", zh: "小", pos: a, day: 17, example_kr: "방이 작아요.", example_zh: "房间小。"}
+  - {id: v-0109, kr: "많다", zh: "多", pos: a, day: 17, example_kr: "사람이 많아요.", example_zh: "人很多。"}
+  - {id: v-0110, kr: "적다", zh: "少", pos: a, day: 17, example_kr: "돈이 적어요.", example_zh: "钱少。"}
+  - {id: v-0111, kr: "비싸다", zh: "贵", pos: a, day: 17, example_kr: "이거 비싸요.", example_zh: "这个贵。"}
+  - {id: v-0112, kr: "싸다", zh: "便宜", pos: a, day: 17, example_kr: "이거 싸요.", example_zh: "这个便宜。"}
+  - {id: v-0113, kr: "바쁘다", zh: "忙", pos: a, day: 17, example_kr: "오늘 바빠요.", example_zh: "今天忙。"}
+
+  # ---- D18 形容词与动词（9）----
+  - {id: v-0114, kr: "어렵다", zh: "难", pos: a, day: 18, example_kr: "한국어가 어려워요.", example_zh: "韩语很难。"}
+  - {id: v-0115, kr: "쉽다", zh: "容易", pos: a, day: 18, example_kr: "이거 쉬워요.", example_zh: "这个容易。"}
+  - {id: v-0116, kr: "재미있다", zh: "有趣", pos: a, day: 18, example_kr: "영화가 재미있어요.", example_zh: "电影有趣。"}
+  - {id: v-0117, kr: "피곤하다", zh: "累", pos: a, day: 18, example_kr: "오늘 피곤해요.", example_zh: "今天很累。"}
+  - {id: v-0118, kr: "만나다", zh: "见", pos: v, day: 18, example_kr: "친구를 만나요.", example_zh: "见朋友。"}
+  - {id: v-0119, kr: "기다리다", zh: "等", pos: v, day: 18, example_kr: "버스를 기다려요.", example_zh: "等公交车。"}
+  - {id: v-0120, kr: "시작하다", zh: "开始", pos: v, day: 18, example_kr: "수업이 시작해요.", example_zh: "课开始了。"}
+  - {id: v-0121, kr: "끝나다", zh: "结束", pos: v, day: 18, example_kr: "수업이 끝나요.", example_zh: "课结束了。"}
+  - {id: v-0122, kr: "배우다", zh: "学", pos: v, day: 18, example_kr: "한국어를 배워요.", example_zh: "学韩语。"}
+
+  # ---- D19 动词（9）----
+  - {id: v-0123, kr: "가르치다", zh: "教", pos: v, day: 19, example_kr: "선생님이 한국어를 가르쳐요.", example_zh: "老师教韩语。"}
+  - {id: v-0124, kr: "사다", zh: "买", pos: v, day: 19, example_kr: "빵을 사요.", example_zh: "买面包。"}
+  - {id: v-0125, kr: "타다", zh: "乘坐", pos: v, day: 19, example_kr: "버스를 타요.", example_zh: "坐公交。"}
+  - {id: v-0126, kr: "걷다", zh: "走", pos: v, day: 19, example_kr: "학교까지 걸어요.", example_zh: "走到学校。"}
+  - {id: v-0127, kr: "웃다", zh: "笑", pos: v, day: 19, example_kr: "친구가 웃어요.", example_zh: "朋友笑了。"}
+  - {id: v-0128, kr: "씻다", zh: "洗", pos: v, day: 19, example_kr: "손을 씻어요.", example_zh: "洗手。"}
+  - {id: v-0129, kr: "요리하다", zh: "做菜", pos: v, day: 19, example_kr: "저녁을 요리해요.", example_zh: "做晚饭。"}
+  - {id: v-0130, kr: "청소하다", zh: "打扫", pos: v, day: 19, example_kr: "방을 청소해요.", example_zh: "打扫房间。"}
+  - {id: v-0131, kr: "여행하다", zh: "旅行", pos: v, day: 19, example_kr: "제주도를 여행해요.", example_zh: "去济州岛旅行。"}
+
+  # ---- D20 动词与连接（9）----
+  - {id: v-0132, kr: "사랑하다", zh: "爱", pos: v, day: 20, example_kr: "가족을 사랑해요.", example_zh: "爱家人。"}
+  - {id: v-0133, kr: "좋아하다", zh: "喜欢", pos: v, day: 20, example_kr: "커피를 좋아해요.", example_zh: "喜欢咖啡。"}
+  - {id: v-0134, kr: "싫어하다", zh: "不喜欢", pos: v, day: 20, example_kr: "더위를 싫어해요.", example_zh: "讨厌热。"}
+  - {id: v-0135, kr: "생각하다", zh: "想、思考", pos: v, day: 20, example_kr: "고향을 생각해요.", example_zh: "想念家乡。"}
+  - {id: v-0136, kr: "알다", zh: "知道、认识", pos: v, day: 20, example_kr: "그 사람을 알아요.", example_zh: "认识那个人。"}
+  - {id: v-0137, kr: "모르다", zh: "不知道", pos: v, day: 20, example_kr: "저는 몰라요.", example_zh: "我不知道。"}
+  - {id: v-0138, kr: "살다", zh: "生活、住", pos: v, day: 20, example_kr: "서울에 살아요.", example_zh: "住在首尔。"}
+  - {id: v-0139, kr: "열다", zh: "开", pos: v, day: 20, example_kr: "문을 열어요.", example_zh: "开门。"}
+  - {id: v-0140, kr: "닫다", zh: "关", pos: v, day: 20, example_kr: "문을 닫아요.", example_zh: "关门。"}
+
+  # ---- D22 自介脚本（4）----
+  - {id: v-0141, kr: "소개", zh: "介绍", pos: n, day: 22, example_kr: "자기소개를 해요.", example_zh: "做自我介绍。"}
+  - {id: v-0142, kr: "취미", zh: "兴趣", pos: n, day: 22, example_kr: "제 취미는 음악이에요.", example_zh: "我的兴趣是音乐。"}
+  - {id: v-0143, kr: "직업", zh: "职业", pos: n, day: 22, example_kr: "직업이 뭐예요?", example_zh: "职业是什么？"}
+  - {id: v-0144, kr: "계획", zh: "计划", pos: n, day: 22, example_kr: "내일 계획이 있어요.", example_zh: "明天有计划。"}
+
+  # ---- D23 脚本打磨（4）----
+  - {id: v-0145, kr: "발음", zh: "发音", pos: n, day: 23, example_kr: "발음이 좋아요.", example_zh: "发音很好。"}
+  - {id: v-0146, kr: "연습", zh: "练习", pos: n, day: 23, example_kr: "매일 연습해요.", example_zh: "每天练习。"}
+  - {id: v-0147, kr: "노래", zh: "歌", pos: n, day: 23, example_kr: "노래를 들어요.", example_zh: "听歌。"}
+  - {id: v-0148, kr: "드라마", zh: "电视剧", pos: n, day: 23, example_kr: "드라마를 봐요.", example_zh: "看电视剧。"}
+
+  # ---- D24 点餐对话（4）----
+  - {id: v-0149, kr: "메뉴", zh: "菜单", pos: n, day: 24, example_kr: "메뉴를 주세요.", example_zh: "请给菜单。"}
+  - {id: v-0150, kr: "값", zh: "价格", pos: n, day: 24, example_kr: "값이 비싸요.", example_zh: "价格贵。"}
+  - {id: v-0151, kr: "인원", zh: "人数", pos: n, day: 24, example_kr: "인원이 둘이에요.", example_zh: "两位。"}
+  - {id: v-0152, kr: "주문", zh: "点单", pos: n, day: 24, example_kr: "주문해 주세요.", example_zh: "请点单。"}
+
+  # ---- D25 问路购物（4）----
+  - {id: v-0153, kr: "길", zh: "路", pos: n, day: 25, example_kr: "길이 멀어요.", example_zh: "路很远。"}
+  - {id: v-0154, kr: "왼쪽", zh: "左边", pos: n, day: 25, example_kr: "왼쪽으로 가세요.", example_zh: "请往左走。"}
+  - {id: v-0155, kr: "오른쪽", zh: "右边", pos: n, day: 25, example_kr: "오른쪽에 있어요.", example_zh: "在右边。"}
+  - {id: v-0156, kr: "직진", zh: "直走", pos: n, day: 25, example_kr: "직진하세요.", example_zh: "请直走。"}
+
+  # ---- D26 录音 v1（4）----
+  - {id: v-0157, kr: "목소리", zh: "嗓音", pos: n, day: 26, example_kr: "목소리가 좋아요.", example_zh: "嗓音很好。"}
+  - {id: v-0158, kr: "속도", zh: "速度", pos: n, day: 26, example_kr: "속도가 빨라요.", example_zh: "速度很快。"}
+  - {id: v-0159, kr: "실수", zh: "失误", pos: n, day: 26, example_kr: "실수했어요.", example_zh: "失误了。"}
+  - {id: v-0160, kr: "준비", zh: "准备", pos: n, day: 26, example_kr: "준비했어요.", example_zh: "准备好了。"}
+
+  # ---- D27 真实对话（4）----
+  - {id: v-0161, kr: "대화", zh: "对话", pos: n, day: 27, example_kr: "대화를 해요.", example_zh: "对话。"}
+  - {id: v-0162, kr: "질문", zh: "提问", pos: n, day: 27, example_kr: "질문이 있어요.", example_zh: "有问题。"}
+  - {id: v-0163, kr: "대답", zh: "回答", pos: n, day: 27, example_kr: "대답해 주세요.", example_zh: "请回答。"}
+  - {id: v-0164, kr: "이야기", zh: "故事、谈话", pos: n, day: 27, example_kr: "이야기를 해요.", example_zh: "讲故事。"}
+
+  # ---- D28 弱项回补（3）----
+  - {id: v-0165, kr: "복습", zh: "复习", pos: n, day: 28, example_kr: "복습해요.", example_zh: "复习。"}
+  - {id: v-0166, kr: "시험", zh: "考试", pos: n, day: 28, example_kr: "시험이 있어요.", example_zh: "有考试。"}
+  - {id: v-0167, kr: "점수", zh: "分数", pos: n, day: 28, example_kr: "점수가 좋아요.", example_zh: "分数很好。"}
+
+  # ---- D29 录音 v2（3）----
+  - {id: v-0168, kr: "비교", zh: "比较", pos: n, day: 29, example_kr: "비교하지 마세요.", example_zh: "别比较。"}
+  - {id: v-0169, kr: "개선", zh: "改善", pos: n, day: 29, example_kr: "발음을 개선해요.", example_zh: "改善发音。"}
+  - {id: v-0170, kr: "목표", zh: "目标", pos: n, day: 29, example_kr: "목표가 있어요.", example_zh: "有目标。"}
