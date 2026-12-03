@@ -46,6 +46,7 @@ app/src (HTML/CSS/JS) ───────────────────�
 | 音变训练 | `/phonology` | 7 代表音 + 四条音变 | 规则卡 + 写法/实际发音对照 + 听辨选择 | ★● |
 | 复习队列 | `/review` | 到期卡与错卡 | 四档评分，键盘 1–4 / 手机滑动手势 | ● |
 | 卡片库 | `/cards` | 增删改卡、按 deck 过滤 | 从「今日新内容」生成草稿；伪朋友标记 | ★ |
+| 学习台账 | `/library` | 记录在外部博主那里学到的点 | 粘贴链接 + 写 3 条收获 + 打标签；可一键转成卡片草稿 | ★● |
 | 场景句 | `/phrases` | 150 句按场景取用 | 场景切换、A/B 角色、隐藏对方台词 | ●★ |
 | 句型 | `/grammar` | 30 句型 + 替换练习 | 公式、5 例句、替换槽点选、cloze | ★ |
 | 输出训练 | `/speak` | 开口与自评 | 跟读计时、0.8x 影子跟读、录音回放、四维自评 | ★（手机两维） |
@@ -86,6 +87,7 @@ app/src (HTML/CSS/JS) ───────────────────�
 - 盲拼听写：播放音节 → 输入한글 → 判分，错三次进错题卡。
   - 桌面：内置**两벌式软键盘**（自绘，不依赖系统韩语输入法），也支持系统 IME。
   - 手机：不要求打字，改成「从 6 个音节块里选出听到的那个」。
+- **查缺补漏模式**（对标 EZ韩语朴老师的发音总复习）：跑一遍 40 音快测，按错误率与反应时排出「最弱 5 个」，当天只循环这 5 个，不要求按字母表顺序线性过关。
 - 3 秒计时：随机 20 词逐个倒计时，产出「拼读正确率」。
 
 ### 4. 输出训练
@@ -242,6 +244,18 @@ CREATE TABLE recording(
   id TEXT PRIMARY KEY, task TEXT, path TEXT,
   duration REAL, score_fluency INTEGER, score_linking INTEGER,
   score_intonation INTEGER, score_accuracy INTEGER, created_at TEXT
+);
+
+-- 外部素材台账（只存链接与笔记，不缓存任何视频/音频）
+CREATE TABLE external_ref(
+  id TEXT PRIMARY KEY,
+  platform TEXT,          -- douyin | bilibili | other
+  creator TEXT,           -- EZ韩语_朴老师 / Candy老师
+  url TEXT, title TEXT,
+  learned TEXT,           -- 3 条收获，换行分隔
+  tag TEXT,               -- 发音 | 语法 | 口语 | 场景
+  day INTEGER,            -- 对应课程第几天
+  created_at TEXT
 );
 ```
 

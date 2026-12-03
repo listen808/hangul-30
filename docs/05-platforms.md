@@ -117,7 +117,7 @@ cd app/platforms/android
 
 ```
 hangul30-2026-12-30.h30        # 本质是 zip
-├── progress.json               # meta + card_state + session + checkpoint + mistake
+├── progress.json               # meta + card_state + session + checkpoint + mistake + external_ref
 ├── recordings/                 # 可选，录音与自评分数
 └── manifest.json               # 版本、设备、导出时间、校验和
 ```
