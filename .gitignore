@@ -4,3 +4,15 @@ data/schema.snapshot.json
 .DS_Store
 Thumbs.db
 *.tmp
+
+# 音频：只存 manifest 与自录源文件，TTS 产物构建时生成
+audio/tts/
+audio/generated/
+*.wav
+*.mp3
+*.m4a
+*.onnx
+*.onnx.json
+
+# 自录音频是核心素材，必须入库
+!audio/recordings/**/*.wav
