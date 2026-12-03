@@ -1,14 +1,19 @@
 {
   "name": "hangul-30",
-  "version": "0.0.1",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "30 天韩语发音训练包：内容数据与双端学习器",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "check": "node scripts/build.mjs --check"
+    "check": "node scripts/build.mjs --check",
+    "build:web": "node scripts/build.mjs && node scripts/build-web.mjs",
+    "build:android": "npm run build:web && npx cap sync android && cd android && gradlew.bat assembleDebug"
   },
   "devDependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/cli": "^8.6.3",
+    "@capacitor/core": "^8.6.3",
     "yaml": "^2.9.1"
   }
 }

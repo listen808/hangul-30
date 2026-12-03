@@ -1,0 +1,672 @@
+(function () {
+  'use strict'
+
+  var C = window.__CONTENT__
+  var app = document.getElementById('app')
+  if (!C || !app) {
+    if (app) app.innerHTML = '<div style="padding:40px;font:16px sans-serif">内容包缺失：请先运行 npm run build:web</div>'
+    return
+  }
+
+  var CARDS = C.cards
+  var PLAN = C.plan.days
+  var MS = 86400000
+  var KEY = 'hangul30.state.v1'
+  var DECK = {
+    'hangul.letters': '字母',
+    'phonology.rules': '音变',
+    'grammar.pattern': '句型',
+    'vocab.core': '词汇',
+    'vocab.false-friend': '易混词'
+  }
+  var CLASS_ZH = {
+    plain: '松音', tense: '紧音', aspirated: '送气音', 'nasal-liquid': '鼻音 / 流音',
+    basic: '基本元音', 'y-series': 'ㅑ 系元音', 'w-series': 'ㅘ 系元音', compound: '复合元音'
+  }
+  var POS_ZH = {
+    n: '名词', v: '动词', adj: '形容词', adv: '副词', num: '数词',
+    pron: '代词', phrase: '短语', det: '冠形词'
+  }
+  var NAV = [
+    ['today', '今日', '◐'],
+    ['cards', '卡片', '▤'],
+    ['letters', '字母', '가'],
+    ['phrases', '场景', '✎'],
+    ['stats', '进度', '▦']
+  ]
+
+  /* ---------- 状态 ---------- */
+  function pad(n) { return (n < 10 ? '0' : '') + n }
+  function dateKey(d) {
+    d = d || new Date()
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate())
+  }
+  function defaultState() {
+    return {
+      startDate: dateKey(),
+      seen: {},
+      log: {},
+      settings: { newLimit: 14, showZh: true },
+      ui: { letterTab: 'consonant' }
+    }
+  }
+  function normalize(s) {
+    var d = defaultState()
+    s = s && typeof s === 'object' ? s : {}
+    return {
+      startDate: typeof s.startDate === 'string' ? s.startDate : d.startDate,
+      seen: s.seen && typeof s.seen === 'object' ? s.seen : {},
+      log: s.log && typeof s.log === 'object' ? s.log : {},
+      settings: {
+        newLimit: Math.max(4, Math.min(30, Number(s.settings && s.settings.newLimit) || d.settings.newLimit)),
+        showZh: s.settings && s.settings.showZh === false ? false : true
+      },
+      ui: { letterTab: s.ui && s.ui.letterTab === 'vowel' ? 'vowel' : 'consonant' }
+    }
+  }
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(KEY)
+      return raw ? normalize(JSON.parse(raw)) : defaultState()
+    } catch (e) {
+      return defaultState()
+    }
+  }
+  var state = loadState()
+  var session = null
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)) } catch (e) {}
+  }
+
+  function dayIndex() {
+    var start = new Date(state.startDate + 'T00:00:00')
+    var now = new Date()
+    now.setHours(0, 0, 0, 0)
+    var diff = Math.floor((now.getTime() - start.getTime()) / MS)
+    if (!isFinite(diff)) return 1
+    return Math.max(1, Math.min(30, diff + 1))
+  }
+
+  function learnCount() { return Object.keys(state.seen).length }
+
+  function dueList() {
+    var now = Date.now()
+    return CARDS.filter(function (c) {
+      var s = state.seen[c.id]
+      return s && typeof s.due === 'number' && s.due <= now
+    })
+  }
+
+  function newList(day) {
+    return CARDS.filter(function (c) { return c.day <= day && !state.seen[c.id] })
+  }
+
+  function todayReviewCount() {
+    var l = state.log[dateKey()]
+    return l ? l.n || 0 : 0
+  }
+
+  function totalReviews() {
+    return Object.keys(state.log).reduce(function (n, k) { return n + (state.log[k].n || 0) }, 0)
+  }
+
+  function calcStreak() {
+    var n = 0
+    var d = new Date()
+    d.setHours(0, 0, 0, 0)
+    if (!(state.log[dateKey(d)] && state.log[dateKey(d)].n)) d.setDate(d.getDate() - 1)
+    while (state.log[dateKey(d)] && state.log[dateKey(d)].n) {
+      n++
+      d.setDate(d.getDate() - 1)
+    }
+    return n
+  }
+
+  function bumpLog(again) {
+    var k = dateKey()
+    if (!state.log[k]) state.log[k] = { n: 0, again: 0 }
+    state.log[k].n++
+    if (again) state.log[k].again++
+  }
+
+  /* ---------- 语音 ---------- */
+  var synth = 'speechSynthesis' in window ? window.speechSynthesis : null
+  var koVoice = null
+  var speechToken = 0
+
+  function pickVoice() {
+    if (!synth) return
+    try {
+      var voices = synth.getVoices() || []
+      koVoice = voices.filter(function (v) { return /^ko/i.test(v.lang || '') })[0] || null
+    } catch (e) { koVoice = null }
+  }
+  if (synth) {
+    pickVoice()
+    if (synth.addEventListener) synth.addEventListener('voiceschanged', pickVoice)
+    else synth.onvoiceschanged = pickVoice
+  }
+
+  function utter(text) {
+    var u = new SpeechSynthesisUtterance(String(text).replace(/[“”"]/g, ''))
+    u.lang = 'ko-KR'
+    u.rate = 0.88
+    if (koVoice) u.voice = koVoice
+    return u
+  }
+
+  function speak(text) {
+    if (!synth) { toast('这个浏览器不支持语音播放'); return }
+    synth.cancel()
+    speechToken++
+    synth.speak(utter(text))
+  }
+
+  function playSequence(texts) {
+    if (!synth) { toast('这个浏览器不支持语音播放'); return }
+    synth.cancel()
+    var token = ++speechToken
+    var i = 0
+    function next() {
+      if (token !== speechToken || i >= texts.length) return
+      var u = utter(texts[i])
+      u.onend = function () { i++; setTimeout(next, 120) }
+      synth.speak(u)
+    }
+    next()
+  }
+
+  /* ---------- 工具 ---------- */
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;')
+  }
+  function korean(s) { return '<span class="korean">' + esc(s) + '</span>' }
+  function deckName(c) { return DECK[c.deck] || c.deck }
+  function posName(p) { return POS_ZH[p] || p || '' }
+
+  var toastTimer = null
+  function toast(msg) {
+    var el = document.getElementById('toast')
+    if (!el) {
+      el = document.createElement('div')
+      el.id = 'toast'
+      el.className = 'toast'
+      document.body.appendChild(el)
+    }
+    el.textContent = msg
+    el.classList.add('show')
+    clearTimeout(toastTimer)
+    toastTimer = setTimeout(function () { el.classList.remove('show') }, 2200)
+  }
+
+  function navigate(name, param) {
+    var hash = '#/' + name + (param ? '/' + encodeURIComponent(param) : '')
+    if (location.hash === hash) render()
+    else location.hash = hash
+  }
+
+  function route() {
+    var raw = location.hash.replace(/^#\/?/, '')
+    var parts = raw.split('/')
+    return { name: parts[0] || 'today', param: parts[1] ? decodeURIComponent(parts[1]) : null }
+  }
+
+  /* ---------- 顶栏 / 底栏 ---------- */
+  function topbar() {
+    var learned = learnCount()
+    var pct = Math.round(learned / CARDS.length * 100)
+    return '<header class="topbar"><div class="topbar-inner">' +
+      '<div class="brand"><span class="mark">한글 30</span><span class="sub">30 DAYS</span></div>' +
+      '<div class="top-progress"><div class="bar"><i style="width:' + pct + '%"></i></div><span>' + learned + '/' + CARDS.length + '</span></div>' +
+      '</div></header>'
+  }
+
+  function tabbar(active) {
+    return '<nav class="tabbar"><div class="tabbar-inner">' +
+      NAV.map(function (n) {
+        return '<button class="tab' + (n[0] === active ? ' on' : '') + '" data-nav="' + n[0] + '">' +
+          '<span class="g">' + n[2] + '</span><span>' + n[1] + '</span></button>'
+      }).join('') +
+      '</div></nav>'
+  }
+
+  /* ---------- 今日 ---------- */
+  function todayView() {
+    var day = dayIndex()
+    var p = PLAN[day - 1]
+    var learned = learnCount()
+    var due = dueList().length
+    var fresh = newList(day).length
+    var limit = state.settings.newLimit
+    var streak = calcStreak()
+    var hour = new Date().getHours()
+    var hello = hour < 6 ? '深夜好' : hour < 11 ? '早上好' : hour < 14 ? '中午好' : hour < 19 ? '下午好' : '晚上好'
+
+    var dots = ''
+    for (var d = 1; d <= 30; d++) {
+      var ds = CARDS.filter(function (c) { return c.day === d })
+      var done = ds.length > 0 && ds.every(function (c) { return state.seen[c.id] })
+      var cls = 'dot' + (done ? ' done' : '') + (d === day ? ' now' : '')
+      dots += '<span class="' + cls + '" title="D' + d + '"></span>'
+    }
+
+    return '<div class="page">' +
+      '<div class="between"><span class="eyebrow">' + hello + ' · 第 ' + day + ' 天</span>' +
+      '<span class="chip">' + esc(state.startDate) + ' 开始</span></div>' +
+      '<section class="hero">' +
+        '<div class="dayline"><span class="num">' + day + '</span><span class="of">/ 30</span>' +
+          '<span class="weektag">W' + p.week + ' · ' + esc(C.plan.weeks[p.week - 1].zh) + '</span></div>' +
+        '<h1>' + esc(p.title) + '</h1>' +
+        '<div class="goal">' + esc(C.plan.weeks[p.week - 1].goal) + '</div>' +
+        '<div class="statgrid">' +
+          '<div class="stat"><div class="n">' + Math.min(fresh, limit) + '</div><div class="k">待学新卡' + (fresh > limit ? ' · 共 ' + fresh : '') + '</div></div>' +
+          '<div class="stat"><div class="n">' + due + '</div><div class="k">到期复习</div></div>' +
+          '<div class="stat"><div class="n">' + streak + '</div><div class="k">连续天数</div></div>' +
+        '</div>' +
+        '<div class="actions">' +
+          '<button class="btn primary" data-action="start">开始今日学习</button>' +
+          '<button class="btn ghost" data-action="go-phrases">练场景句</button>' +
+        '</div>' +
+      '</section>' +
+      '<div class="blocks">' +
+        '<div class="block"><div class="k">新内容 · 20 分钟</div><div class="v">' + esc(p.input) + '</div></div>' +
+        '<div class="block"><div class="k">开口产出 · 12 分钟</div><div class="v">' + esc(p.output) + '</div></div>' +
+        '<div class="block"><div class="k">复习重点 · 10 分钟</div><div class="v">' + esc(p.review) + '</div></div>' +
+      '</div>' +
+      '<section class="weekstrip"><div class="between"><h2>30 天进度</h2><span class="small muted">已学 ' + learned + ' 张</span></div>' +
+        '<div class="dots">' + dots + '</div></section>' +
+      '<div class="quickgrid">' +
+        '<button class="quick" data-nav="letters"><div class="t">가 字母表</div><div class="d">40 音 + 代表音 + 例词</div></button>' +
+        '<button class="quick" data-nav="cards"><div class="t">▤ SRS 卡片</div><div class="d">忘记 / 模糊 / 记住</div></button>' +
+        '<button class="quick" data-nav="phrases"><div class="t">✎ 12 个场景</div><div class="d">150 句，可跟读连播</div></button>' +
+        '<button class="quick" data-nav="stats"><div class="t">▦ 进度与导出</div><div class="d">本地保存，可备份 JSON</div></button>' +
+      '</div>' +
+      '<div class="footer-note">单词卡采用「预览版间隔」：忘记 10 分钟、模糊 1 天、记住逐次 ×2.2，上限 45 天。M3 会替换为 FSRS。</div>' +
+      '</div>'
+  }
+
+  /* ---------- 卡片 ---------- */
+  function startSession() {
+    var day = dayIndex()
+    var due = dueList().slice(0, 60)
+    var fresh = newList(day).slice(0, state.settings.newLimit)
+    if (!due.length && !fresh.length) {
+      toast('今天没有待学卡片，去场景页练口语吧')
+      return
+    }
+    session = { queue: due.concat(fresh), idx: 0, flipped: false, reviewed: 0 }
+    navigate('cards')
+  }
+
+  function cardFront(c) {
+    var promptClass = c.deck === 'grammar.pattern' ? 'prompt smallprompt' : 'prompt'
+    var hint = c.deck === 'grammar.pattern' ? '用韩语说出这个句型'
+      : c.deck === 'hangul.letters' ? '读出这个字母，并说出代表音'
+      : c.deck === 'phonology.rules' ? '实际怎么读？'
+      : '中文意思是什么？'
+    return '<div class="front">' +
+      '<div class="' + promptClass + (c.deck === 'grammar.pattern' ? '' : ' korean') + '">' + esc(c.prompt) + '</div>' +
+      '<div class="hint">' + hint + '</div>' +
+      (c.deck === 'vocab.core' || c.deck === 'vocab.false-friend' || c.deck === 'hangul.letters' || c.deck === 'phonology.rules'
+        ? '<button class="btn small ghost" data-say="' + esc(c.prompt) + '">♪ 听发音</button>' : '') +
+      '</div>'
+  }
+
+  function examplesHTML(list, withZh) {
+    if (!list || !list.length) return ''
+    return '<ul class="examples">' + list.map(function (ex) {
+      if (withZh) {
+        return '<li><span class="k korean">' + esc(ex.kr) + '</span><span class="z">' + esc(ex.zh) + '</span>' +
+          '<button class="icon-btn" data-say="' + esc(ex.kr) + '" aria-label="播放">♪</button></li>'
+      }
+      return '<li><span class="k korean">' + esc(ex) + '</span>' +
+        '<button class="icon-btn" data-say="' + esc(ex) + '" aria-label="播放">♪</button></li>'
+    }).join('') + '</ul>'
+  }
+
+  function cardBack(c) {
+    var a = c.answer || {}
+    if (c.deck === 'hangul.letters') {
+      return '<div class="back">' +
+        '<div class="answer-kr korean">' + esc(c.prompt) + '</div>' +
+        '<div class="answer-zh">' + esc(CLASS_ZH[a.zh.split(' / ')[0]] || a.zh.split(' / ')[0]) +
+          '<span class="small muted"> · 代表音 ' + esc(a.zh.split('代表音 ')[1] || '-') + '</span></div>' +
+        '<div class="example-chips">' + (a.examples || []).map(function (w) {
+          return '<button class="chip" data-say="' + esc(w) + '">' + esc(w) + ' ♪</button>'
+        }).join('') + '</div>' +
+        '</div>'
+    }
+    if (c.deck === 'phonology.rules') {
+      return '<div class="back">' +
+        '<div class="answer-kr korean">' + esc(a.pronounced) + '</div>' +
+        '<div class="answer-zh">' + esc(a.zh) + '</div>' +
+        '<div class="formula">' + esc(a.rule || '') + ' · 写法 ' + esc(c.prompt) + '</div>' +
+        '<div class="example-chips"><button class="chip" data-say="' + esc(a.pronounced) + '">♪ 听实际发音</button></div>' +
+        '</div>'
+    }
+    if (c.deck === 'grammar.pattern') {
+      return '<div class="back">' +
+        '<div class="answer-kr">' + korean(a.pattern || '') + '</div>' +
+        '<div class="formula">' + esc(a.formula || '') + '</div>' +
+        examplesHTML(a.examples || [], true) +
+        '</div>'
+    }
+    return '<div class="back">' +
+      '<div class="answer-zh">' + esc(a.zh) + '</div>' +
+      '<div class="row wrap" style="margin-top:6px"><span class="chip">' + esc(posName(a.pos)) + '</span></div>' +
+      (a.example_kr ? '<div class="formula">' + korean(a.example_kr) + '<div class="small muted">' + esc(a.example_zh || '') + '</div>' +
+        '<button class="chip" style="margin-top:8px" data-say="' + esc(a.example_kr) + '">♪ 例句</button></div>' : '') +
+      '</div>'
+  }
+
+  function cardsView() {
+    if (!session) {
+      var day = dayIndex()
+      var due = dueList().length
+      var fresh = newList(day).length
+      var learned = learnCount()
+      return '<div class="page">' +
+        '<span class="eyebrow">SRS · 第 ' + day + ' 天</span>' +
+        '<h1 style="margin-top:6px">今日卡片</h1>' +
+        '<div class="card empty" style="margin-top:16px">' +
+          '<div class="big">▤</div>' +
+          '<h2 style="margin-top:8px">' + due + ' 张到期 · ' + Math.min(fresh, state.settings.newLimit) + ' 张新卡</h2>' +
+          '<p class="muted small" style="margin:8px 0 18px">已学 ' + learned + ' / ' + CARDS.length + '；新卡上限 ' + state.settings.newLimit + ' 张/天，可在进度页调整。</p>' +
+          '<button class="btn primary" data-action="start">开始这一轮</button>' +
+        '</div>' +
+        '<div class="footer-note">队列先排到期复习，再排新卡。忘记的卡会在本轮末尾再出现一次；所有间隔只存在本机。</div>' +
+        '</div>'
+    }
+
+    if (session.idx >= session.queue.length) {
+      return '<div class="page">' +
+        '<div class="card empty" style="margin-top:30px">' +
+          '<div class="big">✓</div>' +
+          '<h2 style="margin-top:8px">这一轮完成</h2>' +
+          '<p class="muted small">评了 ' + session.reviewed + ' 次；今天累计 ' + todayReviewCount() + ' 次。</p>' +
+          '<div class="actions" style="justify-content:center">' +
+            '<button class="btn primary" data-action="start">再来一轮</button>' +
+            '<button class="btn ghost" data-nav="today">回今日</button>' +
+          '</div>' +
+        '</div>' +
+        '</div>'
+    }
+
+    var c = session.queue[session.idx]
+    var pct = Math.round(session.idx / session.queue.length * 100)
+    return '<div class="page">' +
+      '<div class="sessionbar"><span>' + (session.idx + 1) + ' / ' + session.queue.length + '</span>' +
+        '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+        '<span>D' + c.day + '</span></div>' +
+      '<section class="card flash">' +
+        '<div class="meta"><span class="chip">' + deckName(c) + '</span><span class="tiny muted">' + (c.id || '') + '</span></div>' +
+        (session.flipped ? cardBack(c) : cardFront(c)) +
+        (session.flipped
+          ? '<div class="gradebar">' +
+              '<button class="btn again" data-grade="again">忘记<span class="sub">10 分钟后</span></button>' +
+              '<button class="btn" data-grade="hard">模糊<span class="sub">约 1 天</span></button>' +
+              '<button class="btn good" data-grade="good">记住<span class="sub">间隔 ×2.2</span></button>' +
+            '</div>'
+          : '<div class="flipbar"><button class="btn primary" style="flex:1" data-action="flip">显示答案</button></div>') +
+      '</section>' +
+      '<div class="kbdhint">空格翻面 · 1 忘记 · 2 模糊 · 3 记住</div>' +
+      '</div>'
+  }
+
+  function grade(q) {
+    if (!session || session.idx >= session.queue.length) return
+    var c = session.queue[session.idx]
+    var s = state.seen[c.id] || { reps: 0, interval: 0, lapses: 0 }
+    if (q === 'again') {
+      s.interval = 0
+      s.lapses = (s.lapses || 0) + 1
+      session.queue.push(c)
+    } else if (q === 'hard') {
+      s.interval = s.reps > 0 && s.interval > 0 ? Math.max(0.5, s.interval * 1.2) : 1
+    } else {
+      s.interval = s.reps > 0 && s.interval > 0 ? Math.min(45, s.interval * 2.2) : 1
+    }
+    s.reps = (s.reps || 0) + 1
+    s.last = Date.now()
+    s.due = Date.now() + Math.max(0.0069, s.interval) * MS
+    state.seen[c.id] = s
+    bumpLog(q === 'again')
+    session.reviewed++
+    session.idx++
+    session.flipped = false
+    save()
+    render()
+  }
+
+  /* ---------- 字母 ---------- */
+  function lettersView(selected) {
+    var tab = state.ui.letterTab
+    var list = C.letters.filter(function (l) { return tab === 'consonant' ? l.kind === 'consonant' : l.kind === 'vowel' })
+    var sel = selected ? C.letters.filter(function (l) { return l.id === selected })[0] : null
+
+    var grid = list.map(function (l) {
+      return '<button class="letter-cell' + (sel && sel.id === l.id ? ' on' : '') + '" data-action="letter" data-letter="' + esc(l.id) + '">' +
+        '<span class="l">' + esc(l.id) + '</span><span class="r">' + esc(l.romanization || '') + '</span></button>'
+    }).join('')
+
+    var detail = ''
+    if (sel) {
+      detail = '<section class="soft letter-detail">' +
+        '<div class="between"><div class="big korean">' + esc(sel.id) + '</div>' +
+          '<button class="icon-btn" data-say="' + esc(sel.id) + '" aria-label="播放">♪</button></div>' +
+        '<div class="meta"><span class="chip">' + (sel.kind === 'consonant' ? '辅音' : '元音') + '</span>' +
+          '<span class="chip">' + esc(CLASS_ZH[sel.class] || sel.class) + '</span>' +
+          '<span class="chip">罗马字 ' + esc(sel.romanization || '-') + '</span>' +
+          (sel.final_sound ? '<span class="chip">代表音 ' + esc(sel.final_sound) + '</span>' : '') +
+          '<span class="chip">' + esc(sel.stroke_count) + ' 画</span></div>' +
+        '<div class="example-chips">' + (sel.examples || []).map(function (w) {
+          return '<button class="chip" data-say="' + esc(w) + '">' + esc(w) + ' ♪</button>'
+        }).join('') + '</div>' +
+        '<div class="footer-note">笔顺数字为教学常用值，做笔顺动画前会逐字复核。</div>' +
+        '</section>'
+    }
+
+    return '<div class="page">' +
+      '<span class="eyebrow">Hangul · 40 音</span>' +
+      '<h1 style="margin-top:6px">字母表</h1>' +
+      '<p class="muted small" style="margin:6px 0 12px">先认形状，再记代表音；点开一个字母看例词。发音用系统韩语语音，离线可用。</p>' +
+      '<div class="segmented">' +
+        '<button class="' + (tab === 'consonant' ? 'on' : '') + '" data-action="letter-tab" data-kind="consonant">辅音 19</button>' +
+        '<button class="' + (tab === 'vowel' ? 'on' : '') + '" data-action="letter-tab" data-kind="vowel">元音 21</button>' +
+      '</div>' +
+      '<div class="letter-grid">' + grid + '</div>' +
+      detail +
+      '</div>'
+  }
+
+  /* ---------- 场景 ---------- */
+  function phrasesView(selected) {
+    var scenes = C.phrases.scenes
+    var scene = scenes.filter(function (s) { return s.id === selected })[0] || scenes[0]
+    var showZh = state.settings.showZh
+
+    var chips = scenes.map(function (s) {
+      return '<button class="chip' + (s.id === scene.id ? ' on' : '') + '" data-action="scene" data-scene="' + esc(s.id) + '">' +
+        esc(s.zh) + '<span class="tiny">D' + s.day + '</span></button>'
+    }).join('')
+
+    var items = scene.items.map(function (it) {
+      return '<div class="phrase">' +
+        '<div><div class="kr">' + esc(it.kr) + '</div>' +
+          (showZh ? '<div class="zh">' + esc(it.zh) + '</div>' : '') + '</div>' +
+        '<button class="play" data-say="' + esc(it.kr) + '" aria-label="播放">♪</button>' +
+        '</div>'
+    }).join('')
+
+    return '<div class="page">' +
+      '<div class="between"><div><span class="eyebrow">Phrases · 150</span><h1 style="margin-top:4px">场景句</h1></div>' +
+        '<button class="btn small ghost" data-action="toggle-zh">' + (showZh ? '隐藏中文' : '显示中文') + '</button></div>' +
+      '<div class="scenechips" style="margin-top:14px">' + chips + '</div>' +
+      '<div class="between" style="margin-top:14px"><span class="chip">' + esc(scene.zh) + ' · ' + scene.items.length + ' 句</span>' +
+        '<button class="btn small" data-action="play-scene" data-scene="' + esc(scene.id) + '">▶ 连播</button></div>' +
+      '<div class="phrase-list">' + items + '</div>' +
+      '<div class="footer-note">先听懂再开口：每句点一次 ♪，跟读两遍；连播用来做影子跟读。</div>' +
+      '</div>'
+  }
+
+  /* ---------- 进度 ---------- */
+  function statsView() {
+    var learned = learnCount()
+    var due = dueList().length
+    var reviews = totalReviews()
+    var streak = calcStreak()
+    var started = state.startDate
+    var tts = !synth ? '浏览器不支持语音' : koVoice ? '韩语语音已就绪' : '未找到韩语语音，会用系统默认音'
+    var pctRaw = learned / CARDS.length * 100
+    var pct = pctRaw > 0 && pctRaw < 10 ? pctRaw.toFixed(1) : Math.round(pctRaw)
+
+    return '<div class="page">' +
+      '<span class="eyebrow">Progress · 本机</span>' +
+      '<h1 style="margin-top:4px">进度与数据</h1>' +
+      '<div class="statrow" style="margin-top:16px">' +
+        '<div class="soft stat"><div class="n">' + learned + '</div><div class="k">已学卡片 / ' + CARDS.length + '</div></div>' +
+        '<div class="soft stat"><div class="n">' + pct + '%</div><div class="k">覆盖率</div></div>' +
+        '<div class="soft stat"><div class="n">' + reviews + '</div><div class="k">累计评分次数</div></div>' +
+        '<div class="soft stat"><div class="n">' + streak + '</div><div class="k">连续学习天数</div></div>' +
+      '</div>' +
+      '<section class="soft" style="margin-top:14px;padding:16px">' +
+        '<h2>设置</h2>' +
+        '<div class="setting"><span>每天新卡上限</span>' +
+          '<select id="newLimit">' + [6, 8, 10, 12, 14, 16, 18].map(function (n) {
+            return '<option value="' + n + '"' + (state.settings.newLimit === n ? ' selected' : '') + '>' + n + ' 张</option>'
+          }).join('') + '</select></div>' +
+        '<div class="setting"><span>场景页显示中文</span>' +
+          '<button class="btn small" data-action="toggle-zh">' + (state.settings.showZh ? '开' : '关') + '</button></div>' +
+        '<div class="setting"><span>开始日期</span><span class="muted small">' + esc(started) + ' · 第 ' + dayIndex() + ' 天</span></div>' +
+        '<div class="setting"><span>语音</span><span class="muted small">' + tts + '</span></div>' +
+        '<div class="setting"><span>到期复习</span><span class="muted small">' + due + ' 张</span></div>' +
+      '</section>' +
+      '<section class="soft" style="margin-top:14px;padding:16px">' +
+        '<h2>备份与恢复</h2>' +
+        '<p class="muted small" style="margin:4px 0 12px">进度只存在这台设备的 localStorage。换机或重装前导出 JSON，再在另一端导入。</p>' +
+        '<div class="row wrap">' +
+          '<button class="btn" data-action="export">导出进度 JSON</button>' +
+          '<button class="btn ghost" data-action="import">导入 JSON</button>' +
+          '<button class="btn ghost" data-action="reset" style="color:var(--accent)">重新开始 30 天</button>' +
+        '</div>' +
+        '<input type="file" id="importFile" accept="application/json,.json" style="display:none">' +
+      '</section>' +
+      '<div class="footer-note">' +
+        'SRS 为预览版固定间隔（忘记 10 分钟 / 模糊 1 天 / 记住 ×2.2，上限 45 天），不是 FSRS；M3 接入正式调度后会迁移已有 seen 记录。' +
+        '<br>音频：字母与词汇卡已有路径，但 230 条音频 M4 才补齐；现在用系统语音兜底。' +
+        '<br>内容版本 ' + esc(C.builtAt.slice(0, 10)) + ' · ' + CARDS.length + ' 卡 · ' + C.phrases.scenes.reduce(function (n, s) { return n + s.items.length }, 0) + ' 句' +
+      '</div>' +
+      '</div>'
+  }
+
+  /* ---------- 外部动作 ---------- */
+  function exportState() {
+    var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })
+    var a = document.createElement('a')
+    a.href = URL.createObjectURL(blob)
+    a.download = 'hangul30-progress-' + dateKey() + '.json'
+    document.body.appendChild(a)
+    a.click()
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove() }, 500)
+  }
+
+  function importState(file) {
+    var reader = new FileReader()
+    reader.onload = function () {
+      try {
+        var obj = JSON.parse(String(reader.result))
+        if (!obj || typeof obj.startDate !== 'string' || typeof obj.seen !== 'object') throw new Error('bad file')
+        state = normalize(obj)
+        session = null
+        save()
+        toast('进度已导入')
+        render()
+      } catch (e) {
+        toast('导入失败：不是有效的进度文件')
+      }
+    }
+    reader.readAsText(file)
+  }
+
+  /* ---------- 渲染 ---------- */
+  function render() {
+    var r = route()
+    var view = r.name === 'letters' ? lettersView(r.param)
+      : r.name === 'cards' ? cardsView()
+      : r.name === 'phrases' ? phrasesView(r.param)
+      : r.name === 'stats' ? statsView()
+      : todayView()
+
+    app.innerHTML = topbar() + '<main class="shell">' + view + '</main>' + tabbar(r.name)
+    window.scrollTo(0, 0)
+  }
+
+  /* ---------- 事件 ---------- */
+  app.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-nav],[data-action],[data-grade],[data-say]')
+    if (!t) return
+
+    if (t.dataset.nav) { navigate(t.dataset.nav); return }
+    if (t.dataset.grade) { grade(t.dataset.grade); return }
+    if (t.dataset.say) { speak(t.dataset.say); return }
+
+    var action = t.dataset.action
+    if (action === 'start') { startSession(); return }
+    if (action === 'flip') { if (session) { session.flipped = true; render() } return }
+    if (action === 'letter') { navigate('letters', t.dataset.letter); return }
+    if (action === 'letter-tab') {
+      state.ui.letterTab = t.dataset.kind === 'vowel' ? 'vowel' : 'consonant'
+      save(); render(); return
+    }
+    if (action === 'scene') { navigate('phrases', t.dataset.scene); return }
+    if (action === 'toggle-zh') { state.settings.showZh = !state.settings.showZh; save(); render(); return }
+    if (action === 'go-phrases') { navigate('phrases'); return }
+    if (action === 'play-scene') {
+      var scene = C.phrases.scenes.filter(function (s) { return s.id === t.dataset.scene })[0]
+      if (scene) playSequence(scene.items.map(function (it) { return it.kr }))
+      return
+    }
+    if (action === 'export') { exportState(); return }
+    if (action === 'import') { var f = document.getElementById('importFile'); if (f) f.click(); return }
+    if (action === 'reset') {
+      if (window.confirm('清空全部学习记录，从今天重新开始 30 天？此操作不可撤销。')) {
+        state = defaultState()
+        session = null
+        save()
+        toast('已重新开始')
+        render()
+      }
+    }
+  })
+
+  app.addEventListener('change', function (e) {
+    if (e.target.id === 'newLimit') {
+      state.settings.newLimit = Math.max(4, Math.min(30, Number(e.target.value) || 14))
+      save(); render()
+    }
+    if (e.target.id === 'importFile' && e.target.files && e.target.files[0]) {
+      importState(e.target.files[0])
+    }
+  })
+
+  document.addEventListener('keydown', function (e) {
+    if (route().name !== 'cards' || !session || session.idx >= session.queue.length) return
+    if (e.code === 'Space') {
+      e.preventDefault()
+      if (!session.flipped) { session.flipped = true; render() }
+      return
+    }
+    if (!session.flipped) return
+    if (e.key === '1') grade('again')
+    if (e.key === '2') grade('hard')
+    if (e.key === '3') grade('good')
+  })
+
+  window.addEventListener('hashchange', render)
+
+  if (!location.hash) location.hash = '#/today'
+  render()
+})()

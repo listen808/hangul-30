@@ -1,0 +1,39 @@
+# 30 天计划：Today 页的唯一数据源
+# 与 docs/02-curriculum.md 第六节逐日总表一致；改这里就要同步改文档。
+version: 1
+weeks:
+  - {id: 1, zh: "发音周", goal: "40 音读到条件反射"}
+  - {id: 2, zh: "存弹药", goal: "84 词 + 60 句"}
+  - {id: 3, zh: "连成句", goal: "30 句型 + 56 词"}
+  - {id: 4, zh: "开口实战", goal: "自介、点餐、问路、真实对话"}
+days:
+  - {day: 1, week: 1, title: "松音 5 + 基本元音 6", input: "ㄱ ㄴ ㄷ ㄹ ㅁ + ㅏ ㅑ ㅓ ㅕ ㅗ", output: "拼读 30 个无收音音节（가다바사자…）", review: "先做 40 音基线测试"}
+  - {day: 2, week: 1, title: "紧音 5 + 送气 4 + 三组对立", input: "ㄲ ㄸ ㅃ ㅆ ㅉ + ㅋ ㅌ ㅍ ㅊ", output: "15 组最小对立对听辨", review: "D1 音节拼读"}
+  - {day: 3, week: 1, title: "词首略送气 + 无归属辅音 + y 行元音", input: "ㅅ ㅈ ㅊ ㅋ ㅌ ㅍ 的词首变化；ㅇ ㅎ ㅆ ㅉ；ㅑ ㅕ ㅛ ㅠ", output: "10 条词首句（고기/바보/다리/지갑）", review: "D1–D2 字母音"}
+  - {day: 4, week: 1, title: "w 行与复合元音 + 元音对比", input: "ㅘ ㅙ ㅚ ㅝ ㅞ ㅟ ㅢ 等 11 个；ㅐ/ㅔ、ㅚ/ㅙ 对比", output: "12 组元音对比听辨", review: "D2 对立对"}
+  - {day: 5, week: 1, title: "收音 27 → 7 代表音", input: "받침 只认 k n t l m p ng；겹받침 只认代表音", output: "30 个收音词拼读", review: "D3–D4 元音"}
+  - {day: 6, week: 1, title: "四条音变 + ㅇ 规则", input: "连音 / 鼻音化 / 紧音化 / ㅎ 弱化；ㅇ 不发音", output: "20 个音变例词", review: "D5 收音"}
+  - {day: 7, week: 1, title: "整合日：盲拼与招牌", input: "无新卡，清欠账", output: "盲拼 20 词 + 读一段菜单/招牌", review: "W1 全部欠账"}
+  - {day: 8, week: 2, title: "自介与问候 14 词", input: "저 / 나 / 이름 / 사람 / 중국 / 한국 …", output: "30 秒自介（姓名、国籍）", review: "W1 最弱 5 音"}
+  - {day: 9, week: 2, title: "数字双系统 + 时间 15 词", input: "하나–열 / 일–십；시 / 분 / 살 / 개", output: "报时间、价格、年龄、电话", review: "D8 词"}
+  - {day: 10, week: 2, title: "日常动作 12 词 + -아요/어요 初见", input: "일어나다 / 먹다 / 가다 / 자다 …", output: "说自己的日程 8 句", review: "D9 数字与时间"}
+  - {day: 11, week: 2, title: "饮食 15 词", input: "밥 / 물 / 김치 / 비빔밥 / 맛있다 …", output: "点一份餐（含这个/那个）", review: "D10 动词"}
+  - {day: 12, week: 2, title: "位置与交通 15 词", input: "여기 / 저기 / 역 / 버스 / 지하철 …", output: "问路 5 组问答", review: "D11 饮食词"}
+  - {day: 13, week: 2, title: "买东西 + 电话 13 词", input: "얼마 / 비싸다 / 카드 / 현금 / 여보세요 …", output: "便利店对话 + 一通电话", review: "D12 位置词"}
+  - {day: 14, week: 2, title: "整合日：三场景对话", input: "无新词，复盘 6 个场景", output: "任选 3 个场景不看稿对话", review: "6 场景 60 句过一遍"}
+  - {day: 15, week: 3, title: "语序 + 은/는 vs 이/가", input: "主宾谓；主题助词 vs 主语助词", output: "10 句「我 + 宾语 + 动词」", review: "W2 词抽测"}
+  - {day: 16, week: 3, title: "을/를 + 이에요/예요", input: "宾语助词；判断句肯定/疑问", output: "10 句「这是 X / 我是 Y」", review: "D15 主题助词"}
+  - {day: 17, week: 3, title: "-아요/어요 + 疑问 + 终结词尾", input: "해요体三件套；-세요 / -아/어 주세요", output: "10 句陈述 + 10 句疑问", review: "D16 判断句"}
+  - {day: 18, week: 3, title: "过去 -았/었어요", input: "昨天 / 上周 / 做了 / 去了 / 看了", output: "10 句「昨天我做了什么」", review: "D17 现在时"}
+  - {day: 19, week: 3, title: "否定 안 / -지 않다 + 있다/없다", input: "短否定 vs 长否定；有/没有；能不能", output: "10 句「我不…」+ 5 句「有/没有」", review: "D18 过去时"}
+  - {day: 20, week: 3, title: "连接 -고 / -아서 + 愿望 -고 싶다", input: "然后 / 因为 / 想做；-(으)면 / -지만", output: "10 句「我想…因为…」", review: "D19 否定"}
+  - {day: 21, week: 3, title: "整合日：写十句日记", input: "无新卡，30 句型全量过", output: "写 10 句日记（今天做了什么）", review: "30 句型全量"}
+  - {day: 22, week: 4, title: "自介脚本 v1（6 句）", input: "姓名 / 国籍 / 年龄 / 身份 / 住处 / 爱好", output: "写稿并标音变", review: "弱项卡"}
+  - {day: 23, week: 4, title: "脚本打磨 + 影子跟读", input: "逐句跟读，删超纲词", output: "每句能脱口", review: "D22 稿"}
+  - {day: 24, week: 4, title: "角色对话 A：点餐 8 轮", input: "几位 / 菜单 / 这个两个 / 刷卡 / 发票", output: "录音 1 遍", review: "场景句"}
+  - {day: 25, week: 4, title: "角色对话 B：问路购物 8 轮", input: "怎么走 / 几号线 / 换乘 / 多少钱 / 袋子", output: "手机练，含付款方式", review: "D24 点餐"}
+  - {day: 26, week: 4, title: "录 1 分钟自介 v1", input: "自介 6 句 + 两个爱好", output: "听回放，写 3 条改进", review: "30 句型抽测"}
+  - {day: 27, week: 4, title: "一次真实对话", input: "语伴/AI，只用已学场景", output: "话术卡 + 复盘 3 句", review: "场景句"}
+  - {day: 28, week: 4, title: "弱项回补", input: "错题本出现 ≥2 次的卡", output: "重做并录音", review: "错题本"}
+  - {day: 29, week: 4, title: "录 v2 + 与 v1 对比", input: "同一稿，再录一遍", output: "卡壳数、语速、连音三项对比", review: "D26 录音"}
+  - {day: 30, week: 4, title: "结营测试", input: "拼读 20 词 + 音变 20 例 + 100 词口述", output: "1 分钟自介", review: "全部"}

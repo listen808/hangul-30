@@ -9,18 +9,17 @@
 
 ```
 app/
-├── src/                 # 页面、组件、调度器、适配层接口（两端完全一致）
-│   ├── pages/           # 九个页面
-│   ├── core/            # 计划拼装、FSRS、拼读判定、录音状态机
-│   ├── platform/        # adapter.ts：storage / files / mic / share
-│   └── styles/          # 响应式：>=900px 桌面布局，<900px 手机单列
-├── assets/              # 字体、图标、音频（软链到 audio/）
-└── platforms/
-    ├── windows/         # Tauri：src-tauri/（Rust 仅放插件配置）
-    └── android/         # Capacitor：android/（Gradle 工程）
+├── web/                 # 当前已落地：无框架单页内核（HTML/CSS/JS）
+│   ├── index.template.html
+│   ├── styles.css
+│   ├── app.js
+│   └── index.html       # build-web 内联产物，可直接双击
+└── platforms/           # 套壳时才生成
+    ├── windows/         # Tauri 2：src-tauri/
+    └── android/         # Capacitor 8：android/ Gradle 工程
 ```
 
-**禁止**：在 `src/` 里写 `if (windows)`。平台差异只允许出现在 `platform/adapter.ts` 的实现文件里。
+M2 先做 `web/`：今日计划、260 卡 SRS 预览、40 音表、150 句场景、进度导入导出；Tauri / Capacitor 壳在 M2 后半段接上。`web/` 内不出现平台判断，差异后续只落在 storage / files / mic / share 四个适配器。
 
 | 适配点 | Windows 实现 | Android 实现 |
 | --- | --- | --- |
@@ -57,7 +56,8 @@ app/
 
 ```
 npm install
-npm run build            # 生成 app/dist
+npm run build:web        # 先产出 app/web/index.html
+# 壳工程接上后：
 npm run tauri build      # 产出 target/release/bundle/nsis/*.exe 与 msi/*.msi
 ```
 
@@ -227,3 +227,16 @@ hangul30-2026-12-30.h30        # 本质是 zip
 | Gradle 卡在下载 | 网络被墙 | 配阿里云/腾讯 Maven 镜像；或先只发 Windows |
 | 包体超 45 MB | 音频码率过高、误塞 ONNX/FFmpeg | 音频降 48 kbps；剔除非必要依赖；拆非首屏资源 |
 | 手机录音被系统杀掉 | 后台限制、锁屏 | 分句录、每句独立文件、加 Wake Lock |
+
+---
+
+## 十二、M2 进展记录（2026-12-04）
+
+- 共享内核落地为 `app/web/`：`index.template.html` + `styles.css` + `app.js`，构建时把内容包、CSS、JS 内联成单个 `index.html`（约 168 KB），`file://` 双击即可用，不依赖 fetch 或本地服务器。
+- 页面：今日计划（读 `content/plan.yaml`）、260 卡 SRS 预览、40 音字母表、12 场景 150 句、进度与 JSON 导出/导入。
+- 响应式在 390×900 与 760 宽下实测无横向溢出；390 宽时底部五栏、卡片、字母 5 列均正常。
+- 调度仍是预览版固定间隔，不是 FSRS；语音用 `speechSynthesis` 的 ko-KR，本机已检测到韩语语音。
+- **Android 壳已落地**：Capacitor 8.6.3，`webDir` 指向 `app/web`，包名 `com.hangul30.app`，minSdk 24 / target 36，竖屏锁定，应用名「한글 30」；产出 4.2 MB debug APK（`dist/Hangul30-0.2.0-android-debug.apk`），可直接侧载。本机无模拟器/真机，尚未做安装后运行验证。
+- **Windows 便携版**：`dist/Hangul30-0.2.0-windows-portable.zip`，双击 `Hangul30.bat` 用 Edge 的 `--app` 无边框窗口打开 `index.html`，独立 profile 存在同目录，实测窗口标题与页面正常。
+- Android 构建踩坑：AGP 8.13 自带 aapt2 在本机启动失败，已在 `android/gradle.properties` 设 `android.aapt2FromMavenOverride` 指向 Build-Tools 36 的 aapt2；Gradle wrapper 下载被证书链拦住，改用本地 Gradle 8.14.3 发行版构建。
+- 未做：Tauri 2 原生壳（本机缺 MSVC `link.exe`，无法编译）、SQLite、录音、230 条音频、Android 真机上的 TTS / 导出验证。

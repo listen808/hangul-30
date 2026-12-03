@@ -1,0 +1,42 @@
+#!/usr/bin/env node
+// 把 data/content.bundle.json、styles.css、app.js 内联成一个可双击打开的 index.html。
+// 目的：file:// 下不能 fetch 本地 JSON，Web 内核必须先自包含，之后 Tauri / Capacitor 直接复用。
+
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const WEB = path.join(ROOT, 'app', 'web')
+const BUNDLE = path.join(ROOT, 'data', 'content.bundle.json')
+
+if (!fs.existsSync(BUNDLE)) {
+  console.error('缺少 data/content.bundle.json，请先运行 node scripts/build.mjs')
+  process.exit(1)
+}
+
+const template = fs.readFileSync(path.join(WEB, 'index.template.html'), 'utf8')
+const css = fs.readFileSync(path.join(WEB, 'styles.css'), 'utf8')
+const app = fs.readFileSync(path.join(WEB, 'app.js'), 'utf8')
+const bundle = JSON.parse(fs.readFileSync(BUNDLE, 'utf8'))
+
+const json = JSON.stringify(bundle)
+  .replace(/</g, '\\u003c')
+  .replace(/\u2028/g, '\\u2028')
+  .replace(/\u2029/g, '\\u2029')
+
+function inject(text, marker, value) {
+  return text.split(marker).join(value)
+}
+
+let out = inject(template, '/*__CSS__*/', css)
+out = inject(out, '/*__CONTENT__*/', json)
+out = inject(out, '/*__APP__*/', app)
+
+const target = path.join(WEB, 'index.html')
+fs.writeFileSync(target, out, 'utf8')
+
+const kb = Math.round(Buffer.byteLength(out) / 1024)
+console.log(`— Web 内核 —
+内联内容 ${bundle.cards.length} 卡 / ${bundle.phrases.scenes.reduce((n, s) => n + s.items.length, 0)} 句
+写出 ${path.relative(ROOT, target)}（${kb} KB，可离线双击打开）`)

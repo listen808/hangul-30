@@ -1,0 +1,8 @@
+{
+  "appId": "com.hangul30.app",
+  "appName": "Hangul 30",
+  "webDir": "app/web",
+  "server": {
+    "androidScheme": "https"
+  }
+}

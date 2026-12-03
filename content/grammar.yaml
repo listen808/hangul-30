@@ -34,7 +34,7 @@ patterns:
     pattern: "이거/그거/저거"
     zh: "这个/那个/那个（远）"
     function: 指物
-    day: 11
+    day: 16
     formula: "이거（近说话人）/ 그거（近对方）/ 저거（都远）"
     examples:
       - {kr: "이거 주세요.", zh: "请给我这个。"}
@@ -48,7 +48,7 @@ patterns:
     pattern: "뭐예요?"
     zh: "是什么？"
     function: 询问事物
-    day: 11
+    day: 16
     formula: "名词 + 이/가 + 뭐예요?"
     examples:
       - {kr: "이거 뭐예요?", zh: "这是什么？"}
@@ -62,7 +62,7 @@ patterns:
     pattern: "누구예요?"
     zh: "是谁？"
     function: 询问人
-    day: 8
+    day: 15
     formula: "人 + 이/가 + 누구예요?"
     examples:
       - {kr: "저분이 누구예요?", zh: "那位是谁？"}
@@ -76,7 +76,7 @@ patterns:
     pattern: "어디예요?"
     zh: "在哪里？"
     function: 询问位置
-    day: 12
+    day: 17
     formula: "场所 + 이/가 + 어디예요?"
     examples:
       - {kr: "화장실이 어디예요?", zh: "洗手间在哪？"}
@@ -132,7 +132,7 @@ patterns:
     pattern: "에"
     zh: "时间/方向"
     function: 时间与目的地
-    day: 9
+    day: 15
     formula: "时间名词 + 에；场所 + 에 + 가다/오다"
     examples:
       - {kr: "아홉 시에 시작해요.", zh: "九点开始。"}
@@ -146,7 +146,7 @@ patterns:
     pattern: "에서"
     zh: "在……（做）"
     function: 动作发生地/起点
-    day: 12
+    day: 17
     formula: "场所 + 에서 + 动作"
     examples:
       - {kr: "학교에서 공부해요.", zh: "在学校学习。"}

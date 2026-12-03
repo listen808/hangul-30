@@ -49,6 +49,7 @@ const phonology = readYaml('phonology.yaml')
 const grammar = readYaml('grammar.yaml')
 const vocab = readYaml('vocab.yaml')
 const phrases = readYaml('phrases.yaml')
+const planFile = readYaml('plan.yaml')
 const cardsFile = readYaml('cards.yaml') // 可选：手写补充卡
 
 // ---------- 字母 ----------
@@ -184,25 +185,59 @@ else {
   if (count !== BUDGET.phrases) err(`场景句 ${count} 条，应为 ${BUDGET.phrases}`)
 }
 
+// ---------- 30 天计划 ----------
+const planDays = planFile?.days ?? []
+const planWeeks = planFile?.weeks ?? []
+if (!planFile) warn('plan.yaml 缺失')
+else {
+  if (planDays.length !== 30) err(`计划天数 ${planDays.length}，应为 30`)
+  if (planWeeks.length !== 4) err(`计划周数 ${planWeeks.length}，应为 4`)
+  const seenDays = new Set()
+  for (const d of planDays) {
+    if (!Number.isInteger(d.day) || d.day < 1 || d.day > 30) err(`计划 day 非法：${d.day}`)
+    if (seenDays.has(d.day)) err(`计划 day 重复：${d.day}`)
+    seenDays.add(d.day)
+    if (![1, 2, 3, 4].includes(d.week)) err(`D${d.day}: week 非法`)
+    for (const k of ['title', 'input', 'output', 'review']) {
+      if (!d[k]) err(`D${d.day}: 缺少 ${k}`)
+    }
+  }
+  for (let d = 1; d <= 30; d++) if (!seenDays.has(d)) err(`计划缺少 D${d}`)
+}
+
 // ---------- 派生卡片 ----------
 const cards = []
+let consonantIndex = -1
+let vowelIndex = -1
 for (const l of letters) {
+  let day
+  if (l.kind === 'consonant') {
+    day = 1 + Math.floor(++consonantIndex / 5)
+  } else {
+    vowelIndex++
+    day = 2 + (vowelIndex < 5 ? 0 : vowelIndex < 10 ? 1 : vowelIndex < 15 ? 2 : 3)
+  }
   cards.push({
     id: `a-${l.id}`,
     deck: 'hangul.letters',
     prompt: l.id,
     answer: { zh: `${l.class} / 代表音 ${l.final_sound ?? '-'}`, examples: l.examples ?? [] },
-    audio: `audio/letters/${l.id}.mp3`
+    audio: `audio/letters/${l.id}.mp3`,
+    day
   })
 }
+let phonologyIndex = 0
 for (const r of rules) {
   ;(r.examples ?? []).forEach((ex, i) => {
+    const day = 6 + Math.floor(phonologyIndex / 10)
+    phonologyIndex++
     cards.push({
       id: `p-${r.id}-${String(i + 1).padStart(2, '0')}`,
       deck: 'phonology.rules',
       prompt: ex.written,
       answer: { zh: ex.zh, pronounced: ex.pronounced, rule: r.name },
-      audio: `audio/phonology/${r.id}-${String(i + 1).padStart(2, '0')}.mp3`
+      audio: `audio/phonology/${r.id}-${String(i + 1).padStart(2, '0')}.mp3`,
+      day
     })
   })
 }
@@ -217,7 +252,8 @@ for (const p of patterns) {
       substitutions: p.substitutions ?? [],
       examples: p.examples ?? []
     },
-    audio: null
+    audio: null,
+    day: p.day
   })
 }
 for (const w of words) {
@@ -232,7 +268,8 @@ for (const w of words) {
       example_zh: w.example_zh ?? null
     },
     audio: `audio/vocab/${w.id}.mp3`,
-    tags: w.tags ?? []
+    tags: w.tags ?? [],
+    day: w.day
   })
 }
 for (const c of cardsFile?.cards ?? []) cards.push(c)
@@ -242,6 +279,7 @@ const cardPrompts = new Map()
 for (const c of cards) {
   if (cardIds.has(c.id)) err(`卡片 id 重复：${c.id}`)
   cardIds.add(c.id)
+  if (!Number.isInteger(c.day) || c.day < 1 || c.day > 30) err(`卡片 ${c.id}: day 非法（${c.day}）`)
   if (/[a-zA-Z]/.test(c.prompt ?? '')) err(`卡片 ${c.id}: prompt 含拉丁字母`)
   if (cardPrompts.has(c.prompt)) {
     warn(`同一正面出现两次：${c.prompt}（${cardPrompts.get(c.prompt)} / ${c.id}），确认是否要合并`)
@@ -270,11 +308,12 @@ const bundle = {
   grammar: { patterns },
   vocab: { words },
   phrases: { scenes },
+  plan: { weeks: planWeeks, days: planDays },
   cards,
   indices: {
     decks: [...new Set(cards.map((c) => c.deck))],
     scenes: scenes.map((s) => s.id),
-    days: [...new Set(words.map((w) => w.day).filter(Boolean))].sort((a, b) => a - b)
+    days: [...new Set(cards.map((c) => c.day).filter(Boolean))].sort((a, b) => a - b)
   },
   stats: {
     letters: letters.length,
@@ -282,6 +321,7 @@ const bundle = {
     patterns: patterns.length,
     words: words.length,
     phrases: scenes.reduce((n, s) => n + (s.items?.length ?? 0), 0),
+    planDays: planDays.length,
     cards: cards.length
   }
 }
@@ -289,7 +329,7 @@ const bundle = {
 const report = [
   `字母 ${bundle.stats.letters}/40  音变规则 ${bundle.stats.rules}/4  例词 ${rules.reduce((n, r) => n + (r.examples?.length ?? 0), 0)}/20`,
   `句型 ${bundle.stats.patterns}/30  词 ${bundle.stats.words}/170  句 ${bundle.stats.phrases}/150`,
-  `卡片 ${bundle.stats.cards}/260  音频缺失 ${missingAudio}`
+  `计划 ${bundle.stats.planDays}/30  卡片 ${bundle.stats.cards}/260  音频缺失 ${missingAudio}`
 ]
 console.log('— 构建报告 —')
 report.forEach((l) => console.log(l))
@@ -323,6 +363,7 @@ fs.writeFileSync(
       rule: Object.keys(rules[0] ?? {}),
       pattern: Object.keys(patterns[0] ?? {}),
       word: Object.keys(words[0] ?? {}),
+      planDay: Object.keys(planDays[0] ?? {}),
       card: Object.keys(cards[0] ?? {})
     },
     null,
