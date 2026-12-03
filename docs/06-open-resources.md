@@ -82,6 +82,7 @@
 | **kengdic** | 仓库**未标注许可**（第三方索引标注 "No license specified"） | **不采用**，法律状态不明 |
 | GitHub 上的 TOPIK 词表仓库 | 多数无 LICENSE 或来源不明 | 不采用；需要分级词表就用 krdict 的 `word_grade` |
 | 韩语形态素分析器（mecab-ko / khaiii） | 各自许可不同（GPL/Apache 混杂） | 仅本地清洗用，不塞进 App 依赖 |
+| **kimchi-grammar**（Alaanor/kimchi-grammar） | **CC-BY 4.0** | 易混语法点对照 YAML（은/는 vs 이/가、에게/한테/께、만/뿐/밖에），可作 W3 讲解骨架，需署名 |
 
 ---
 
