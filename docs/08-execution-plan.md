@@ -274,4 +274,4 @@
 - **周预算**：`allowedNew()` 在 Today、`startSession`、`cardsView` 生效。实测把当日 `log.new` 注入 60，Today 显示「本周新卡 60/60」「剩余可发 0」「待学新卡 · 共 5」「0」，点击开始时被拦下，提示「本周新卡已到 60 张上限，先复习到期卡」，不进入 SRS。
 - **备份**：`.h30` 增加 `checksum`（FNV-1a 8 位）；导出实测 `app:'0.14.0'`、`checksum:'f00d91b4'`（无录音、2 KB 包）；同文件回导成功；改坏 `checksum` 后导入被拒，提示「备份校验和不匹配」；导入前写入 `hangul30.preimport`，进度页显示备份时间，「恢复导入前进度」点击后成功。
 - **包体**：APK 12,541,102 bytes / `5EE5215B…C2047`，`versionCode 19` / `0.14.0`；安装包 7,203,424 bytes / `872A7AF7…A4AA`；便携 ZIP 5,339,471 bytes / `9045F761…FD3`，582 entries / 577 MP3 / 无 profile。安装包静默安装 exit=0，内含 `spell-quiz-start`、`bundleChecksum`、577 MP3，卸载后目录清空。
-- 仍未做：真人字母录音、桌面 ASR、桌面 SQLite、局域网直传、Android 真机运行验证（`adb devices` 为空）。
+- 仍未做：真人字母录音、桌面 ASR、桌面 SQLite、局域网直传、安卓录音/SQLite/ASR 真机验证（`adb devices` 仍为空）。用户已真机确认 40 字母 A/B 双音轨可播、.h30 导出与回导正常。
