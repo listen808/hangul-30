@@ -228,3 +228,15 @@
 - 未做：录音文件索引表、安卓真机麦克风验证、Android WebView 的 `.h30` 保存/分享入口。`.h30` 当前靠浏览器下载，安卓可能不落盘。
 
 下一步优先级调整：真人字母音仍第一；第二是安卓真机验证录音权限、MP3 解码与 `.h30` 保存；第三是 SQLite 七表、`.h30` 校验和与覆盖前备份。
+
+---
+
+## 十二、M6 安卓保存完成记录（2026-12-04，0.6.2）
+
+- `MainActivity.onCreate` 向 Capacitor WebView 注册 `H30Native` JS 接口；新增 `BackupBridge.java`，`@JavascriptInterface saveBackup(filename, base64, mime)`。
+- 导出路径：JS 把 Blob 转 base64 → `H30Native.saveBackup` → Java 解码写入应用缓存 `cache/exports/` → `FileProvider` 生成 content URI → `ACTION_SEND` 系统分享面板，用户选「保存到文件」、微信或网盘；不再依赖 WebView 的 blob 下载。
+- `AndroidManifest.xml` 原有 `${applicationId}.fileprovider` 与 `grantUriPermissions=true` 直接复用；`file_paths.xml` 的 `cache-path` 已覆盖导出目录，无需新增权限。
+- 桌面没有 `H30Native`，`deliverBlob` 自动回退浏览器下载；进度 JSON 与 `.h30` 共用同一路径。
+- 验收（Edge 桩函数替身）：注入 `H30Native` 后点「仅导出进度 JSON」，收到 `hangul30-progress-2026-12-04.json`、`application/json`、564 字符 base64；点「导出 .h30」收到 `hangul30-backup-2026-12-04.h30`、28,444 字符 base64，解码头为 `{"format":"hangul30.h30"`；提示「已导出 1 条录音：选择保存位置」。
+- 编译：`assembleDebug` 成功；仅 `onBackPressed` 的过时 API 警告，不影响。`versionCode 9` / `versionName 0.6.2`。
+- 未做：真机安装、FileProvider 到「保存到文件」的最后一跳、微信接收 `.h30` 后回传导入；仍无模拟器/真机。下一步必须做真机三件套：录音权限、离线 MP3、`.h30` 保存与回导。

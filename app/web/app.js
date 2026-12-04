@@ -1004,7 +1004,7 @@
       '</section>' +
       '<section class="soft" style="margin-top:14px;padding:16px">' +
         '<h2>备份与恢复</h2>' +
-        '<p class="muted small" style="margin:4px 0 12px">进度存在这台设备的 localStorage，录音存在 IndexedDB。换机或重装前导出 <b>.h30</b>，进度与录音一起带走；只备份进度可用 JSON。</p>' +
+        '<p class="muted small" style="margin:4px 0 12px">进度存在这台设备的 localStorage，录音存在 IndexedDB。换机或重装前导出 <b>.h30</b>，进度与录音一起带走；只备份进度可用 JSON。安卓会打开系统分享，选「保存到文件」。</p>' +
         '<div class="row wrap">' +
           '<button class="btn" data-action="export-bundle">导出 .h30（含录音）</button>' +
           '<button class="btn ghost" data-action="export">仅导出进度 JSON</button>' +
@@ -1052,7 +1052,7 @@
         return {
           format: 'hangul30.h30',
           version: 1,
-          app: '0.6.1',
+          app: '0.6.2',
           exportedAt: new Date().toISOString(),
           progress: state,
           recordings: recordings
@@ -1068,14 +1068,33 @@
     a.click()
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove() }, 15000)
   }
+  function deliverBlob(blob, name, mime, nativeMsg) {
+    var native = window.H30Native
+    if (native && typeof native.saveBackup === 'function') {
+      blobToBase64(blob).then(function (data) {
+        try {
+          native.saveBackup(name, data, mime || 'application/octet-stream')
+          toast(nativeMsg || '已打开系统分享：选「保存到文件」')
+        } catch (e) {
+          downloadBlob(blob, name)
+          toast('已开始下载')
+        }
+      }).catch(function () {
+        downloadBlob(blob, name)
+        toast('已开始下载')
+      })
+      return
+    }
+    downloadBlob(blob, name)
+    toast('已开始下载')
+  }
   function exportState() {
-    downloadBlob(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }), 'hangul30-progress-' + dateKey() + '.json')
+    deliverBlob(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }), 'hangul30-progress-' + dateKey() + '.json', 'application/json', '进度已导出：选择保存位置')
   }
   function exportBundle() {
     toast('正在打包录音…')
     buildBundle().then(function (bundle) {
-      downloadBlob(new Blob([JSON.stringify(bundle)], { type: 'application/json' }), 'hangul30-backup-' + dateKey() + '.h30')
-      toast('已导出 ' + bundle.recordings.length + ' 条录音')
+      deliverBlob(new Blob([JSON.stringify(bundle)], { type: 'application/json' }), 'hangul30-backup-' + dateKey() + '.h30', 'application/json', '已导出 ' + bundle.recordings.length + ' 条录音：选择保存位置')
     }).catch(function (e) {
       toast('打包失败：' + (e && e.message ? e.message : '未知错误'))
     })
@@ -1253,3 +1272,4 @@
   }).catch(function () {})
   render()
 })()
+

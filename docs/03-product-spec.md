@@ -128,7 +128,7 @@ app/src (HTML/CSS/JS) ───────────────────�
 - 自评量表：四维（流利度、连音、语调、准确度，1–5 分），desktop 与手机同一套（0.6.1 起手机也显示四维）。
 - 录音默认保存在浏览器 IndexedDB；导出 `.h30` 时把录音 base64 一并写入，恢复时重新落回 IndexedDB。
 
-> v0.6.1 已实现四维自评、AB 回放、`MediaRecorder` 录音、IndexedDB 持久化（展示最近 30 条，可回放/删除）与 `.h30` 备份恢复。`.h30` 当前是单文件 JSON 容器：`format/version/app/exportedAt/progress/recordings[{id,task,scene,kr,createdAt,duration,mime,data}]`；普通进度 JSON 不含录音。SQLite 索引仍未做。
+> v0.6.2 已实现四维自评、AB 回放、`MediaRecorder` 录音、IndexedDB 持久化（展示最近 30 条，可回放/删除）与 `.h30` 备份恢复。`.h30` 是单文件 JSON 容器：`format/version/app/exportedAt/progress/recordings[{id,task,scene,kr,createdAt,duration,mime,data}]`；普通进度 JSON 不含录音。安卓导出通过 `H30Native` 写入缓存并打开系统分享，桌面走浏览器下载。SQLite 索引仍未做。
 
 ### 6. 进度同步（无云）
 
