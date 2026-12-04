@@ -552,6 +552,54 @@ h3 { font-size: 15px; font-weight: 700; }
 .cp-row .d { font-weight: 700; }
 .cp-row .v { color: var(--muted); }
 
+/* ---------- 音变 ---------- */
+.phono-list { margin-top: 12px; border-top: 1px dashed var(--line); }
+.phono-row {
+  display: grid; grid-template-columns: 20px minmax(0, 1fr) auto auto 32px;
+  gap: 7px; align-items: center; padding: 9px 0; border-bottom: 1px dashed var(--line);
+}
+.phono-row .n { font-size: 10px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.phono-row .k { font-size: 16px; font-weight: 650; }
+.phono-row .p { font-size: 15px; font-weight: 700; color: var(--accent); white-space: nowrap; }
+.phono-row .arrow { color: var(--muted); font-size: 12px; }
+.phono-row .icon-btn { width: 30px; height: 30px; font-size: 13px; }
+.phono-options { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 14px; }
+.phono-options .btn { width: 100%; min-height: 48px; }
+.phono-error {
+  display: grid; grid-template-columns: 1fr; gap: 2px; padding: 8px 0;
+  border-bottom: 1px dashed var(--line); font-size: 13px;
+}
+.phono-error b { color: var(--accent); }
+
+/* ---------- 1 分钟自介 ---------- */
+.intro-clock {
+  font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums;
+  color: var(--accent); letter-spacing: 0.02em;
+}
+.intro-clock.idle { color: var(--muted); font-size: 15px; font-weight: 650; }
+.intro-clock.late { animation: blink 1s step-end infinite; }
+@keyframes blink { 50% { opacity: 0.35; } }
+.intro-script { max-height: 360px; overflow-y: auto; margin-top: 10px; border-top: 1px dashed var(--line); }
+.intro-line {
+  display: grid; grid-template-columns: 24px 1fr 30px; gap: 8px; align-items: center;
+  padding: 8px 0; border-bottom: 1px dashed var(--line);
+}
+.intro-line .n { font-size: 10px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.intro-line .k { font-size: 15px; font-weight: 600; }
+.intro-line .icon-btn { width: 30px; height: 30px; font-size: 13px; }
+.attempt-list { margin-top: 10px; border-top: 1px dashed var(--line); }
+.attempt-row {
+  display: grid; grid-template-columns: 24px 1fr 30px; gap: 8px; align-items: center;
+  padding: 8px 0; border-bottom: 1px dashed var(--line);
+}
+.attempt-row .n { font-size: 10px; color: var(--muted); }
+.attempt-row .k { font-size: 13px; }
+.compare-box {
+  margin-top: 10px; padding: 12px; border: 1px dashed var(--line); border-radius: 12px;
+  background: #f6f0e3;
+}
+.compare-box .between { padding: 4px 0; font-size: 13px; }
+
 /* ---------- 统计 ---------- */
 .statrow { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
 

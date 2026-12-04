@@ -57,6 +57,16 @@
       CHECK_WORDS.push({ kr: e.written, zh: e.zh, pronounced: e.pronounced, rule: rule.id })
     })
   })
+  var PHONO_ITEMS = []
+  ;(C.phonology && C.phonology.rules || []).forEach(function (rule) {
+    (rule.examples || []).forEach(function (e, i) {
+      PHONO_ITEMS.push({
+        rule: rule.id, ruleName: rule.name, written: e.written, pronounced: e.pronounced, zh: e.zh,
+        idx: i
+      })
+    })
+  })
+  var INTRO_SCENE = (C.phrases.scenes || []).filter(function (s) { return s.id === 'intro' })[0] || null
 
   /* ---------- 状态 ---------- */
   function pad(n) { return (n < 10 ? '0' : '') + n }
@@ -74,7 +84,9 @@
       speak: { count: 0, scene: 'greeting', idx: 0, ratings: {}, lastAt: null },
       check: { runs: [], last: null },
       checkpoints: {},
-      grammar: { practiced: {} }
+      grammar: { practiced: {} },
+      phonology: { runs: [], last: null },
+      intro: { attempts: [] }
     }
   }
   function normalize(s) {
@@ -103,6 +115,13 @@
       checkpoints: s.checkpoints && typeof s.checkpoints === 'object' ? s.checkpoints : {},
       grammar: {
         practiced: s.grammar && s.grammar.practiced && typeof s.grammar.practiced === 'object' ? s.grammar.practiced : {}
+      },
+      phonology: {
+        runs: s.phonology && Array.isArray(s.phonology.runs) ? s.phonology.runs.slice(-12) : [],
+        last: s.phonology && s.phonology.last && typeof s.phonology.last === 'object' ? s.phonology.last : null
+      },
+      intro: {
+        attempts: s.intro && Array.isArray(s.intro.attempts) ? s.intro.attempts.slice(-4) : []
       }
     }
   }
@@ -120,6 +139,8 @@
   var checkTimer = null
   var checkItemStart = 0
   var grammarPick = null
+  var phonoQuiz = null
+  var introDeadline = 0
 
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(state)) } catch (e) {}
@@ -432,6 +453,19 @@
     playOne(text, function () {}, token)
   }
 
+  function playSequence(texts) {
+    stopSpeech()
+    var token = speechToken
+    function next(i) {
+      if (token !== speechToken || i >= texts.length) return
+      playOne(texts[i], function () {
+        if (token !== speechToken) return
+        setTimeout(function () { if (token === speechToken) next(i + 1) }, 280)
+      }, token)
+    }
+    next(0)
+  }
+
   function playUrl(url, onEnd) {
     if (!window.Audio) { if (onEnd) onEnd(); return }
     var a = new Audio(url)
@@ -547,12 +581,22 @@
     recording = false
   }
   function showRecTime() {
+    if (!recording) return
+    if (recMeta && recMeta.kind === 'intro') {
+      var clock = document.getElementById('introClock')
+      if (!clock) return
+      var left = Math.max(0, Math.ceil((introDeadline - Date.now()) / 1000))
+      clock.textContent = Math.floor(left / 60) + ':' + pad(left % 60)
+      clock.className = 'intro-clock' + (left <= 10 ? ' late' : '')
+      if (left <= 0) { introDeadline = 0; stopRecording() }
+      return
+    }
     var el = document.getElementById('recStatus')
-    if (!el || !recording) return
+    if (!el) return
     var sec = Math.floor((Date.now() - recStart) / 1000)
     el.textContent = '录音中 ' + Math.floor(sec / 60) + ':' + pad(sec % 60) + ' · 再点一次停止'
   }
-  async function startRecording(task) {
+  async function startRecording(task, meta) {
     if (!recSupported()) { toast('这个环境不能录音，请用 Edge 或安卓 App'); return }
     stopSpeech()
     resetRecording()
@@ -580,17 +624,21 @@
     recDuration = 0
     recording = true
     recStart = Date.now()
-    recMeta = { task: task }
-    try {
-      var scene = C.phrases.scenes.filter(function (s) { return s.id === state.speak.scene })[0]
-      if (scene && scene.items[state.speak.idx]) recMeta.kr = scene.items[state.speak.idx].kr
-    } catch (e) {}
+    recMeta = Object.assign({ task: task }, meta || {})
+    introDeadline = recMeta.kind === 'intro' ? recStart + 60000 : 0
+    if (!meta) {
+      try {
+        var scene = C.phrases.scenes.filter(function (s) { return s.id === state.speak.scene })[0]
+        if (scene && scene.items[state.speak.idx]) recMeta.kr = scene.items[state.speak.idx].kr
+      } catch (e) {}
+    }
     var gen = ++recGen
     recorder.ondataavailable = function (e) { if (e.data && e.data.size) recChunks.push(e.data) }
     recorder.onerror = function () { if (gen !== recGen) return; toast('录音中断，请重试'); recording = false; stopRecStream(); render() }
     recorder.onstop = function () {
       if (gen !== recGen) return
       recording = false
+      introDeadline = 0
       if (recTimer) { clearInterval(recTimer); recTimer = null }
       stopRecStream()
       var blob = new Blob(recChunks, { type: (recorder && recorder.mimeType) || 'audio/webm' })
@@ -599,14 +647,21 @@
       if (recUrl) URL.revokeObjectURL(recUrl)
       recUrl = URL.createObjectURL(blob)
       recDuration = Math.max(0.5, (Date.now() - recStart) / 1000)
-      state.speak.count++
-      state.speak.lastAt = new Date().toISOString()
-      save()
       var meta = recMeta || { task: task }
+      var clipId = meta.task + '-' + Date.now()
+      if (meta.kind !== 'intro') state.speak.count++
+      state.speak.lastAt = new Date().toISOString()
+      if (meta.kind === 'intro') {
+        state.intro.attempts = (state.intro.attempts || []).concat([{
+          id: clipId, at: new Date().toISOString(), duration: recDuration,
+          task: meta.task, label: meta.label || '自介'
+        }]).slice(-4)
+      }
+      save()
       clipPut({
-        id: meta.task + '-' + Date.now(),
+        id: clipId,
         task: meta.task,
-        scene: state.speak.scene,
+        scene: meta.scene || state.speak.scene,
         kr: meta.kr || '',
         createdAt: new Date().toISOString(),
         duration: recDuration,
@@ -669,7 +724,7 @@
   }
 
   function navigate(name, param) {
-    if (name !== 'speak') resetRecording()
+    if (name !== 'speak' && name !== 'intro') resetRecording()
     var hash = '#/' + name + (param ? '/' + encodeURIComponent(param) : '')
     if (location.hash === hash) render()
     else location.hash = hash
@@ -815,6 +870,8 @@
         '<button class="quick" data-nav="speak"><div class="t">◉ 跟读录音</div><div class="d">原声 / 我的，AB 对比</div></button>' +
         '<button class="quick" data-nav="check"><div class="t">◷ 拼读自测</div><div class="d">20 词 · 3 秒计时 · 最弱 5 音</div></button>' +
         '<button class="quick" data-nav="grammar"><div class="t">✎ 30 句型</div><div class="d">5 例句 + 3 替换槽</div></button>' +
+        '<button class="quick" data-nav="phonology"><div class="t">≋ 音变规则</div><div class="d">4 规则 · 20 例 · 自动判分</div></button>' +
+        '<button class="quick" data-nav="intro"><div class="t">◉ 1 分钟自介</div><div class="d">60 秒计时 · D26/D29 对比</div></button>' +
         '<button class="quick" data-nav="stats"><div class="t">▦ 进度与导出</div><div class="d">本地保存，可备份 JSON</div></button>' +
       '</div>' +
       '<div class="footer-note">单词卡用 FSRS 6 调度：目标留存 90%，忘记 / 模糊 / 记住三档，最长间隔 60 天。旧版固定间隔记录会在首次评分时自动迁移。</div>' +
@@ -1178,6 +1235,199 @@
       '</div>'
   }
 
+  /* ---------- 音变 ---------- */
+  function phonoOptions(item) {
+    var rule = C.phonology.rules.filter(function (r) { return r.id === item.rule })[0]
+    var pool = (rule && rule.examples || []).map(function (e) { return e.pronounced }).filter(function (p) { return p !== item.pronounced })
+    return shuffle([item.pronounced].concat(pool.slice(0, 2)))
+  }
+
+  function startPhonoQuiz() {
+    phonoQuiz = {
+      items: shuffle(PHONO_ITEMS).map(function (q) {
+        var copy = { rule: q.rule, ruleName: q.ruleName, written: q.written, pronounced: q.pronounced, zh: q.zh }
+        copy.options = phonoOptions(copy)
+        return copy
+      }),
+      idx: 0,
+      marks: [],
+      done: false,
+      result: null
+    }
+    render()
+  }
+
+  function finishPhonoQuiz() {
+    var marks = phonoQuiz.marks
+    var correct = marks.filter(function (m) { return m.ok }).length
+    var errors = marks.filter(function (m) { return !m.ok }).map(function (m) {
+      return { written: m.written, pronounced: m.pronounced, choice: m.choice, zh: m.zh, rule: m.ruleName }
+    })
+    var result = {
+      at: new Date().toISOString(), day: dayIndex(),
+      total: marks.length, correct: correct,
+      accuracy: marks.length ? Math.round(correct / marks.length * 100) : 0,
+      errors: errors
+    }
+    phonoQuiz.result = result
+    phonoQuiz.done = true
+    state.phonology.runs = (state.phonology.runs || []).concat([result]).slice(-12)
+    state.phonology.last = result
+    save()
+  }
+
+  function phonoAnswer(choice) {
+    if (!phonoQuiz || phonoQuiz.done) return
+    var q = phonoQuiz.items[phonoQuiz.idx]
+    phonoQuiz.marks.push({
+      written: q.written, pronounced: q.pronounced, choice: choice,
+      zh: q.zh, rule: q.ruleName, ok: choice === q.pronounced
+    })
+    phonoQuiz.idx++
+    if (phonoQuiz.idx >= phonoQuiz.items.length) finishPhonoQuiz()
+    render()
+  }
+
+  function phonologyView(selected) {
+    if (phonoQuiz) {
+      if (phonoQuiz.done && phonoQuiz.result) {
+        var r = phonoQuiz.result
+        var errRows = r.errors.map(function (e) {
+          return '<div class="phono-error"><span class="k korean">' + esc(e.written) + '</span>' +
+            '<span>应读 <b>' + esc(e.pronounced) + '</b> · 你选 ' + esc(e.choice) + '</span>' +
+            '<span class="tiny muted">' + esc(e.rule) + '</span></div>'
+        }).join('')
+        return '<div class="page">' +
+          '<span class="eyebrow">Phonology test · 20</span>' +
+          '<h1 style="margin-top:4px">' + r.accuracy + '% 正确</h1>' +
+          '<p class="muted" style="margin-top:6px">20 例中 ' + r.correct + ' 例选对。错题会列在下面，回到规则页看对应条目。</p>' +
+          '<section class="soft" style="margin-top:14px;padding:16px">' +
+            '<h2>错题</h2>' +
+            (errRows || '<p class="small muted" style="margin-top:6px">全对，没有错题。</p>') +
+          '</section>' +
+          '<div class="actions">' +
+            '<button class="btn primary" data-action="start-phonology">再测一次</button>' +
+            '<button class="btn ghost" data-action="phonology-back">回规则页</button>' +
+          '</div>' +
+          '</div>'
+      }
+      var q = phonoQuiz.items[phonoQuiz.idx]
+      var pct = Math.round(phonoQuiz.idx / phonoQuiz.items.length * 100)
+      return '<div class="page">' +
+        '<div class="sessionbar"><span>' + (phonoQuiz.idx + 1) + ' / ' + phonoQuiz.items.length + '</span>' +
+          '<div class="bar"><i style="width:' + pct + '%"></i></div><span>' + esc(q.ruleName) + '</span></div>' +
+        '<section class="card flash">' +
+          '<div class="meta"><span class="chip">写法 → 实际发音</span><span class="tiny muted">' + esc(q.ruleName) + '</span></div>' +
+          '<div class="front">' +
+            '<div class="prompt korean check-word">' + esc(q.written) + '</div>' +
+            '<div class="hint">' + esc(q.zh) + ' · 实际怎么读？</div>' +
+          '</div>' +
+          '<div class="phono-options">' + q.options.map(function (p) {
+            return '<button class="btn ghost" data-action="phono-answer" data-choice="' + esc(p) + '">' + esc(p) + '</button>'
+          }).join('') + '</div>' +
+        '</section>' +
+        '<div class="kbdhint">按音变规则判断，不靠背答案；选完立即进入下一题。</div>' +
+        '</div>'
+    }
+
+    var rules = C.phonology.rules
+    var rule = rules.filter(function (x) { return x.id === selected })[0] || rules[0]
+    var last = state.phonology.last
+    var chips = rules.map(function (x) {
+      return '<button class="chip' + (x.id === rule.id ? ' on' : '') + '" data-action="phonology-rule" data-rule="' + esc(x.id) + '">' +
+        esc(x.name) + '<span class="tiny">' + x.examples.length + ' 例</span></button>'
+    }).join('')
+    var rows = (rule.examples || []).map(function (e, i) {
+      return '<div class="phono-row">' +
+        '<span class="n">' + (i + 1) + '</span>' +
+        '<div><div class="k korean">' + esc(e.written) + '</div><div class="tiny muted">' + esc(e.zh) + '</div></div>' +
+        '<span class="arrow">→</span>' +
+        '<div class="p korean">' + esc(e.pronounced) + '</div>' +
+        '<button class="icon-btn" data-say="' + esc(e.written) + '" aria-label="播放">♪</button>' +
+        '</div>'
+    }).join('')
+
+    return '<div class="page">' +
+      '<div class="between"><div><span class="eyebrow">Phonology · 4 rules</span><h1 style="margin-top:4px">音变规则</h1></div>' +
+        '<span class="chip">20 例</span></div>' +
+      '<p class="muted small" style="margin:6px 0 12px">先看「写法 → 实际发音」，再按规则读。连音、鼻音化、紧音化、ㅎ 弱化各 5 例；每题都能点 ♪ 听实际读音。</p>' +
+      '<div class="scenechips">' + chips + '</div>' +
+      '<section class="soft" style="margin-top:14px;padding:16px">' +
+        '<div class="between"><h2>' + esc(rule.name) + '</h2><span class="chip">' + esc(rule.trigger) + '</span></div>' +
+        '<div class="formula">' + esc(rule.formula) + '</div>' +
+        '<p class="small muted" style="margin:8px 0 0">' + esc(rule.tip) + '</p>' +
+        '<div class="phono-list">' + rows + '</div>' +
+      '</section>' +
+      '<section class="soft" style="margin-top:12px;padding:16px">' +
+        '<div class="between"><div><h2>20 例自测</h2><p class="small muted" style="margin:4px 0 0">看写法，选实际发音；四个规则混排。</p></div>' +
+          '<span class="chip">' + (last ? last.accuracy + '%' : '未测') + '</span></div>' +
+        '<button class="btn primary" style="margin-top:12px;width:100%" data-action="start-phonology">' + (last ? '再测 20 例' : '开始 20 例') + '</button>' +
+      '</section>' +
+      '<div class="footer-note">音变不是加规则，而是读到条件反射；先按 4 条主规则走，遇到例外再记。' +
+        (last ? '<br>最近一次：' + last.accuracy + '%（' + last.correct + '/' + last.total + '），' + esc(String(last.at).slice(0, 10)) : '') +
+      '</div>' +
+      '</div>'
+  }
+
+  /* ---------- 1 分钟自介 ---------- */
+  function introView() {
+    var items = INTRO_SCENE ? INTRO_SCENE.items : []
+    var attempts = state.intro.attempts || []
+    var recReady = !!(recUrl && recMeta && recMeta.kind === 'intro')
+    var canRec = recSupported()
+    var label = recording ? '■ 停止并保存' : recReady ? '↺ 重录一次' : '● 开始 60 秒自介'
+    var latest = attempts.slice(-1)[0]
+    var prev = attempts.slice(-2)[0]
+
+    var script = items.map(function (it, i) {
+      return '<div class="intro-line"><span class="n">' + pad(i + 1) + '</span>' +
+        '<div><div class="k korean">' + esc(it.kr) + '</div><div class="tiny muted">' + esc(it.zh) + '</div></div>' +
+        '<button class="icon-btn" data-say="' + esc(it.kr) + '" aria-label="播放">♪</button></div>'
+    }).join('')
+
+    var attemptRows = attempts.slice().reverse().map(function (a, i) {
+      return '<div class="attempt-row"><span class="n">' + (attempts.length - i) + '</span>' +
+        '<span class="k">' + esc(a.label || a.task || '自介') + ' · ' + Number(a.duration || 0).toFixed(1) + ' 秒</span>' +
+        '<button class="icon-btn" data-action="play-clip" data-id="' + esc(a.id) + '" aria-label="播放">♪</button></div>'
+    }).join('')
+
+    var compare = attempts.length >= 2
+      ? '<div class="compare-box"><div class="eyebrow">最近两次对比</div>' +
+          '<div class="between"><span>' + esc(prev.label || '上一次') + '</span><b>' + Number(prev.duration || 0).toFixed(1) + ' 秒</b></div>' +
+          '<div class="between"><span>' + esc(latest.label || '最近一次') + '</span><b>' + Number(latest.duration || 0).toFixed(1) + ' 秒</b></div>' +
+          '<div class="row wrap" style="margin-top:8px">' +
+            '<button class="btn small ghost" data-action="play-clip" data-id="' + esc(prev.id) + '">▶ 听旧的</button>' +
+            '<button class="btn small" data-action="play-clip" data-id="' + esc(latest.id) + '">▶ 听新的</button>' +
+          '</div>' +
+          '<p class="tiny muted" style="margin-top:6px">先听一遍旧的，再听新的；只比较流利度和停顿，不比较口音。</p>' +
+        '</div>'
+      : '<p class="small muted" style="margin-top:8px">录两次后，这里会出现时长与播放对比。D26 录一次、D29 再录一次。</p>'
+
+    return '<div class="page">' +
+      '<div class="between"><div><span class="eyebrow">Speaking · 1 minute</span><h1 style="margin-top:4px">1 分钟自介</h1></div>' +
+        '<span class="chip">' + (attempts.length ? '已录 ' + attempts.length + ' 次' : '未录') + '</span></div>' +
+      '<p class="muted small" style="margin:6px 0 12px">照着 15 句模板连续说 60 秒；卡住就跳过，不回头改。录完保存到本机录音库，D26 / D29 各录一次做对比。</p>' +
+      '<section class="soft intro-recorder" style="padding:16px">' +
+        '<div class="between"><span class="chip">60 秒</span><span class="' + (recording ? 'intro-clock' : 'intro-clock idle') + '" id="introClock">' + (recording ? '1:00' : latest ? Number(latest.duration || 0).toFixed(1) + ' 秒' : '1:00') + '</span></div>' +
+        '<div class="row wrap" style="margin-top:12px">' +
+          '<button class="btn primary" data-action="intro-record">' + label + '</button>' +
+          (recReady ? '<button class="btn ghost" data-action="play-intro">▶ 听我的</button>' : '') +
+        '</div>' +
+        '<div class="recstatus">' + (recording ? '录音中，到 0:00 会自动停；也可以手动停。' : recReady ? '已录 ' + recDuration.toFixed(1) + ' 秒，可以回放。' : canRec ? '点开始后允许麦克风；录音只存在本机。' : '当前环境不支持录音，请用 Edge 或安卓 App。') + '</div>' +
+      '</section>' +
+      '<section class="soft" style="margin-top:12px;padding:16px">' +
+        '<div class="between"><h2>15 句模板</h2><button class="btn small ghost" data-action="play-intro-script">▶ 连播</button></div>' +
+        '<div class="intro-script">' + script + '</div>' +
+      '</section>' +
+      '<section class="soft" style="margin-top:12px;padding:16px">' +
+        '<div class="between"><h2>我的自介</h2><span class="tiny muted">只存本机</span></div>' +
+        compare +
+        (attemptRows ? '<div class="attempt-list">' + attemptRows + '</div>' : '') +
+      '</section>' +
+      '<div class="footer-note">验收口径：1 分钟内能连续说完，不是每句都像播音。先保证不停，再修发音。</div>' +
+      '</div>'
+  }
+
   /* ---------- 场景 ---------- */
   function phrasesView(selected) {
     var scenes = C.phrases.scenes
@@ -1342,6 +1592,8 @@
         '<div class="setting"><span>跟读自评</span><span class="muted small">均分 ' + rateAvg + ' · 已评 ' + rate.rated + '/' + rate.total + ' 句</span></div>' +
         '<div class="setting"><span>句型替换</span><span class="muted small">已练 ' + grammarDone + '/90 槽位</span></div>' +
         '<div class="setting"><span>拼读自测</span><span class="muted small">' + (state.check.last ? '最近 ' + state.check.last.accuracy + '% · ' + state.check.last.total + ' 词' + (state.check.last.slow ? ' · 慢 ' + state.check.last.slow : '') : '还没测') + '</span></div>' +
+        '<div class="setting"><span>音变自测</span><span class="muted small">' + (state.phonology.last ? '最近 ' + state.phonology.last.accuracy + '% · ' + state.phonology.last.total + ' 例' : '还没测') + '</span></div>' +
+        '<div class="setting"><span>1 分钟自介</span><span class="muted small">' + (state.intro.attempts.length ? '已录 ' + state.intro.attempts.length + ' 次 · 最近 ' + Number(state.intro.attempts[state.intro.attempts.length - 1].duration || 0).toFixed(1) + ' 秒' : '还没录') + '</span></div>' +
         '<div class="setting"><span>录音库</span><span class="muted small">' + clipCache.length + ' 条 · 仅本机</span></div>' +
       '</section>' +
       '<section class="soft" style="margin-top:14px;padding:16px">' +
@@ -1400,7 +1652,7 @@
         return {
           format: 'hangul30.h30',
           version: 1,
-          app: '0.7.0',
+          app: '0.8.0',
           exportedAt: new Date().toISOString(),
           progress: state,
           recordings: recordings
@@ -1478,6 +1730,7 @@
         session = null
         checkRun = null
         grammarPick = null
+        phonoQuiz = null
         save()
         if (bundle && clips.length) {
           clipPutMany(clips).then(function () {
@@ -1506,7 +1759,7 @@
   /* ---------- 渲染 ---------- */
   function render() {
     var r = route()
-    if (r.name !== 'speak' && (recording || recStream || recUrl)) resetRecording()
+    if (r.name !== 'speak' && r.name !== 'intro' && (recording || recStream || recUrl)) resetRecording()
     if (r.name !== 'check') { stopCheckClock(); checkItemStart = 0 }
     var view = r.name === 'letters' ? lettersView(r.param)
       : r.name === 'cards' ? cardsView()
@@ -1514,6 +1767,8 @@
       : r.name === 'speak' ? speakView()
       : r.name === 'check' ? checkView()
       : r.name === 'grammar' ? grammarView(r.param)
+      : r.name === 'phonology' ? phonologyView(r.param)
+      : r.name === 'intro' ? introView()
       : r.name === 'stats' ? statsView()
       : todayView()
 
@@ -1551,6 +1806,23 @@
       save()
       toast(t.dataset.ok === '1' ? '已记录：说对了' : '已记录：还不熟，下次再练')
       render(); return
+    }
+    if (action === 'phonology-rule') {
+      phonoQuiz = null
+      navigate('phonology', t.dataset.rule); return
+    }
+    if (action === 'start-phonology') { startPhonoQuiz(); return }
+    if (action === 'phono-answer') { phonoAnswer(t.dataset.choice); return }
+    if (action === 'phonology-back') { phonoQuiz = null; render(); return }
+    if (action === 'intro-record') {
+      if (recording) stopRecording()
+      else startRecording('intro-' + dateKey() + '-' + Date.now(), { kind: 'intro', label: 'D' + dayIndex() + ' 自介', kr: '1 分钟自介', scene: 'intro' })
+      return
+    }
+    if (action === 'play-intro') { playMine(); return }
+    if (action === 'play-intro-script') {
+      if (INTRO_SCENE) playSequence(INTRO_SCENE.items.map(function (it) { return it.kr }))
+      return
     }
     if (action === 'checkpoint') {
       if (!state.check.last) { toast('先做一次拼读自测，再记录检查点'); return }
@@ -1619,6 +1891,8 @@
         session = null
         checkRun = null
         grammarPick = null
+        phonoQuiz = null
+        introDeadline = 0
         clipCache = []
         clipClear().catch(function () {})
         save()
