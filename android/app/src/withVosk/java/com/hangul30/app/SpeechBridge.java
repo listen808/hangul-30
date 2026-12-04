@@ -48,6 +48,11 @@ public class SpeechBridge {
     }
 
     @JavascriptInterface
+    public String engine() {
+        return vosk.available() ? "vosk" : (SpeechRecognizer.isRecognitionAvailable(activity) ? "system" : "none");
+    }
+
+    @JavascriptInterface
     public String start(String lang) {
         if (!SpeechRecognizer.isRecognitionAvailable(activity)) {
             if (vosk.available()) {

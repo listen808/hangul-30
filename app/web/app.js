@@ -240,6 +240,7 @@
     try { H30Db.saveProgress(JSON.stringify(state)) } catch (e) {}
   }
   var session = null
+  var lastSession = null
   var checkRun = null
   var checkTimer = null
   var checkItemStart = 0
@@ -804,13 +805,21 @@
       groups[key].rows.push(row)
     })
     var qCount = { again: 0, hard: 0, good: 0, easy: 0 }
-    events.forEach(function (e) { if (qCount[e.q] != null) qCount[e.q]++ })
+    var validIds = {}
+    rows.forEach(function (row) { validIds[row.card.id] = true })
+    events.forEach(function (e) { if (validIds[e.id] && qCount[e.q] != null) qCount[e.q]++ })
+    var eventCount = qCount.again + qCount.hard + qCount.good + qCount.easy
     var newCount = rows.filter(function (r) { return r.new }).length
     var day = dayFromDateKey(date)
-    var yesterday = dateKey(new Date(Date.now() - MS))
-    var before = dateKey(new Date(Date.now() - 2 * MS))
-    var dateChip = function (k, label) {
-      return '<button type="button" class="chip' + (k === date ? ' on' : '') + '" data-action="review-day" data-date="' + k + '">' + label + '</button>'
+    var days = []
+    for (var di = 0; di < 14; di++) {
+      var dk = dateKey(new Date(Date.now() - di * MS))
+      var dObj = new Date(dk + 'T00:00:00')
+      var label = di === 0 ? '今天' : di === 1 ? '昨天' : di === 2 ? '前天' : (dObj.getMonth() + 1) + '/' + dObj.getDate()
+      days.push({ k: dk, label: label })
+    }
+    var dateChip = function (k, label, full) {
+      return '<button type="button" class="chip' + (k === date ? ' on' : '') + '" data-action="review-day" data-date="' + k + '" title="' + esc(full || k) + '" aria-pressed="' + (k === date) + '">' + label + '</button>'
     }
     var groupHtml = Object.keys(groups).map(function (key) {
       var g = groups[key]
@@ -818,6 +827,9 @@
         '<span class="chip">' + g.rows.length + ' 张</span></div>' +
         '<div class="review-list">' + g.rows.map(reviewItemHTML).join('') + '</div></section>'
     }).join('')
+    var resumeLeft = isToday && lastSession && lastSession.date === date
+      ? Math.max(0, lastSession.queue.length - lastSession.idx)
+      : 0
     var fallback = !rows.length && state.log && state.log[date] && state.log[date].n
       ? '<div class="soft" style="margin-top:14px;padding:14px">' +
           '<h3>这天有 ' + Number(state.log[date].n) + ' 次评分，但没有逐卡明细</h3>' +
@@ -835,11 +847,12 @@
         '<h1 style="margin-top:4px">' + (isToday ? '今日回顾' : '学习回顾') + '</h1></div>' +
         '<span class="chip">' + esc(date) + '</span></div>' +
       '<p class="muted small" style="margin:6px 0 0">' + (rows.length ? '点开任意一张，先回想再看答案；答错的卡会标出来。' : '这里按天保存最近 14 天的逐卡记录。') + '</p>' +
-      '<div class="review-daybar">' + dateChip(dateKey(), '今天') + dateChip(yesterday, '昨天') + dateChip(before, '前天') + '</div>' +
+      '<div class="review-daybar" aria-label="选择回顾日期">' + days.map(function (x) { return dateChip(x.k, x.label, x.k) }).join('') + '</div>' +
+      '<p class="tiny muted" style="margin:4px 0 0">左右滑动日期条，可以看更早的记录。</p>' +
       (rows.length
         ? '<div class="statgrid review-stats">' +
             '<div class="stat"><div class="n">' + rows.length + '</div><div class="k">' + (isToday ? '今天碰过' : '这天碰过') + '</div></div>' +
-            '<div class="stat"><div class="n">' + events.length + '</div><div class="k">评分次数</div></div>' +
+            '<div class="stat"><div class="n">' + eventCount + '</div><div class="k">评分次数</div></div>' +
             '<div class="stat"><div class="n">' + newCount + '</div><div class="k">其中新学</div></div>' +
           '</div>' +
           '<div class="example-chips review-qchips">' +
@@ -851,7 +864,9 @@
         : '') +
       groupHtml + fallback + empty +
       (rows.length
-        ? '<div class="actions review-actions"><button class="btn primary" data-action="review-practice" data-date="' + esc(date) + '">再练一遍这些卡</button>' +
+        ? '<div class="actions review-actions">' +
+          (resumeLeft ? '<button class="btn primary" data-action="review-resume">继续刚才那一轮 · 剩 ' + resumeLeft + ' 张</button>' : '') +
+          '<button class="btn ' + (resumeLeft ? 'ghost' : 'primary') + '" data-action="review-practice" data-date="' + esc(date) + '">再练一遍这些卡</button>' +
           '<button class="btn ghost" data-nav="today">回今日</button></div>'
         : '') +
       '<div class="footer-note">回顾只读，不会改变 SRS 进度；点“再练一遍”才会重新评分。逐卡记录只在本机，随 .h30 备份一起走。</div>' +
@@ -861,7 +876,26 @@
   function practiceReview(date) {
     var rows = reviewRowsFor(date)
     if (!rows.length) { toast('这天没有可复习的卡片'); return }
+    lastSession = null
     session = { queue: rows.map(function (r) { return r.card }), idx: 0, flipped: false, reviewed: 0, results: [] }
+    navigate('cards')
+  }
+
+  function resumeLastSession() {
+    if (!lastSession || lastSession.idx >= lastSession.queue.length) {
+      lastSession = null
+      toast('刚才那一轮已经结束')
+      render()
+      return
+    }
+    session = {
+      queue: lastSession.queue.slice(),
+      idx: lastSession.idx,
+      flipped: false,
+      reviewed: lastSession.reviewed,
+      results: lastSession.results.slice()
+    }
+    lastSession = null
     navigate('cards')
   }
 
@@ -1292,6 +1326,20 @@
     return !!(window.H30Speech || window.SpeechRecognition || window.webkitSpeechRecognition)
   }
 
+  function speechEngine() {
+    try {
+      if (window.H30Speech && typeof H30Speech.engine === 'function') return String(H30Speech.engine() || '')
+    } catch (e) {}
+    return speechSupported() ? 'browser' : 'none'
+  }
+
+  function speechReady() {
+    if (window.H30Speech && typeof H30Speech.available === 'function') {
+      try { return H30Speech.available() === 'yes' } catch (e) {}
+    }
+    return speechSupported()
+  }
+
   function speechStart(lang) {
     if (window.H30Speech && typeof H30Speech.start === 'function') return H30Speech.start(lang || 'ko-KR')
     var Ctor = window.SpeechRecognition || window.webkitSpeechRecognition
@@ -1342,7 +1390,7 @@
   }
 
   function testAsr() {
-    if (!speechSupported()) { toast('这台设备没有系统语音识别'); return }
+    if (!speechReady()) { toast(window.H30Speech ? '这个安装包没有可用的语音识别服务' : '这台设备没有系统语音识别'); return }
     asrProbe = { text: '', error: '', listening: true, note: '正在启动识别…', at: new Date().toISOString() }
     render()
     var status = speechStart('ko-KR')
@@ -1355,8 +1403,8 @@
 
   function startCheckAsr() {
     if (!checkRun || checkRun.done) return
-    if (!speechSupported()) {
-      toast('这台设备没有系统语音识别，继续用自判')
+    if (!speechReady()) {
+      toast(window.H30Speech ? '这个安装包没有可用的语音识别，继续用自判' : '这台设备没有系统语音识别，继续用自判')
       return
     }
     checkAsr = null
@@ -1504,7 +1552,7 @@
           '<button class="btn primary" data-action="start"' + (todo ? '' : ' disabled') + '>' + startLabel + '</button>' +
           '<button class="btn ghost" data-action="go-phrases">练场景句</button>' +
         '</div>' +
-        '<div class="today-meta"><span>今天已评 <b>' + todayDone + '</b> 张</span><span>新学 <b>' + todayNew + '</b> 张</span><span>剩余 <b>' + todo + '</b> 项</span></div>' +
+        '<div class="today-meta"><span>今天已评 <b>' + todayDone + '</b> 次</span><span>新学 <b>' + todayNew + '</b> 张</span><span>剩余 <b>' + todo + '</b> 项</span></div>' +
         (todayDone ? '<button type="button" class="review-cta" data-nav="review"><span>今天学了什么？</span><b>看今日回顾 · ' + todayDone + ' 次 →</b></button>' : '') +
       '</section>' +
       '<div class="blocks">' +
@@ -1519,6 +1567,7 @@
         '<button class="quick" data-nav="phrases"><div class="t">✎ 12 个场景</div><div class="d">150 句，可跟读连播</div></button>' +
         '<button class="quick" data-nav="speak"><div class="t">◉ 跟读录音</div><div class="d">原声 / 我的，AB 对比</div></button>' +
         '<button class="quick" data-nav="check"><div class="t">◷ 拼读自测</div><div class="d">20 词 · 3 秒计时 · 最弱 5 音</div></button>' +
+        '<button class="quick" data-nav="review"><div class="t">↺ 学习回顾</div><div class="d">逐卡答案 · 最近 14 天</div></button>' +
       '</div>' +
       '<details class="more-tools">' +
         '<summary>更多专项练习<span class="count">6 项</span></summary>' +
@@ -1547,6 +1596,7 @@
       return
     }
     session = { queue: due.concat(fresh), idx: 0, flipped: false, reviewed: 0, results: [] }
+    lastSession = null
     navigate('cards')
   }
 
@@ -1650,7 +1700,7 @@
         '<div class="card empty" style="margin-top:16px">' +
           '<div class="big">▤</div>' +
           '<h2 style="margin-top:8px">' + due + ' 张到期 · ' + Math.min(fresh, limit) + ' 张新卡</h2>' +
-          '<p class="muted small" style="margin:8px 0 18px">已学 ' + learned + ' / ' + totalCards() + '；本周新卡 ' + weekNewCount(week) + ' / ' + WEEK_BUDGET[week - 1] + '，本轮最多 ' + limit + ' 张。每天上限 ' + state.settings.newLimit + ' 张，可在进度页调整。</p>' +
+          '<p class="muted small" style="margin:8px 0 18px">已学 ' + learned + ' / ' + totalCards() + '；本周新卡 ' + weekNewCount(week) + ' / ' + WEEK_BUDGET[week - 1] + '。本轮先排最多 60 张到期，再排最多 ' + limit + ' 张新卡；每天新卡上限 ' + state.settings.newLimit + ' 张，可在进度页调整。</p>' +
           '<button class="btn primary" data-action="start">开始这一轮</button>' +
           '<div style="margin-top:10px"><button class="btn ghost small" data-action="card-new">＋ 自制卡片</button></div>' +
         '</div>' +
@@ -1668,6 +1718,9 @@
       var recapNew = recapRows.filter(function (r) { return r.new }).length
       var recapAgain = recapRows.filter(function (r) { return r.q === 'again' }).length
       var recapList = recapRows.slice(0, 6).map(reviewItemHTML).join('')
+      var nextDue = dueList().length
+      var nextFresh = Math.min(newList(dayIndex()).length, allowedNew(dayIndex()))
+      var nextCount = nextDue + nextFresh
       return '<div class="page">' +
         '<span class="eyebrow">Session complete · D' + dayIndex() + '</span>' +
         '<h1 style="margin-top:4px">这一轮完成</h1>' +
@@ -1683,7 +1736,9 @@
           (recapRows.length > 6 ? '<p class="tiny muted" style="margin-top:8px">还有 ' + (recapRows.length - 6) + ' 张，去今日回顾看全部。</p>' : '') +
         '</section>' +
         '<div class="actions" style="margin-top:14px"><button class="btn primary" data-nav="review">看今日回顾</button>' +
-          '<button class="btn ghost" data-action="start">再来一轮</button></div>' +
+          (nextCount
+            ? '<button class="btn ghost" data-action="start">再来一轮 · ' + nextCount + ' 项</button>'
+            : '<button class="btn ghost" disabled>今天已清空</button>') + '</div>' +
         '<div class="row" style="justify-content:center;margin-top:10px"><button class="btn small ghost" data-nav="today">回今日</button></div>' +
         '</div>'
     }
@@ -1835,6 +1890,12 @@
 
   /* ---------- D7 拼读自测 ---------- */
   function checkView() {
+    var asrReady = speechReady()
+    var asrHint = speechEngine() === 'vosk'
+      ? '完整版内置 Vosk 韩语模型，离线判分；手机系统语音也可选。'
+      : window.H30Speech
+        ? '轻量版不内置 Vosk，用手机系统语音识别；是否离线取决于手机是否装了韩语离线包。'
+        : '桌面用系统语音识别，是否有韩语语音取决于系统；识别不可用时仍靠自判。'
     if (!checkRun) {
       var last = state.check.last
       var lastHtml = last
@@ -1856,7 +1917,7 @@
         '<p class="muted" style="margin-top:8px">20 个双音节以上例词，逐词读出声音。每个词 3 秒计时；超过 3 秒记「慢」，但读对仍算对。读不准就点「读错了」，系统会统计最弱 5 个字母。</p>' +
         '<section class="soft" style="margin-top:14px;padding:16px">' +
           '<div class="between"><span class="chip">20 词</span><span class="chip">3 秒 / 词</span><span class="chip">自判对错</span></div>' +
-          '<p class="small muted" style="margin-top:10px">题目来自 D5–D6 的 20 个音变例词（如 한국어 → 한구거）。这是「看字读出声」的检查，不是听力题。安卓可点「系统语音判分」；识别是否离线取决于手机是否装了韩语离线包。桌面或识别不可用时仍靠自判。</p>' +
+          '<p class="small muted" style="margin-top:10px">题目来自 D5–D6 的 20 个音变例词（如 한국어 → 한구거）。这是「看字读出声」的检查，不是听力题。安卓可点「语音判分」：' + esc(asrHint) + '桌面或识别不可用时仍靠自判。</p>' +
           '<button class="btn primary" style="margin-top:12px;width:100%" data-action="start-check">开始 20 词</button>' +
         '</section>' +
         lastHtml +
@@ -1912,7 +1973,7 @@
           '<button class="btn primary" data-action="check-good">读对了</button>' +
           '<button class="btn ghost" data-action="check-bad" style="color:var(--accent)">读错了</button>' +
         '</div>' +
-        (speechSupported() ? '<button class="btn ghost small" style="width:100%;margin-top:10px" data-action="check-asr">系统语音判分</button>' : '') +
+        (asrReady ? '<button class="btn ghost small" style="width:100%;margin-top:10px" data-action="check-asr">语音判分</button>' : '') +
         (checkAsr ? '<div class="soft" style="margin-top:10px;padding:10px">' +
           '<div class="tiny muted">' + (checkAsr.text ? '识别为「' + esc(checkAsr.text) + '」，不是目标词' : '没听清：' + esc(checkAsr.error || '')) + '</div>' +
           '<p class="small muted" style="margin:6px 0 0">识别可能有误差；确认自己读对就点上面的「读对了」，否则点「读错了」。</p>' +
@@ -2849,6 +2910,12 @@
     var started = state.startDate
     var fixedAudio = (C.stats && C.stats.audio) || Object.keys(C.audioMap || {}).length
     var tts = fixedAudio ? ('离线音频 ' + fixedAudio + ' 条；缺的用系统语音') : (!synth ? '浏览器不支持语音' : koVoice ? '韩语语音已就绪' : '未找到韩语语音，会用系统默认音')
+    var asrEngine = speechEngine()
+    var asrReady = speechReady()
+    var asrText = asrEngine === 'vosk' ? '完整版 · 内置 Vosk 离线模型，系统语音可选'
+      : asrEngine === 'system' ? (window.H30Speech ? '轻量版 · 系统语音识别，不含 Vosk 模型' : 'Edge 系统语音识别 · 可能需联网')
+      : asrEngine === 'browser' ? 'Edge 系统语音识别 · 可能需联网'
+      : window.H30Speech ? '这个安装包没有可用的识别服务' : '这台设备不可用'
     var pctRaw = learned / totalCards() * 100
     var pct = pctRaw > 0 && pctRaw < 10 ? pctRaw.toFixed(1) : Math.round(pctRaw)
     var clipRows = clipCache.slice(0, 5).map(function (c) {
@@ -2905,7 +2972,8 @@
           '<button class="btn small" data-action="toggle-zh">' + (state.settings.showZh ? '开' : '关') + '</button></div>' +
         '<div class="setting"><span>开始日期</span><span class="muted small">' + esc(started) + ' · 第 ' + dayIndex() + ' 天</span></div>' +
         '<div class="setting"><span>语音</span><span class="muted small">' + tts + '</span></div>' +
-        '<div class="setting"><span>语音识别</span><span class="muted small">' + (window.H30Speech ? '安卓离线 Vosk（内置模型）· 系统语音可选' : (speechSupported() ? 'Edge 系统语音识别 · 可能需联网' : '这台设备不可用')) + (speechSupported() ? ' · <button type="button" class="btn ghost small" data-action="asr-test"' + (asrProbe && asrProbe.listening ? ' disabled' : '') + '>' + (asrProbe && asrProbe.listening ? '识别中…' : '测试') + '</button>' : '') + '</span></div>' +
+        (window.H30Speech ? '<div class="setting"><span>安装包</span><span class="muted small">' + (asrEngine === 'vosk' ? '完整版 · 含 Vosk 离线模型' : '轻量版 · 不含 Vosk 模型') + '</span></div>' : '') +
+        '<div class="setting"><span>语音识别</span><span class="muted small">' + esc(asrText) + (asrReady ? ' · <button type="button" class="btn ghost small" data-action="asr-test"' + (asrProbe && asrProbe.listening ? ' disabled' : '') + '>' + (asrProbe && asrProbe.listening ? '识别中…' : '测试') + '</button>' : '') + '</span></div>' +
         (asrProbe ? '<div class="asrline" aria-live="polite">' + (asrProbe.listening ? '<span class="pulse"></span>' : '') +
           '<span id="asrNote">' + esc(asrProbe.listening ? (asrProbe.note || '正在听…请说一句韩语') : (asrProbe.text ? '识别为「' + asrProbe.text + '」' : '没听清：' + (asrProbe.error || ''))) + '</span></div>' : '') +
         '<div class="setting"><span>到期复习</span><span class="muted small">' + due + ' 张</span></div>' +
@@ -3034,7 +3102,7 @@
         return {
           format: 'hangul30.h30',
           version: 1,
-          app: '0.18.0',
+          app: '0.18.1',
           exportedAt: new Date().toISOString(),
           checksum: bundleChecksum(state, recordings),
           progress: state,
@@ -3464,6 +3532,15 @@
     if (action === 'card-del') { deleteCustomCard(t.dataset.id); return }
     if (action === 'card-exit') {
       var hadReviews = !!(session && session.results && session.results.length)
+      if (hadReviews && session.idx < session.queue.length) {
+        lastSession = {
+          date: dateKey(),
+          queue: session.queue.slice(),
+          idx: session.idx,
+          reviewed: session.reviewed,
+          results: session.results.slice()
+        }
+      }
       session = null
       if (hadReviews) { toast('已结束这一轮，下面是今天学过的卡'); navigate('review') }
       else navigate('cards')
@@ -3474,6 +3551,7 @@
       return
     }
     if (action === 'review-practice') { practiceReview(t.dataset.date || dateKey()); return }
+    if (action === 'review-resume') { resumeLastSession(); return }
     if (action === 'start-check') { startCheck(); return }
     if (action === 'check-good') { markCheck(true); return }
     if (action === 'check-bad') { markCheck(false); return }
@@ -3642,6 +3720,7 @@
       if (window.confirm('清空全部学习记录与录音，从今天重新开始 30 天？此操作不可撤销。')) {
         state = defaultState()
         session = null
+        lastSession = null
         checkRun = null
         grammarPick = null
         phonoQuiz = null

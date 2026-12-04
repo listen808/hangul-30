@@ -322,3 +322,14 @@ M6 若换 SQLite，可改为 zip：`progress.json` + `recordings/` + `manifest.j
 - 便携 ZIP `Hangul30-0.18.0-windows-portable.zip` 5,780,806 bytes，SHA256 `CFFB5A078661173BAC4A1F3F35A7E6C7A7C62ED4BF1B91909452302BFB9273B6`，583 项 / 577 MP3 / 无 profile。
 - **安装验证**：静默安装到临时目录 exit=0，`index.html` 1,378,574 bytes、577 MP3；卸载 exit=0，目录清空。
 - **验证边界**：Vosk 真机识别与跨两台真机直传仍未现场跑；40 字母真人录音仍缺。
+
+## 十九、0.18.1 双安卓包与交互审计（2026-12-04）
+
+- **构建拆分**：`android/app/build.gradle` 新增 `asr` flavor 维度。`withVosk` 保留 `com.alphacephei:vosk-android:0.3.47` 与 `../vosk` 模型资产；`noVosk` 使用 `applicationIdSuffix ".novosk"`、`versionNameSuffix "-novosk"`，不引入 Vosk 依赖，也不打包模型。
+- **源码拆分**：`SpeechBridge.java` / `VoskBridge.java` 移到 `src/withVosk/java/...`；`src/noVosk/java/.../SpeechBridge.java` 提供同名系统识别实现。`MainActivity` 仍只注册 `SpeechBridge`，两端编译通过。
+- **应用名**：完整版 `한글 30`（`com.hangul30.app`）；轻量版 `한글 30 Lite`（`com.hangul30.app.novosk`）。两包可并存，数据互不影响。
+- **交互修复**：今日常驻“学习回顾”入口；回顾页 14 天日期条；结束本轮保存续学快照；完成页无剩余时禁用“再来一轮”；今日计数改“次”；语音桥新增 `engine()`，进度页能区分完整版 / 轻量版；删除卡不再虚增评分次数；卡片页写明 60 张到期上限。
+- **包体**：完整版 `dist/Hangul30-0.18.1-android-with-vosk.apk` 135,929,347 bytes，SHA256 `3D7A8B1CCF6055072E5E28FCE5F464969079E2E7BF1E89C3F417343ED31E95C7`，`versionCode 24` / `0.18.1`，577 MP3、1 个模型 zip、4 ABI `libvosk.so`、`assets/public/index.html` 1,382,662 bytes。
+- 轻量版 `dist/Hangul30-0.18.1-android-lite.apk` 13,667,327 bytes，SHA256 `C6C95A9D36386A7663E18EEE36961BE666C061CA97628E542C2B29320D2CDC24`，`versionCode 24` / `0.18.1-novosk`，577 MP3、0 模型、0 `libvosk`。
+- **验证边界**：两包只做静态构建与 APK 内容核对，未装真机；轻量版没有 Vosk，不能承诺离线识别。详细交互审计见 `docs/10-interaction-audit.md`。
+- Windows 同步重新打包：`dist/Hangul30-0.18.1-windows-setup.exe` 7,557,320 bytes，SHA256 `4DFE98B11B5AC2B2510D0092EAD0152FB562F5C554A8EC0A2210DC7BE2B6A08E`；便携 ZIP `dist/Hangul30-0.18.1-windows-portable.zip` 5,781,981 bytes，SHA256 `D05FB475DE14F82287458C8A19DD4A0CD28AE31CB3F15BF5572C18B7FABD2587`，583 项 / 577 MP3 / 无 profile；静默安装与卸载 exit=0，`index.html` 1,382,662 bytes。

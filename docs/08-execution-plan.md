@@ -322,3 +322,14 @@
 - 实测：5 张字母卡完成 → 5 张摘要 → 回顾 5 张 / 5 次 / 5 新；`ㄱ` 展开「松音 · 代表音 k」；昨天空态；再练 `1 / 5`；提前退出进回顾；13 路由 390×844 无溢出、无 JS 异常。
 - 包体：APK 135,315,798 bytes / `C01874D5…`；Setup 7,556,339 / `4D67CF6A…`；ZIP 5,780,806 / `CFFB5A07…`。
 - 未完成：真人字母音、Vosk 真机识别、跨真机直传。
+
+## 0.18.1 执行记录（2026-12-04）
+
+- 目标：安卓拆完整版 / 轻量版两个可并存包，并做一轮交互逻辑审计。
+- 构建：`build.gradle` 新增 `asr` flavor；完整版保留 Vosk 依赖与 `../vosk` 资产；轻量版 `applicationIdSuffix ".novosk"`、`versionNameSuffix "-novosk"`，不引 Vosk。
+- 源码：`SpeechBridge`/`VoskBridge` 移到 `src/withVosk/java`；`src/noVosk/java` 提供不引用 Vosk 的同名 `SpeechBridge`。
+- 交互：今日常驻回顾入口；回顾 14 天日期条；结束本轮保存续学快照；完成页无剩余禁用“再来一轮”；今日计数改“次”；`SpeechBridge.engine()` 让 UI 区分版本；有效事件计数；卡片页写明 60 张到期上限。
+- 审计：`docs/10-interaction-audit.md` 记录 13 项发现（9 修复、4 保留/设计边界）。
+- 实测：主链 5 张 → 评 3 张 → 结束 → 回顾显示“继续 · 剩 2 张” → 恢复 `4/5` → 评完 `5/5/0`；13 路由无溢出、`__err` 空；14 日期 chip 横向滚动。
+- 包体：完整版 135,929,347 bytes / `3D7A8B1C…`；轻量版 13,667,327 bytes / `C6C95A9D…`；均 `versionCode 24`，577 MP3。
+- 未完成：两包真机安装、Vosk 真机识别、跨真机直传、session 跨进程持久化。
