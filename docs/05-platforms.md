@@ -356,3 +356,14 @@ M6 若换 SQLite，可改为 zip：`progress.json` + `recordings/` + `manifest.j
 - **Windows 安装包**：`dist/Hangul30-0.20.0-windows-setup.exe` 9,006,900 bytes，SHA256 `3389CB6CFFABD46115D008287D37D6326056681EE5EFA85E99FF8A7D6CA5D4C9`；静默安装到临时目录 exit=0，759 MP3、`index.html` 1,501,905 bytes。
 - **Windows 便携 ZIP**：`dist/Hangul30-0.20.0-windows-portable.zip` 7,368,705 bytes，SHA256 `70EEADBE821E17F6AB064DAC0CC31EF29CC5B53B6FD1F51C0A04685E95770418`，765 项 / 759 MP3 / 无 profile。
 - **验证边界**：两版 APK 仍只做静态构建与内容核对，未真机安装；Vosk 真机识别、跨真机 LAN 直传未现场跑；40 字母真人录音与 15 组最小对立真人音仍缺。
+
+## 二十二、0.20.1 修复字母例词点击无声（2026-12-04）
+
+- **问题**：字母详情页底部 `가 / 고 / 김` 三个例词按钮只写了 `data-say`，但 0.20.0 的 `audioMap` 没有这三个音节的离线音，安卓 WebView 又没有韩语 TTS 时点击无反馈。
+- **修复**：40 字母的 120 个例词去重为 113 个音节，新增 `audio/letter-examples/ex-001..113.mp3`，构建时写入 `audioMap`；没有离线音且系统无韩语语音包时，页面明确提示而不是静默失败。
+- **内容**：315 卡 / 872 个唯一 MP3 / 878 条音频统计（279 卡 + 190 句 + 7 代表音 + 30 收音词 + 30 最小对立 + 113 例词 + 39 字母B音 + 190 句B音）；`data/content.bundle.json` 367,546 bytes，`app/web/index.html` 1,516,346 bytes。
+- **完整版 APK**：`dist/Hangul30-0.20.1-android-with-vosk.apk` 138,820,106 bytes，SHA256 `FAECEAC1958361B65A95A1E52CA2869EB2FD98863668C31EBD49968737CFF9B9`，`versionCode 27` / `0.20.1`，`com.hangul30.app`，872 MP3、4 `libvosk.so`。
+- **轻量版 APK**：`dist/Hangul30-0.20.1-android-lite.apk` 16,558,086 bytes，SHA256 `299A1B14BB57BF899850BFF5698C11BB4058D47C3F42C58F13AAC0ABF8342F4D`，`versionCode 27` / `0.20.1-novosk`，`com.hangul30.app.novosk`，872 MP3、0 Vosk 条目。
+- **Windows 安装包**：`dist/Hangul30-0.20.1-windows-setup.exe` 9,474,318 bytes，SHA256 `D29175985A9BCEB0A7930A5CA2C3535254D8801525F8E703691FFA84DE4DD4D9`；静默安装到临时目录 exit=0，872 MP3、`index.html` 1,516,346 bytes。
+- **Windows 便携 ZIP**：`dist/Hangul30-0.20.1-windows-portable.zip` 7,875,983 bytes，SHA256 `1AFA00099BDBEDDFF190BE06B0F41B8A047CDB81D2B19EE4484990477EB98C4F`，878 项 / 872 MP3 / 无 profile。
+- **验证**：`npm run check` 通过（878 音频、缺失 0）；浏览器点击 `가` 实测播放 `audio/letter-examples/ex-001.mp3`；113 个例词在 `audioMap` 中无缺失。APK 仍只做静态构建与包内核对，未真机安装。

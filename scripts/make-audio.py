@@ -45,6 +45,10 @@ for card in bundle["cards"]:
     if card["deck"] == "hangul.letters":
         jobs.append((f"audio/letters-b/{card['prompt']}.mp3", text, f"{card['id']}-b", VOICE_B))
 
+for l in bundle.get("letters", []):
+    for i, (kr, rel) in enumerate(zip(l.get("examples", []), l.get("examples_audio", []))):
+        jobs.append((rel, kr, f"example-{l['id']}-{i + 1}", VOICE))
+
 for scene in bundle["phrases"]["scenes"]:
     for i, item in enumerate(scene["items"], 1):
         jobs.append((f"audio/phrases/{scene['id']}-{i:02d}.mp3", item["kr"], f"{scene['id']}-{i:02d}", VOICE))

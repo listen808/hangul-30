@@ -1052,6 +1052,11 @@
     var token = speechToken
     var src = voice === 'B' && C.audioBMap ? C.audioBMap[text] : null
     if (voice === 'B' && !src) toast('B 音轨未打包，先播放 A 音')
+    var hasAudio = src || (C.audioMap && C.audioMap[text])
+    if (!hasAudio && (!synth || !koVoice)) {
+      toast('这条暂无离线音频，系统也没有韩语语音包')
+      return
+    }
     playOne(text, function () {}, token, 0, src)
   }
 
@@ -3407,7 +3412,7 @@
           format: 'hangul30.h30',
           version: 2,
           schemaVersion: 2,
-          app: '0.20.0',
+          app: '0.20.1',
           exportedAt: new Date().toISOString(),
           checksum: bundleChecksum(state, recordings),
           progress: state,
@@ -4699,4 +4704,3 @@
     if (route().name === 'stats') render()
   }).catch(function () {})
 })()
-

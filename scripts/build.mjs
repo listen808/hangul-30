@@ -278,6 +278,22 @@ else {
   for (let d = 1; d <= 30; d++) if (!seenDays.has(d)) err(`计划缺少 D${d}`)
 }
 
+// ---------- 字母例词音频 ----------
+const exampleAudio = []
+const examplePathByWord = new Map()
+let exampleSeq = 0
+for (const l of letters) {
+  l.examples_audio = (l.examples ?? []).map((w) => {
+    if (!examplePathByWord.has(w)) {
+      exampleSeq += 1
+      const rel = `audio/letter-examples/ex-${String(exampleSeq).padStart(3, '0')}.mp3`
+      examplePathByWord.set(w, rel)
+      exampleAudio.push({ kr: w, audio: rel })
+    }
+    return examplePathByWord.get(w)
+  })
+}
+
 // ---------- 派生卡片 ----------
 const cards = []
 for (const l of letters) {
@@ -288,6 +304,7 @@ for (const l of letters) {
     answer: {
       zh: `${l.class} / 代表音 ${l.final_sound ?? '-'}`,
       examples: l.examples ?? [],
+      examples_audio: l.examples_audio ?? [],
       articulation: l.articulation,
       audio_source: l.audio_source
     },
@@ -377,6 +394,17 @@ for (const l of letters) {
   const rel = `audio/letters-b/${l.id}.mp3`
   if (fs.existsSync(path.join(ROOT, rel))) audioBMap[l.id] = rel
 }
+let fixedExampleAudio = 0
+let missingExampleAudio = 0
+for (const ex of exampleAudio) {
+  if (fs.existsSync(path.join(ROOT, ex.audio))) {
+    fixedExampleAudio++
+    audioMap[ex.kr] = ex.audio
+  } else {
+    missingExampleAudio++
+  }
+}
+if (missingExampleAudio) warn(`字母例词音频缺失 ${missingExampleAudio} 条（发布前必须补齐）`)
 for (const c of cards) {
   if (!c.audio) continue
   if (!fs.existsSync(path.join(ROOT, c.audio))) {
@@ -473,12 +501,13 @@ const bundle = {
     passive: passiveWords.length,
     phrases: scenes.reduce((n, s) => n + (s.items?.length ?? 0), 0),
     planDays: planDays.length,
-    audio: fixedCardAudio + fixedPhraseAudio + fixedFinalAudio + fixedFinalWordAudio + fixedPairAudio + Object.keys(audioBMap).length,
+    audio: fixedCardAudio + fixedPhraseAudio + fixedFinalAudio + fixedFinalWordAudio + fixedPairAudio + fixedExampleAudio + Object.keys(audioBMap).length,
     cardAudio: fixedCardAudio,
     phraseAudio: fixedPhraseAudio,
     finalAudio: fixedFinalAudio,
     finalWordAudio: fixedFinalWordAudio,
     pairAudio: fixedPairAudio,
+    exampleAudio: fixedExampleAudio,
     letterAudioB: Object.keys(audioBMap).length - fixedPhraseAudioB,
     phraseAudioB: fixedPhraseAudioB,
     cards: cards.length
@@ -488,7 +517,7 @@ const bundle = {
 const report = [
   `字母 ${bundle.stats.letters}/40  音变规则 ${bundle.stats.rules}/7  例词 ${rules.reduce((n, r) => n + (r.examples?.length ?? 0), 0)}/32  最小对立 ${pairsOut.length}/15`,
   `句型 ${bundle.stats.patterns}/36  主动词 ${bundle.stats.words}/200  只读词 ${bundle.stats.passive}/200  句 ${bundle.stats.phrases}/190  场景 ${scenes.length}/16`,
-  `计划 ${bundle.stats.planDays}/30  卡片 ${bundle.stats.cards}/315  音频 ${bundle.stats.audio} 条（卡 ${bundle.stats.cardAudio} + 句 ${bundle.stats.phraseAudio} + 收音 ${bundle.stats.finalAudio} + 收音词 ${bundle.stats.finalWordAudio} + 对立 ${bundle.stats.pairAudio} + 字母B音 ${bundle.stats.letterAudioB} + 句B音 ${bundle.stats.phraseAudioB}；缺失 ${missingAudio}）`
+  `计划 ${bundle.stats.planDays}/30  卡片 ${bundle.stats.cards}/315  音频 ${bundle.stats.audio} 条（卡 ${bundle.stats.cardAudio} + 句 ${bundle.stats.phraseAudio} + 收音 ${bundle.stats.finalAudio} + 收音词 ${bundle.stats.finalWordAudio} + 对立 ${bundle.stats.pairAudio} + 例词 ${bundle.stats.exampleAudio} + 字母B音 ${bundle.stats.letterAudioB} + 句B音 ${bundle.stats.phraseAudioB}；缺失 ${missingAudio + missingExampleAudio}）`
 ]
 console.log('— 构建报告 —')
 report.forEach((l) => console.log(l))

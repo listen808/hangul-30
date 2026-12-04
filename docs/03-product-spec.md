@@ -517,3 +517,9 @@ node scripts/build.mjs
 - 测验统一为「一轮 N 题 + 自动判分 + 错题列表 + 重测」；`state.quizzes` 保存最近一次，`state.final` 保存结营六项，`state.oral` 保存 3 分钟口述。
 - 备份格式 `hangul30.h30` 升 `version: 2` / `schemaVersion: 2`，导入支持覆盖与合并；旧 `version: 1` 仍可读。
 - 版本口径：`package.json 0.20.0`、Android `versionCode 26`、Windows 安装包 `Hangul30-0.20.0-windows-setup.exe`。
+
+## 0.20.1 补丁口径（2026-12-04）
+
+- 字母详情页例词按钮改为优先读 `audioMap` 的离线音；40 字母 120 个例词去重为 113 个音节，新增 `audio/letter-examples/`。
+- 无离线音且无系统韩语语音包时，`speak()` 明确提示“这条暂无离线音频，系统也没有韩语语音包”，不再静默。
+- 版本口径：`package.json 0.20.1`、Android `versionCode 27`、Windows 安装包 `Hangul30-0.20.1-windows-setup.exe`；唯一 MP3 从 759 增到 872。

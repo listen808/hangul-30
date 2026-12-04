@@ -6,7 +6,7 @@
  "rate": "-5%",
  "synthetic": true,
  "license": "Microsoft Edge TTS 合成音，仅个人离线学习；不随仓库分发，发布前用自录音替换字母音。",
- "generatedAt": "2026-12-04T20:57:43+08:00",
+ "generatedAt": "2026-12-04T21:39:58+08:00",
  "items": [
   {
    "path": "audio/letters/ㄱ.mp3",
@@ -1920,6 +1920,726 @@
    "path": "audio/vocab/v-0200.mp3",
    "text": "다시",
    "key": "v-0200",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-001.mp3",
+   "text": "가",
+   "key": "example-ㄱ-1",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-002.mp3",
+   "text": "고",
+   "key": "example-ㄱ-2",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-003.mp3",
+   "text": "김",
+   "key": "example-ㄱ-3",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-004.mp3",
+   "text": "나",
+   "key": "example-ㄴ-1",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-005.mp3",
+   "text": "너",
+   "key": "example-ㄴ-2",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-006.mp3",
+   "text": "눈",
+   "key": "example-ㄴ-3",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-007.mp3",
+   "text": "다",
+   "key": "example-ㄷ-1",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-008.mp3",
+   "text": "도",
+   "key": "example-ㄷ-2",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-009.mp3",
+   "text": "두",
+   "key": "example-ㄷ-3",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-010.mp3",
+   "text": "라",
+   "key": "example-ㄹ-1",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-011.mp3",
+   "text": "로",
+   "key": "example-ㄹ-2",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-012.mp3",
+   "text": "루",
+   "key": "example-ㄹ-3",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-013.mp3",
+   "text": "마",
+   "key": "example-ㅁ-1",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-014.mp3",
+   "text": "모",
+   "key": "example-ㅁ-2",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-015.mp3",
+   "text": "무",
+   "key": "example-ㅁ-3",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-016.mp3",
+   "text": "바",
+   "key": "example-ㅂ-1",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-017.mp3",
+   "text": "보",
+   "key": "example-ㅂ-2",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-018.mp3",
+   "text": "부",
+   "key": "example-ㅂ-3",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-019.mp3",
+   "text": "사",
+   "key": "example-ㅅ-1",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-020.mp3",
+   "text": "소",
+   "key": "example-ㅅ-2",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-021.mp3",
+   "text": "수",
+   "key": "example-ㅅ-3",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-022.mp3",
+   "text": "아",
+   "key": "example-ㅇ-1",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-023.mp3",
+   "text": "어",
+   "key": "example-ㅇ-2",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-024.mp3",
+   "text": "이",
+   "key": "example-ㅇ-3",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-025.mp3",
+   "text": "자",
+   "key": "example-ㅈ-1",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-026.mp3",
+   "text": "조",
+   "key": "example-ㅈ-2",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-027.mp3",
+   "text": "주",
+   "key": "example-ㅈ-3",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-028.mp3",
+   "text": "차",
+   "key": "example-ㅊ-1",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-029.mp3",
+   "text": "초",
+   "key": "example-ㅊ-2",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-030.mp3",
+   "text": "추",
+   "key": "example-ㅊ-3",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-031.mp3",
+   "text": "카",
+   "key": "example-ㅋ-1",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-032.mp3",
+   "text": "코",
+   "key": "example-ㅋ-2",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-033.mp3",
+   "text": "쿠",
+   "key": "example-ㅋ-3",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-034.mp3",
+   "text": "타",
+   "key": "example-ㅌ-1",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-035.mp3",
+   "text": "토",
+   "key": "example-ㅌ-2",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-036.mp3",
+   "text": "투",
+   "key": "example-ㅌ-3",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-037.mp3",
+   "text": "파",
+   "key": "example-ㅍ-1",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-038.mp3",
+   "text": "포",
+   "key": "example-ㅍ-2",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-039.mp3",
+   "text": "푸",
+   "key": "example-ㅍ-3",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-040.mp3",
+   "text": "하",
+   "key": "example-ㅎ-1",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-041.mp3",
+   "text": "호",
+   "key": "example-ㅎ-2",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-042.mp3",
+   "text": "후",
+   "key": "example-ㅎ-3",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-043.mp3",
+   "text": "까",
+   "key": "example-ㄲ-1",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-044.mp3",
+   "text": "꼬",
+   "key": "example-ㄲ-2",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-045.mp3",
+   "text": "꾸",
+   "key": "example-ㄲ-3",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-046.mp3",
+   "text": "따",
+   "key": "example-ㄸ-1",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-047.mp3",
+   "text": "또",
+   "key": "example-ㄸ-2",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-048.mp3",
+   "text": "뚜",
+   "key": "example-ㄸ-3",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-049.mp3",
+   "text": "빠",
+   "key": "example-ㅃ-1",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-050.mp3",
+   "text": "뽀",
+   "key": "example-ㅃ-2",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-051.mp3",
+   "text": "뿌",
+   "key": "example-ㅃ-3",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-052.mp3",
+   "text": "싸",
+   "key": "example-ㅆ-1",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-053.mp3",
+   "text": "쏘",
+   "key": "example-ㅆ-2",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-054.mp3",
+   "text": "쑤",
+   "key": "example-ㅆ-3",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-055.mp3",
+   "text": "짜",
+   "key": "example-ㅉ-1",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-056.mp3",
+   "text": "쪼",
+   "key": "example-ㅉ-2",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-057.mp3",
+   "text": "쭈",
+   "key": "example-ㅉ-3",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-001.mp3",
+   "text": "가",
+   "key": "example-ㅏ-1",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-004.mp3",
+   "text": "나",
+   "key": "example-ㅏ-2",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-007.mp3",
+   "text": "다",
+   "key": "example-ㅏ-3",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-058.mp3",
+   "text": "갸",
+   "key": "example-ㅑ-1",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-059.mp3",
+   "text": "냐",
+   "key": "example-ㅑ-2",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-060.mp3",
+   "text": "댜",
+   "key": "example-ㅑ-3",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-061.mp3",
+   "text": "거",
+   "key": "example-ㅓ-1",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-005.mp3",
+   "text": "너",
+   "key": "example-ㅓ-2",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-062.mp3",
+   "text": "더",
+   "key": "example-ㅓ-3",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-063.mp3",
+   "text": "겨",
+   "key": "example-ㅕ-1",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-064.mp3",
+   "text": "녀",
+   "key": "example-ㅕ-2",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-065.mp3",
+   "text": "뎌",
+   "key": "example-ㅕ-3",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-002.mp3",
+   "text": "고",
+   "key": "example-ㅗ-1",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-066.mp3",
+   "text": "노",
+   "key": "example-ㅗ-2",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-008.mp3",
+   "text": "도",
+   "key": "example-ㅗ-3",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-067.mp3",
+   "text": "교",
+   "key": "example-ㅛ-1",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-068.mp3",
+   "text": "뇨",
+   "key": "example-ㅛ-2",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-069.mp3",
+   "text": "됴",
+   "key": "example-ㅛ-3",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-070.mp3",
+   "text": "구",
+   "key": "example-ㅜ-1",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-071.mp3",
+   "text": "누",
+   "key": "example-ㅜ-2",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-009.mp3",
+   "text": "두",
+   "key": "example-ㅜ-3",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-072.mp3",
+   "text": "규",
+   "key": "example-ㅠ-1",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-073.mp3",
+   "text": "뉴",
+   "key": "example-ㅠ-2",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-074.mp3",
+   "text": "듀",
+   "key": "example-ㅠ-3",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-075.mp3",
+   "text": "그",
+   "key": "example-ㅡ-1",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-076.mp3",
+   "text": "느",
+   "key": "example-ㅡ-2",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-077.mp3",
+   "text": "드",
+   "key": "example-ㅡ-3",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-078.mp3",
+   "text": "기",
+   "key": "example-ㅣ-1",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-079.mp3",
+   "text": "니",
+   "key": "example-ㅣ-2",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-080.mp3",
+   "text": "디",
+   "key": "example-ㅣ-3",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-081.mp3",
+   "text": "개",
+   "key": "example-ㅐ-1",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-082.mp3",
+   "text": "내",
+   "key": "example-ㅐ-2",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-083.mp3",
+   "text": "대",
+   "key": "example-ㅐ-3",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-084.mp3",
+   "text": "걔",
+   "key": "example-ㅒ-1",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-085.mp3",
+   "text": "냬",
+   "key": "example-ㅒ-2",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-086.mp3",
+   "text": "댸",
+   "key": "example-ㅒ-3",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-087.mp3",
+   "text": "게",
+   "key": "example-ㅔ-1",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-088.mp3",
+   "text": "네",
+   "key": "example-ㅔ-2",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-089.mp3",
+   "text": "데",
+   "key": "example-ㅔ-3",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-090.mp3",
+   "text": "계",
+   "key": "example-ㅖ-1",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-091.mp3",
+   "text": "녜",
+   "key": "example-ㅖ-2",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-092.mp3",
+   "text": "뎨",
+   "key": "example-ㅖ-3",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-093.mp3",
+   "text": "과",
+   "key": "example-ㅘ-1",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-094.mp3",
+   "text": "놔",
+   "key": "example-ㅘ-2",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-095.mp3",
+   "text": "돠",
+   "key": "example-ㅘ-3",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-096.mp3",
+   "text": "괘",
+   "key": "example-ㅙ-1",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-097.mp3",
+   "text": "놰",
+   "key": "example-ㅙ-2",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-098.mp3",
+   "text": "돼",
+   "key": "example-ㅙ-3",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-099.mp3",
+   "text": "궈",
+   "key": "example-ㅝ-1",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-100.mp3",
+   "text": "눠",
+   "key": "example-ㅝ-2",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-101.mp3",
+   "text": "둬",
+   "key": "example-ㅝ-3",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-102.mp3",
+   "text": "궤",
+   "key": "example-ㅞ-1",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-103.mp3",
+   "text": "눼",
+   "key": "example-ㅞ-2",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-104.mp3",
+   "text": "훼",
+   "key": "example-ㅞ-3",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-105.mp3",
+   "text": "괴",
+   "key": "example-ㅚ-1",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-106.mp3",
+   "text": "뇌",
+   "key": "example-ㅚ-2",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-107.mp3",
+   "text": "되",
+   "key": "example-ㅚ-3",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-108.mp3",
+   "text": "귀",
+   "key": "example-ㅟ-1",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-109.mp3",
+   "text": "뉘",
+   "key": "example-ㅟ-2",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-110.mp3",
+   "text": "뒤",
+   "key": "example-ㅟ-3",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-111.mp3",
+   "text": "의",
+   "key": "example-ㅢ-1",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-112.mp3",
+   "text": "희",
+   "key": "example-ㅢ-2",
+   "voice": "ko-KR-SunHiNeural"
+  },
+  {
+   "path": "audio/letter-examples/ex-113.mp3",
+   "text": "의사",
+   "key": "example-ㅢ-3",
    "voice": "ko-KR-SunHiNeural"
   },
   {
