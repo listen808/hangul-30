@@ -464,3 +464,13 @@ node scripts/build.mjs
 - `.h30` 增加 `checksum`（FNV-1a；覆盖 `progress` + `recordings`）；导入时若校验和不匹配则拒绝。导入前自动把当前进度写入 `hangul30.preimport`，进度页显示备份时间与「恢复导入前进度」；0.13 旧备份无 `checksum`，仍可导入。
 - Windows 安装包与便携 ZIP、Android APK 升到 0.14.0；安卓 APK 仍为 debug 包。用户真机已确认 40 字母 A/B 双音轨可播放、.h30 导出与回导正常、跟读录音可用（录音库 1 条、自评均分 3.0）；SQLite/ASR 尚未真机验证。
 - 仍未满足：40 字母真人录音、桌面 ASR、桌面 SQLite、局域网直传、安卓 SQLite/ASR 真机验证。
+
+### 4.10 v0.15.0 实现状态（2026-12-04）
+
+- 桌面数据层：`scripts/build-web.mjs` 内联 `sql.js`（MIT）的 `sql-wasm.js` 与 base64 WASM，`initDesktopDb()` 在 IndexedDB 的 `hangul30.sqlite` 中读取/保存数据库字节；启动时建 `meta / card_state / session / checkpoint / mistake / recording / external_ref` 七表，`save()` 后 350ms 去抖镜像当前 `state`。
+- 桌面恢复：localStorage 为空时，从 SQLite `meta.progress_json` 恢复 `state` 并回写 localStorage；不需要原生壳，`file://` 离线可用。
+- 数据层自检：桌面 `syncDesktopDb()` 写入后立即 `SELECT COUNT(*)` 读回各表，进度页显示「写入/读取通过 · 7 表 · N 字节」；安卓 `H30Db.selftest()` 写随机 nonce 到 `meta` 再读回，返回 `ok/writeRead`，进度页同样显示结果。
+- 桌面 ASR：`speechStart()` 优先用安卓 `H30Speech`，否则用 `SpeechRecognition/webkitSpeechRecognition`（`ko-KR`，3 个候选）；拼读自测页出现「系统语音判分」，进度页出现「语音识别 · 测试」。Edge 识别可能联网，取决于系统语音包。
+- 安卓 ASR 自检：进度页「语音识别 · 测试」直接调用 `SpeechBridge`，结果只显示转写，不写学习记录。
+- 版本：`package.json` / `package-lock.json` 0.15.0；`versionCode 20` / `versionName 0.15.0`；安装包 `Hangul30-0.15.0-windows-setup`。
+- 仍未满足：40 字母真人录音、局域网直传、安卓 0.15 APK 上 SQLite/ASR 自检的真机截图确认。

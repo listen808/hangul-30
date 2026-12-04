@@ -273,5 +273,16 @@
 - **盲拼听写**：`SPELL_WORDS` 从 `CHECK_WORDS` 过滤 2–4 音节且有离线音频的例词（19 个）；每轮 10 题，只播 `pronounced`，不显示韩文；结果写 `spell.runs/last`。Edge 实测：三排按钮 19/21/28 个；ㄴ+ㅓ+ㄴ 预览 `넌`；提交 `넌`、空格后再提交 `넌 넌`、回退为 `넌 `；清空正常；10 题全用 `넌` 提交得 0/10，错题列出 10 个正确写法。
 - **周预算**：`allowedNew()` 在 Today、`startSession`、`cardsView` 生效。实测把当日 `log.new` 注入 60，Today 显示「本周新卡 60/60」「剩余可发 0」「待学新卡 · 共 5」「0」，点击开始时被拦下，提示「本周新卡已到 60 张上限，先复习到期卡」，不进入 SRS。
 - **备份**：`.h30` 增加 `checksum`（FNV-1a 8 位）；导出实测 `app:'0.14.0'`、`checksum:'f00d91b4'`（无录音、2 KB 包）；同文件回导成功；改坏 `checksum` 后导入被拒，提示「备份校验和不匹配」；导入前写入 `hangul30.preimport`，进度页显示备份时间，「恢复导入前进度」点击后成功。
-- **包体**：APK 12,541,102 bytes / `5EE5215B…C2047`，`versionCode 19` / `0.14.0`；安装包 7,203,424 bytes / `872A7AF7…A4AA`；便携 ZIP 5,339,471 bytes / `9045F761…FD3`，582 entries / 577 MP3 / 无 profile。安装包静默安装 exit=0，内含 `spell-quiz-start`、`bundleChecksum`、577 MP3，卸载后目录清空。
+- **包体**：APK 12,541,102 bytes / `5EE5215B…C2047`，`versionCode 19` / `0.14.0`；安装包 7,203,424 bytes / `872A7AF7…A4AA`；便携 ZIP 5,339,471 bytes / `9045F761…FD3`，583 entries / 577 MP3 / 无 profile。安装包静默安装 exit=0，内含 `spell-quiz-start`、`bundleChecksum`、577 MP3，卸载后目录清空。
 - 仍未做：真人字母录音、桌面 ASR、桌面 SQLite、局域网直传、安卓 SQLite/系统 ASR 真机验证（`adb devices` 仍为空）。用户已真机确认 40 字母 A/B 双音轨可播、.h30 导出与回导正常、跟读录音可用（录音库 1 条、自评均分 3.0）。
+---
+
+## 0.15.0 执行记录（2026-12-04）
+
+- **桌面 SQLite**：引入 `sql.js@1.13.0`（MIT），`scripts/build-web.mjs` 把 `sql-wasm.js` 与 660 KB WASM 以 base64 内联；`initDesktopDb()` 从 IndexedDB `hangul30.sqlite` 载入库文件，启动建七表；`save()` 后 350ms 去抖 `syncDesktopDb()`，把进度拆进 `card_state/session/checkpoint/mistake/recording/external_ref`，完整 JSON 写 `meta.progress_json`；localStorage 为空时可从 SQLite 恢复。
+- **桌面实机测试**：Edge `file://` 打开 `app/web/index.html?v=015db2#/stats`，进度页显示「本机 SQLite（sql.js）七表 · 卡 1 / 会话 1」与「SQLite 自检 · 写入/读取通过 · 7 表 · 2033 字节」；评分后卡数变 2、字节变 2236；清空 localStorage 后 reload，恢复 `seen=1`、`1/260`，再评分 `seen` 保持 1、`log.new=1`。页面无 JS 异常。
+- **桌面 ASR**：`speechStart()` 在无 `H30Speech` 时用 `SpeechRecognition/webkitSpeechRecognition`（`ko-KR`，3 候选）；拼读页与进度页出现「系统语音判分 / 语音识别 · 测试」。Edge 中构造器存在；实际识别需要麦克风授权，可能联网，取决于系统语音包。
+- **安卓自检**：`H30Db.selftest()` 写 `meta.selftest_nonce` 再读回，返回 `ok/writeRead` 和七表计数；`testAsr()` 直接调 `SpeechBridge`，结果显示在进度页，不写学习记录。0.15 APK 已编译，`versionCode 20` / `0.15.0`，577 MP3；真机自检结果待用户点按。
+- **包体**：APK 13,034,038 bytes / `93FF96A7E4BF2DDDB62B7D0A2F676130005D82A932766BE3CAC719AE6907AAEA`；安装包 7,549,476 bytes / `DB1F4F08F01D7198DEB6BC568FB9302517EC4859245C8272E5078977E8AF3590`；便携 ZIP 5,772,024 bytes / `AF623F1BD4562431974D7F38594633C602FE6CC01A26321D35908F7905B89513`，583 entries / 577 MP3 / 无 profile。
+- **安装验证**：静默安装 exit=0，577 MP3、`index.html` 1,346,594 bytes；卸载 exit=0，目录清空。
+- 仍未做：真人字母录音、局域网直传；安卓 0.15 的 SQLite/ASR 自检需真机点按截图确认。

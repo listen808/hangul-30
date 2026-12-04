@@ -92,6 +92,29 @@ public class H30Db {
     }
 
     @JavascriptInterface
+    public String selftest() {
+        try {
+            SQLiteDatabase db = helper.getWritableDatabase();
+            String nonce = String.valueOf(System.currentTimeMillis());
+            upsertMeta(db, "selftest_nonce", nonce);
+            Cursor c = db.query("meta", new String[]{"value"}, "key=?", new String[]{"selftest_nonce"}, null, null, null);
+            String read;
+            try {
+                read = c.moveToFirst() ? c.getString(0) : "";
+            } finally {
+                c.close();
+            }
+            JSONObject out = new JSONObject(tableCounts());
+            out.put("ok", nonce.equals(read));
+            out.put("writeRead", nonce.equals(read));
+            out.put("selftestAt", new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSZ", java.util.Locale.US).format(new java.util.Date()));
+            return out.toString();
+        } catch (Exception e) {
+            return "{\"error\":\"" + e.getMessage().replace("\"", "'") + "\",\"ok\":false}";
+        }
+    }
+
+    @JavascriptInterface
     public String saveProgress(String json) {
         try {
             JSONObject p = new JSONObject(json == null ? "{}" : json);

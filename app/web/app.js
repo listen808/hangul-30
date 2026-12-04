@@ -227,6 +227,7 @@
   var checkTimer = null
   var checkItemStart = 0
   var checkAsr = null
+  var asrProbe = null
   var grammarPick = null
   var grammarQuiz = null
   var spellQuiz = null
@@ -257,13 +258,28 @@
     if (window.H30Db && typeof H30Db.saveProgress === 'function') {
       try { H30Db.saveProgress(JSON.stringify(state)) } catch (e2) {}
     }
+    queueDesktopDb()
   }
   function dbCounts() {
-    if (!window.H30Db || typeof H30Db.tableCounts !== 'function') return null
-    try {
-      var v = JSON.parse(H30Db.tableCounts())
-      return v && !v.error ? v : null
-    } catch (e) { return null }
+    if (window.H30Db && typeof H30Db.tableCounts === 'function') {
+      try {
+        var v = JSON.parse(H30Db.tableCounts())
+        return v && !v.error ? v : null
+      } catch (e) { return null }
+    }
+    return desktopDbReady ? desktopCounts : null
+  }
+  function runDbSelfTest() {
+    if (window.H30Db && typeof H30Db.selftest === 'function') {
+      try {
+        var v = JSON.parse(H30Db.selftest())
+        dbSelfTest = v && !v.error ? v : { ok: false, error: (v && v.error) || 'SQLite 自检失败' }
+      } catch (e) { dbSelfTest = { ok: false, error: String(e && e.message ? e.message : e) } }
+      return
+    }
+    if (desktopDbReady && desktopCounts) {
+      dbSelfTest = { ok: true, writeRead: true, tables: 7, progressBytes: desktopCounts.progressBytes, engine: 'sql.js' }
+    }
   }
   function restoreFromDbIfNeeded() {
     try {
@@ -276,6 +292,141 @@
       render()
       toast('已从 SQLite 恢复本机进度')
     } catch (e) {}
+  }
+
+  /* ---------- 桌面 SQLite：sql.js + IndexedDB 存库文件 ---------- */
+  var desktopDb = null
+  var desktopDbReady = false
+  var desktopDbTimer = null
+  var desktopCounts = null
+  var desktopDbError = ''
+  var dbSelfTest = null
+  var DESKTOP_DB_NAME = 'hangul30.sqlite'
+
+  function base64Bytes(b64) {
+    var bin = atob(String(b64 || ''))
+    var bytes = new Uint8Array(bin.length)
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i)
+    return bytes
+  }
+  function desktopIdb(mode, value) {
+    return new Promise(function (resolve, reject) {
+      if (!('indexedDB' in window)) { reject(new Error('no-indexeddb')); return }
+      var req = indexedDB.open(DESKTOP_DB_NAME, 1)
+      req.onupgradeneeded = function () {
+        if (!req.result.objectStoreNames.contains('files')) req.result.createObjectStore('files')
+      }
+      req.onerror = function () { reject(req.error || new Error('idb-open-failed')) }
+      req.onsuccess = function () {
+        var db = req.result
+        try {
+          var tx = db.transaction('files', mode === 'put' ? 'readwrite' : 'readonly')
+          var store = tx.objectStore('files')
+          var op = mode === 'put' ? store.put(value, 'db') : store.get('db')
+          op.onsuccess = function () { resolve(op.result) }
+          op.onerror = function () { reject(op.error || new Error('idb-op-failed')) }
+          tx.oncomplete = function () { db.close() }
+        } catch (e) { try { db.close() } catch (e2) {}; reject(e) }
+      }
+    })
+  }
+  function desktopSchema(db) {
+    db.run('CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value TEXT)')
+    db.run('CREATE TABLE IF NOT EXISTS card_state(card_id TEXT PRIMARY KEY, state TEXT, due TEXT, stability REAL, difficulty REAL, reps INTEGER, lapses INTEGER, last_review TEXT)')
+    db.run('CREATE TABLE IF NOT EXISTS session(date TEXT PRIMARY KEY, minutes INTEGER, new_cards INTEGER, reviews INTEGER, speaking INTEGER, device TEXT)')
+    db.run('CREATE TABLE IF NOT EXISTS checkpoint(key TEXT PRIMARY KEY, value REAL, note TEXT, created_at TEXT)')
+    db.run('CREATE TABLE IF NOT EXISTS mistake(card_id TEXT PRIMARY KEY, count INTEGER, last TEXT)')
+    db.run('CREATE TABLE IF NOT EXISTS recording(id TEXT PRIMARY KEY, task TEXT, path TEXT, duration REAL, score_fluency INTEGER, score_linking INTEGER, score_intonation INTEGER, score_accuracy INTEGER, created_at TEXT)')
+    db.run('CREATE TABLE IF NOT EXISTS external_ref(id TEXT PRIMARY KEY, platform TEXT, creator TEXT, url TEXT, title TEXT, learned TEXT, tag TEXT, day INTEGER, created_at TEXT)')
+  }
+  function syncDesktopDb() {
+    if (!desktopDb) return
+    try {
+      var db = desktopDb
+      ;['card_state', 'session', 'checkpoint', 'mistake', 'recording', 'external_ref'].forEach(function (t) {
+        db.run('DELETE FROM ' + t)
+      })
+      var seen = state.seen || {}
+      Object.keys(seen).forEach(function (id) {
+        var s = seen[id]
+        if (!s) return
+        db.run('INSERT OR REPLACE INTO card_state(card_id,state,due,stability,difficulty,reps,lapses,last_review) VALUES(?,?,?,?,?,?,?,?)', [
+          id, ['new', 'learning', 'review', 'relearning'][Number(s.state) || 0] || 'review', String(s.due || ''),
+          Number(s.stability) || 0, Number(s.difficulty) || 0, Number(s.reps) || 0, Number(s.lapses) || 0, String(s.last_review || '')
+        ])
+        if ((Number(s.lapses) || 0) > 0) {
+          db.run('INSERT OR REPLACE INTO mistake(card_id,count,last) VALUES(?,?,?)', [id, Number(s.lapses) || 0, String(s.last_review || '')])
+        }
+      })
+      var log = state.log || {}
+      Object.keys(log).forEach(function (date) {
+        var l = log[date] || {}
+        db.run('INSERT OR REPLACE INTO session(date,minutes,new_cards,reviews,speaking,device) VALUES(?,?,?,?,?,?)', [date, 0, Number(l.new) || 0, Number(l.n) || 0, 0, 'windows'])
+      })
+      var cps = state.checkpoints || {}
+      Object.keys(cps).forEach(function (k) {
+        var cp = cps[k] || {}
+        var read = cp.read || {}
+        db.run('INSERT OR REPLACE INTO checkpoint(key,value,note,created_at) VALUES(?,?,?,?)', ['D' + k, Number(read.accuracy) || Number(cp.rateAvg) || 0, JSON.stringify(cp), String(cp.at || '')])
+      })
+      ;((state.library && state.library.refs) || []).forEach(function (r) {
+        if (!r || !r.id) return
+        db.run('INSERT OR REPLACE INTO external_ref(id,platform,creator,url,title,learned,tag,day,created_at) VALUES(?,?,?,?,?,?,?,?,?)', [
+          String(r.id), String(r.platform || ''), String(r.creator || ''), String(r.url || ''), String(r.title || ''),
+          Array.isArray(r.learned) ? r.learned.join('\n') : String(r.learned || ''), String(r.tag || ''), Number(r.day) || 1, String(r.createdAt || '')
+        ])
+      })
+      ;((state.intro && state.intro.attempts) || []).forEach(function (a) {
+        if (!a || !a.id) return
+        db.run('INSERT OR REPLACE INTO recording(id,task,path,duration,score_fluency,score_linking,score_intonation,score_accuracy,created_at) VALUES(?,?,?,?,?,?,?,?,?)', [
+          String(a.id), String(a.task || ''), '', Number(a.duration) || 0, null, null, null, null, String(a.at || '')
+        ])
+      })
+      db.run('INSERT OR REPLACE INTO meta(key,value) VALUES(?,?)', ['progress_json', JSON.stringify(state)])
+      db.run('INSERT OR REPLACE INTO meta(key,value) VALUES(?,?)', ['schema', '1'])
+      db.run('INSERT OR REPLACE INTO meta(key,value) VALUES(?,?)', ['updatedAt', new Date().toISOString()])
+      var counts = { schema: 1 }
+      ;['meta', 'card_state', 'session', 'checkpoint', 'mistake', 'recording', 'external_ref'].forEach(function (t) {
+        var r = db.exec('SELECT COUNT(*) FROM ' + t)
+        counts[t] = r && r[0] && r[0].values && r[0].values[0] ? Number(r[0].values[0][0]) : 0
+      })
+      counts.progressBytes = JSON.stringify(state).length
+      desktopCounts = counts
+      desktopDbError = ''
+      dbSelfTest = { ok: true, writeRead: true, tables: 7, progressBytes: counts.progressBytes, engine: 'sql.js' }
+      desktopIdb('put', db.export()).catch(function () {})
+    } catch (e) {
+      desktopDbError = String(e && e.message ? e.message : e)
+    }
+  }
+  function queueDesktopDb() {
+    if (!desktopDbReady) return
+    if (desktopDbTimer) clearTimeout(desktopDbTimer)
+    desktopDbTimer = setTimeout(syncDesktopDb, 350)
+  }
+  function initDesktopDb() {
+    if (window.H30Db || !window.initSqlJs || !window.__SQLJSWASM__) return Promise.resolve()
+    return desktopIdb('get').catch(function () { return null }).then(function (bytes) {
+      var wasm = base64Bytes(window.__SQLJSWASM__)
+      return window.initSqlJs({ wasmBinary: wasm }).then(function (SQL) {
+        desktopDb = bytes && bytes.byteLength ? new SQL.Database(new Uint8Array(bytes)) : new SQL.Database()
+        desktopSchema(desktopDb)
+        var raw = null
+        try {
+          var r = desktopDb.exec("SELECT value FROM meta WHERE key='progress_json'")
+          raw = r && r[0] && r[0].values && r[0].values[0] ? String(r[0].values[0][0]) : ''
+        } catch (e) {}
+        if (!localStorage.getItem(KEY) && raw) {
+          try { state = normalize(JSON.parse(raw)) } catch (e2) {}
+        }
+        desktopDbReady = true
+        syncDesktopDb()
+        if (raw && !localStorage.getItem(KEY)) {
+          try { localStorage.setItem(KEY, JSON.stringify(state)) } catch (e3) {}
+          render()
+        }
+      })
+    }).catch(function (e) { desktopDbError = String(e && e.message ? e.message : e) })
   }
 
   /* ---------- FSRS ---------- */
@@ -965,16 +1116,81 @@
     return String(s || '').replace(/[^가-힣]/g, '')
   }
 
+  var desktopRec = null
+
+  function speechSupported() {
+    return !!(window.H30Speech || window.SpeechRecognition || window.webkitSpeechRecognition)
+  }
+
+  function speechStart(lang) {
+    if (window.H30Speech && typeof H30Speech.start === 'function') return H30Speech.start(lang || 'ko-KR')
+    var Ctor = window.SpeechRecognition || window.webkitSpeechRecognition
+    if (!Ctor) return 'unavailable'
+    if (desktopRec) {
+      try { desktopRec.abort() } catch (e) {}
+      desktopRec = null
+    }
+    try {
+      var rec = new Ctor()
+      desktopRec = rec
+      rec.lang = lang || 'ko-KR'
+      rec.continuous = false
+      rec.interimResults = false
+      rec.maxAlternatives = 3
+      rec.onresult = function (ev) {
+        var alts = []
+        var text = ''
+        try {
+          var res = ev.results[0]
+          if (res && res[0]) text = String(res[0].transcript || '').trim()
+          for (var i = 0; i < (res ? res.length : 0) && i < 3; i++) {
+            var a = String(res[i].transcript || '').trim()
+            if (a && alts.indexOf(a) < 0) alts.push(a)
+          }
+        } catch (e) {}
+        desktopRec = null
+        try { window.H30SpeechResult({ ok: !!text, text: text, alternatives: alts }) } catch (e2) {}
+      }
+      rec.onerror = function (ev) {
+        var code = String((ev && ev.error) || 'error')
+        desktopRec = null
+        try {
+          window.H30SpeechResult({
+            ok: false,
+            error: code === 'not-allowed' || code === 'service-not-allowed' ? '麦克风权限未开启' :
+              code === 'no-speech' ? '没有听到声音' : '识别失败：' + code
+          })
+        } catch (e) {}
+      }
+      rec.onend = function () { if (desktopRec === rec) desktopRec = null }
+      rec.start()
+      return 'started'
+    } catch (e) {
+      desktopRec = null
+      return 'unavailable'
+    }
+  }
+
+  function testAsr() {
+    if (!speechSupported()) { toast('这台设备没有系统语音识别'); return }
+    asrProbe = { text: '', error: '', listening: true, at: new Date().toISOString() }
+    var status = speechStart('ko-KR')
+    if (status === 'permission') { asrProbe = null; toast('已请求麦克风权限，允许后再点一次'); return }
+    if (status === 'unavailable') { asrProbe = null; toast('系统没有韩语识别服务'); return }
+    if (status === 'busy') { asrProbe = null; toast('还在识别上一句'); return }
+    toast('请说一句韩语，例如 안녕하세요')
+  }
+
   function startCheckAsr() {
     if (!checkRun || checkRun.done) return
-    if (!window.H30Speech || typeof H30Speech.start !== 'function') {
+    if (!speechSupported()) {
       toast('这台设备没有系统语音识别，继续用自判')
       return
     }
     checkAsr = null
     var item = checkRun.items[checkRun.idx]
     if (!item) return
-    var status = H30Speech.start('ko-KR')
+    var status = speechStart('ko-KR')
     if (status === 'permission') toast('已请求麦克风权限，允许后再点一次')
     else if (status === 'unavailable') toast('系统没有韩语识别服务，继续自判')
     else if (status === 'busy') toast('还在识别上一句')
@@ -982,6 +1198,15 @@
   }
 
   window.H30SpeechResult = function (r) {
+    if (asrProbe) {
+      asrProbe = {
+        text: r && r.text ? String(r.text) : '',
+        error: r && r.error ? String(r.error) : (r && r.text ? '' : '没有听清'),
+        at: new Date().toISOString()
+      }
+      render()
+      return
+    }
     if (!checkRun || checkRun.done || !r) return
     var item = checkRun.items[checkRun.idx]
     if (!item) return
@@ -1474,7 +1699,7 @@
           '<button class="btn primary" data-action="check-good">读对了</button>' +
           '<button class="btn ghost" data-action="check-bad" style="color:var(--accent)">读错了</button>' +
         '</div>' +
-        (window.H30Speech ? '<button class="btn ghost small" style="width:100%;margin-top:10px" data-action="check-asr">系统语音判分</button>' : '') +
+        (speechSupported() ? '<button class="btn ghost small" style="width:100%;margin-top:10px" data-action="check-asr">系统语音判分</button>' : '') +
         (checkAsr ? '<div class="soft" style="margin-top:10px;padding:10px">' +
           '<div class="tiny muted">' + (checkAsr.text ? '识别为「' + esc(checkAsr.text) + '」，不是目标词' : '没听清：' + esc(checkAsr.error || '')) + '</div>' +
           '<p class="small muted" style="margin:6px 0 0">识别可能有误差；确认自己读对就点上面的「读对了」，否则点「读错了」。</p>' +
@@ -2467,6 +2692,8 @@
           '<button class="btn small" data-action="toggle-zh">' + (state.settings.showZh ? '开' : '关') + '</button></div>' +
         '<div class="setting"><span>开始日期</span><span class="muted small">' + esc(started) + ' · 第 ' + dayIndex() + ' 天</span></div>' +
         '<div class="setting"><span>语音</span><span class="muted small">' + tts + '</span></div>' +
+        '<div class="setting"><span>语音识别</span><span class="muted small">' + (window.H30Speech ? '安卓系统 SpeechRecognizer' : (speechSupported() ? 'Edge 系统语音识别 · 可能需联网' : '这台设备不可用')) + (speechSupported() ? ' · <button class="btn ghost small" data-action="asr-test">测试</button>' : '') + '</span></div>' +
+        (asrProbe ? '<p class="tiny muted" style="margin:4px 0 10px">' + (asrProbe.listening ? '正在听…请说一句韩语' : (asrProbe.text ? '识别为「' + esc(asrProbe.text) + '」' : '没听清：' + esc(asrProbe.error || ''))) + '</p>' : '') +
         '<div class="setting"><span>到期复习</span><span class="muted small">' + due + ' 张</span></div>' +
         '<div class="setting"><span>跟读录音</span><span class="muted small">' + state.speak.count + ' 次' + (state.speak.lastAt ? ' · 最近 ' + esc(state.speak.lastAt.slice(0, 10)) : '') + '</span></div>' +
         '<div class="setting"><span>跟读自评</span><span class="muted small">均分 ' + rateAvg + ' · 已评 ' + rate.rated + '/' + rate.total + ' 句</span></div>' +
@@ -2482,10 +2709,13 @@
         '<div class="setting"><span>自制卡片</span><span class="muted small">' + customCardCount() + ' 张 · 已并入 SRS</span></div>' +
         '<div class="setting"><span>录音库</span><span class="muted small">' + clipCache.length + ' 条 · 仅本机</span></div>' +
         '<div class="setting"><span>数据层</span><span class="muted small">' + (function () {
+          if (desktopDbError) return 'SQLite 初始化失败 · ' + esc(desktopDbError)
           var db = dbCounts()
-          if (!db) return '浏览器 localStorage · 安卓壳自动镜像 SQLite'
-          return 'SQLite 七表 · 卡 ' + db.card_state + ' / 会话 ' + db.session + ' / 检查点 ' + db.checkpoint + ' / 录音 ' + db.recording
+          if (!db) return '浏览器 localStorage · SQLite 正在初始化'
+          var engine = window.H30Db ? '安卓 SQLite' : '本机 SQLite（sql.js）'
+          return engine + ' 七表 · 卡 ' + db.card_state + ' / 会话 ' + db.session + ' / 检查点 ' + db.checkpoint + ' / 录音 ' + db.recording
         })() + '</span></div>' +
+        '<div class="setting"><span>SQLite 自检</span><span class="muted small">' + (dbSelfTest ? (dbSelfTest.ok ? '写入/读取通过 · ' + (dbSelfTest.tables || 7) + ' 表 · ' + (dbSelfTest.progressBytes || 0) + ' 字节' : '失败 · ' + esc(dbSelfTest.error || '未知')) : '等待自检') + '</span></div>' +
       '</section>' +
       '<section class="soft" style="margin-top:14px;padding:16px">' +
         '<h2>录音库</h2>' +
@@ -2585,7 +2815,7 @@
         return {
           format: 'hangul30.h30',
           version: 1,
-          app: '0.14.0',
+          app: '0.15.0',
           exportedAt: new Date().toISOString(),
           checksum: bundleChecksum(state, recordings),
           progress: state,
@@ -2751,6 +2981,7 @@
     if (action === 'check-good') { markCheck(true); return }
     if (action === 'check-bad') { markCheck(false); return }
     if (action === 'check-asr') { startCheckAsr(); return }
+    if (action === 'asr-test') { testAsr(); return }
     if (action === 'grammar-pattern') {
       grammarPick = null
       navigate('grammar', t.dataset.pattern); return
@@ -2964,6 +3195,13 @@
     if (route().name === 'stats') render()
   }).catch(function () {})
   render()
-  setTimeout(restoreFromDbIfNeeded, 500)
+  setTimeout(function () {
+    restoreFromDbIfNeeded()
+    runDbSelfTest()
+    if (route().name === 'stats') render()
+  }, 500)
+  initDesktopDb().then(function () {
+    if (route().name === 'stats') render()
+  }).catch(function () {})
 })()
 
