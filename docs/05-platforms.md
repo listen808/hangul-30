@@ -280,7 +280,7 @@ M6 若换 SQLite，可改为 zip：`progress.json` + `recordings/` + `manifest.j
 - **桌面 SQLite**：构建时把 `sql.js` 1.13.0 的 `sql-wasm.js` 与 660 KB WASM 以 base64 内联进单文件 `index.html`；启动 `initDesktopDb()` 从 IndexedDB `hangul30.sqlite` 读数据库字节，没有库就新建七表。`save()` 写 localStorage 后 350ms 去抖 `syncDesktopDb()`，把 `seen/log/checkpoints/library/intro` 拆进 `card_state/session/checkpoint/mistake/recording/external_ref`，完整 JSON 放 `meta.progress_json`；localStorage 清空后可从 SQLite 恢复。
 - **桌面 SQLite 实测**：Edge `file://` 载入 1,315 KB 单文件，进度页显示「本机 SQLite（sql.js）七表 · 卡 1 / 会话 1」；「SQLite 自检」显示「写入/读取通过 · 7 表 · 2033 字节」。评分后卡数从 1 变 2；清空 localStorage 再 reload，恢复 `seen=1`、`1/260` 与自检通过。
 - **桌面 ASR**：`speechStart()` 在无 `H30Speech` 时构造 `SpeechRecognition/webkitSpeechRecognition`，`ko-KR`、`maxAlternatives=3`，结果回传 `H30SpeechResult`；拼读自测页出现「系统语音判分」，进度页显示「Edge 系统语音识别 · 可能需联网 · 测试」。Edge 实测构造器存在，实际识别需麦克风授权。
-- **安卓自检**：`H30Db.selftest()` 往 `meta.selftest_nonce` 写时间戳再读回，返回 `ok/writeRead` 与七表行数；`testAsr()` 复用 `SpeechBridge`，转写只显示在进度页，不写学习记录。0.15 APK 需在真机点「SQLite 自检」与「语音识别 测试」确认。
+- **安卓自检**：`H30Db.selftest()` 往 `meta.selftest_nonce` 写时间戳再读回，返回 `ok/writeRead` 与七表行数；`testAsr()` 复用 `SpeechBridge`，转写只显示在进度页，不写学习记录。0.15 APK 需在真机点「SQLite 自检」确认。用户真机反馈该系统没有韩语识别服务，安卓 ASR 在该机不可用；拼读自测继续用自判。
 - **包体**：APK `dist/Hangul30-0.15.0-android-debug.apk` 13,034,038 bytes，SHA256 `93FF96A7E4BF2DDDB62B7D0A2F676130005D82A932766BE3CAC719AE6907AAEA`，`versionCode 20` / `0.15.0`，577 MP3；安装包 7,549,476 bytes，SHA256 `DB1F4F08F01D7198DEB6BC568FB9302517EC4859245C8272E5078977E8AF3590`；便携 ZIP 5,772,024 bytes，SHA256 `AF623F1BD4562431974D7F38594633C602FE6CC01A26321D35908F7905B89513`，583 entries / 577 MP3。
 - **安装验证**：静默安装到临时目录 exit=0，577 MP3、`index.html` 1,346,594 bytes，卸载 exit=0 且目录清空。
-- **仍缺**：40 字母真人录音（现有 A/B 仍是 Edge TTS 合成音）、局域网直传、安卓真机上的 0.15 SQLite/ASR 自检结果。
+- **仍缺**：40 字母真人录音（现有 A/B 仍是 Edge TTS 合成音）、局域网直传、安卓真机上的 0.15 SQLite 自检结果；该机无韩语识别服务，ASR 不可用。
