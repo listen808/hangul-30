@@ -63,7 +63,8 @@ hangul-30/
 │   ├── 05-platforms.md           # Windows / Android 架构、打包、权限、同步
 │   ├── 06-open-resources.md      # 开源资料、许可矩阵、M1 下载清单
 │   ├── 07-related-projects.md    # 同类项目对比、可借零件、差异化定位
-│   └── 08-execution-plan.md      # M1–M6 排期、DoD、风险阈值
+│   ├── 08-execution-plan.md      # M1–M6 排期、DoD、风险阈值
+│   └── 09-feature-audit.md       # 功能完整度审计：已做/部分/缺失
 ├── content/                   # 学习内容（人写，机器读）
 │   ├── raw/                   # 第三方原始数据 + 许可登记（不随包）
 │   ├── hangul.yaml            # 40 音、笔顺、代表音
@@ -95,6 +96,8 @@ M0–M4 均已落地；`app/web/index.html` 是可双击的离线产物，`audio
 | M4 语料 | 150 场景句、30 句型、打包音频 | **380 条离线音频完成；字母音待换真人** |
 | M5 输出 | 录音、回放、自评量表、进度看板 | **跟读录音 + AB + 四维自评 + IndexedDB 持久化 + .h30 备份恢复完成** |
 | M6 双端打包 | Windows 安装包 + Android APK，真机验收 | **APK 与 Windows 便携版完成；真机验收待做** |
+
+> 完整度审计见 `docs/09-feature-audit.md`：学习主链已闭环，但 11 个规格页面中 0 个完整、7 个部分、4 个缺失；30 天验收表只有“学习日 ≥26 天”可直接测量。当前是**可用的学习 MVP，不是可结营的完整课程产品**。
 
 每个阶段结束都要能「打开就能用」，不做半成品堆积。
 
