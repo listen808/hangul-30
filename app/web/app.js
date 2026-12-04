@@ -53,6 +53,7 @@
   ]
   var CP_DAYS = [7, 14, 21, 30]
   var WEEK_BUDGET = [60, 84, 86, 30]
+  var RATING_NAME = { again: '忘记', hard: '模糊', good: '记住', easy: '简单' }
   var JAMO_CHO = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ']
   var JAMO_JUNG = ['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅘ','ㅙ','ㅚ','ㅛ','ㅜ','ㅝ','ㅞ','ㅟ','ㅠ','ㅡ','ㅢ','ㅣ']
   var JAMO_JONG = ['', 'ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ']
@@ -92,11 +93,26 @@
     d = d || new Date()
     return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate())
   }
+  function normalizeReviewLog(raw) {
+    var out = {}
+    if (!raw || typeof raw !== 'object') return out
+    Object.keys(raw).filter(function (k) { return /^\d{4}-\d{2}-\d{2}$/.test(k) }).sort().slice(-14).forEach(function (k) {
+      var arr = Array.isArray(raw[k]) ? raw[k] : []
+      out[k] = arr.filter(function (e) {
+        return e && typeof e === 'object' && typeof e.id === 'string' && e.id &&
+          typeof e.at === 'string' && RATING_NAME[e.q]
+      }).slice(-200).map(function (e) {
+        return { id: e.id, at: e.at, q: e.q, new: e.new ? 1 : 0 }
+      })
+    })
+    return out
+  }
   function defaultState() {
     return {
       startDate: dateKey(),
       seen: {},
       log: {},
+      reviewLog: {},
       settings: { newLimit: 14, showZh: true, shadowRate: 0.8 },
       ui: { letterTab: 'consonant', phraseRole: 'off' },
       speak: { count: 0, scene: 'greeting', idx: 0, ratings: {}, lastAt: null },
@@ -117,6 +133,7 @@
       startDate: typeof s.startDate === 'string' ? s.startDate : d.startDate,
       seen: s.seen && typeof s.seen === 'object' ? s.seen : {},
       log: s.log && typeof s.log === 'object' ? s.log : {},
+      reviewLog: normalizeReviewLog(s.reviewLog),
       settings: {
         newLimit: Math.max(4, Math.min(30, Number(s.settings && s.settings.newLimit) || d.settings.newLimit)),
         showZh: s.settings && s.settings.showZh === false ? false : true,
@@ -697,6 +714,157 @@
     if (again) state.log[k].again++
     if (isNew) state.log[k].new = (state.log[k].new || 0) + 1
   }
+
+  function reviewEventsFor(date) {
+    var arr = state.reviewLog && state.reviewLog[date]
+    return Array.isArray(arr) ? arr : []
+  }
+
+  function recordReview(c, q, wasNew) {
+    if (!c || !c.id || !RATING_NAME[q]) return
+    if (!state.reviewLog || typeof state.reviewLog !== 'object') state.reviewLog = {}
+    var k = dateKey()
+    var arr = reviewEventsFor(k).slice()
+    arr.push({ id: c.id, at: new Date().toISOString(), q: q, new: wasNew ? 1 : 0 })
+    state.reviewLog[k] = arr.slice(-200)
+    var keys = Object.keys(state.reviewLog).sort()
+    while (keys.length > 14) delete state.reviewLog[keys.shift()]
+  }
+
+  function rowsFromEvents(events) {
+    var cards = allCards()
+    var byId = {}
+    cards.forEach(function (c) { byId[c.id] = c })
+    var map = {}
+    ;(events || []).forEach(function (e) {
+      if (!e || !e.id || !byId[e.id] || !RATING_NAME[e.q]) return
+      var row = map[e.id]
+      if (!row) {
+        row = map[e.id] = {
+          card: byId[e.id], attempts: 0, ratings: { again: 0, hard: 0, good: 0, easy: 0 },
+          firstAt: e.at, lastAt: e.at, q: e.q, new: false
+        }
+      }
+      row.attempts++
+      row.ratings[e.q] = (row.ratings[e.q] || 0) + 1
+      if (!row.firstAt || e.at < row.firstAt) row.firstAt = e.at
+      if (!row.lastAt || e.at >= row.lastAt) { row.lastAt = e.at; row.q = e.q }
+      if (e.new) row.new = true
+    })
+    return Object.keys(map).map(function (id) { return map[id] })
+      .sort(function (a, b) { return String(a.firstAt).localeCompare(String(b.firstAt)) })
+  }
+
+  function reviewRowsFor(date) { return rowsFromEvents(reviewEventsFor(date)) }
+
+  function sessionRecapRows() {
+    var results = (session && session.results) || []
+    return rowsFromEvents(results.map(function (r) {
+      return { id: r.id, at: r.at, q: r.q, new: r.wasNew ? 1 : 0 }
+    }))
+  }
+
+  function qName(q) { return RATING_NAME[q] || q }
+  function cardQuickAnswer(c) {
+    var a = c.answer || {}
+    if (c.deck === 'hangul.letters') {
+      var raw = String(a.zh || '')
+      var label = CLASS_ZH[raw.split(' / ')[0]] || raw.split(' / ')[0]
+      var rep = raw.split('代表音 ')[1]
+      return label + (rep ? ' · 代表音 ' + rep : '')
+    }
+    if (c.deck === 'phonology.rules') return String(a.pronounced || '') + (a.zh ? ' · ' + a.zh : '')
+    if (c.deck === 'grammar.pattern') return String(a.pattern || a.formula || '')
+    if (c.deck === 'custom') return String(a.zh || '').replace(/\s+/g, ' ').slice(0, 60)
+    return String(a.zh || '')
+  }
+  function reviewItemHTML(row) {
+    var c = row.card
+    var koreanPrompt = /[\uAC00-\uD7A3]/.test(String(c.prompt || '')) ? ' korean' : ''
+    var hint = cardQuickAnswer(c)
+    var meta = deckName(c) + (row.new ? ' · 新学' : '') + (row.attempts > 1 ? ' · ' + row.attempts + ' 次' : '')
+    return '<details class="review-item">' +
+      '<summary><span class="review-main"><span class="review-prompt' + koreanPrompt + '">' + esc(c.prompt) + '</span>' +
+        '<span class="review-sub">' + esc(meta) + '</span>' +
+        (hint ? '<span class="review-hint">' + esc(hint) + '</span>' : '') + '</span>' +
+        '<span class="qbadge q-' + esc(row.q) + '">' + esc(qName(row.q)) + '</span></summary>' +
+      '<div class="review-answer">' + cardBack(c) + '</div>' +
+      '</details>'
+  }
+
+  function reviewView(dateParam) {
+    var date = /^\d{4}-\d{2}-\d{2}$/.test(dateParam || '') ? dateParam : dateKey()
+    var isToday = date === dateKey()
+    var rows = reviewRowsFor(date)
+    var events = reviewEventsFor(date)
+    var groups = {}
+    rows.forEach(function (row) {
+      var key = row.card.deck
+      if (!groups[key]) groups[key] = { name: deckName(row.card), rows: [] }
+      groups[key].rows.push(row)
+    })
+    var qCount = { again: 0, hard: 0, good: 0, easy: 0 }
+    events.forEach(function (e) { if (qCount[e.q] != null) qCount[e.q]++ })
+    var newCount = rows.filter(function (r) { return r.new }).length
+    var day = dayFromDateKey(date)
+    var yesterday = dateKey(new Date(Date.now() - MS))
+    var before = dateKey(new Date(Date.now() - 2 * MS))
+    var dateChip = function (k, label) {
+      return '<button type="button" class="chip' + (k === date ? ' on' : '') + '" data-action="review-day" data-date="' + k + '">' + label + '</button>'
+    }
+    var groupHtml = Object.keys(groups).map(function (key) {
+      var g = groups[key]
+      return '<section class="review-group"><div class="between"><h2>' + esc(g.name) + '</h2>' +
+        '<span class="chip">' + g.rows.length + ' 张</span></div>' +
+        '<div class="review-list">' + g.rows.map(reviewItemHTML).join('') + '</div></section>'
+    }).join('')
+    var fallback = !rows.length && state.log && state.log[date] && state.log[date].n
+      ? '<div class="soft" style="margin-top:14px;padding:14px">' +
+          '<h3>这天有 ' + Number(state.log[date].n) + ' 次评分，但没有逐卡明细</h3>' +
+          '<p class="small muted" style="margin-top:6px">逐卡回顾从 0.18.0 开始记录。之前的记录只保留每天总数，无法还原具体卡片。</p>' +
+        '</div>'
+      : ''
+    var empty = !rows.length
+      ? '<div class="card empty" style="margin-top:16px"><div class="big">◌</div>' +
+          '<h2 style="margin-top:8px">' + (isToday ? '今天还没有学习记录' : '这天没有逐卡记录') + '</h2>' +
+          '<p class="muted small" style="margin:8px 0 16px">' + (isToday ? '完成一轮 SRS 后，这里会按卡片列出你刚学的内容，点开就能看答案、听发音。' : '可以回到今天继续学习，或选择其他日期。') + '</p>' +
+          '<button class="btn primary" data-nav="today">回今日</button></div>'
+      : ''
+    return '<div class="page">' +
+      '<div class="between"><div><span class="eyebrow">Review · D' + day + '</span>' +
+        '<h1 style="margin-top:4px">' + (isToday ? '今日回顾' : '学习回顾') + '</h1></div>' +
+        '<span class="chip">' + esc(date) + '</span></div>' +
+      '<p class="muted small" style="margin:6px 0 0">' + (rows.length ? '点开任意一张，先回想再看答案；答错的卡会标出来。' : '这里按天保存最近 14 天的逐卡记录。') + '</p>' +
+      '<div class="review-daybar">' + dateChip(dateKey(), '今天') + dateChip(yesterday, '昨天') + dateChip(before, '前天') + '</div>' +
+      (rows.length
+        ? '<div class="statgrid review-stats">' +
+            '<div class="stat"><div class="n">' + rows.length + '</div><div class="k">' + (isToday ? '今天碰过' : '这天碰过') + '</div></div>' +
+            '<div class="stat"><div class="n">' + events.length + '</div><div class="k">评分次数</div></div>' +
+            '<div class="stat"><div class="n">' + newCount + '</div><div class="k">其中新学</div></div>' +
+          '</div>' +
+          '<div class="example-chips review-qchips">' +
+            '<span class="qbadge q-again">忘记 ' + qCount.again + '</span>' +
+            '<span class="qbadge q-hard">模糊 ' + qCount.hard + '</span>' +
+            '<span class="qbadge q-good">记住 ' + qCount.good + '</span>' +
+            '<span class="qbadge q-easy">简单 ' + qCount.easy + '</span>' +
+          '</div>'
+        : '') +
+      groupHtml + fallback + empty +
+      (rows.length
+        ? '<div class="actions review-actions"><button class="btn primary" data-action="review-practice" data-date="' + esc(date) + '">再练一遍这些卡</button>' +
+          '<button class="btn ghost" data-nav="today">回今日</button></div>'
+        : '') +
+      '<div class="footer-note">回顾只读，不会改变 SRS 进度；点“再练一遍”才会重新评分。逐卡记录只在本机，随 .h30 备份一起走。</div>' +
+      '</div>'
+  }
+
+  function practiceReview(date) {
+    var rows = reviewRowsFor(date)
+    if (!rows.length) { toast('这天没有可复习的卡片'); return }
+    session = { queue: rows.map(function (r) { return r.card }), idx: 0, flipped: false, reviewed: 0, results: [] }
+    navigate('cards')
+  }
+
 
   /* ---------- 语音 ---------- */
   var synth = 'speechSynthesis' in window ? window.speechSynthesis : null
@@ -1337,6 +1505,7 @@
           '<button class="btn ghost" data-action="go-phrases">练场景句</button>' +
         '</div>' +
         '<div class="today-meta"><span>今天已评 <b>' + todayDone + '</b> 张</span><span>新学 <b>' + todayNew + '</b> 张</span><span>剩余 <b>' + todo + '</b> 项</span></div>' +
+        (todayDone ? '<button type="button" class="review-cta" data-nav="review"><span>今天学了什么？</span><b>看今日回顾 · ' + todayDone + ' 次 →</b></button>' : '') +
       '</section>' +
       '<div class="blocks">' +
         '<div class="block"><div class="k">新内容 · 20 分钟</div><div class="v">' + esc(p.input) + '</div></div>' +
@@ -1377,7 +1546,7 @@
       else toast('今天没有待学卡片，去场景页练口语吧')
       return
     }
-    session = { queue: due.concat(fresh), idx: 0, flipped: false, reviewed: 0 }
+    session = { queue: due.concat(fresh), idx: 0, flipped: false, reviewed: 0, results: [] }
     navigate('cards')
   }
 
@@ -1495,16 +1664,27 @@
     }
 
     if (session.idx >= session.queue.length) {
+      var recapRows = sessionRecapRows()
+      var recapNew = recapRows.filter(function (r) { return r.new }).length
+      var recapAgain = recapRows.filter(function (r) { return r.q === 'again' }).length
+      var recapList = recapRows.slice(0, 6).map(reviewItemHTML).join('')
       return '<div class="page">' +
-        '<div class="card empty" style="margin-top:30px">' +
-          '<div class="big">✓</div>' +
-          '<h2 style="margin-top:8px">这一轮完成</h2>' +
-          '<p class="muted small">评了 ' + session.reviewed + ' 次；今天累计 ' + todayReviewCount() + ' 次。</p>' +
-          '<div class="actions" style="justify-content:center">' +
-            '<button class="btn primary" data-action="start">再来一轮</button>' +
-            '<button class="btn ghost" data-nav="today">回今日</button>' +
-          '</div>' +
+        '<span class="eyebrow">Session complete · D' + dayIndex() + '</span>' +
+        '<h1 style="margin-top:4px">这一轮完成</h1>' +
+        '<p class="muted small" style="margin:6px 0 0">评了 ' + session.reviewed + ' 次；今天累计 ' + todayReviewCount() + ' 次。下面是这一轮碰到的内容，点开就能看答案。</p>' +
+        '<div class="statgrid" style="margin-top:14px">' +
+          '<div class="stat"><div class="n">' + recapRows.length + '</div><div class="k">这一轮卡片</div></div>' +
+          '<div class="stat"><div class="n">' + recapNew + '</div><div class="k">其中新学</div></div>' +
+          '<div class="stat"><div class="n">' + recapAgain + '</div><div class="k">标了忘记</div></div>' +
         '</div>' +
+        '<section class="soft" style="margin-top:14px;padding:14px">' +
+          '<div class="between"><h2>这一轮学了什么</h2><span class="chip">' + recapRows.length + ' 张</span></div>' +
+          '<div class="review-list recap-list">' + recapList + '</div>' +
+          (recapRows.length > 6 ? '<p class="tiny muted" style="margin-top:8px">还有 ' + (recapRows.length - 6) + ' 张，去今日回顾看全部。</p>' : '') +
+        '</section>' +
+        '<div class="actions" style="margin-top:14px"><button class="btn primary" data-nav="review">看今日回顾</button>' +
+          '<button class="btn ghost" data-action="start">再来一轮</button></div>' +
+        '<div class="row" style="justify-content:center;margin-top:10px"><button class="btn small ghost" data-nav="today">回今日</button></div>' +
         '</div>'
     }
 
@@ -1562,6 +1742,9 @@
       state.seen[c.id] = s
     }
     bumpLog(q === 'again', wasNew)
+    recordReview(c, q, wasNew)
+    if (!session.results) session.results = []
+    session.results.push({ id: c.id, q: q, wasNew: wasNew, at: new Date().toISOString() })
     session.reviewed++
     session.idx++
     session.flipped = false
@@ -2851,7 +3034,7 @@
         return {
           format: 'hangul30.h30',
           version: 1,
-          app: '0.17.0',
+          app: '0.18.0',
           exportedAt: new Date().toISOString(),
           checksum: bundleChecksum(state, recordings),
           progress: state,
@@ -3231,6 +3414,7 @@
       : r.name === 'intro' ? introView()
       : r.name === 'library' ? libraryView(r.param)
       : r.name === 'stats' ? statsView()
+      : r.name === 'review' ? reviewView(r.param)
       : todayView()
 
     app.innerHTML = topbar() + '<main class="shell">' + view + '</main>' + tabbar(r.name)
@@ -3278,7 +3462,18 @@
     if (action === 'card-cancel') { navigate('cards'); return }
     if (action === 'card-save') { saveCardForm(); return }
     if (action === 'card-del') { deleteCustomCard(t.dataset.id); return }
-    if (action === 'card-exit') { session = null; navigate('cards'); return }
+    if (action === 'card-exit') {
+      var hadReviews = !!(session && session.results && session.results.length)
+      session = null
+      if (hadReviews) { toast('已结束这一轮，下面是今天学过的卡'); navigate('review') }
+      else navigate('cards')
+      return
+    }
+    if (action === 'review-day') {
+      navigate('review', t.dataset.date === dateKey() ? null : t.dataset.date)
+      return
+    }
+    if (action === 'review-practice') { practiceReview(t.dataset.date || dateKey()); return }
     if (action === 'start-check') { startCheck(); return }
     if (action === 'check-good') { markCheck(true); return }
     if (action === 'check-bad') { markCheck(false); return }

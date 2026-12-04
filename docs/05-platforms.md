@@ -307,3 +307,18 @@ M6 若换 SQLite，可改为 zip：`progress.json` + `recordings/` + `manifest.j
 - Windows 安装包 `Hangul30-0.17.0-windows-setup.exe` 7,553,476 bytes，SHA256 `961F034FA8D3301ABB21CCEFD82AFCA403EBE04F2FF2F755A71954F12C86E58D`。
 - 便携 ZIP `Hangul30-0.17.0-windows-portable.zip` 5,777,142 bytes，SHA256 `E25E8FCD47E571C27D0C6397427F3E3256BED2ED048BFB2366D1BE42686C805F`，583 项 / 577 MP3 / 无 profile。
 - **验证边界**：Vosk 真机识别与跨两台真机直传仍未现场跑；40 字母真人录音仍缺。
+
+## 十八、0.18.0 今日回顾（2026-12-04）
+
+- **数据**：`state.reviewLog[date]` 记录 `{id, at, q, new}`，每天最多 200 条，只保留最近 14 天；`normalize()` 过滤无 id / 无评分 / 坏时间的记录，随 `.h30` 和 SQLite `progress_json` 一起走。
+- **完成页**：不再只显示「这一轮完成」，增加本轮卡片 / 新学 / 标忘记三个数，以及最多 6 张卡片的答案预览；首屏可直接看出「ㄱ · 松音 · 代表音 k」「ㅁ · 鼻音/流音 · 代表音 m」，点开看完整答案、例句与发音。
+- **今日入口**：有评分后 Hero 底部出现「今天学了什么？看今日回顾 · N 次 →」；没有评分时隐藏，不制造空入口。
+- **回顾页 `#/review`**：今天 / 昨天 / 前天切换，按 deck 分组；每张卡显示评分、新学标记、尝试次数与答案预览；展开后完整答案。底部「再练一遍这些卡」重新进 SRS，回顾本身只读、不改进度。
+- **提前退出**：评过至少一张再「结束这一轮」，直接进今日回顾并提示；没评过则回卡片页。
+- **数据边界**：0.17 及更早没有逐卡记录，回顾页对这类日期显示「这一天有 N 次评分，但没有逐卡明细」，不补造卡片。
+- **实测**：390×844 全新状态完成 5 张字母卡，完成页 5 张摘要、今日累计 5 次；`#/review` 显示 5 张 / 5 次 / 5 张新学，展开 `ㄱ` 显示「松音 · 代表音 k / 가 고 김」；切昨天显示空态；「再练一遍」回到 `1 / 5`；提前退出进入 `#/review`；13 路由全部渲染，无横向溢出、`window.__err` 为空。
+- **包体**：APK `dist/Hangul30-0.18.0-android-debug.apk` 135,315,798 bytes，SHA256 `C01874D56305B6F280FC6AD7F5977BF76C59124ACB97950520345CD765220D9C`，`versionCode 23` / `0.18.0`，含 577 MP3、Vosk 模型 86,914,329 bytes、4 ABI `libvosk.so`、`assets/public/index.html` 1,378,574 bytes。
+- Windows 安装包 `Hangul30-0.18.0-windows-setup.exe` 7,556,339 bytes，SHA256 `4D67CF6A6D27D463F2C48ED41F161595BA959A6EE87D3F20414DA1CB5E321631`。
+- 便携 ZIP `Hangul30-0.18.0-windows-portable.zip` 5,780,806 bytes，SHA256 `CFFB5A078661173BAC4A1F3F35A7E6C7A7C62ED4BF1B91909452302BFB9273B6`，583 项 / 577 MP3 / 无 profile。
+- **安装验证**：静默安装到临时目录 exit=0，`index.html` 1,378,574 bytes、577 MP3；卸载 exit=0，目录清空。
+- **验证边界**：Vosk 真机识别与跨两台真机直传仍未现场跑；40 字母真人录音仍缺。
