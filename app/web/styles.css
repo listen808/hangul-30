@@ -500,6 +500,58 @@ h3 { font-size: 15px; font-weight: 700; }
 .clip-row { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; padding: 9px 0; border-bottom: 1px dashed var(--line); }
 .clip-row .k { font-size: 13px; }
 
+/* ---------- 拼读自测 ---------- */
+.check-clock {
+  font-size: 12px; font-variant-numeric: tabular-nums;
+  padding: 3px 9px; border: 1px solid var(--line); border-radius: 99px; color: var(--muted);
+}
+.check-clock.late { color: var(--accent); border-color: var(--accent); }
+.check-word { font-size: clamp(48px, 15vw, 84px); word-break: keep-all; }
+.check-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.check-actions .btn { min-height: 52px; }
+.check-list { max-height: 330px; overflow-y: auto; }
+.check-row {
+  display: grid; grid-template-columns: 26px 1fr auto 60px; gap: 8px; align-items: center;
+  padding: 8px 0; border-bottom: 1px dashed var(--line); font-size: 13px;
+}
+.check-row .n { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 11px; }
+.check-row .ok { color: var(--green); font-size: 12px; font-weight: 700; }
+.check-row .bad { color: var(--accent); font-size: 12px; font-weight: 700; }
+
+/* ---------- 30 句型 ---------- */
+.pattern-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 14px; }
+.pattern-cell {
+  text-align: left; padding: 9px 10px; border: 1px solid var(--line); border-radius: 12px;
+  background: var(--paper); display: flex; flex-direction: column; gap: 2px; min-width: 0;
+}
+.pattern-cell.on { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(199,75,56,0.15); }
+.pattern-cell .d { font-size: 9.5px; color: var(--muted); letter-spacing: 0.06em; }
+.pattern-cell .p { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pattern-cell .z { font-size: 11px; color: var(--muted); }
+.practice-box {
+  margin-top: 14px; padding: 12px; background: #f6f0e3;
+  border: 1px dashed var(--line); border-radius: 12px;
+}
+.practice-line { margin-top: 4px; font-size: 14px; }
+.grammar-examples li { align-items: center; }
+.grammar-examples li .icon-btn { margin-left: auto; width: 30px; height: 30px; font-size: 13px; flex: none; }
+
+/* ---------- 检查点 ---------- */
+.cp-chart {
+  display: grid; grid-template-columns: repeat(4, 1fr); align-items: end; gap: 10px;
+  height: 78px; margin: 14px 0 8px; padding: 0 8px; border-bottom: 1px solid var(--line);
+}
+.cp-col { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; gap: 4px; }
+.cp-bar { width: 58%; max-width: 46px; min-height: 4px; background: var(--accent); border-radius: 4px 4px 0 0; opacity: 0.85; }
+.cp-col span { font-size: 10px; color: var(--muted); }
+.cp-list { margin-top: 4px; }
+.cp-row {
+  display: grid; grid-template-columns: 34px 1fr auto; gap: 8px; align-items: center;
+  padding: 8px 0; border-bottom: 1px dashed var(--line); font-size: 12px;
+}
+.cp-row .d { font-weight: 700; }
+.cp-row .v { color: var(--muted); }
+
 /* ---------- 统计 ---------- */
 .statrow { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
 

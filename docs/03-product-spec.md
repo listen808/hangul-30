@@ -129,6 +129,8 @@ app/src (HTML/CSS/JS) ───────────────────�
 - 录音默认保存在浏览器 IndexedDB；导出 `.h30` 时把录音 base64 一并写入，恢复时重新落回 IndexedDB。
 
 > v0.6.4 已实现四维自评、AB 回放、`MediaRecorder` 录音、IndexedDB 持久化（展示最近 30 条，可回放/删除）与 `.h30` 备份恢复。`.h30` 是单文件 JSON 容器：`format/version/app/exportedAt/progress/recordings[{id,task,scene,kr,createdAt,duration,mime,data}]`；普通进度 JSON 不含录音。安卓导出通过 `H30Native` 写入缓存并打开系统分享，桌面走浏览器下载；导入文件选择器不限制 MIME，兼容 BOM。SQLite 索引仍未做。
+>
+> v0.7.0 追加三个状态块：`check{runs,last}` 存 20 词拼读自测结果，`checkpoints{D7,D14,D21,D30}` 存拼读正确率/四维均分/录音次数，`grammar.practiced{pattern:word}` 存 90 个替换槽的练习计数。新增路由 `#/check` 与 `#/grammar`；底栏仍是 6 项，入口放在今日页快捷格。拼读测试用 3 秒倒计时 + 用户自判，不接 ASR；句型替换用“按公式口头换词 + 说对/还不熟自评”，不自动判分。
 
 ### 6. 进度同步（无云）
 

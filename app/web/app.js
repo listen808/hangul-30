@@ -50,6 +50,13 @@
     ['speak', '跟读', '◉'],
     ['stats', '进度', '▦']
   ]
+  var CP_DAYS = [7, 14, 21, 30]
+  var CHECK_WORDS = []
+  ;(C.phonology && C.phonology.rules || []).forEach(function (rule) {
+    (rule.examples || []).forEach(function (e) {
+      CHECK_WORDS.push({ kr: e.written, zh: e.zh, pronounced: e.pronounced, rule: rule.id })
+    })
+  })
 
   /* ---------- 状态 ---------- */
   function pad(n) { return (n < 10 ? '0' : '') + n }
@@ -64,7 +71,10 @@
       log: {},
       settings: { newLimit: 14, showZh: true },
       ui: { letterTab: 'consonant' },
-      speak: { count: 0, scene: 'greeting', idx: 0, ratings: {}, lastAt: null }
+      speak: { count: 0, scene: 'greeting', idx: 0, ratings: {}, lastAt: null },
+      check: { runs: [], last: null },
+      checkpoints: {},
+      grammar: { practiced: {} }
     }
   }
   function normalize(s) {
@@ -85,6 +95,14 @@
         idx: Math.max(0, Number(s.speak && s.speak.idx) || 0),
         ratings: s.speak && s.speak.ratings && typeof s.speak.ratings === 'object' ? s.speak.ratings : {},
         lastAt: s.speak && typeof s.speak.lastAt === 'string' ? s.speak.lastAt : null
+      },
+      check: {
+        runs: s.check && Array.isArray(s.check.runs) ? s.check.runs.slice(-12) : [],
+        last: s.check && s.check.last && typeof s.check.last === 'object' ? s.check.last : null
+      },
+      checkpoints: s.checkpoints && typeof s.checkpoints === 'object' ? s.checkpoints : {},
+      grammar: {
+        practiced: s.grammar && s.grammar.practiced && typeof s.grammar.practiced === 'object' ? s.grammar.practiced : {}
       }
     }
   }
@@ -98,6 +116,10 @@
   }
   var state = loadState()
   var session = null
+  var checkRun = null
+  var checkTimer = null
+  var checkItemStart = 0
+  var grammarPick = null
 
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(state)) } catch (e) {}
@@ -222,6 +244,101 @@
       d.setDate(d.getDate() - 1)
     }
     return n
+  }
+
+  function rateSummary() {
+    var sum = 0, n = 0, tasks = 0, total = 0
+    C.phrases.scenes.forEach(function (s) { total += s.items.length })
+    Object.keys(state.speak.ratings || {}).forEach(function (task) {
+      var r = state.speak.ratings[task] || {}, hit = false
+      SPEAK_DIMS.forEach(function (d) {
+        var v = Number(r[d.k]) || 0
+        if (v >= 1 && v <= 5) { sum += v; n++; hit = true }
+      })
+      if (hit) tasks++
+    })
+    return { avg: n ? sum / n : null, rated: tasks, total: total, n: n }
+  }
+
+  function checkpointRows() {
+    return CP_DAYS.map(function (day) {
+      var cp = state.checkpoints && state.checkpoints[day]
+      return { day: day, cp: cp && typeof cp === 'object' ? cp : null }
+    })
+  }
+
+  function saveCheckpoint(day, read) {
+    if (CP_DAYS.indexOf(day) < 0) return null
+    var rate = rateSummary()
+    var cp = {
+      day: day,
+      at: new Date().toISOString(),
+      read: read || (state.check.last && state.check.last.day === day ? state.check.last : null),
+      rateAvg: rate.avg,
+      rated: rate.rated,
+      speakCount: state.speak.count,
+      clips: clipCache.length
+    }
+    if (!state.checkpoints || typeof state.checkpoints !== 'object') state.checkpoints = {}
+    state.checkpoints[day] = cp
+    save()
+    return cp
+  }
+
+  /* 拼读自测：把音节拆成字母，用于统计最弱音 */
+  var JAMO_CHO = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ']
+  var JAMO_JUNG = ['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅘ','ㅙ','ㅚ','ㅛ','ㅜ','ㅝ','ㅞ','ㅟ','ㅠ','ㅡ','ㅢ','ㅣ']
+  var JAMO_JONG = ['', 'ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ']
+
+  function jamoOf(text) {
+    var out = []
+    String(text || '').split('').forEach(function (ch) {
+      var code = ch.charCodeAt(0)
+      if (code < 0xAC00 || code > 0xD7A3) return
+      var i = code - 0xAC00
+      out.push(JAMO_CHO[Math.floor(i / 588)])
+      out.push(JAMO_JUNG[Math.floor((i % 588) / 28)])
+      var jong = JAMO_JONG[i % 28]
+      if (jong) out.push(jong)
+    })
+    return out
+  }
+
+  function weakestFromMarks(marks) {
+    var score = {}
+    marks.forEach(function (m) {
+      if (m.correct && !m.slow) return
+      var weight = m.correct ? 1 : 2
+      jamoOf(m.kr).forEach(function (j) { score[j] = (score[j] || 0) + weight })
+    })
+    return Object.keys(score).sort(function (a, b) { return score[b] - score[a] }).slice(0, 5)
+      .map(function (j) { return { jamo: j, n: score[j] } })
+  }
+
+  function summarizeCheck(run) {
+    var marks = run.marks || []
+    var correct = marks.filter(function (m) { return m.correct }).length
+    var slow = marks.filter(function (m) { return m.slow }).length
+    var ms = marks.reduce(function (n, m) { return n + (Number(m.ms) || 0) }, 0)
+    return {
+      at: new Date().toISOString(),
+      day: dayIndex(),
+      total: marks.length,
+      correct: correct,
+      slow: slow,
+      avgMs: marks.length ? Math.round(ms / marks.length) : 0,
+      accuracy: marks.length ? Math.round(correct / marks.length * 100) : 0,
+      weakest: weakestFromMarks(marks)
+    }
+  }
+
+  function shuffle(list) {
+    var a = list.slice()
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1))
+      var t = a[i]; a[i] = a[j]; a[j] = t
+    }
+    return a
   }
 
   function bumpLog(again) {
@@ -564,6 +681,69 @@
     return { name: parts[0] || 'today', param: parts[1] ? decodeURIComponent(parts[1]) : null }
   }
 
+  /* ---------- D7 拼读自测 ---------- */
+  function stopCheckClock() {
+    if (checkTimer) { clearInterval(checkTimer); checkTimer = null }
+  }
+
+  function tickCheckClock() {
+    var el = document.getElementById('checkClock')
+    if (!el || !checkItemStart) return
+    var elapsed = Date.now() - checkItemStart
+    var left = 3000 - elapsed
+    if (left > 0) {
+      el.textContent = (left / 1000).toFixed(1) + ' 秒'
+      el.className = 'check-clock'
+    } else {
+      el.textContent = '超时 · 仍可判'
+      el.className = 'check-clock late'
+    }
+  }
+
+  function startCheckClock() {
+    if (!checkItemStart) checkItemStart = Date.now()
+    stopCheckClock()
+    tickCheckClock()
+    checkTimer = setInterval(tickCheckClock, 100)
+  }
+
+  function startCheck() {
+    checkRun = {
+      items: shuffle(CHECK_WORDS).slice(0, 20),
+      idx: 0,
+      marks: [],
+      done: false,
+      result: null
+    }
+    checkItemStart = 0
+    render()
+  }
+
+  function markCheck(correct) {
+    if (!checkRun || checkRun.done || checkRun.idx >= checkRun.items.length) return
+    var item = checkRun.items[checkRun.idx]
+    var ms = checkItemStart ? Date.now() - checkItemStart : 3000
+    checkRun.marks.push({ kr: item.kr, correct: !!correct, slow: ms > 3000, ms: ms })
+    checkRun.idx++
+    checkItemStart = 0
+    if (checkRun.idx >= checkRun.items.length) finishCheck()
+    render()
+  }
+
+  function finishCheck() {
+    stopCheckClock()
+    var result = summarizeCheck(checkRun)
+    checkRun.result = result
+    checkRun.done = true
+    state.check.runs = (state.check.runs || []).concat([result]).slice(-12)
+    state.check.last = result
+    save()
+    if (CP_DAYS.indexOf(result.day) >= 0) {
+      saveCheckpoint(result.day, result)
+      toast('已记录 D' + result.day + ' 检查点')
+    }
+  }
+
   /* ---------- 顶栏 / 底栏 ---------- */
   function topbar() {
     var learned = learnCount()
@@ -633,6 +813,8 @@
         '<button class="quick" data-nav="cards"><div class="t">▤ SRS 卡片</div><div class="d">忘记 / 模糊 / 记住</div></button>' +
         '<button class="quick" data-nav="phrases"><div class="t">✎ 12 个场景</div><div class="d">150 句，可跟读连播</div></button>' +
         '<button class="quick" data-nav="speak"><div class="t">◉ 跟读录音</div><div class="d">原声 / 我的，AB 对比</div></button>' +
+        '<button class="quick" data-nav="check"><div class="t">◷ 拼读自测</div><div class="d">20 词 · 3 秒计时 · 最弱 5 音</div></button>' +
+        '<button class="quick" data-nav="grammar"><div class="t">✎ 30 句型</div><div class="d">5 例句 + 3 替换槽</div></button>' +
         '<button class="quick" data-nav="stats"><div class="t">▦ 进度与导出</div><div class="d">本地保存，可备份 JSON</div></button>' +
       '</div>' +
       '<div class="footer-note">单词卡用 FSRS 6 调度：目标留存 90%，忘记 / 模糊 / 记住三档，最长间隔 60 天。旧版固定间隔记录会在首次评分时自动迁移。</div>' +
@@ -805,6 +987,90 @@
     render()
   }
 
+  /* ---------- D7 拼读自测 ---------- */
+  function checkView() {
+    if (!checkRun) {
+      var last = state.check.last
+      var lastHtml = last
+        ? '<div class="soft" style="margin-top:12px;padding:14px">' +
+            '<div class="between"><h3>最近一次</h3><span class="tiny muted">' + esc(String(last.at).slice(0, 10)) + '</span></div>' +
+            '<div class="statgrid" style="margin-top:8px">' +
+              '<div class="stat"><div class="n">' + last.accuracy + '%</div><div class="k">正确率</div></div>' +
+              '<div class="stat"><div class="n">' + last.correct + '/' + last.total + '</div><div class="k">读对</div></div>' +
+              '<div class="stat"><div class="n">' + (last.avgMs / 1000).toFixed(1) + 's</div><div class="k">平均用时</div></div>' +
+            '</div>' +
+            (last.weakest && last.weakest.length
+              ? '<div class="example-chips">' + last.weakest.map(function (w) { return '<span class="chip">' + esc(w.jamo) + ' ×' + w.n + '</span>' }).join('') + '</div>'
+              : '<p class="small muted" style="margin-top:8px">上次没有明显弱音。</p>') +
+          '</div>'
+        : ''
+      return '<div class="page">' +
+        '<span class="eyebrow">Read test · 20 words</span>' +
+        '<h1 style="margin-top:4px">拼读自测</h1>' +
+        '<p class="muted" style="margin-top:8px">20 个双音节以上例词，逐词读出声音。每个词 3 秒计时；超过 3 秒记「慢」，但读对仍算对。读不准就点「读错了」，系统会统计最弱 5 个字母。</p>' +
+        '<section class="soft" style="margin-top:14px;padding:16px">' +
+          '<div class="between"><span class="chip">20 词</span><span class="chip">3 秒 / 词</span><span class="chip">自判对错</span></div>' +
+          '<p class="small muted" style="margin-top:10px">题目来自 D5–D6 的 20 个音变例词（如 한국어 → 한구거）。这是「看字读出声」的检查，不是听力题；没有自动语音识别，结果靠自己诚实判断。</p>' +
+          '<button class="btn primary" style="margin-top:12px;width:100%" data-action="start-check">开始 20 词</button>' +
+        '</section>' +
+        lastHtml +
+        '<div class="footer-note">D7 / D14 / D21 / D30 完成测试时，会自动写入检查点；其他日期只进历史，不写检查点。</div>' +
+        '</div>'
+    }
+
+    if (checkRun.done && checkRun.result) {
+      var r = checkRun.result
+      var rows = checkRun.marks.map(function (m, i) {
+        return '<div class="check-row">' +
+          '<span class="n">' + (i + 1) + '</span>' +
+          '<span class="k korean">' + esc(m.kr) + '</span>' +
+          '<span class="' + (m.correct ? 'ok' : 'bad') + '">' + (m.correct ? '读对' : '读错') + '</span>' +
+          '<span class="tiny muted">' + (m.ms / 1000).toFixed(1) + 's' + (m.slow ? ' · 慢' : '') + '</span>' +
+          '</div>'
+      }).join('')
+      return '<div class="page">' +
+        '<span class="eyebrow">Result · D' + r.day + '</span>' +
+        '<h1 style="margin-top:4px">' + r.accuracy + '% 正确</h1>' +
+        '<p class="muted" style="margin-top:6px">读对 ' + r.correct + '/' + r.total + ' · 平均 ' + (r.avgMs / 1000).toFixed(1) + ' 秒 · 慢 ' + r.slow + ' 个</p>' +
+        '<section class="soft" style="margin-top:14px;padding:16px">' +
+          '<h2>最弱 5 音</h2>' +
+          (r.weakest.length
+            ? '<div class="example-chips">' + r.weakest.map(function (w) { return '<span class="chip">' + esc(w.jamo) + ' ×' + w.n + '</span>' }).join('') + '</div>' +
+              '<p class="small muted" style="margin-top:8px">错词里的字母按错误 ×2、慢 ×1 计分。</p>'
+            : '<p class="small muted" style="margin-top:6px">没有明显弱音，下一轮可以加词。</p>') +
+        '</section>' +
+        '<section class="soft" style="margin-top:12px;padding:16px">' +
+          '<div class="between"><h2>逐词记录</h2><span class="tiny muted">' + esc(String(r.at).slice(0, 10)) + '</span></div>' +
+          '<div class="check-list">' + rows + '</div>' +
+        '</section>' +
+        '<div class="actions">' +
+          '<button class="btn primary" data-action="start-check">再测一次</button>' +
+          '<button class="btn ghost" data-nav="stats">回进度页</button>' +
+        '</div>' +
+        '</div>'
+    }
+
+    var item = checkRun.items[checkRun.idx]
+    var pct = Math.round(checkRun.idx / checkRun.items.length * 100)
+    return '<div class="page">' +
+      '<div class="sessionbar"><span>' + (checkRun.idx + 1) + ' / ' + checkRun.items.length + '</span>' +
+        '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+        '<span>D7 拼读</span></div>' +
+      '<section class="card flash">' +
+        '<div class="meta"><span class="chip">看字读出声</span><span class="check-clock" id="checkClock">3.0 秒</span></div>' +
+        '<div class="front">' +
+          '<div class="prompt korean check-word">' + esc(item.kr) + '</div>' +
+          '<div class="hint">先读出来，再判断；不要看中文</div>' +
+        '</div>' +
+        '<div class="check-actions">' +
+          '<button class="btn primary" data-action="check-good">读对了</button>' +
+          '<button class="btn ghost" data-action="check-bad" style="color:var(--accent)">读错了</button>' +
+        '</div>' +
+      '</section>' +
+      '<div class="kbdhint">超过 3 秒仍可判对，只计入「慢」；点按钮后立即进入下一词。</div>' +
+      '</div>'
+  }
+
   /* ---------- 字母 ---------- */
   function lettersView(selected) {
     var tab = state.ui.letterTab
@@ -843,6 +1109,72 @@
       '</div>' +
       '<div class="letter-grid">' + grid + '</div>' +
       detail +
+      '</div>'
+  }
+
+  /* ---------- 30 句型 ---------- */
+  function patternPracticeCount(id) {
+    return Object.keys(state.grammar.practiced || {}).filter(function (k) {
+      return k.indexOf(id + ':') === 0
+    }).length
+  }
+
+  function grammarView(selected) {
+    var patterns = C.grammar.patterns
+    var p = patterns.filter(function (x) { return x.id === selected })[0] || patterns[0]
+    var picked = grammarPick && grammarPick.pattern === p.id ? grammarPick.word : null
+    var done = patternPracticeCount(p.id)
+    var totalDone = Object.keys(state.grammar.practiced || {}).length
+
+    var list = patterns.map(function (x) {
+      var n = patternPracticeCount(x.id)
+      return '<button class="chip' + (x.id === p.id ? ' on' : '') + '" data-action="grammar-pattern" data-pattern="' + esc(x.id) + '">' +
+        '<span class="korean">' + esc(x.pattern) + '</span><span class="tiny">D' + x.day + (n ? ' · ' + n + '/3' : '') + '</span></button>'
+    }).join('')
+
+    var examples = (p.examples || []).map(function (ex, i) {
+      return '<li><span class="tiny muted">' + (i + 1) + '</span><span class="k korean">' + esc(ex.kr) + '</span>' +
+        '<span class="z">' + esc(ex.zh) + '</span>' +
+        '<button class="icon-btn" data-say="' + esc(ex.kr) + '" aria-label="播放">♪</button></li>'
+    }).join('')
+
+    var subs = (p.substitutions || []).map(function (w) {
+      var key = p.id + ':' + w
+      return '<button class="chip' + (state.grammar.practiced[key] ? ' on' : '') + '" data-action="grammar-pick" data-pattern="' + esc(p.id) + '" data-word="' + esc(w) + '">' + esc(w) + '</button>'
+    }).join('')
+
+    var practice = picked
+      ? '<div class="practice-box">' +
+          '<div class="eyebrow">替换练习 · 自评</div>' +
+          '<div class="practice-line">把 <b class="korean">' + esc(picked) + '</b> 套进公式，完整说一句。</div>' +
+          '<div class="formula">' + esc(p.formula) + '</div>' +
+          '<div class="row wrap" style="margin-top:10px">' +
+            '<button class="btn small primary" data-action="grammar-mark" data-pattern="' + esc(p.id) + '" data-word="' + esc(picked) + '" data-ok="1">说对了</button>' +
+            '<button class="btn small ghost" data-action="grammar-mark" data-pattern="' + esc(p.id) + '" data-word="' + esc(picked) + '" data-ok="0">还不熟</button>' +
+          '</div>' +
+          '<p class="tiny muted" style="margin-top:8px">不自动判分：先按公式口头替换，再点自评；两个按钮都计入练习次数。</p>' +
+        '</div>'
+      : '<p class="small muted" style="margin-top:10px">点上面一个替换词，开始 3 次口头替换。先做「按公式换词」，不做自由造句。</p>'
+
+    return '<div class="page">' +
+      '<div class="between"><div><span class="eyebrow">Grammar · 30 patterns</span><h1 style="margin-top:4px">30 句型</h1></div>' +
+        '<span class="chip">已练 ' + totalDone + '/90</span></div>' +
+      '<p class="muted small" style="margin:6px 0 12px">每个句型 5 个例句 + 3 个替换槽。先看懂公式，再点替换词口头造句；练完 30 个句型正好覆盖 90 个槽位。</p>' +
+      '<div class="scenechips pattern-strip">' + list + '</div>' +
+      '<section class="soft" style="margin-top:14px;padding:16px">' +
+        '<div class="between"><div>' +
+          '<div class="eyebrow">D' + p.day + ' · ' + esc(p.function) + '</div>' +
+          '<h2 class="korean" style="margin-top:2px">' + esc(p.pattern) + '</h2>' +
+          '<div class="muted">' + esc(p.zh) + '</div>' +
+        '</div><span class="chip">已练 ' + done + '/3</span></div>' +
+        '<div class="formula">' + esc(p.formula) + '</div>' +
+        '<h3 style="margin-top:14px">替换槽</h3>' +
+        '<div class="example-chips">' + subs + '</div>' +
+        practice +
+        '<h3 style="margin-top:14px">5 个例句</h3>' +
+        '<ul class="examples grammar-examples">' + examples + '</ul>' +
+      '</section>' +
+      '<div class="footer-note">替换词来自 content/grammar.yaml 的 substitutions；动词给的是词典形，练的时候要按公式变形，不是原样照读。</div>' +
       '</div>'
   }
 
@@ -960,17 +1292,25 @@
         '<button class="icon-btn" data-action="delete-clip" data-id="' + esc(c.id) + '" aria-label="删除">×</button>' +
       '</div>'
     }).join('')
-    var rateSum = 0, rateN = 0, ratedTasks = 0, totalTasks = 0
-    C.phrases.scenes.forEach(function (s) { totalTasks += s.items.length })
-    Object.keys(state.speak.ratings || {}).forEach(function (task) {
-      var r = state.speak.ratings[task] || {}, hit = false
-      SPEAK_DIMS.forEach(function (d) {
-        var v = Number(r[d.k]) || 0
-        if (v >= 1 && v <= 5) { rateSum += v; rateN++; hit = true }
-      })
-      if (hit) ratedTasks++
-    })
-    var rateAvg = rateN ? (rateSum / rateN).toFixed(1) : '—'
+    var rate = rateSummary()
+    var rateAvg = rate.avg ? rate.avg.toFixed(1) : '—'
+    var grammarDone = Object.keys(state.grammar.practiced || {}).length
+    var cpRows = checkpointRows()
+    var cpChart = cpRows.map(function (x) {
+      var h = x.cp && x.cp.read ? Math.max(4, Math.min(100, x.cp.read.accuracy)) : 4
+      return '<div class="cp-col"><div class="cp-bar" style="height:' + h + '%"></div><span>D' + x.day + '</span></div>'
+    }).join('')
+    var cpList = cpRows.map(function (x) {
+      var cp = x.cp
+      var read = cp && cp.read ? cp.read.accuracy + '%' : '—'
+      var avg = cp && cp.rateAvg ? cp.rateAvg.toFixed(1) : '—'
+      var action = !cp && dayIndex() === x.day
+        ? '<button class="btn small ghost" data-action="checkpoint" data-day="' + x.day + '">记录</button>'
+        : '<span class="tiny muted">' + (cp ? '已记录' : '待测') + '</span>'
+      return '<div class="cp-row"><span class="d">D' + x.day + '</span>' +
+        '<span class="v">拼读 ' + read + ' · 自评 ' + avg + ' · 跟读 ' + (cp ? (cp.speakCount || 0) : 0) + ' 次</span>' +
+        action + '</div>'
+    }).join('')
 
     return '<div class="page">' +
       '<span class="eyebrow">Progress · 本机</span>' +
@@ -981,6 +1321,12 @@
         '<div class="soft stat"><div class="n">' + reviews + '</div><div class="k">累计评分次数</div></div>' +
         '<div class="soft stat"><div class="n">' + streak + '</div><div class="k">连续学习天数</div></div>' +
       '</div>' +
+      '<section class="soft" style="margin-top:14px;padding:16px">' +
+        '<div class="between"><h2>检查点</h2><span class="tiny muted">D7 / D14 / D21 / D30</span></div>' +
+        '<div class="cp-chart">' + cpChart + '</div>' +
+        '<div class="cp-list">' + cpList + '</div>' +
+        '<p class="tiny muted" style="margin-top:8px">拼读正确率来自 20 词自测；自评来自四维跟读；跟读次数是录音次数。检查点当天完成拼读测试会自动记录，也可以手动记录最近一次测试。</p>' +
+      '</section>' +
       '<section class="soft" style="margin-top:14px;padding:16px">' +
         '<h2>设置</h2>' +
         '<div class="setting"><span>每天新卡上限</span>' +
@@ -993,7 +1339,9 @@
         '<div class="setting"><span>语音</span><span class="muted small">' + tts + '</span></div>' +
         '<div class="setting"><span>到期复习</span><span class="muted small">' + due + ' 张</span></div>' +
         '<div class="setting"><span>跟读录音</span><span class="muted small">' + state.speak.count + ' 次' + (state.speak.lastAt ? ' · 最近 ' + esc(state.speak.lastAt.slice(0, 10)) : '') + '</span></div>' +
-        '<div class="setting"><span>跟读自评</span><span class="muted small">均分 ' + rateAvg + ' · 已评 ' + ratedTasks + '/' + totalTasks + ' 句</span></div>' +
+        '<div class="setting"><span>跟读自评</span><span class="muted small">均分 ' + rateAvg + ' · 已评 ' + rate.rated + '/' + rate.total + ' 句</span></div>' +
+        '<div class="setting"><span>句型替换</span><span class="muted small">已练 ' + grammarDone + '/90 槽位</span></div>' +
+        '<div class="setting"><span>拼读自测</span><span class="muted small">' + (state.check.last ? '最近 ' + state.check.last.accuracy + '% · ' + state.check.last.total + ' 词' + (state.check.last.slow ? ' · 慢 ' + state.check.last.slow : '') : '还没测') + '</span></div>' +
         '<div class="setting"><span>录音库</span><span class="muted small">' + clipCache.length + ' 条 · 仅本机</span></div>' +
       '</section>' +
       '<section class="soft" style="margin-top:14px;padding:16px">' +
@@ -1052,7 +1400,7 @@
         return {
           format: 'hangul30.h30',
           version: 1,
-          app: '0.6.4',
+          app: '0.7.0',
           exportedAt: new Date().toISOString(),
           progress: state,
           recordings: recordings
@@ -1128,6 +1476,8 @@
         }
         state = normalize(payload)
         session = null
+        checkRun = null
+        grammarPick = null
         save()
         if (bundle && clips.length) {
           clipPutMany(clips).then(function () {
@@ -1157,15 +1507,19 @@
   function render() {
     var r = route()
     if (r.name !== 'speak' && (recording || recStream || recUrl)) resetRecording()
+    if (r.name !== 'check') { stopCheckClock(); checkItemStart = 0 }
     var view = r.name === 'letters' ? lettersView(r.param)
       : r.name === 'cards' ? cardsView()
       : r.name === 'phrases' ? phrasesView(r.param)
       : r.name === 'speak' ? speakView()
+      : r.name === 'check' ? checkView()
+      : r.name === 'grammar' ? grammarView(r.param)
       : r.name === 'stats' ? statsView()
       : todayView()
 
     app.innerHTML = topbar() + '<main class="shell">' + view + '</main>' + tabbar(r.name)
     window.scrollTo(0, 0)
+    if (r.name === 'check' && checkRun && !checkRun.done) startCheckClock()
   }
 
   /* ---------- 事件 ---------- */
@@ -1179,6 +1533,31 @@
 
     var action = t.dataset.action
     if (action === 'start') { startSession(); return }
+    if (action === 'start-check') { startCheck(); return }
+    if (action === 'check-good') { markCheck(true); return }
+    if (action === 'check-bad') { markCheck(false); return }
+    if (action === 'grammar-pattern') {
+      grammarPick = null
+      navigate('grammar', t.dataset.pattern); return
+    }
+    if (action === 'grammar-pick') {
+      grammarPick = { pattern: t.dataset.pattern, word: t.dataset.word }
+      render(); return
+    }
+    if (action === 'grammar-mark') {
+      var gkey = t.dataset.pattern + ':' + t.dataset.word
+      state.grammar.practiced[gkey] = (Number(state.grammar.practiced[gkey]) || 0) + 1
+      grammarPick = null
+      save()
+      toast(t.dataset.ok === '1' ? '已记录：说对了' : '已记录：还不熟，下次再练')
+      render(); return
+    }
+    if (action === 'checkpoint') {
+      if (!state.check.last) { toast('先做一次拼读自测，再记录检查点'); return }
+      saveCheckpoint(Number(t.dataset.day))
+      toast('已记录 D' + t.dataset.day + ' 检查点')
+      render(); return
+    }
     if (action === 'flip') { if (session) { session.flipped = true; render() } return }
     if (action === 'letter') { navigate('letters', t.dataset.letter); return }
     if (action === 'letter-tab') {
@@ -1238,6 +1617,8 @@
       if (window.confirm('清空全部学习记录与录音，从今天重新开始 30 天？此操作不可撤销。')) {
         state = defaultState()
         session = null
+        checkRun = null
+        grammarPick = null
         clipCache = []
         clipClear().catch(function () {})
         save()
