@@ -235,6 +235,7 @@
   var phonoAutoKey = ''
   var introDeadline = 0
   var lan = null
+  var lastRender = { name: null, param: null }
 
   function customCardViews() {
     return (state.customCards || []).map(function (c) {
@@ -1174,11 +1175,13 @@
 
   function testAsr() {
     if (!speechSupported()) { toast('这台设备没有系统语音识别'); return }
-    asrProbe = { text: '', error: '', listening: true, at: new Date().toISOString() }
+    asrProbe = { text: '', error: '', listening: true, note: '正在启动识别…', at: new Date().toISOString() }
+    render()
     var status = speechStart('ko-KR')
-    if (status === 'permission') { asrProbe = null; toast('已请求麦克风权限，允许后再点一次'); return }
-    if (status === 'unavailable') { asrProbe = null; toast('系统没有韩语识别服务'); return }
-    if (status === 'busy') { asrProbe = null; toast('还在识别上一句'); return }
+    if (status === 'permission') { asrProbe = null; toast('已请求麦克风权限，允许后再点一次'); render(); return }
+    if (status === 'unavailable') { asrProbe = null; toast('系统没有韩语识别服务'); render(); return }
+    if (status === 'busy') { asrProbe = null; toast('还在识别上一句'); render(); return }
+    if (status === 'started' && window.H30SpeechStatus) window.H30SpeechStatus('system')
     toast('请说一句韩语，例如 안녕하세요')
   }
 
@@ -1196,6 +1199,20 @@
     else if (status === 'unavailable') toast('系统没有韩语识别服务，继续自判')
     else if (status === 'busy') toast('还在识别上一句')
     else toast('请读：' + item.kr)
+  }
+
+  window.H30SpeechStatus = function (phase) {
+    if (!asrProbe) return
+    var note = phase === 'loading' ? '正在加载内置韩语模型，首次约需 30–60 秒，请不要退出…'
+      : phase === 'listening' ? '正在听…请说一句韩语，例如 안녕하세요'
+      : phase === 'system' ? '正在使用系统语音识别…'
+      : '正在识别…'
+    asrProbe.listening = phase !== 'done'
+    asrProbe.note = note
+    var el = document.getElementById('asrNote')
+    if (el) el.textContent = note
+    var btn = document.querySelector('[data-action="asr-test"]')
+    if (btn) { btn.disabled = asrProbe.listening; btn.textContent = asrProbe.listening ? '识别中…' : '测试' }
   }
 
   window.H30SpeechResult = function (r) {
@@ -1265,7 +1282,8 @@
   function tabbar(active) {
     return '<nav class="tabbar"><div class="tabbar-inner">' +
       NAV.map(function (n) {
-        return '<button class="tab' + (n[0] === active ? ' on' : '') + '" data-nav="' + n[0] + '">' +
+        return '<button type="button" class="tab' + (n[0] === active ? ' on' : '') + '" data-nav="' + n[0] + '"' +
+          (n[0] === active ? ' aria-current="page"' : '') + '>' +
           '<span class="g">' + n[2] + '</span><span>' + n[1] + '</span></button>'
       }).join('') +
       '</div></nav>'
@@ -1282,6 +1300,12 @@
     var week = weekOfDay(day)
     var weekUsed = weekNewCount(week)
     var streak = calcStreak()
+    var todayLog = state.log[dateKey()] || {}
+    var todayDone = Number(todayLog.n) || 0
+    var todayNew = Number(todayLog.new) || 0
+    var cappedFresh = Math.min(fresh, limit)
+    var todo = due + cappedFresh
+    var startLabel = todo ? (todayDone ? '继续今日学习 · ' + todo + ' 项' : '开始今日学习') : '今日任务已完成'
     var hour = new Date().getHours()
     var hello = hour < 6 ? '深夜好' : hour < 11 ? '早上好' : hour < 14 ? '中午好' : hour < 19 ? '下午好' : '晚上好'
 
@@ -1304,14 +1328,15 @@
         '<div class="example-chips" style="margin-top:10px"><span class="chip">本周新卡 ' + weekUsed + ' / ' + WEEK_BUDGET[week - 1] + '</span>' +
           '<span class="chip">剩余可发 ' + Math.max(0, WEEK_BUDGET[week - 1] - weekUsed) + '</span></div>' +
         '<div class="statgrid">' +
-          '<div class="stat"><div class="n">' + Math.min(fresh, limit) + '</div><div class="k">待学新卡' + (fresh > limit ? ' · 共 ' + fresh : '') + '</div></div>' +
+          '<div class="stat"><div class="n">' + cappedFresh + '</div><div class="k">待学新卡' + (fresh > limit ? ' · 共 ' + fresh : '') + '</div></div>' +
           '<div class="stat"><div class="n">' + due + '</div><div class="k">到期复习</div></div>' +
           '<div class="stat"><div class="n">' + streak + '</div><div class="k">连续天数</div></div>' +
         '</div>' +
         '<div class="actions">' +
-          '<button class="btn primary" data-action="start">开始今日学习</button>' +
+          '<button class="btn primary" data-action="start"' + (todo ? '' : ' disabled') + '>' + startLabel + '</button>' +
           '<button class="btn ghost" data-action="go-phrases">练场景句</button>' +
         '</div>' +
+        '<div class="today-meta"><span>今天已评 <b>' + todayDone + '</b> 张</span><span>新学 <b>' + todayNew + '</b> 张</span><span>剩余 <b>' + todo + '</b> 项</span></div>' +
       '</section>' +
       '<div class="blocks">' +
         '<div class="block"><div class="k">新内容 · 20 分钟</div><div class="v">' + esc(p.input) + '</div></div>' +
@@ -1321,18 +1346,22 @@
       '<section class="weekstrip"><div class="between"><h2>30 天进度</h2><span class="small muted">已学 ' + learned + ' 张</span></div>' +
         '<div class="dots">' + dots + '</div></section>' +
       '<div class="quickgrid">' +
-        '<button class="quick" data-nav="letters"><div class="t">가 字母表</div><div class="d">40 音 + 代表音 + 例词</div></button>' +
-        '<button class="quick" data-nav="spell"><div class="t">가+ㅏ 拼块</div><div class="d">三选择拼块 · 软键盘 · 盲拼</div></button>' +
-        '<button class="quick" data-nav="cards"><div class="t">▤ SRS 卡片</div><div class="d">忘记 / 模糊 / 记住</div></button>' +
+        '<button class="quick" data-nav="cards"><div class="t">▤ SRS 卡片</div><div class="d">到期复习 + 今日新卡</div></button>' +
         '<button class="quick" data-nav="phrases"><div class="t">✎ 12 个场景</div><div class="d">150 句，可跟读连播</div></button>' +
         '<button class="quick" data-nav="speak"><div class="t">◉ 跟读录音</div><div class="d">原声 / 我的，AB 对比</div></button>' +
         '<button class="quick" data-nav="check"><div class="t">◷ 拼读自测</div><div class="d">20 词 · 3 秒计时 · 最弱 5 音</div></button>' +
-        '<button class="quick" data-nav="grammar"><div class="t">✎ 30 句型</div><div class="d">5 例句 + 替换 + 句意配对</div></button>' +
-        '<button class="quick" data-nav="phonology"><div class="t">≋ 音变规则</div><div class="d">4 规则 · 20 例 · 自动判分</div></button>' +
-        '<button class="quick" data-nav="intro"><div class="t">◉ 1 分钟自介</div><div class="d">60 秒计时 · D26/D29 对比</div></button>' +
-        '<button class="quick" data-nav="library"><div class="t">▤ 学习台账</div><div class="d">链接 + 3 条收获 + 卡片草稿</div></button>' +
-        '<button class="quick" data-nav="stats"><div class="t">▦ 进度与导出</div><div class="d">本地保存，可备份 JSON</div></button>' +
       '</div>' +
+      '<details class="more-tools">' +
+        '<summary>更多专项练习<span class="count">6 项</span></summary>' +
+        '<div class="quickgrid">' +
+          '<button class="quick" data-nav="letters"><div class="t">가 字母表</div><div class="d">40 音 + 代表音 + 例词</div></button>' +
+          '<button class="quick" data-nav="spell"><div class="t">가+ㅏ 拼块</div><div class="d">三选择拼块 · 软键盘 · 盲拼</div></button>' +
+          '<button class="quick" data-nav="grammar"><div class="t">✎ 30 句型</div><div class="d">5 例句 + 替换 + 句意配对</div></button>' +
+          '<button class="quick" data-nav="phonology"><div class="t">≋ 音变规则</div><div class="d">4 规则 · 20 例 · 自动判分</div></button>' +
+          '<button class="quick" data-nav="intro"><div class="t">◉ 1 分钟自介</div><div class="d">60 秒计时 · D26/D29 对比</div></button>' +
+          '<button class="quick" data-nav="library"><div class="t">▤ 学习台账</div><div class="d">链接 + 3 条收获 + 卡片草稿</div></button>' +
+        '</div>' +
+      '</details>' +
       '<div class="footer-note">单词卡用 FSRS 6 调度：目标留存 90%，忘记 / 模糊 / 记住三档，最长间隔 60 天。旧版固定间隔记录会在首次评分时自动迁移。</div>' +
       '</div>'
   }
@@ -1723,7 +1752,7 @@
 
     var detail = ''
     if (sel) {
-      detail = '<section class="soft letter-detail">' +
+      detail = '<section class="soft letter-detail" id="letterDetail">' +
         '<div class="between"><div class="big korean">' + esc(sel.id) + '</div>' +
           '<div class="example-chips" style="margin:0">' +
             '<button class="chip" data-letter-audio="' + esc(sel.id) + '" data-voice="A">♪ A 女声</button>' +
@@ -2693,8 +2722,9 @@
           '<button class="btn small" data-action="toggle-zh">' + (state.settings.showZh ? '开' : '关') + '</button></div>' +
         '<div class="setting"><span>开始日期</span><span class="muted small">' + esc(started) + ' · 第 ' + dayIndex() + ' 天</span></div>' +
         '<div class="setting"><span>语音</span><span class="muted small">' + tts + '</span></div>' +
-        '<div class="setting"><span>语音识别</span><span class="muted small">' + (window.H30Speech ? '安卓离线 Vosk（内置模型）· 系统语音可选' : (speechSupported() ? 'Edge 系统语音识别 · 可能需联网' : '这台设备不可用')) + (speechSupported() ? ' · <button class="btn ghost small" data-action="asr-test">测试</button>' : '') + '</span></div>' +
-        (asrProbe ? '<p class="tiny muted" style="margin:4px 0 10px">' + (asrProbe.listening ? '正在听…请说一句韩语' : (asrProbe.text ? '识别为「' + esc(asrProbe.text) + '」' : '没听清：' + esc(asrProbe.error || ''))) + '</p>' : '') +
+        '<div class="setting"><span>语音识别</span><span class="muted small">' + (window.H30Speech ? '安卓离线 Vosk（内置模型）· 系统语音可选' : (speechSupported() ? 'Edge 系统语音识别 · 可能需联网' : '这台设备不可用')) + (speechSupported() ? ' · <button type="button" class="btn ghost small" data-action="asr-test"' + (asrProbe && asrProbe.listening ? ' disabled' : '') + '>' + (asrProbe && asrProbe.listening ? '识别中…' : '测试') + '</button>' : '') + '</span></div>' +
+        (asrProbe ? '<div class="asrline" aria-live="polite">' + (asrProbe.listening ? '<span class="pulse"></span>' : '') +
+          '<span id="asrNote">' + esc(asrProbe.listening ? (asrProbe.note || '正在听…请说一句韩语') : (asrProbe.text ? '识别为「' + asrProbe.text + '」' : '没听清：' + (asrProbe.error || ''))) + '</span></div>' : '') +
         '<div class="setting"><span>到期复习</span><span class="muted small">' + due + ' 张</span></div>' +
         '<div class="setting"><span>跟读录音</span><span class="muted small">' + state.speak.count + ' 次' + (state.speak.lastAt ? ' · 最近 ' + esc(state.speak.lastAt.slice(0, 10)) : '') + '</span></div>' +
         '<div class="setting"><span>跟读自评</span><span class="muted small">均分 ' + rateAvg + ' · 已评 ' + rate.rated + '/' + rate.total + ' 句</span></div>' +
@@ -2738,16 +2768,8 @@
       '</section>' +
       '<section class="soft" style="margin-top:14px;padding:16px">' +
         '<h2>局域网直传</h2>' +
-        '<p class="muted small" style="margin:4px 0 10px">两台设备连同一个 Wi-Fi，不经过服务器。发起方生成邀请码；接收方粘贴后生成应答码；发起方再粘贴应答码，连上后自动传进度和录音。只交换这两段码，不上传云端。</p>' +
-        '<textarea id="lanCode" rows="3" spellcheck="false" placeholder="在这里粘贴对方的邀请码 / 应答码" style="width:100%;box-sizing:border-box;font:12px/1.5 ui-monospace,monospace;padding:10px;border:1px solid var(--line);border-radius:12px;background:#fffdf8;resize:vertical">' + lanCodeBox() + '</textarea>' +
-        '<div class="row wrap" style="margin-top:8px">' +
-          '<button class="btn" data-action="lan-offer">发起直传</button>' +
-          '<button class="btn ghost" data-action="lan-accept">接收邀请</button>' +
-          '<button class="btn ghost" data-action="lan-connect">完成连接</button>' +
-          '<button class="btn ghost" data-action="lan-copy">复制直传码</button>' +
-          '<button class="btn ghost" data-action="lan-cancel" style="color:var(--accent)">取消</button>' +
-        '</div>' +
-        '<p class="tiny muted" id="lanStatus" style="margin-top:8px">' + esc(lan ? lan.status : '未开始') + '</p>' +
+        '<p class="muted small" style="margin:4px 0 10px">两台设备连同一个 Wi-Fi，不经过服务器。发起方生成邀请码；接收方粘贴后生成应答码；发起方回填应答码，连上后自动传进度和录音。</p>' +
+        lanPanel() +
       '</section>' +
       '<div class="footer-note">' +
         'SRS 用 FSRS 6 调度：目标留存 90%，忘记 / 模糊 / 记住三档，最长间隔 60 天；旧版固定间隔记录在首次评分时迁移。' +
@@ -2813,7 +2835,7 @@
     spellQuiz = null
     save()
     toast('已恢复导入前进度')
-    render()
+    render(true)
   }
 
   function buildBundle() {
@@ -2829,7 +2851,7 @@
         return {
           format: 'hangul30.h30',
           version: 1,
-          app: '0.16.0',
+          app: '0.17.0',
           exportedAt: new Date().toISOString(),
           checksum: bundleChecksum(state, recordings),
           progress: state,
@@ -2947,7 +2969,11 @@
   function lanStatus(text) {
     if (lan) lan.status = text
     var el = document.getElementById('lanStatus')
-    if (el) el.textContent = text
+    if (el) {
+      el.textContent = text
+      el.dataset.tone = /失败|无效|错误|损坏/.test(text) ? 'bad'
+        : /已接收|已发送|已连接/.test(text) ? 'ok' : 'idle'
+    }
   }
   function lanReset() {
     if (lan) {
@@ -2994,27 +3020,39 @@
     lanReset()
     try {
       var pc = lanPeer()
-      lan = { role: 'offer', pc: pc, dc: null, code: '', status: '正在生成邀请码…' }
+      lan = { role: 'offer', phase: 'offer', pc: pc, dc: null, code: '', status: '正在生成邀请码…' }
+      render()
       var dc = pc.createDataChannel('h30')
       lan.dc = dc
       dc.onopen = function () {
+        lan.phase = 'offer-sent'
         lanStatus('已连接，正在打包并发送…')
         buildBundle().then(function (bundle) {
           dc.send(JSON.stringify(bundle))
-          lanStatus('已发送 ' + bundle.recordings.length + ' 条录音，等待对方写入')
+          lanStatus('已发送 ' + bundle.recordings.length + ' 条录音；对方写入后即可关闭')
+          var el = document.getElementById('lanStatus')
+          if (el) el.dataset.tone = 'ok'
+          render()
         }).catch(function (e) {
           lanStatus('打包失败：' + (e && e.message ? e.message : '未知错误'))
         })
       }
-      dc.onclose = function () { lanStatus('连接已关闭') }
+      dc.onclose = function () {
+        if (lan) lan.phase = 'done'
+        lanStatus('连接已关闭')
+      }
       pc.createOffer().then(function (offer) { return pc.setLocalDescription(offer) })
         .then(function () { return lanGather(pc) })
         .then(function () {
           lan.code = lanEncode(pc.localDescription)
-          lan.status = '把邀请码发给另一台设备，等它回应答码'
+          lan.phase = 'offer-code'
+          lan.status = '邀请码已生成：复制给另一台；收到应答码后粘贴到下面，再点「完成连接」'
           render()
         })
-        .catch(function (e) { lanStatus('生成失败：' + (e && e.message ? e.message : '未知错误')) })
+        .catch(function (e) {
+          if (lan) { lan.phase = 'error'; lan.status = '生成失败：' + (e && e.message ? e.message : '未知错误') }
+          render()
+        })
     } catch (e) {
       toast('直传不可用：' + (e && e.message ? e.message : '未知错误'))
     }
@@ -3025,17 +3063,22 @@
     lanReset()
     try {
       var pc = lanPeer()
-      lan = { role: 'answer', pc: pc, dc: null, code: '', status: '正在生成应答码…' }
+      lan = { role: 'answer', phase: 'answer', pc: pc, dc: null, code: '', status: '正在生成应答码…' }
+      render()
       pc.ondatachannel = function (ev) {
         var dc = ev.channel
         lan.dc = dc
-        dc.onopen = function () { lanStatus('已连接，等待对方发送') }
+        dc.onopen = function () { lanStatus('已连接，等待对方发送…') }
         dc.onmessage = function (msg) {
           try {
             var obj = JSON.parse(String(msg.data))
+            lan.phase = 'done'
             applyBundle(obj, '局域网')
             lanStatus('已接收并导入，可以关闭了')
+            var el = document.getElementById('lanStatus')
+            if (el) el.dataset.tone = 'ok'
           } catch (e2) {
+            lan.phase = 'error'
             lanStatus('接收失败：' + (e2 && e2.message === 'checksum' ? '校验和不匹配' : '数据损坏'))
           }
         }
@@ -3046,10 +3089,14 @@
         .then(function () { return lanGather(pc) })
         .then(function () {
           lan.code = lanEncode(pc.localDescription)
-          lan.status = '把应答码回给发起方，保持此页打开'
+          lan.phase = 'answer-code'
+          lan.status = '应答码已生成：复制回发起方，并保持此页打开'
           render()
         })
-        .catch(function (e) { lanStatus('生成失败：' + (e && e.message ? e.message : '未知错误')) })
+        .catch(function (e) {
+          if (lan) { lan.phase = 'error'; lan.status = '生成失败：' + (e && e.message ? e.message : '未知错误') }
+          render()
+        })
     } catch (e) {
       toast('直传不可用：' + (e && e.message ? e.message : '未知错误'))
     }
@@ -3058,9 +3105,17 @@
     if (!lan || lan.role !== 'offer' || !lan.pc) { toast('请先在本机发起直传'); return }
     var answerSdp
     try { answerSdp = lanDecode(lanReadCode()) } catch (e) { toast('应答码无效，请完整粘贴'); return }
+    lan.phase = 'offer-connect'
+    lanStatus('正在建立连接…')
     lan.pc.setRemoteDescription({ type: 'answer', sdp: answerSdp })
-      .then(function () { lanStatus('正在建立连接…') })
-      .catch(function (e) { lanStatus('连接失败：' + (e && e.message ? e.message : '未知错误')) })
+      .then(function () { lan.phase = 'offer-connecting'; render() })
+      .catch(function (e) {
+        lan.phase = 'offer-code'
+        lanStatus('连接失败：' + (e && e.message ? e.message : '未知错误'))
+        var el = document.getElementById('lanStatus')
+        if (el) el.dataset.tone = 'bad'
+        render()
+      })
   }
   function lanCopy() {
     var text = lan && lan.code ? lan.code : lanReadCode()
@@ -3080,10 +3135,88 @@
   function lanCodeBox() {
     return lan && lan.code ? esc(lan.code) : ''
   }
+  function lanPanel() {
+    var phase = lan ? lan.phase : 'idle'
+    var code = lan && lan.code ? lan.code : ''
+    var status = lan ? esc(lan.status || '') : ''
+    var steps = '<div class="lansteps">' +
+      '<div class="lanstep' + (phase === 'idle' ? ' on' : '') + '"><b>1 选身份</b>发起方 / 接收方</div>' +
+      '<div class="lanstep' + (/offer-code|answer|answer-code/.test(phase) ? ' on' : '') + '"><b>2 换一次码</b>邀请码 → 应答码</div>' +
+      '<div class="lanstep' + (/offer-connecting|offer-sent|done/.test(phase) ? ' on' : '') + '"><b>3 自动传</b>接收方先备份再导入</div>' +
+      '</div>'
+
+    if (!lan) {
+      return steps +
+        '<div class="lanrole">' +
+          '<div class="lanrole-box"><b>我是发起方</b><p>本机已有进度。生成邀请码给对方，收到应答码后回填。</p>' +
+            '<button type="button" class="btn primary" data-action="lan-offer">发起直传</button></div>' +
+          '<div class="lanrole-box"><b>我是接收方</b><p>先把对方发来的邀请码粘贴到下面。</p>' +
+            '<textarea id="lanCode" class="lancode" rows="3" spellcheck="false" placeholder="粘贴对方的邀请码"></textarea>' +
+            '<button type="button" class="btn" data-action="lan-accept">接收并生成应答码</button></div>' +
+        '</div>' +
+        '<p class="tiny muted" style="margin-top:8px">两台设备连同一个 Wi-Fi。只交换这两段码，不经过服务器，也不上传云端。</p>'
+    }
+
+    if (phase === 'offer') {
+      return steps + '<p class="lanstatus" id="lanStatus">正在生成邀请码，通常 2–5 秒…</p>' +
+        '<div class="row wrap"><button type="button" class="btn ghost" data-action="lan-cancel">取消</button></div>'
+    }
+
+    if (phase === 'offer-code') {
+      return steps +
+        '<label class="lanlabel"><b>邀请码</b> · 复制给接收方</label>' +
+        '<textarea class="lancode" rows="3" readonly>' + esc(code) + '</textarea>' +
+        '<div class="row wrap" style="margin-top:8px"><button type="button" class="btn" data-action="lan-copy">复制邀请码</button></div>' +
+        '<label class="lanlabel" style="margin-top:12px"><b>应答码</b> · 对方生成后粘贴到这里</label>' +
+        '<textarea id="lanCode" class="lancode" rows="3" spellcheck="false" placeholder="粘贴对方的应答码"></textarea>' +
+        '<div class="row wrap" style="margin-top:8px">' +
+          '<button type="button" class="btn primary" data-action="lan-connect">完成连接</button>' +
+          '<button type="button" class="btn ghost" data-action="lan-cancel">取消</button>' +
+        '</div>' +
+        '<p class="lanstatus" id="lanStatus">' + status + '</p>'
+    }
+
+    if (phase === 'offer-connect' || phase === 'offer-connecting') {
+      return steps + '<p class="lanstatus" id="lanStatus">正在建立连接…保持两台设备在同一 Wi-Fi，页面不要关。</p>' +
+        '<div class="row wrap"><button type="button" class="btn ghost" data-action="lan-cancel">取消</button></div>'
+    }
+
+    if (phase === 'offer-sent') {
+      return steps + '<p class="lanstatus" id="lanStatus" data-tone="ok">' + status + '</p>' +
+        '<div class="row wrap"><button type="button" class="btn" data-action="lan-cancel">完成</button></div>'
+    }
+
+    if (phase === 'answer') {
+      return steps + '<p class="lanstatus" id="lanStatus">正在生成应答码，通常 2–5 秒…</p>' +
+        '<div class="row wrap"><button type="button" class="btn ghost" data-action="lan-cancel">取消</button></div>'
+    }
+
+    if (phase === 'answer-code') {
+      return steps +
+        '<label class="lanlabel"><b>应答码</b> · 复制回发起方</label>' +
+        '<textarea id="lanCode" class="lancode" rows="3" readonly>' + esc(code) + '</textarea>' +
+        '<div class="row wrap" style="margin-top:8px">' +
+          '<button type="button" class="btn primary" data-action="lan-copy">复制应答码</button>' +
+          '<button type="button" class="btn ghost" data-action="lan-cancel">取消</button>' +
+        '</div>' +
+        '<p class="lanstatus" id="lanStatus">' + status + '</p>' +
+        '<p class="tiny muted" style="margin-top:6px">复制后保持此页打开；发起方连上后会自动发送并导入。</p>'
+    }
+
+    if (phase === 'done') {
+      return steps + '<p class="lanstatus" id="lanStatus" data-tone="ok">' + (status || '直传已结束') + '</p>' +
+        '<div class="row wrap"><button type="button" class="btn" data-action="lan-cancel">完成</button></div>'
+    }
+
+    return steps + '<p class="lanstatus" id="lanStatus" data-tone="bad">' + (status || '直传失败') + '</p>' +
+      '<div class="row wrap"><button type="button" class="btn ghost" data-action="lan-cancel">关闭并重来</button></div>'
+  }
 
   /* ---------- 渲染 ---------- */
-  function render() {
+  function render(forceTop) {
     var r = route()
+    var y = window.scrollY
+    var samePage = lastRender.name === r.name && lastRender.param === (r.param || null)
     if (r.name !== 'speak' && r.name !== 'intro' && (recording || recStream || recUrl)) resetRecording()
     if (r.name !== 'speak' && r.name !== 'intro') stopSpeech()
     if (r.name !== 'check') { stopCheckClock(); checkItemStart = 0 }
@@ -3101,7 +3234,16 @@
       : todayView()
 
     app.innerHTML = topbar() + '<main class="shell">' + view + '</main>' + tabbar(r.name)
-    window.scrollTo(0, 0)
+    lastRender = { name: r.name, param: r.param || null }
+    if (forceTop || !samePage) window.scrollTo(0, 0)
+    else {
+      var maxY = Math.max(0, document.body.scrollHeight - window.innerHeight)
+      window.scrollTo(0, Math.min(y, maxY))
+    }
+    if (forceTop && r.name === 'letters' && r.param) {
+      var letterDetail = document.getElementById('letterDetail')
+      if (letterDetail) window.scrollTo(0, Math.max(0, letterDetail.offsetTop - 78))
+    }
     if (r.name === 'check' && checkRun && !checkRun.done) startCheckClock()
     if (r.name === 'phonology' && phonoQuiz && !phonoQuiz.done && (phonoQuiz.mode === 'listen' || phonoQuiz.mode === 'final')) {
       var qkey = String(phonoQuiz.idx)
@@ -3313,7 +3455,7 @@
         clipClear().catch(function () {})
         save()
         toast('已重新开始')
-        render()
+        render(true)
       }
     }
   })
@@ -3348,7 +3490,7 @@
     if (e.key === '4') grade('easy')
   })
 
-  window.addEventListener('hashchange', render)
+  window.addEventListener('hashchange', function () { render(true) })
 
   if (!location.hash) location.hash = '#/today'
   refreshClips().then(function () {

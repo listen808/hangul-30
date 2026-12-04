@@ -294,3 +294,16 @@ M6 若换 SQLite，可改为 zip：`progress.json` + `recordings/` + `manifest.j
 - **Windows 包**：安装包 `Hangul30-0.16.0-windows-setup.exe` 7,551,314 bytes，SHA256 `5EA618C9DC22D90486B1E09E3072E3336BFD439DB15132795AE58AC132DE2216`；便携 ZIP `Hangul30-0.16.0-windows-portable.zip` 5,774,446 bytes，SHA256 `87E2A72E161A4ED0146925A8E3F654133B1079B4A46603B0E22741C89C42645A`。
 - **安装验证**：静默安装到临时目录 exit=0，`index.html` 1,353,965 bytes、577 MP3；卸载 exit=0，目录清空。
 - **验证边界**：Vosk 已完成 Java 编译、APK 资产与 native 库检查，尚未在真机上跑一次韩语识别；直传在同机双标签页验证，跨两台真机待现场确认。40 字母真人录音仍未替换。
+
+## 十七、0.17.0 交互打磨（2026-12-04）
+
+- **今日页**：主按钮按 `todo = 到期复习 + 今日可发新卡` 显示「开始今日学习 / 继续今日学习 · N 项 / 今日任务已完成」，下方常驻「今天已评 / 新学 / 剩余」。专项 6 项收进可折叠 `details`，首屏只保留 SRS、场景句、跟读、拼读自测。
+- **滚动位置**：`render(forceTop)` 记住上一路由与 `scrollY`；评分、录音、设置切换、局域网状态刷新不再跳回顶部。hash 路由切换才置顶；选字母后自动滚到字母详情（约 `offsetTop - 78`）。
+- **局域网向导**：`lan.phase` 分为 idle / offer / offer-code / offer-connecting / offer-sent / answer / answer-code / done / error。发起方邀请码与应答码输入分成两个框；接收方应答码只读并有独立复制按钮；状态行 `aria-live` 按成功/失败着色。
+- **ASR 反馈**：`H30SpeechStatus(phase)` 接收 `loading / listening / system`；安卓首次解压模型显示「正在加载内置韩语模型，首次约需 30–60 秒」，识别中禁用测试按钮。
+- **无障碍**：`:focus-visible` 焦点环、`aria-current="page"`、`prefers-reduced-motion` 降级、560px 以下局域网单列。
+- **实测**：390×844 截图检查今日页 / 折叠区 / 局域网空态与邀请码态；切换设置后 `scrollY` 保持 2087；双标签页 1,052 字符邀请码 → 1,052 字符应答码 → 「已发送 0 条录音」/「已接收并导入」；12 路由渲染无异常；SQLite 自检 7 表 2236 字节。安装包静默安装 / 卸载 exit=0，577 MP3 递归校验。
+- **包体**：APK `dist/Hangul30-0.17.0-android-debug.apk` 135,912,418 bytes，SHA256 `88679D0970933F2AA2D61AF8B336A215713182D26B4BE4A16F81D2BE55031701`，`versionCode 22` / `0.17.0`，含 577 MP3、Vosk 模型、4 ABI `libvosk.so`、`assets/public/index.html` 1,364,998 bytes。
+- Windows 安装包 `Hangul30-0.17.0-windows-setup.exe` 7,553,476 bytes，SHA256 `961F034FA8D3301ABB21CCEFD82AFCA403EBE04F2FF2F755A71954F12C86E58D`。
+- 便携 ZIP `Hangul30-0.17.0-windows-portable.zip` 5,777,142 bytes，SHA256 `E25E8FCD47E571C27D0C6397427F3E3256BED2ED048BFB2366D1BE42686C805F`，583 项 / 577 MP3 / 无 profile。
+- **验证边界**：Vosk 真机识别与跨两台真机直传仍未现场跑；40 字母真人录音仍缺。

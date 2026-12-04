@@ -65,6 +65,7 @@ public class VoskBridge {
             return "permission";
         }
         running = true;
+        emitStatus("loading");
         worker = new Thread(this::runRecognition, "h30-vosk");
         worker.start();
         return "ok";
@@ -99,6 +100,7 @@ public class VoskBridge {
             }
             audioRecord = record;
             record.startRecording();
+            emitStatus("listening");
             Recognizer rec = new Recognizer(model, 16000.0f);
             byte[] buf = new byte[4096];
             long deadline = System.currentTimeMillis() + 12000;
@@ -204,6 +206,13 @@ public class VoskBridge {
         } catch (Exception e) {
             return "";
         }
+    }
+
+    private void emitStatus(String phase) {
+        try {
+            String js = "window.H30SpeechStatus&&window.H30SpeechStatus('" + phase + "')";
+            webView.post(() -> webView.evaluateJavascript(js, null));
+        } catch (Exception ignored) {}
     }
 
     private void emit(boolean ok, String text, String error) {

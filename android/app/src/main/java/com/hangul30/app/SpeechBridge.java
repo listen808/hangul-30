@@ -93,6 +93,7 @@ public class SpeechBridge {
                 intent.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true);
             }
             busy = true;
+            emitStatus("system");
             recognizer.startListening(intent);
         } catch (Exception e) {
             busy = false;
@@ -133,6 +134,13 @@ public class SpeechBridge {
             for (String t : texts) arr.put(t);
             emit(true, texts.get(0), arr, "");
         }
+    }
+
+    private void emitStatus(String phase) {
+        try {
+            String js = "window.H30SpeechStatus&&window.H30SpeechStatus('" + phase + "')";
+            webView.post(() -> webView.evaluateJavascript(js, null));
+        } catch (Exception ignored) {}
     }
 
     private void emit(boolean ok, String text, JSONArray alternatives, String error) {

@@ -484,3 +484,14 @@ node scripts/build.mjs
 - 安卓 SQLite 真机：0.15 APK 进度页「SQLite 自检」显示「写入/读取通过 · 7 表 · 1723 字节」，数据层「卡 5 / 会话 1 / 检查点 0 / 录音 0」。
 - 版本：`package.json` / `package-lock.json` 0.16.0；`versionCode 21` / `versionName "0.16.0"`；安装包 `Hangul30-0.16.0-windows-setup`；APK `Hangul30-0.16.0-android-debug.apk`（135,902,970 字节）。
 - 仍未满足：40 字母真人录音（现有 A/B 仍是 Edge TTS 合成音）。其余学习、备份、SQLite、局域网直传、离线 ASR 链路已闭环。
+
+### 4.12 v0.17.0 交互打磨（2026-12-04）
+
+- 今日页：`todo = 到期复习 + 今日可发新卡`；主按钮按状态显示「开始今日学习 / 继续今日学习 · N 项 / 今日任务已完成」，并新增「今天已评 / 新学 / 剩余」计数。专项 6 项收进 `details.more-tools`，首屏只留 SRS、场景句、跟读、拼读自测四个高频入口。
+- 滚动保持：`render(forceTop)` 记录上一次路由与滚动位置；同页评分、录音、设置切换、局域网状态更新后不再 `scrollTo(0,0)`。只有 hash 路由切换才回顶部；选字母后自动滚到 `#letterDetail`。
+- 局域网直传向导：`lan.phase` 驱动面板，分为 `idle / offer / offer-code / offer-connecting / offer-sent / answer / answer-code / done / error`。发起方邀请码与应答码输入拆成两个框，避免互相覆盖；接收方应答码只读并给独立复制按钮。状态行 `aria-live`，按成功/失败着色。
+- 语音识别反馈：新增 `window.H30SpeechStatus(phase)`，安卓 `VoskBridge` 在模型解压时发 `loading`、开始录音时发 `listening`，系统识别发 `system`；进度页显示「正在加载内置韩语模型，首次约需 30–60 秒」并在识别中禁用测试按钮。
+- 无障碍与动效：`:focus-visible` 焦点环、`aria-current="page"` 底栏、`prefers-reduced-motion` 降级；局域网三步条与 560px 以下单列布局。
+- 版本：`0.17.0` / `versionCode 22`；包体大小与 SHA-256 见 `docs/05-platforms.md` 第十七节。
+- 验证：Edge 390×844 截图检查今日页、折叠区、局域网空态/邀请码态；同页切换设置后 `scrollY` 保持 2087；双标签页完成 1,052 字符邀请码 → 1,052 字符应答码 → 发起方「已发送 0 条录音」/接收方「已接收并导入」。
+- 仍未满足：40 字母真人录音；Vosk 真机识别与跨真机直传未现场跑。

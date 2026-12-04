@@ -295,3 +295,16 @@
 - **构建**：`npm run build:web` 通过（260 卡 / 150 句 / 577 音频）；`npx cap sync android` 通过；Gradle `assembleDebug` 通过；APK `versionCode 21` / `0.16.0`，135,902,970 bytes，含模型与 4 个 ABI 的 `libvosk.so`。
 - **Windows**：`index.html` 1,353,965 bytes 复制进 `dist/windows`，Inno Setup 6.7.3 编译成功；静默安装 exit=0、577 MP3、卸载 exit=0 目录清空。
 - **仍未做**：Vosk 真机识别未实际跑；跨两台真机的直传未现场测；40 字母真人录音仍无素材。
+
+## 0.17.0 执行记录（2026-12-04）
+
+- 目标：不改课程与功能边界，专修每天会碰到的交互摩擦。
+- 今日页：`todo` 计数与按钮状态；4 个核心入口 + `details` 折叠 6 项专项；今日已评/新学/剩余常驻。
+- 全局：`render(forceTop)` 保留同页 `scrollY`；hash 切换置顶；选字母滚到详情。
+- 局域网：`lan.phase` 状态机 + 三步条 + 发起/接收双卡 + 邀请码/应答码分离 + `aria-live` 成功/失败着色。
+- ASR：`H30SpeechStatus` 接收 `loading/listening/system`；Vosk 解压与系统识别分别上报；测试按钮识别中禁用。
+- 样式：焦点环、`aria-current`、`prefers-reduced-motion`、560px 以下单列。
+- 构建：`npm run build:web`（260 卡 / 150 句 / 577 音频）；`npx cap sync android`；Gradle `assembleDebug`；Inno Setup 6.7.3。
+- 实测：390×844 截图 3 张；12 路由渲染；`scrollY` 2087 保持；双标签页 LAN 1,052/1,052 码通过；安装/卸载 exit=0 + 577 MP3 递归校验。
+- 包体：APK 135,912,418 bytes / `88679D09…`；Setup 7,553,476 / `961F034F…`；ZIP 5,777,142 / `E25E8FCD…`。
+- 未完成：真人字母音、Vosk 真机识别、跨真机直传。
