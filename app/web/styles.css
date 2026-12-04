@@ -468,6 +468,34 @@ h3 { font-size: 15px; font-weight: 700; }
   border: 1px solid var(--line); background: #f7f1e5;
 }
 
+/* ---------- 跟读 ---------- */
+.speakcard { padding: 16px; }
+.speakcard .big { font-size: 26px; line-height: 1.5; }
+
+.speak-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.speak-actions .btn { min-height: 46px; }
+
+.recstatus { margin-top: 10px; font-size: 12px; color: var(--muted); min-height: 18px; }
+
+.ratings { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line); }
+.rating-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; font-size: 13px; }
+.scorebar { display: flex; gap: 4px; }
+.score {
+  width: 30px; height: 30px; border-radius: 8px;
+  border: 1.5px solid var(--line); background: var(--paper);
+  color: var(--muted); font-size: 12px; font-weight: 700;
+}
+.score.on { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+
+.speak-list { max-height: 280px; overflow-y: auto; border-top: 1px dashed var(--line); }
+.speak-item {
+  width: 100%; display: grid; grid-template-columns: 34px 1fr; gap: 8px; align-items: center;
+  padding: 9px 4px; border: 0; border-bottom: 1px dashed var(--line);
+  background: transparent; text-align: left; font-size: 13px;
+}
+.speak-item .n { color: var(--muted); font-variant-numeric: tabular-nums; }
+.speak-item.on { color: var(--accent); font-weight: 700; }
+
 /* ---------- 统计 ---------- */
 .statrow { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
 
@@ -496,7 +524,7 @@ h3 { font-size: 15px; font-weight: 700; }
   margin: 0 auto;
   height: var(--nav-h);
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, 1fr);
 }
 
 .tab {

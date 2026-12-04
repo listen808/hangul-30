@@ -214,3 +214,17 @@
 | 合规缺口 | 字母音仍为合成音，发布前必须换真人；最小对立对未生成，听辨训练仍缺；Edge TTS 产物仅个人离线使用，不随仓库分发 |
 
 下一步优先级：① 40 字母 + 5 组最小对立对真人录音（约 30–35 分钟）替换合成音；② 安卓真机验证音频解码、`localStorage`、返回键；③ SQLite 七表与周预算硬约束。
+
+---
+
+## 十一、M5 跟读完成记录（2026-12-04，两维版）
+
+- 新增 `#/speak` 页面与底栏「跟读」入口：按 12 个场景选句，当前场景逐句列表；上一句/下一句切换。
+- 流程：听原声 → `MediaRecorder` 录音 → 停止 → 听我的 → 「原声 → 我的」AB 对比；录音计时显示到秒。
+- 自评两维（流利度、连音，1–5 分），写入 `state.speak.ratings`；录音次数与最近日期写入进度页。自评不进 SRS。
+- 录音只存在本次页面的 Blob URL 内存，不落盘、不上传；切换场景或离开页面即停止并释放。进度 JSON 只含自评与次数，不含音频。
+- Android 已在 `AndroidManifest.xml` 声明 `RECORD_AUDIO` 与 `MODIFY_AUDIO_SETTINGS`；Capacitor 的 `BridgeWebChromeClient` 会在 `getUserMedia` 时自动走运行时权限。
+- 验收：Edge 390×900 页面无横向溢出；`--use-fake-device-for-media-stream` 下录音 1.2 秒成功，`state.speak.count=1`，回放与 AB 按钮启用；点 4 分流利度后 `ratings.greeting-01.fluency=4` 持久化，进度页显示「跟读录音 1 次」。
+- 未做：四维自评（语调、准确度）、录音落盘/导出、录音文件索引表、安卓真机麦克风验证。四维留到 M6 与 SQLite 一起补。
+
+下一步优先级调整：真人字母音仍第一；第二是安卓真机验证录音权限与 MP3 解码；第三是 SQLite + 录音持久化。

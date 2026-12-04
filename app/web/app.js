@@ -41,6 +41,7 @@
     ['cards', '卡片', '▤'],
     ['letters', '字母', '가'],
     ['phrases', '场景', '✎'],
+    ['speak', '跟读', '◉'],
     ['stats', '进度', '▦']
   ]
 
@@ -56,7 +57,8 @@
       seen: {},
       log: {},
       settings: { newLimit: 14, showZh: true },
-      ui: { letterTab: 'consonant' }
+      ui: { letterTab: 'consonant' },
+      speak: { count: 0, scene: 'greeting', idx: 0, ratings: {}, lastAt: null }
     }
   }
   function normalize(s) {
@@ -70,7 +72,14 @@
         newLimit: Math.max(4, Math.min(30, Number(s.settings && s.settings.newLimit) || d.settings.newLimit)),
         showZh: s.settings && s.settings.showZh === false ? false : true
       },
-      ui: { letterTab: s.ui && s.ui.letterTab === 'vowel' ? 'vowel' : 'consonant' }
+      ui: { letterTab: s.ui && s.ui.letterTab === 'vowel' ? 'vowel' : 'consonant' },
+      speak: {
+        count: Math.max(0, Number(s.speak && s.speak.count) || 0),
+        scene: s.speak && typeof s.speak.scene === 'string' ? s.speak.scene : 'greeting',
+        idx: Math.max(0, Number(s.speak && s.speak.idx) || 0),
+        ratings: s.speak && s.speak.ratings && typeof s.speak.ratings === 'object' ? s.speak.ratings : {},
+        lastAt: s.speak && typeof s.speak.lastAt === 'string' ? s.speak.lastAt : null
+      }
     }
   }
   function loadState() {
@@ -300,15 +309,130 @@
     playOne(text, function () {}, token)
   }
 
-  function playSequence(texts) {
+  function playUrl(url, onEnd) {
+    if (!window.Audio) { if (onEnd) onEnd(); return }
+    var a = new Audio(url)
+    currentAudio = a
+    a.onended = function () { if (currentAudio === a) currentAudio = null; if (onEnd) onEnd() }
+    a.onerror = function () { if (currentAudio === a) currentAudio = null; if (onEnd) onEnd() }
+    var p = a.play()
+    if (p && p.catch) p.catch(function () { if (onEnd) onEnd() })
+  }
+
+  /* ---------- 录音 ---------- */
+  var recorder = null
+  var recStream = null
+  var recChunks = []
+  var recUrl = null
+  var recTask = null
+  var recDuration = 0
+  var recording = false
+  var recStart = 0
+  var recTimer = null
+  var recGen = 0
+
+  function recSupported() {
+    return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder)
+  }
+  function stopRecStream() {
+    if (recStream) {
+      recStream.getTracks().forEach(function (t) { try { t.stop() } catch (e) {} })
+      recStream = null
+    }
+  }
+  function resetRecording() {
+    recGen++
+    if (recTimer) { clearInterval(recTimer); recTimer = null }
+    if (recorder) {
+      recorder.onstop = null
+      recorder.onerror = null
+      recorder.ondataavailable = null
+      if (recorder.state !== 'inactive') {
+        try { recorder.stop() } catch (e) {}
+      }
+    }
+    recorder = null
+    stopRecStream()
+    if (recUrl) { URL.revokeObjectURL(recUrl); recUrl = null }
+    recTask = null
+    recDuration = 0
+    recording = false
+  }
+  function showRecTime() {
+    var el = document.getElementById('recStatus')
+    if (!el || !recording) return
+    var sec = Math.floor((Date.now() - recStart) / 1000)
+    el.textContent = '录音中 ' + Math.floor(sec / 60) + ':' + pad(sec % 60) + ' · 再点一次停止'
+  }
+  async function startRecording(task) {
+    if (!recSupported()) { toast('这个环境不能录音，请用 Edge 或安卓 App'); return }
+    stopSpeech()
+    resetRecording()
+    try {
+      recStream = await navigator.mediaDevices.getUserMedia({ audio: true })
+    } catch (e) {
+      var name = e && e.name
+      toast(name === 'NotAllowedError' ? '麦克风被拒绝，请在系统设置里允许' : name === 'NotFoundError' ? '没有检测到麦克风' : '打不开麦克风：' + (e.message || name))
+      return
+    }
+    recChunks = []
+    var mime = ''
+    try {
+      if (MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) mime = 'audio/webm;codecs=opus'
+      else if (MediaRecorder.isTypeSupported('audio/mp4')) mime = 'audio/mp4'
+    } catch (e) {}
+    try {
+      recorder = mime ? new MediaRecorder(recStream, { mimeType: mime }) : new MediaRecorder(recStream)
+    } catch (e) {
+      toast('录音器初始化失败：' + (e.message || e.name))
+      stopRecStream()
+      return
+    }
+    recTask = task
+    recDuration = 0
+    recording = true
+    recStart = Date.now()
+    var gen = ++recGen
+    recorder.ondataavailable = function (e) { if (e.data && e.data.size) recChunks.push(e.data) }
+    recorder.onerror = function () { if (gen !== recGen) return; toast('录音中断，请重试'); recording = false; stopRecStream(); render() }
+    recorder.onstop = function () {
+      if (gen !== recGen) return
+      recording = false
+      if (recTimer) { clearInterval(recTimer); recTimer = null }
+      stopRecStream()
+      var blob = new Blob(recChunks, { type: (recorder && recorder.mimeType) || 'audio/webm' })
+      recorder = null
+      if (blob.size < 1000) { toast('没录到声音，检查麦克风权限'); render(); return }
+      if (recUrl) URL.revokeObjectURL(recUrl)
+      recUrl = URL.createObjectURL(blob)
+      recDuration = Math.max(0.5, (Date.now() - recStart) / 1000)
+      state.speak.count++
+      state.speak.lastAt = new Date().toISOString()
+      save()
+      render()
+    }
+    recorder.start()
+    render()
+    recTimer = setInterval(showRecTime, 500)
+  }
+  function stopRecording() {
+    if (recorder && recorder.state !== 'inactive') {
+      try { recorder.stop() } catch (e) { recording = false; stopRecStream(); render() }
+    }
+  }
+  function playMine() {
+    if (!recUrl) return
+    stopSpeech()
+    playUrl(recUrl)
+  }
+  function playAB(text) {
+    if (!recUrl) return
     stopSpeech()
     var token = speechToken
-    var i = 0
-    function next() {
-      if (token !== speechToken || i >= texts.length) return
-      playOne(texts[i++], function () { setTimeout(next, 120) }, token)
-    }
-    next()
+    playOne(text, function () {
+      if (token !== speechToken) return
+      setTimeout(function () { if (token === speechToken) playUrl(recUrl) }, 350)
+    }, token)
   }
 
   /* ---------- 工具 ---------- */
@@ -337,6 +461,7 @@
   }
 
   function navigate(name, param) {
+    if (name !== 'speak') resetRecording()
     var hash = '#/' + name + (param ? '/' + encodeURIComponent(param) : '')
     if (location.hash === hash) render()
     else location.hash = hash
@@ -416,6 +541,7 @@
         '<button class="quick" data-nav="letters"><div class="t">가 字母表</div><div class="d">40 音 + 代表音 + 例词</div></button>' +
         '<button class="quick" data-nav="cards"><div class="t">▤ SRS 卡片</div><div class="d">忘记 / 模糊 / 记住</div></button>' +
         '<button class="quick" data-nav="phrases"><div class="t">✎ 12 个场景</div><div class="d">150 句，可跟读连播</div></button>' +
+        '<button class="quick" data-nav="speak"><div class="t">◉ 跟读录音</div><div class="d">原声 / 我的，AB 对比</div></button>' +
         '<button class="quick" data-nav="stats"><div class="t">▦ 进度与导出</div><div class="d">本地保存，可备份 JSON</div></button>' +
       '</div>' +
       '<div class="footer-note">单词卡用 FSRS 6 调度：目标留存 90%，忘记 / 模糊 / 记住三档，最长间隔 60 天。旧版固定间隔记录会在首次评分时自动迁移。</div>' +
@@ -659,6 +785,70 @@
       '</div>'
   }
 
+  /* ---------- 跟读 ---------- */
+  function speakView() {
+    var scenes = C.phrases.scenes
+    var scene = scenes.filter(function (s) { return s.id === state.speak.scene })[0] || scenes[0]
+    var idx = Math.max(0, Math.min(scene.items.length - 1, state.speak.idx))
+    var item = scene.items[idx]
+    var task = scene.id + '-' + pad(idx + 1)
+    var rating = state.speak.ratings[task] || {}
+    var recReady = !!(recUrl && recTask === task)
+    var canRec = recSupported()
+    var label = recording ? '■ 停止录音' : recReady ? '↺ 重录' : '● 开始录音'
+    var status = recording
+      ? '录音中 · 再点一次停止'
+      : recReady ? '已录 ' + recDuration.toFixed(1) + ' 秒，可以回放对比' : canRec ? '未录音' : '当前环境不支持录音'
+
+    var chips = scenes.map(function (s) {
+      return '<button class="chip' + (s.id === scene.id ? ' on' : '') + '" data-action="speak-scene" data-scene="' + esc(s.id) + '">' +
+        esc(s.zh) + '<span class="tiny">D' + s.day + '</span></button>'
+    }).join('')
+
+    var list = scene.items.map(function (it, i) {
+      return '<button class="speak-item' + (i === idx ? ' on' : '') + '" data-action="speak-pick" data-idx="' + i + '">' +
+        '<span class="n">' + pad(i + 1) + '</span><span class="k korean">' + esc(it.kr) + '</span></button>'
+    }).join('')
+
+    function scoreButtons(dim) {
+      var val = Number(rating[dim]) || 0
+      return '<div class="scorebar">' + [1, 2, 3, 4, 5].map(function (n) {
+        return '<button class="score' + (val === n ? ' on' : '') + '" data-action="rate" data-task="' + esc(task) + '" data-dim="' + dim + '" data-score="' + n + '" title="' + n + ' 分">' + n + '</button>'
+      }).join('') + '</div>'
+    }
+
+    return '<div class="page">' +
+      '<span class="eyebrow">Speak · 输出训练</span>' +
+      '<h1 style="margin-top:4px">跟读与录音</h1>' +
+      '<p class="muted small" style="margin:6px 0 0">先听原声，再录一遍，AB 对比。自评只做记录，不进 SRS 调度。</p>' +
+      '<div class="scenechips" style="margin-top:14px">' + chips + '</div>' +
+      '<section class="soft speakcard" style="margin-top:14px">' +
+        '<div class="between"><span class="chip">' + esc(scene.zh) + ' · ' + (idx + 1) + '/' + scene.items.length + ' · D' + scene.day + '</span>' +
+          '<span class="tiny">' + (recReady ? '● 已录' : '○ 未录') + '</span></div>' +
+        '<div class="big korean" style="margin-top:14px">' + esc(item.kr) + '</div>' +
+        '<div class="muted" style="margin-top:4px">' + esc(item.zh) + '</div>' +
+        '<div class="speak-actions" style="margin-top:14px">' +
+          '<button class="btn" data-say="' + esc(item.kr) + '">▶ 听原声</button>' +
+          '<button class="btn primary" data-action="record" data-task="' + esc(task) + '">' + label + '</button>' +
+          '<button class="btn ghost" data-action="play-mine"' + (recReady ? '' : ' disabled') + '>▶ 听我的</button>' +
+          '<button class="btn ghost" data-action="ab" data-text="' + esc(item.kr) + '"' + (recReady ? '' : ' disabled') + '>原声 → 我的</button>' +
+        '</div>' +
+        '<div id="recStatus" class="recstatus">' + esc(status) + '</div>' +
+        '<div class="ratings">' +
+          '<div class="rating-row"><span>流利度</span>' + scoreButtons('fluency') + '</div>' +
+          '<div class="rating-row"><span>连音</span>' + scoreButtons('linking') + '</div>' +
+          '<div class="tiny" style="margin-top:6px">1 很卡 · 3 能跟上 · 5 接近原声</div>' +
+        '</div>' +
+      '</section>' +
+      '<div class="row wrap" style="margin-top:12px">' +
+        '<button class="btn ghost small" data-action="speak-step" data-step="-1"' + (idx <= 0 ? ' disabled' : '') + '>← 上一句</button>' +
+        '<button class="btn ghost small" data-action="speak-step" data-step="1"' + (idx >= scene.items.length - 1 ? ' disabled' : '') + '>下一句 →</button>' +
+      '</div>' +
+      '<div class="speak-list" style="margin-top:14px">' + list + '</div>' +
+      '<div class="footer-note">录音只存在本次打开的内存里，不落盘、不上传；关闭页面即清除。自评分数会写进进度 JSON，不参与 FSRS。</div>' +
+      '</div>'
+  }
+
   /* ---------- 进度 ---------- */
   function statsView() {
     var learned = learnCount()
@@ -691,6 +881,7 @@
         '<div class="setting"><span>开始日期</span><span class="muted small">' + esc(started) + ' · 第 ' + dayIndex() + ' 天</span></div>' +
         '<div class="setting"><span>语音</span><span class="muted small">' + tts + '</span></div>' +
         '<div class="setting"><span>到期复习</span><span class="muted small">' + due + ' 张</span></div>' +
+        '<div class="setting"><span>跟读录音</span><span class="muted small">' + state.speak.count + ' 次' + (state.speak.lastAt ? ' · 最近 ' + esc(state.speak.lastAt.slice(0, 10)) : '') + '</span></div>' +
       '</section>' +
       '<section class="soft" style="margin-top:14px;padding:16px">' +
         '<h2>备份与恢复</h2>' +
@@ -742,9 +933,11 @@
   /* ---------- 渲染 ---------- */
   function render() {
     var r = route()
+    if (r.name !== 'speak' && (recording || recStream || recUrl)) resetRecording()
     var view = r.name === 'letters' ? lettersView(r.param)
       : r.name === 'cards' ? cardsView()
       : r.name === 'phrases' ? phrasesView(r.param)
+      : r.name === 'speak' ? speakView()
       : r.name === 'stats' ? statsView()
       : todayView()
 
@@ -770,6 +963,36 @@
       save(); render(); return
     }
     if (action === 'scene') { navigate('phrases', t.dataset.scene); return }
+    if (action === 'speak-scene') {
+      resetRecording()
+      state.speak.scene = t.dataset.scene
+      state.speak.idx = 0
+      save(); render(); return
+    }
+    if (action === 'speak-pick') {
+      resetRecording()
+      state.speak.idx = Math.max(0, Number(t.dataset.idx) || 0)
+      save(); render(); return
+    }
+    if (action === 'speak-step') {
+      resetRecording()
+      state.speak.idx = Math.max(0, state.speak.idx + (Number(t.dataset.step) || 0))
+      save(); render(); return
+    }
+    if (action === 'record') {
+      if (recording) stopRecording()
+      else startRecording(t.dataset.task)
+      return
+    }
+    if (action === 'play-mine') { playMine(); return }
+    if (action === 'ab') { playAB(t.dataset.text); return }
+    if (action === 'rate') {
+      var task = t.dataset.task
+      if (!state.speak.ratings[task]) state.speak.ratings[task] = {}
+      state.speak.ratings[task][t.dataset.dim] = Number(t.dataset.score) || 0
+      state.speak.lastAt = new Date().toISOString()
+      save(); render(); return
+    }
     if (action === 'toggle-zh') { state.settings.showZh = !state.settings.showZh; save(); render(); return }
     if (action === 'go-phrases') { navigate('phrases'); return }
     if (action === 'play-scene') {
