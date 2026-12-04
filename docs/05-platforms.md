@@ -333,3 +333,16 @@ M6 若换 SQLite，可改为 zip：`progress.json` + `recordings/` + `manifest.j
 - 轻量版 `dist/Hangul30-0.18.1-android-lite.apk` 13,667,327 bytes，SHA256 `C6C95A9D36386A7663E18EEE36961BE666C061CA97628E542C2B29320D2CDC24`，`versionCode 24` / `0.18.1-novosk`，577 MP3、0 模型、0 `libvosk`。
 - **验证边界**：两包只做静态构建与 APK 内容核对，未装真机；轻量版没有 Vosk，不能承诺离线识别。详细交互审计见 `docs/10-interaction-audit.md`。
 - Windows 同步重新打包：`dist/Hangul30-0.18.1-windows-setup.exe` 7,557,320 bytes，SHA256 `4DFE98B11B5AC2B2510D0092EAD0152FB562F5C554A8EC0A2210DC7BE2B6A08E`；便携 ZIP `dist/Hangul30-0.18.1-windows-portable.zip` 5,781,981 bytes，SHA256 `D05FB475DE14F82287458C8A19DD4A0CD28AE31CB3F15BF5572C18B7FABD2587`，583 项 / 577 MP3 / 无 profile；静默安装与卸载 exit=0，`index.html` 1,382,662 bytes。
+
+## 二十、0.19.0 全页面视觉与操作一致性（2026-12-04）
+
+- **统一骨架**：13 路由全部走 `pageHead()`，标题、说明、右侧 chip 同一轴；`.page` 顶部 16px、`.soft` 16px 内边距 / 16px 圆角；顶栏品牌固定 60px 起始位，移除 `30 DAYS`，390/320 不再挤。
+- **返回**：页面顶部 `← 今日 / ← 字母表 / ← 今日卡片 / ← 学习台账 / ← 30 句型 / ← 规则页`；滚过页头后 sticky 顶栏返回才出现，避免双返回。`appBack()` 覆盖 `spell/check/intro/review/library/grammar/phonology/library-new/cards-new/letters-detail/cards-complete`，录音与测验返回有确认。
+- **操作**：空卡片页改为全宽“＋ 自制卡片”；今日完成态改只读“✓ 今日任务已完成”；完成页无剩余改“去练场景句”；回顾/完成页删除重复“回今日”；字母详情不再把页头滚成半行。
+- **视觉**：回顾评分标签靠右；统计检查点四格；备份 2×2；跟读/拼块/LAN 按钮等宽；字母选择器自动换行；场景/句型/日期条加右缘渐变；字体/滚动条/textarea 缩放收口。
+- **验证**：13 路由 390×844 与 320×568 均无页面级横向溢出；页面返回目标 13/13 正确；滚 600px 顶栏 `top=0` 且点击命中；5 卡主链 5/5 → 3 张结束 → 回顾续学 → 恢复 4/5 → 5/5/0；完成页底部“看今日回顾 / 去练场景句”均 174px。`window.__err` 为空。
+- **Web 内核**：`app/web/index.html` 1,390,042 bytes；`data/content.bundle.json` 246,250 bytes；内容 40 字母 / 4 规则 / 20 例词 / 30 句型 / 170 词 / 150 句 / 30 天 / 260 卡 / 577 音频，缺失 0。
+- **APK**：完整版 `dist/Hangul30-0.19.0-android-with-vosk.apk` 135,936,314 bytes，SHA256 `62F164EFF16ED36A4C040E0CE4D797FF49CE261D45631E6E3AA1C43D00038F81`，`versionCode 25` / `0.19.0`，`com.hangul30.app`，577 MP3、Vosk 模型、4 ABI `libvosk.so`、`assets/public/index.html` 1,390,042 bytes。
+- **轻量版**：`dist/Hangul30-0.19.0-android-lite.apk` 13,674,294 bytes，SHA256 `24B6F0DAE5E7139F875C824A1AFAD67A4730F966AECE907A105DDB4BE2DD61EA`，`versionCode 25` / `0.19.0-novosk`，`com.hangul30.app.novosk`，577 MP3、0 Vosk 条目。
+- **Windows**：安装包 `dist/Hangul30-0.19.0-windows-setup.exe` 7,558,677 bytes，SHA256 `3CAA1F8EF66572616612443614E0ECB17A9EFF22DC442205DA3C89AF0275A1AE`；便携 ZIP `dist/Hangul30-0.19.0-windows-portable.zip` 5,785,691 bytes，SHA256 `59D9DFAFA3C491D387F0872161D7F1140AE7C1B05B912148AC7B5467FC526F15`，583 项 / 577 MP3 / 无 profile；静默安装到临时目录 577 MP3、`index.html` 1,390,042 bytes。
+- **验证边界**：两包只做静态构建与内容核对，未装真机；Vosk 真机识别、跨两台真机直传未现场跑；40 字母真人录音仍缺。详细审计见 `docs/11-ui-consistency.md`。
