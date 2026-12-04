@@ -462,5 +462,5 @@ node scripts/build.mjs
 - 盲拼听写：从 `CHECK_WORDS` 中筛出有离线音频的 2–4 音节例词（当前 19 个），每轮随机 10 题；只听音、拼写法，提交后判分并列出错题与正确写法；结果写 `state.spell.runs` / `last`。
 - 周新卡预算：`W1–W4 = 60 / 84 / 86 / 30`，`allowedNew()` 取“每日上限”和“本周剩余额度”的较小值；Today、SRS 队列与卡片页都走该函数，达到上限时不再发新卡并提示。
 - `.h30` 增加 `checksum`（FNV-1a；覆盖 `progress` + `recordings`）；导入时若校验和不匹配则拒绝。导入前自动把当前进度写入 `hangul30.preimport`，进度页显示备份时间与「恢复导入前进度」；0.13 旧备份无 `checksum`，仍可导入。
-- Windows 安装包与便携 ZIP、Android APK 升到 0.14.0；安卓 APK 仍为 debug 包。用户真机已确认 40 字母 A/B 双音轨可播放、.h30 导出与回导正常；录音/SQLite/ASR 尚未真机验证。
-- 仍未满足：40 字母真人录音、桌面 ASR、桌面 SQLite、局域网直传、安卓录音/SQLite/ASR 真机验证。
+- Windows 安装包与便携 ZIP、Android APK 升到 0.14.0；安卓 APK 仍为 debug 包。用户真机已确认 40 字母 A/B 双音轨可播放、.h30 导出与回导正常、跟读录音可用（录音库 1 条、自评均分 3.0）；SQLite/ASR 尚未真机验证。
+- 仍未满足：40 字母真人录音、桌面 ASR、桌面 SQLite、局域网直传、安卓 SQLite/ASR 真机验证。
