@@ -363,6 +363,17 @@ h3 { font-size: 15px; font-weight: 700; }
 
 .quick .t { font-weight: 700; font-size: 14px; }
 .quick .d { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.quickgrid.one { grid-template-columns: 1fr; }
+
+/* ---------- 数字 / 分支对话 ---------- */
+.numgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+.numcell { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+.numcell b { font-size: 15px; }
+.numcell span { font-size: 11px; color: var(--muted); }
+.numline { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.numline:last-child { border-bottom: 0; }
+.dialogue-a { padding: 16px; position: relative; }
+.dialogue-a .bigline { font-size: 20px; line-height: 1.5; margin-top: 4px; padding-right: 34px; }
 
 /* ---------- 卡片 ---------- */
 .sessionbar { display: flex; align-items: center; gap: 10px; padding: 6px 0 14px; }

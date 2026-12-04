@@ -12,9 +12,12 @@
   var PLAN = C.plan.days
   var MS = 86400000
   var KEY = 'hangul30.state.v1'
+  var SESSION_KEY = 'hangul30.session.v2'
+  var pendingImportMode = 'replace'
   var DECK = {
     'hangul.letters': '字母',
     'phonology.rules': '音变',
+    'phonology.finals': '收音',
     'grammar.pattern': '句型',
     'vocab.core': '词汇',
     'vocab.false-friend': '易混词',
@@ -52,7 +55,7 @@
     ['stats', '进度', '▦']
   ]
   var CP_DAYS = [7, 14, 21, 30]
-  var WEEK_BUDGET = [60, 84, 86, 30]
+  var WEEK_BUDGET = [79, 96, 104, 36]
   var RATING_NAME = { again: '忘记', hard: '模糊', good: '记住', easy: '简单' }
   var JAMO_CHO = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ']
   var JAMO_JUNG = ['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅘ','ㅙ','ㅚ','ㅛ','ㅜ','ㅝ','ㅞ','ㅟ','ㅠ','ㅡ','ㅢ','ㅣ']
@@ -85,6 +88,10 @@
       label: f.letter + ' ' + f.sound
     })
   })
+  var FINAL_WORDS = (C.phonology && C.phonology.finalWords) || []
+  var MINIMAL_PAIRS = (C.phonology && C.phonology.minimalPairs) || []
+  var NUMBERS = C.numbers || null
+  var PASSIVE = (C.passive && C.passive.words) || []
   var INTRO_SCENE = (C.phrases.scenes || []).filter(function (s) { return s.id === 'intro' })[0] || null
 
   /* ---------- 状态 ---------- */
@@ -96,7 +103,7 @@
   function normalizeReviewLog(raw) {
     var out = {}
     if (!raw || typeof raw !== 'object') return out
-    Object.keys(raw).filter(function (k) { return /^\d{4}-\d{2}-\d{2}$/.test(k) }).sort().slice(-14).forEach(function (k) {
+    Object.keys(raw).filter(function (k) { return /^\d{4}-\d{2}-\d{2}$/.test(k) }).sort().slice(-30).forEach(function (k) {
       var arr = Array.isArray(raw[k]) ? raw[k] : []
       out[k] = arr.filter(function (e) {
         return e && typeof e === 'object' && typeof e.id === 'string' && e.id &&
@@ -114,11 +121,15 @@
       log: {},
       reviewLog: {},
       settings: { newLimit: 14, showZh: true, shadowRate: 0.8 },
-      ui: { letterTab: 'consonant', phraseRole: 'off' },
+      ui: { letterTab: 'consonant', phraseRole: 'off', reviewWrong: false },
       speak: { count: 0, scene: 'greeting', idx: 0, ratings: {}, lastAt: null },
       check: { runs: [], last: null },
       checkpoints: {},
-      grammar: { practiced: {}, quizRuns: [], quizLast: null },
+      quizzes: {},
+      final: { runs: [], last: null },
+      oral: { attempts: [], last: null },
+      dialogue: { best: {}, runs: [] },
+      grammar: { practiced: {}, correct: {}, wrong: {}, quizRuns: [], quizLast: null },
       spell: { cho: 'ㄱ', jung: 'ㅏ', jong: '', out: '', runs: [], last: null },
       phonology: { runs: [], last: null, listenRuns: [], listenLast: null, finalRuns: [], finalLast: null },
       intro: { attempts: [] },
@@ -141,7 +152,8 @@
       },
       ui: {
         letterTab: s.ui && s.ui.letterTab === 'vowel' ? 'vowel' : 'consonant',
-        phraseRole: s.ui && ['A', 'B'].indexOf(s.ui.phraseRole) >= 0 ? s.ui.phraseRole : 'off'
+        phraseRole: s.ui && ['A', 'B'].indexOf(s.ui.phraseRole) >= 0 ? s.ui.phraseRole : 'off',
+        reviewWrong: !!(s.ui && s.ui.reviewWrong)
       },
       speak: {
         count: Math.max(0, Number(s.speak && s.speak.count) || 0),
@@ -155,8 +167,23 @@
         last: s.check && s.check.last && typeof s.check.last === 'object' ? s.check.last : null
       },
       checkpoints: s.checkpoints && typeof s.checkpoints === 'object' ? s.checkpoints : {},
+      quizzes: s.quizzes && typeof s.quizzes === 'object' ? s.quizzes : {},
+      final: {
+        runs: s.final && Array.isArray(s.final.runs) ? s.final.runs.slice(-6) : [],
+        last: s.final && s.final.last && typeof s.final.last === 'object' ? s.final.last : null
+      },
+      oral: {
+        attempts: s.oral && Array.isArray(s.oral.attempts) ? s.oral.attempts.slice(-6) : [],
+        last: s.oral && s.oral.last && typeof s.oral.last === 'object' ? s.oral.last : null
+      },
+      dialogue: {
+        best: s.dialogue && s.dialogue.best && typeof s.dialogue.best === 'object' ? s.dialogue.best : {},
+        runs: s.dialogue && Array.isArray(s.dialogue.runs) ? s.dialogue.runs.slice(-12) : []
+      },
       grammar: {
         practiced: s.grammar && s.grammar.practiced && typeof s.grammar.practiced === 'object' ? s.grammar.practiced : {},
+        correct: s.grammar && s.grammar.correct && typeof s.grammar.correct === 'object' ? s.grammar.correct : {},
+        wrong: s.grammar && s.grammar.wrong && typeof s.grammar.wrong === 'object' ? s.grammar.wrong : {},
         quizRuns: s.grammar && Array.isArray(s.grammar.quizRuns) ? s.grammar.quizRuns.slice(-12) : [],
         quizLast: s.grammar && s.grammar.quizLast && typeof s.grammar.quizLast === 'object' ? s.grammar.quizLast : null
       },
@@ -272,6 +299,32 @@
   function allCards() { return CARDS.concat(customCardViews()) }
   function totalCards() { return allCards().length }
   function customCardCount() { return (state.customCards || []).length }
+
+  function saveSessionSnapshot() {
+    try {
+      if (!session || !session.queue) { localStorage.removeItem(SESSION_KEY); return }
+      localStorage.setItem(SESSION_KEY, JSON.stringify({
+        date: dateKey(),
+        queue: session.queue.map(function (c) { return c.id }),
+        idx: session.idx,
+        reviewed: session.reviewed,
+        results: (session.results || []).slice(-40)
+      }))
+    } catch (e) {}
+  }
+  function loadSessionSnapshot() {
+    try {
+      var raw = localStorage.getItem(SESSION_KEY)
+      if (!raw) return
+      var s = JSON.parse(raw)
+      if (!s || s.date !== dateKey() || !Array.isArray(s.queue) || s.idx >= s.queue.length) { localStorage.removeItem(SESSION_KEY); return }
+      var byId = {}
+      allCards().forEach(function (c) { byId[c.id] = c })
+      var queue = s.queue.map(function (id) { return byId[id] }).filter(Boolean)
+      if (!queue.length || s.idx >= queue.length) { localStorage.removeItem(SESSION_KEY); return }
+      session = { queue: queue, idx: Math.max(0, Number(s.idx) || 0), flipped: false, reviewed: Number(s.reviewed) || 0, results: Array.isArray(s.results) ? s.results : [] }
+    } catch (e) {}
+  }
 
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(state)) } catch (e) {}
@@ -555,7 +608,9 @@
   function allowedNew(day) {
     var week = weekOfDay(day || dayIndex())
     var cap = WEEK_BUDGET[week - 1] - weekNewCount(week)
-    return Math.max(0, Math.min(Number(state.settings.newLimit) || 14, cap))
+    var base = Number(state.settings.newLimit) || 14
+    var limit = (day || dayIndex()) === 6 ? Math.max(base, 20) : base
+    return Math.max(0, Math.min(limit, cap))
   }
 
   function learnCount() {
@@ -729,7 +784,7 @@
     arr.push({ id: c.id, at: new Date().toISOString(), q: q, new: wasNew ? 1 : 0 })
     state.reviewLog[k] = arr.slice(-200)
     var keys = Object.keys(state.reviewLog).sort()
-    while (keys.length > 14) delete state.reviewLog[keys.shift()]
+    while (keys.length > 30) delete state.reviewLog[keys.shift()]
   }
 
   function rowsFromEvents(events) {
@@ -796,7 +851,11 @@
   function reviewView(dateParam) {
     var date = /^\d{4}-\d{2}-\d{2}$/.test(dateParam || '') ? dateParam : dateKey()
     var isToday = date === dateKey()
-    var rows = reviewRowsFor(date)
+    var allRows = reviewRowsFor(date)
+    var wrongOnly = !!state.ui.reviewWrong
+    var rows = wrongOnly ? allRows.filter(function (r) {
+      return Number(r.ratings.again) > 0 || Number((state.seen[r.card.id] || {}).lapses) >= 2
+    }) : allRows
     var events = reviewEventsFor(date)
     var groups = {}
     rows.forEach(function (row) {
@@ -812,7 +871,7 @@
     var newCount = rows.filter(function (r) { return r.new }).length
     var day = dayFromDateKey(date)
     var days = []
-    for (var di = 0; di < 14; di++) {
+    for (var di = 0; di < 30; di++) {
       var dk = dateKey(new Date(Date.now() - di * MS))
       var dObj = new Date(dk + 'T00:00:00')
       var label = di === 0 ? '今天' : di === 1 ? '昨天' : di === 2 ? '前天' : (dObj.getMonth() + 1) + '/' + dObj.getDate()
@@ -847,10 +906,14 @@
         back: '今日',
         eyebrow: 'Review · D' + day,
         title: isToday ? '今日回顾' : '学习回顾',
-        desc: rows.length ? '点开任意一张，先回想再看答案；答错的卡会标出来。' : '这里按天保存最近 14 天的逐卡记录。',
+        desc: rows.length ? '点开任意一张，先回想再看答案；答错的卡会标出来。' : '这里按天保存最近 30 天的逐卡记录。',
         right: '<span class="chip">' + esc(date) + '</span>'
       }) +
       '<div class="review-daybar" aria-label="选择回顾日期">' + days.map(function (x) { return dateChip(x.k, x.label, x.k) }).join('') + '</div>' +
+      '<div class="row wrap" style="margin:8px 0 0">' +
+        '<button type="button" class="chip' + (wrongOnly ? ' on' : '') + '" data-action="review-filter">' + (wrongOnly ? '✓ 只看忘记/错题' : '只看忘记/错题') + '</button>' +
+        '<span class="tiny muted">D28 错题本：忘记过，或累计遗忘 ≥2 次的卡</span>' +
+      '</div>' +
       '<p class="tiny muted" style="margin:4px 0 0">左右滑动日期条，可以看更早的记录。</p>' +
       (rows.length
         ? '<div class="statgrid review-stats">' +
@@ -1126,8 +1189,8 @@
   }
   function showRecTime() {
     if (!recording) return
-    if (recMeta && recMeta.kind === 'intro') {
-      var clock = document.getElementById('introClock')
+    if (recMeta && (recMeta.kind === 'intro' || recMeta.kind === 'oral')) {
+      var clock = document.getElementById(recMeta.kind === 'oral' ? 'oralClock' : 'introClock')
       if (!clock) return
       var left = Math.max(0, Math.ceil((introDeadline - Date.now()) / 1000))
       clock.textContent = Math.floor(left / 60) + ':' + pad(left % 60)
@@ -1169,7 +1232,7 @@
     recording = true
     recStart = Date.now()
     recMeta = Object.assign({ task: task }, meta || {})
-    introDeadline = recMeta.kind === 'intro' ? recStart + 60000 : 0
+    introDeadline = recMeta.kind === 'intro' ? recStart + 60000 : recMeta.kind === 'oral' ? recStart + 180000 : 0
     if (!meta) {
       try {
         var scene = C.phrases.scenes.filter(function (s) { return s.id === state.speak.scene })[0]
@@ -1193,13 +1256,20 @@
       recDuration = Math.max(0.5, (Date.now() - recStart) / 1000)
       var meta = recMeta || { task: task }
       var clipId = meta.task + '-' + Date.now()
-      if (meta.kind !== 'intro') state.speak.count++
+      if (meta.kind !== 'intro' && meta.kind !== 'oral') state.speak.count++
       state.speak.lastAt = new Date().toISOString()
       if (meta.kind === 'intro') {
         state.intro.attempts = (state.intro.attempts || []).concat([{
           id: clipId, at: new Date().toISOString(), duration: recDuration,
           task: meta.task, label: meta.label || '自介'
         }]).slice(-4)
+      } else if (meta.kind === 'oral') {
+        var oa = {
+          id: clipId, at: new Date().toISOString(), duration: recDuration,
+          task: meta.task, label: meta.label || '100 词口述', score: 0
+        }
+        state.oral.attempts = (state.oral.attempts || []).concat([oa]).slice(-6)
+        state.oral.last = oa
       }
       save()
       clipPut({
@@ -1286,6 +1356,7 @@
       }
     }
     session = null
+    try { localStorage.removeItem(SESSION_KEY) } catch (e) {}
     if (hadReviews) { toast('已结束这一轮，下面是今天学过的卡'); navigate('review') }
     else navigate('cards')
   }
@@ -1327,6 +1398,27 @@
       navigate('phonology')
       return
     }
+    if (r.name === 'quiz' && quizRun && !quizRun.done) {
+      if (!window.confirm('退出这次测验？已答的题不会保存。')) return
+      quizRun = null
+      navigate('final')
+      return
+    }
+    if (r.name === 'oral' && (recording || recUrl)) {
+      if (!window.confirm('这段口述还没保存，返回会丢失。继续返回？')) return
+      resetRecording()
+      navigate('final')
+      return
+    }
+    if (r.name === 'dialogue' && dialogueRun && !dialogueRun.done) {
+      if (!window.confirm('退出这段对话？进度不会保存。')) return
+      dialogueRun = null
+      navigate('dialogue')
+      return
+    }
+    if (r.name === 'dialogue') { navigate(dialogueRun ? 'dialogue' : 'today'); return }
+    if (r.name === 'final') { navigate('today'); return }
+    if (r.name === 'quiz' || r.name === 'oral') { navigate('final'); return }
     if (r.name === 'grammar' && r.param) { navigate('grammar'); return }
     if (r.name === 'library' && r.param) { navigate('library'); return }
     if (r.name === 'letters' && r.param) { navigate('letters'); return }
@@ -1653,20 +1745,29 @@
         '<div class="dots">' + dots + '</div></section>' +
       '<div class="quickgrid">' +
         '<button class="quick" data-nav="cards"><div class="t">▤ SRS 卡片</div><div class="d">到期复习 + 今日新卡</div></button>' +
-        '<button class="quick" data-nav="phrases"><div class="t">✎ 12 个场景</div><div class="d">150 句，可跟读连播</div></button>' +
+        '<button class="quick" data-nav="phrases"><div class="t">✎ 16 个场景</div><div class="d">190 句，可跟读连播</div></button>' +
         '<button class="quick" data-nav="speak"><div class="t">◉ 跟读录音</div><div class="d">原声 / 我的，AB 对比</div></button>' +
         '<button class="quick" data-nav="check"><div class="t">◷ 拼读自测</div><div class="d">20 词 · 3 秒计时 · 最弱 5 音</div></button>' +
-        '<button class="quick" data-nav="review"><div class="t">↺ 学习回顾</div><div class="d">逐卡答案 · 最近 14 天</div></button>' +
+        '<button class="quick" data-nav="review"><div class="t">↺ 学习回顾</div><div class="d">逐卡答案 · 最近 30 天 · 错题筛选</div></button>' +
+        (day >= 28 ? '<button class="quick" data-nav="final"><div class="t">◎ D30 结营</div><div class="d">六项综合 · 100 词口述</div></button>' : '') +
       '</div>' +
       '<details class="more-tools">' +
-        '<summary>更多专项练习<span class="count">6 项</span></summary>' +
+        '<summary>更多专项练习<span class="count">14 项</span></summary>' +
         '<div class="quickgrid">' +
-          '<button class="quick" data-nav="letters"><div class="t">가 字母表</div><div class="d">40 音 + 代表音 + 例词</div></button>' +
+          '<button class="quick" data-nav="letters"><div class="t">가 字母表</div><div class="d">40 音 + 口型 + 例词</div></button>' +
           '<button class="quick" data-nav="spell"><div class="t">가+ㅏ 拼块</div><div class="d">三选择拼块 · 软键盘 · 盲拼</div></button>' +
-          '<button class="quick" data-nav="grammar"><div class="t">✎ 30 句型</div><div class="d">5 例句 + 替换 + 句意配对</div></button>' +
-          '<button class="quick" data-nav="phonology"><div class="t">≋ 音变规则</div><div class="d">4 规则 · 20 例 · 自动判分</div></button>' +
-          '<button class="quick" data-nav="intro"><div class="t">◉ 1 分钟自介</div><div class="d">60 秒计时 · D26/D29 对比</div></button>' +
-          '<button class="quick" data-nav="library"><div class="t">▤ 学习台账</div><div class="d">链接 + 3 条收获 + 卡片草稿</div></button>' +
+          '<button class="quick" data-nav="grammar"><div class="t">✎ 36 句型</div><div class="d">5 例句 + 108 槽 · 全量配对</div></button>' +
+          '<button class="quick" data-nav="phonology"><div class="t">≋ 音变规则</div><div class="d">7 规则 · 32 例 · 15 组对立</div></button>' +
+          '<button class="quick" data-nav="numbers"><div class="t">数字/时间</div><div class="d">两套数词 · 量词 · 报时间价格</div></button>' +
+          '<button class="quick" data-nav="quiz/sound"><div class="t">40 音基线</div><div class="d">20 题覆盖 40 个目标字母</div></button>' +
+          '<button class="quick" data-nav="quiz/vocab"><div class="t">词汇抽测</div><div class="d">200 词 · 韩→中 20 题</div></button>' +
+          '<button class="quick" data-nav="quiz/passive"><div class="t">只读词认义</div><div class="d">200 个只读词 · 不进 SRS</div></button>' +
+          '<button class="quick" data-nav="quiz/listen"><div class="t">场景听力</div><div class="d">190 句 · 听音选义 20 题</div></button>' +
+          '<button class="quick" data-nav="quiz/pairs"><div class="t">最小对立</div><div class="d">15 组 · 听音选词</div></button>' +
+          '<button class="quick" data-nav="final"><div class="t">◎ 结营测试</div><div class="d">六项综合 + 100 词口述</div></button>' +
+          '<button class="quick" data-nav="dialogue"><div class="t">☷ 分支对话</div><div class="d">酒店/医院/银行/求助 · 选回应</div></button>' +
+          '<button class="quick" data-nav="intro"><div class="t">◉ 1 分钟自介</div><div class="d">60 秒 · 录音 · 自评</div></button>' +
+          '<button class="quick" data-nav="library"><div class="t">▤ 学习台账</div><div class="d">来源链接 · 卡片草稿</div></button>' +
         '</div>' +
       '</details>' +
       '<div class="footer-note">单词卡用 FSRS 6 调度：目标留存 90%，忘记 / 模糊 / 记住三档，最长间隔 60 天。旧版固定间隔记录会在首次评分时自动迁移。</div>' +
@@ -1686,6 +1787,7 @@
     }
     session = { queue: due.concat(fresh), idx: 0, flipped: false, reviewed: 0, results: [] }
     lastSession = null
+    saveSessionSnapshot()
     navigate('cards')
   }
 
@@ -1694,13 +1796,14 @@
     var hint = c.deck === 'grammar.pattern' ? '用韩语说出这个句型'
       : c.deck === 'hangul.letters' ? '读出这个字母，并说出代表音'
       : c.deck === 'phonology.rules' ? '实际怎么读？'
+      : c.deck === 'phonology.finals' ? '这个词的收音属于哪一类？'
       : c.deck === 'custom' ? '先在心里回想答案，再翻面'
       : '中文意思是什么？'
     var hasKr = /[\uAC00-\uD7A3]/.test(String(c.prompt || ''))
     return '<div class="front">' +
       '<div class="' + promptClass + (c.deck === 'grammar.pattern' ? '' : c.deck === 'custom' ? '' : ' korean') + '">' + esc(c.prompt) + '</div>' +
       '<div class="hint">' + hint + '</div>' +
-      ((c.deck === 'vocab.core' || c.deck === 'vocab.false-friend' || c.deck === 'hangul.letters' || c.deck === 'phonology.rules' || (c.deck === 'custom' && hasKr))
+      ((c.deck === 'vocab.core' || c.deck === 'vocab.false-friend' || c.deck === 'hangul.letters' || c.deck === 'phonology.rules' || c.deck === 'phonology.finals' || (c.deck === 'custom' && hasKr))
         ? '<button class="btn small ghost" data-say="' + esc(c.prompt) + '">♪ 听发音</button>' : '') +
       '</div>'
   }
@@ -1724,9 +1827,18 @@
         '<div class="answer-kr korean">' + esc(c.prompt) + '</div>' +
         '<div class="answer-zh">' + esc(CLASS_ZH[a.zh.split(' / ')[0]] || a.zh.split(' / ')[0]) +
           '<span class="small muted"> · 代表音 ' + esc(a.zh.split('代表音 ')[1] || '-') + '</span></div>' +
+        (a.articulation ? '<div class="formula" style="margin-top:8px">' + esc(a.articulation) + '</div>' : '') +
         '<div class="example-chips">' + (a.examples || []).map(function (w) {
           return '<button class="chip" data-say="' + esc(w) + '">' + esc(w) + ' ♪</button>'
         }).join('') + '</div>' +
+        '</div>'
+    }
+    if (c.deck === 'phonology.finals') {
+      return '<div class="back">' +
+        '<div class="answer-kr korean">' + esc(c.prompt) + '</div>' +
+        '<div class="answer-zh">' + esc(a.zh) + ' · 收音 ' + esc(a.final) + ' [' + esc(a.sound) + ']</div>' +
+        '<div class="formula">' + esc(a.letter) + ' 代表音 · ' + esc(a.tip || '') + '</div>' +
+        '<div class="example-chips"><button class="chip" data-say="' + esc(c.prompt) + '">♪ 听发音</button></div>' +
         '</div>'
     }
     if (c.deck === 'phonology.rules') {
@@ -1904,6 +2016,7 @@
     session.reviewed++
     session.idx++
     session.flipped = false
+    saveSessionSnapshot()
     save()
     render()
   }
@@ -2121,6 +2234,8 @@
           '<span class="chip">罗马字 ' + esc(sel.romanization || '-') + '</span>' +
           (sel.final_sound ? '<span class="chip">代表音 ' + esc(sel.final_sound) + '</span>' : '') +
           '<span class="chip">' + esc(sel.stroke_count) + ' 画</span></div>' +
+        '<div class="formula" style="margin-top:10px"><b>口型 / 舌位：</b>' + esc(sel.articulation || '待补') + '</div>' +
+        '<div class="tiny muted" style="margin-top:6px">发音数据：' + esc(sel.audio_source === 'tts' ? 'TTS 合成（真人音槽位待补）' : '真人录音') + '</div>' +
         '<div class="example-chips">' + (sel.examples || []).map(function (w) {
           return '<button class="chip" data-say="' + esc(w) + '">' + esc(w) + ' ♪</button>'
         }).join('') + '</div>' +
@@ -2296,9 +2411,10 @@
     }).length
   }
 
-  function startGrammarQuiz() {
+  function startGrammarQuiz(all) {
     var patterns = C.grammar.patterns
-    var items = shuffle(patterns).slice(0, 20).map(function (p) {
+    var pool = all ? patterns : shuffle(patterns).slice(0, 20)
+    var items = pool.map(function (p) {
       var ex = (p.examples || [])[0]
       if (!ex) return null
       var pool = shuffle(patterns.filter(function (x) {
@@ -2449,23 +2565,24 @@
             '<button class="btn small primary" data-action="grammar-mark" data-pattern="' + esc(p.id) + '" data-word="' + esc(picked) + '" data-ok="1">说对了</button>' +
             '<button class="btn small ghost" data-action="grammar-mark" data-pattern="' + esc(p.id) + '" data-word="' + esc(picked) + '" data-ok="0">还不熟</button>' +
           '</div>' +
-          '<p class="tiny muted" style="margin-top:8px">不自动判分：先按公式口头替换，再点自评；两个按钮都计入练习次数。</p>' +
+          '<p class="tiny muted" style="margin-top:8px">不自动判分：先按公式口头替换，再点自评。「说对了」记正确，「还不熟」记错误；已练次数只表示碰过。</p>' +
         '</div>'
       : '<p class="small muted" style="margin-top:10px">点上面一个替换词，开始 3 次口头替换。先做「按公式换词」，不做自由造句。</p>'
 
     return '<div class="page">' +
       pageHead({
         back: '今日',
-        eyebrow: 'Grammar · 30 patterns',
-        title: '30 句型',
-        desc: '每个句型 5 个例句 + 3 个替换槽。先看懂公式，再点替换词口头造句；练完 30 个句型正好覆盖 90 个槽位。',
-        right: '<span class="chip">已练 ' + totalDone + '/90</span>'
+        eyebrow: 'Grammar · 36 patterns',
+        title: '36 句型',
+        desc: '每个句型 5 个例句 + 3 个替换槽。先看懂公式，再点替换词口头造句；36 个句型共 108 个槽位。',
+        right: '<span class="chip">已练 ' + totalDone + '/108</span>'
       }) +
       '<section class="soft">' +
-        '<div class="between"><div><div class="eyebrow">Grammar quiz · 20 items</div><h2 style="margin-top:2px">句意配对</h2></div>' +
+        '<div class="between"><div><div class="eyebrow">Grammar quiz</div><h2 style="margin-top:2px">句意配对</h2></div>' +
           '<span class="chip">' + (quizLast ? '最近 ' + quizLast.accuracy + '%' : '未测') + '</span></div>' +
-        '<p class="small muted" style="margin:6px 0 0">看中文，从 3 句韩语里选正确的一句；自动判分，不覆盖下面的替换自评。</p>' +
-        '<button class="btn primary small" style="margin-top:10px" data-action="grammar-quiz-start">开始 20 题</button>' +
+        '<p class="small muted" style="margin:6px 0 0">默认随机 20 题；全量模式 36 题，一轮覆盖所有句型。自动判分，不覆盖替换自评。</p>' +
+        '<div class="row wrap" style="margin-top:10px"><button class="btn primary small" data-action="grammar-quiz-start">开始 20 题</button>' +
+        '<button class="btn ghost small" data-action="grammar-quiz-start" data-all="1">全量 36 题</button></div>' +
       '</section>' +
       '<div class="scenechips pattern-strip">' + list + '</div>' +
       '<section class="soft" style="margin-top:14px;padding:16px">' +
@@ -2665,10 +2782,10 @@
     return '<div class="page">' +
       pageHead({
         back: '今日',
-        eyebrow: 'Phonology · 4 rules',
+        eyebrow: 'Phonology · 7 rules',
         title: '音变规则',
-        desc: '先看「写法 → 实际发音」，再按规则读。连音、鼻音化、紧音化、ㅎ 弱化各 5 例；每题都能点 ♪ 听实际读音。',
-        right: '<span class="chip">20 例</span>'
+        desc: '先看「写法 → 实际发音」，再按规则读。7 条规则共 32 例；每题都能点 ♪ 听实际读音。',
+        right: '<span class="chip">32 例</span>'
       }) +
       '<div class="scenechips">' + chips + '</div>' +
       '<section class="soft" style="margin-top:14px;padding:16px">' +
@@ -2686,6 +2803,10 @@
             '<span class="tiny muted">' + (lastFinal ? lastFinal.accuracy + '%' : '未测') + '</span>' +
             '<button class="btn small" data-action="start-phonology" data-mode="final">' + (lastFinal ? '再测' : '开始') + '</button></div>' +
         '</div>' +
+        '<div class="row wrap" style="margin-top:10px">' +
+          '<button class="btn ghost small" data-nav="quiz/finals">30 个收音词 · 自动判分</button>' +
+          '<button class="btn ghost small" data-nav="quiz/pairs">15 组最小对立 · 听音选词</button>' +
+        '</div>' +
       '</section>' +
       '<section class="soft" style="margin-top:12px;padding:16px">' +
         '<div class="phono-mode">' +
@@ -2697,7 +2818,7 @@
             '<button class="btn small" data-action="start-phonology" data-mode="listen">' + (lastListen ? '再测' : '开始') + '</button></div>' +
         '</div>' +
       '</section>' +
-      '<div class="footer-note">音变不是加规则，而是读到条件反射；先按 4 条主规则走，遇到例外再记。' +
+      '<div class="footer-note">音变不是加规则，而是读到条件反射；7 条规则按频率排序，遇到例外再记。' +
         (last ? '<br>看字选音最近：' + last.accuracy + '%（' + last.correct + '/' + last.total + '），' + esc(String(last.at).slice(0, 10)) : '') +
         (lastListen ? '<br>听音选写法最近：' + lastListen.accuracy + '%（' + lastListen.correct + '/' + lastListen.total + '），' + esc(String(lastListen.at).slice(0, 10)) : '') +
         (lastFinal ? '<br>7 代表音最近：' + lastFinal.accuracy + '%（' + lastFinal.correct + '/' + lastFinal.total + '），' + esc(String(lastFinal.at).slice(0, 10)) : '') +
@@ -3154,8 +3275,14 @@
         '<div class="setting"><span>到期复习</span><span class="muted small">' + due + ' 张</span></div>' +
         '<div class="setting"><span>跟读录音</span><span class="muted small">' + state.speak.count + ' 次' + (state.speak.lastAt ? ' · 最近 ' + esc(state.speak.lastAt.slice(0, 10)) : '') + '</span></div>' +
         '<div class="setting"><span>跟读自评</span><span class="muted small">均分 ' + rateAvg + ' · 已评 ' + rate.rated + '/' + rate.total + ' 句</span></div>' +
-        '<div class="setting"><span>句型替换</span><span class="muted small">已练 ' + grammarDone + '/90 槽位</span></div>' +
+        '<div class="setting"><span>句型替换</span><span class="muted small">已练 ' + grammarDone + '/108 槽位</span></div>' +
         '<div class="setting"><span>句意配对</span><span class="muted small">' + (state.grammar.quizLast ? '最近 ' + state.grammar.quizLast.accuracy + '% · ' + state.grammar.quizLast.correct + '/' + state.grammar.quizLast.total : '还没测') + '</span></div>' +
+        '<div class="setting"><span>40 音基线</span><span class="muted small">' + (state.quizzes.sound ? state.quizzes.sound.correct + '/' + state.quizzes.sound.total + ' · ' + state.quizzes.sound.accuracy + '%' : '还没测') + '</span></div>' +
+        '<div class="setting"><span>最小对立</span><span class="muted small">' + (state.quizzes.pairs ? state.quizzes.pairs.correct + '/' + state.quizzes.pairs.total + ' · ' + state.quizzes.pairs.accuracy + '%' : '还没测') + '</span></div>' +
+        '<div class="setting"><span>词汇抽测</span><span class="muted small">' + (state.quizzes.vocab ? state.quizzes.vocab.correct + '/' + state.quizzes.vocab.total + ' · ' + state.quizzes.vocab.accuracy + '%' : '还没测') + '</span></div>' +
+        '<div class="setting"><span>只读词认义</span><span class="muted small">' + (state.quizzes.passive ? state.quizzes.passive.correct + '/' + state.quizzes.passive.total + ' · ' + state.quizzes.passive.accuracy + '%' : '还没测') + '</span></div>' +
+        '<div class="setting"><span>场景听力</span><span class="muted small">' + (state.quizzes.listen ? state.quizzes.listen.correct + '/' + state.quizzes.listen.total + ' · ' + state.quizzes.listen.accuracy + '%' : '还没测') + '</span></div>' +
+        '<div class="setting"><span>100 词口述</span><span class="muted small">' + (state.oral.last ? Math.round(state.oral.last.duration) + ' 秒 · ' + (state.oral.last.score ? state.oral.last.score + '/5' : '未自评') : '还没录') + '</span></div>' +
         '<div class="setting"><span>拼读自测</span><span class="muted small">' + (state.check.last ? '最近 ' + state.check.last.accuracy + '% · ' + state.check.last.total + ' 词' + (state.check.last.slow ? ' · 慢 ' + state.check.last.slow : '') : '还没测') + '</span></div>' +
         '<div class="setting"><span>音变自测</span><span class="muted small">' +
           (state.phonology.last ? '看字选音 ' + state.phonology.last.accuracy + '% · ' + state.phonology.last.total + ' 例' : '看字选音未测') +
@@ -3186,11 +3313,12 @@
         '<div class="btnrow">' +
           '<button class="btn" data-action="export-bundle">导出 .h30</button>' +
           '<button class="btn ghost" data-action="export">仅导出 JSON</button>' +
-          '<button class="btn ghost" data-action="import">导入备份</button>' +
+          '<button class="btn ghost" data-action="import">覆盖导入</button>' +
+          '<button class="btn ghost" data-action="import-merge">合并导入</button>' +
           '<button class="btn ghost" data-action="reset" style="color:var(--accent)">重新开始 30 天</button>' +
         '</div>' +
         '<input type="file" id="importFile" accept="*/*" style="display:none">' +
-        (pre ? '<p class="tiny muted" style="margin-top:10px">导入前自动备份：' + esc(String(pre.at).slice(0, 19).replace('T', ' ')) + ' · <button class="btn ghost small" data-action="restore-preimport">恢复导入前进度</button></p>' : '') +
+        (pre ? '<p class="tiny muted" style="margin-top:10px">导入前自动备份（仅进度，不含录音）：' + esc(String(pre.at).slice(0, 19).replace('T', ' ')) + ' · <button class="btn ghost small" data-action="restore-preimport">恢复导入前进度</button></p>' : '') +
       '</section>' +
       '<section class="soft" style="margin-top:14px;padding:16px">' +
         '<h2>局域网直传</h2>' +
@@ -3266,7 +3394,8 @@
 
   function buildBundle() {
     return clipAll().then(function (all) {
-      return Promise.all(all.map(function (c) {
+      var kept = all.slice(-200)
+      return Promise.all(kept.map(function (c) {
         return blobToBase64(c.blob).then(function (data) {
           return {
             id: c.id, task: c.task, scene: c.scene, kr: c.kr,
@@ -3276,12 +3405,14 @@
       })).then(function (recordings) {
         return {
           format: 'hangul30.h30',
-          version: 1,
-          app: '0.19.0',
+          version: 2,
+          schemaVersion: 2,
+          app: '0.20.0',
           exportedAt: new Date().toISOString(),
           checksum: bundleChecksum(state, recordings),
           progress: state,
-          recordings: recordings
+          recordings: recordings,
+          note: 'schemaVersion=2，录音最多 200 条；导入支持覆盖或合并。'
         }
       })
     })
@@ -3326,15 +3457,115 @@
     })
   }
 
-  function applyBundle(obj, sourceLabel) {
+  function mergeProgress(base, incoming) {
+    var out = JSON.parse(JSON.stringify(base))
+    out.startDate = [out.startDate, incoming.startDate].filter(Boolean).sort()[0] || out.startDate
+    var seen = out.seen || {}
+    Object.keys(incoming.seen || {}).forEach(function (id) {
+      var a = seen[id], b = incoming.seen[id]
+      if (!a) { seen[id] = b; return }
+      if (!b) return
+      var newer = Number(b.last || 0) > Number(a.last || 0)
+      seen[id] = newer ? b : a
+      if (Number(b.reps || 0) > Number(seen[id].reps || 0)) seen[id].reps = b.reps
+    })
+    out.seen = seen
+    var log = out.log || {}
+    Object.keys(incoming.log || {}).forEach(function (k) {
+      var a = log[k] || {}, b = incoming.log[k] || {}
+      log[k] = {
+        new: Math.max(Number(a.new || 0), Number(b.new || 0)),
+        reviews: Math.max(Number(a.reviews || 0), Number(b.reviews || 0)),
+        again: Math.max(Number(a.again || 0), Number(b.again || 0))
+      }
+    })
+    out.log = log
+    var rl = (out.reviewLog || []).concat(incoming.reviewLog || [])
+    var rlSeen = {}
+    out.reviewLog = rl.filter(function (r) {
+      var key = String(r.at || '') + '|' + String(r.id || '')
+      if (rlSeen[key]) return false
+      rlSeen[key] = true
+      return true
+    }).sort(function (a, b) { return String(a.at || '').localeCompare(String(b.at || '')) }).slice(-600)
+    var g = out.grammar || {}
+    var gi = incoming.grammar || {}
+    g.practiced = Object.assign({}, gi.practiced || {}, g.practiced || {})
+    g.correct = Math.max(Number(g.correct || 0), Number(gi.correct || 0))
+    g.wrong = Math.max(Number(g.wrong || 0), Number(gi.wrong || 0))
+    if (gi.quizLast && (!g.quizLast || String(gi.quizLast.at || '') > String(g.quizLast.at || ''))) g.quizLast = gi.quizLast
+    out.grammar = g
+    out.customCards = (out.customCards || []).concat(incoming.customCards || []).filter(function (c, i, arr) {
+      return arr.findIndex(function (x) { return x.id === c.id }) === i
+    })
+    out.library = out.library || { refs: [], drafts: [] }
+    ;['refs', 'drafts'].forEach(function (k) {
+      var arr = (out.library[k] || []).concat((incoming.library && incoming.library[k]) || [])
+      var ids = {}
+      out.library[k] = arr.filter(function (x) {
+        var id = x.id || JSON.stringify(x)
+        if (ids[id]) return false
+        ids[id] = true
+        return true
+      })
+    })
+    out.intro = out.intro || { attempts: [] }
+    var intros = (out.intro.attempts || []).concat((incoming.intro && incoming.intro.attempts) || [])
+    var iid = {}
+    out.intro.attempts = intros.filter(function (x) {
+      if (iid[x.id]) return false
+      iid[x.id] = true
+      return true
+    }).slice(-4)
+    out.oral = out.oral || { attempts: [], last: null }
+    var orals = (out.oral.attempts || []).concat((incoming.oral && incoming.oral.attempts) || [])
+    var oid = {}
+    out.oral.attempts = orals.filter(function (x) {
+      if (oid[x.id]) return false
+      oid[x.id] = true
+      return true
+    }).slice(-6)
+    out.oral.last = out.oral.attempts[out.oral.attempts.length - 1] || out.oral.last || null
+    var cp = out.checkpoints || {}
+    Object.keys(incoming.checkpoints || {}).forEach(function (d) {
+      if (!cp[d] || String(incoming.checkpoints[d].at || '') > String(cp[d].at || '')) cp[d] = incoming.checkpoints[d]
+    })
+    out.checkpoints = cp
+    ;['quizzes', 'phonology'].forEach(function (k) {
+      var merged = out[k] || {}
+      var inc = incoming[k] || {}
+      Object.keys(inc).forEach(function (key) {
+        var a = merged[key], b = inc[key]
+        if (!a || (b && String(b.at || b.lastAt || '') > String(a.at || a.lastAt || ''))) merged[key] = b
+      })
+      out[k] = merged
+    })
+    out.speak = out.speak || { count: 0, ratings: {} }
+    out.speak.count = Math.max(Number(out.speak.count || 0), Number((incoming.speak && incoming.speak.count) || 0))
+    out.speak.lastAt = [out.speak.lastAt, incoming.speak && incoming.speak.lastAt].filter(Boolean).sort().pop() || out.speak.lastAt
+    out.speak.ratings = Object.assign({}, (incoming.speak && incoming.speak.ratings) || {}, out.speak.ratings || {})
+    out.dialogue = out.dialogue || { best: {}, runs: [] }
+    var inDialogue = incoming.dialogue || {}
+    Object.keys(inDialogue.best || {}).forEach(function (k) {
+      out.dialogue.best[k] = Math.max(Number(out.dialogue.best[k] || 0), Number(inDialogue.best[k] || 0))
+    })
+    out.dialogue.runs = (out.dialogue.runs || []).concat(inDialogue.runs || []).slice(-12)
+    out.final = out.final || { runs: [], last: null }
+    out.final.runs = (out.final.runs || []).concat((incoming.final && incoming.final.runs) || []).slice(-6)
+    out.final.last = out.final.runs[out.final.runs.length - 1] || out.final.last || null
+    return normalize(out)
+  }
+
+  function applyBundle(obj, sourceLabel, mode) {
     var bundle = obj && obj.format === 'hangul30.h30'
     var payload = bundle ? obj.progress : obj
     if (!payload || typeof payload.startDate !== 'string' || typeof payload.seen !== 'object') throw new Error('bad file')
+    if (bundle && obj.schemaVersion && Number(obj.schemaVersion) > 2) throw new Error('version')
     if (bundle && obj.checksum && obj.checksum !== bundleChecksum(obj.progress, obj.recordings || [])) throw new Error('checksum')
     var clips = []
     if (bundle) {
       if (!Array.isArray(obj.recordings)) throw new Error('bad recordings')
-      if (obj.recordings.length > 200) throw new Error('too many recordings')
+      if (obj.recordings.length > 500) throw new Error('too many recordings')
       clips = obj.recordings.map(function (r) {
         if (!r || !r.id || !r.data) throw new Error('bad recording')
         return {
@@ -3346,30 +3577,32 @@
       })
     }
     savePreImport()
-    state = normalize(payload)
+    state = mode === 'merge' && bundle ? mergeProgress(state, payload) : normalize(payload)
     session = null
     checkRun = null
     grammarPick = null
     phonoQuiz = null
     spellQuiz = null
+    quizRun = null
+    try { localStorage.removeItem(SESSION_KEY) } catch (e) {}
     save()
     if (bundle && clips.length) {
       clipPutMany(clips).then(function () {
         return refreshClips()
       }).then(function () {
-        toast('已从' + sourceLabel + '导入进度与 ' + clips.length + ' 条录音')
+        toast('已' + (mode === 'merge' ? '合并' : '从') + sourceLabel + '导入进度与 ' + clips.length + ' 条录音')
         render()
       }).catch(function () {
         toast('进度已导入，录音恢复失败')
         render()
       })
     } else {
-      toast(bundle ? '已从' + sourceLabel + '导入进度（备份中没有录音）' : '已从' + sourceLabel + '导入进度')
+      toast('已' + (mode === 'merge' ? '合并' : '从') + sourceLabel + '导入进度')
       render()
     }
   }
 
-  function importState(file) {
+  function importState(file, mode) {
     if (!file) return
     if (!file.size) { toast('导入失败：' + file.name + ' 是空文件'); return }
     toast('正在读取 ' + file.name + '…')
@@ -3377,10 +3610,11 @@
     reader.onload = function () {
       try {
         var raw = String(reader.result).replace(/^\uFEFF/, '').trim()
-        applyBundle(JSON.parse(raw), '文件')
+        applyBundle(JSON.parse(raw), '文件', mode)
       } catch (e) {
         var reason = e && e.message === 'checksum' ? '备份校验和不匹配，文件可能被修改或损坏'
           : e && e.message === 'bad recordings' ? '录音清单损坏'
+          : e && e.message === 'version' ? '备份版本过新（schemaVersion > 2）'
           : '不是有效备份'
         toast('导入失败：' + reason + '（' + file.name + '，' + Math.round(file.size / 1024) + ' KB）')
       }
@@ -3638,13 +3872,453 @@
       '<div class="row wrap"><button type="button" class="btn ghost" data-action="lan-cancel">关闭并重来</button></div>'
   }
 
+  /* ---------- 通用测验：40 音 / 最小对立 / 词汇 / 听力 / 收音词 ---------- */
+  var quizRun = null
+  var quizAutoKey = ''
+  var QUIZ_META = {
+    sound: { title: '40 音基线', eyebrow: 'Sound baseline · 20 questions', desc: '听一个字母，从同一组里选出正确字母；20 题覆盖 40 个目标字母，另加 1 组复测。', total: 20 },
+    pairs: { title: '最小对立', eyebrow: 'Minimal pairs · 15 questions', desc: '听一个词，从两个最小对立词里选出来；重点分辨松/紧/送气与元音。', total: 15 },
+    vocab: { title: '词汇抽测', eyebrow: 'Vocab · 20 questions', desc: '韩语词 → 中文义，四选一；从 200 个主动词随机抽 20。', total: 20 },
+    passive: { title: '只读词认义', eyebrow: 'Passive vocab · 20 questions', desc: '从 200 个只读词随机抽 20，只做认义抽测，不进 SRS。', total: 20 },
+    listen: { title: '场景听力', eyebrow: 'Listening · 20 questions', desc: '听场景句，选正确中文意思；从 190 句随机抽 20。', total: 20 },
+    finals: { title: '30 个收音词', eyebrow: 'Final sounds · 30 questions', desc: '听词，判断收音属于 7 类中的哪一类；30 词覆盖全部代表音。', total: 30 }
+  }
+
+  var SOUND_GROUPS = [
+    ['ㄱ', 'ㄲ'], ['ㄴ', 'ㄹ'], ['ㅁ', 'ㅂ'], ['ㅃ', 'ㅍ'], ['ㅅ', 'ㅆ'], ['ㅇ', 'ㅎ'],
+    ['ㅈ', 'ㅉ'], ['ㅊ', 'ㅋ'], ['ㄷ', 'ㄸ', 'ㅌ'],
+    ['ㅏ', 'ㅑ'], ['ㅓ', 'ㅕ'], ['ㅗ', 'ㅛ'], ['ㅜ', 'ㅠ'], ['ㅐ', 'ㅔ'],
+    ['ㅒ', 'ㅖ'], ['ㅘ', 'ㅙ'], ['ㅚ', 'ㅟ'], ['ㅝ', 'ㅞ'], ['ㅡ', 'ㅣ', 'ㅢ']
+  ]
+
+  function optionsFrom(correct, pool, n) {
+    var others = []
+    pool.forEach(function (x) { if (x !== correct && others.indexOf(x) < 0) others.push(x) })
+    return shuffle([correct].concat(shuffle(others).slice(0, n - 1)))
+  }
+
+  function buildQuiz(mode) {
+    if (mode === 'sound') {
+      var groups = SOUND_GROUPS.concat([['ㄱ', 'ㅋ']])
+      return groups.map(function (g, i) {
+        var target = g[Math.floor(Math.random() * g.length)]
+        return { id: 'snd-' + (i + 1), target: target, prompt: '听到的是哪个字母？', options: shuffle(g.slice()), answer: target, audio: target, zh: '字母音' }
+      })
+    }
+    if (mode === 'pairs') {
+      return shuffle(MINIMAL_PAIRS).map(function (p) {
+        var target = Math.random() < 0.5 ? p.a : p.b
+        var other = target === p.a ? p.b : p.a
+        return {
+          id: p.id, target: target.kr, prompt: '听到的是哪个词？',
+          options: shuffle([p.a.kr, p.b.kr]), answer: target.kr,
+          audio: target.kr, zh: target.zh + ' / ' + other.zh
+        }
+      })
+    }
+    if (mode === 'vocab') {
+      var words = shuffle(C.vocab.words).slice(0, 20)
+      return words.map(function (w) {
+        var pool = C.vocab.words.filter(function (x) { return x.zh !== w.zh }).map(function (x) { return x.zh })
+        return {
+          id: w.id, target: w.kr, prompt: '这个韩语词是什么意思？',
+          options: optionsFrom(w.zh, pool, 4), answer: w.zh, audio: w.kr, zh: w.kr
+        }
+      })
+    }
+    if (mode === 'listen') {
+      var phrases = []
+      ;(C.phrases.scenes || []).forEach(function (s) {
+        (s.items || []).forEach(function (it) { phrases.push({ scene: s.id, kr: it.kr, zh: it.zh }) })
+      })
+      return shuffle(phrases).slice(0, 20).map(function (it, i) {
+        var pool = phrases.filter(function (x) { return x.zh !== it.zh }).map(function (x) { return x.zh })
+        return {
+          id: 'lis-' + (i + 1), target: it.kr, prompt: '这句话是什么意思？',
+          options: optionsFrom(it.zh, pool, 3), answer: it.zh, audio: it.kr, zh: it.kr
+        }
+      })
+    }
+    if (mode === 'passive') {
+      var ps = shuffle(PASSIVE).slice(0, 20)
+      return ps.map(function (w) {
+        var pool = PASSIVE.filter(function (x) { return x.zh !== w.zh }).map(function (x) { return x.zh })
+        return {
+          id: w.id, target: w.kr, prompt: '这个只读词是什么意思？',
+          options: optionsFrom(w.zh, pool, 4), answer: w.zh, audio: w.kr, zh: w.kr
+        }
+      })
+    }
+    if (mode === 'finals') {
+      return FINAL_WORDS.map(function (f) {
+        return {
+          id: f.kr, target: f.kr, prompt: '这个词的收音是哪一类？',
+          options: shuffle(['k', 'n', 't', 'l', 'm', 'p', 'ng']), answer: f.final,
+          audio: f.kr, zh: f.zh
+        }
+      })
+    }
+    return []
+  }
+
+  function startQuiz(mode) {
+    var meta = QUIZ_META[mode]
+    if (!meta) return
+    var items = buildQuiz(mode)
+    if (!items.length) { toast('这个测验还没有内容'); return }
+    quizRun = { mode: mode, items: items, idx: 0, marks: [], done: false, result: null, feedback: null }
+    quizAutoKey = ''
+    navigate('quiz', mode)
+  }
+
+  function quizAnswer(choice) {
+    if (!quizRun || quizRun.done || quizRun.feedback) return
+    var q = quizRun.items[quizRun.idx]
+    if (!q) return
+    quizRun.feedback = { choice: choice, ok: choice === q.answer }
+    render()
+  }
+
+  function quizNext() {
+    if (!quizRun || quizRun.done) return
+    var q = quizRun.items[quizRun.idx]
+    var fb = quizRun.feedback
+    if (!q || !fb) return
+    quizRun.marks.push({ id: q.id, target: q.target, prompt: q.prompt, answer: q.answer, choice: fb.choice, ok: fb.ok, zh: q.zh })
+    quizRun.feedback = null
+    quizRun.idx++
+    if (quizRun.idx >= quizRun.items.length) {
+      var correct = quizRun.marks.filter(function (m) { return m.ok }).length
+      quizRun.result = {
+        at: new Date().toISOString(), day: dayIndex(), mode: quizRun.mode,
+        total: quizRun.marks.length, correct: correct,
+        accuracy: quizRun.marks.length ? Math.round(correct / quizRun.marks.length * 100) : 0,
+        errors: quizRun.marks.filter(function (m) { return !m.ok }).slice(0, 20)
+      }
+      quizRun.done = true
+      state.quizzes[quizRun.mode] = quizRun.result
+      save()
+    }
+    render()
+  }
+
+  function quizView(mode) {
+    var meta = QUIZ_META[mode]
+    if (!meta) return todayView()
+    var last = state.quizzes[mode]
+    if (!quizRun || quizRun.mode !== mode) {
+      return '<div class="page">' +
+        pageHead({
+          back: '结营测试',
+          eyebrow: meta.eyebrow,
+          title: meta.title,
+          desc: meta.desc,
+          right: '<span class="chip">' + (last ? '最近 ' + last.accuracy + '%' : '未测') + '</span>'
+        }) +
+        '<section class="soft" style="padding:18px">' +
+          '<div class="big">' + esc(String(meta.total)) + '</div><p class="small muted">题一轮；自动判分，结果只在本机。</p>' +
+          (last ? '<div class="example-chips"><span class="chip">最近 ' + last.correct + '/' + last.total + '</span><span class="chip">' + esc(String(last.at).slice(0, 10)) + '</span></div>' : '') +
+          '<div class="actions" style="margin-top:14px"><button class="btn primary" data-action="quiz-start" data-mode="' + mode + '">开始测验</button></div>' +
+        '</section>' +
+        '<div class="footer-note">' + (mode === 'sound' ? '40 个目标字母每组至少出现一次；答错会列出正确字母。' : mode === 'pairs' ? '15 组全部考完；错题会列出两个词的释义。' : mode === 'vocab' ? '从 200 主动词随机抽 20；不是只读词表。' : mode === 'listen' ? '音频来自 190 句场景 A 音轨，离线可听。' : '30 个收音词来自 content/phonology.yaml 的 final_words。') + '</div>' +
+        '</div>'
+    }
+    if (quizRun.done && quizRun.result) {
+      var r = quizRun.result
+      var errors = r.errors.map(function (e) {
+        return '<div class="phono-error"><span class="k korean">' + esc(e.target) + '</span><span>应选 <b>' + esc(e.answer) + '</b> · 你选 ' + esc(e.choice) + '</span></div>'
+      }).join('')
+      return '<div class="page">' +
+        pageHead({ back: '结营测试', eyebrow: meta.eyebrow, title: r.accuracy + '% 正确', desc: r.total + ' 题中 ' + r.correct + ' 题正确。' }) +
+        '<section class="soft"><h2>错题</h2>' + (errors || '<p class="small muted">全对，没有错题。</p>') + '</section>' +
+        '<div class="actions"><button class="btn primary" data-action="quiz-start" data-mode="' + mode + '">再测一次</button>' +
+        '<button class="btn ghost" data-nav="' + (mode === 'sound' || mode === 'pairs' || mode === 'finals' ? 'phonology' : mode === 'vocab' || mode === 'passive' ? 'cards' : 'phrases') + '">回到练习</button></div>' +
+        '</div>'
+    }
+    var q = quizRun.items[quizRun.idx]
+    var pct = Math.round(quizRun.idx / quizRun.items.length * 100)
+    var hadAudio = mode === 'sound' || mode === 'pairs' || mode === 'listen' || mode === 'finals'
+    return '<div class="page">' +
+      pageHead({ back: '结营测试', eyebrow: meta.eyebrow, title: meta.title, desc: '第 ' + (quizRun.idx + 1) + ' / ' + quizRun.items.length + ' 题' }) +
+      '<div class="sessionbar"><span>' + (quizRun.idx + 1) + ' / ' + quizRun.items.length + '</span><div class="bar"><i style="width:' + pct + '%"></i></div><span>' + esc(meta.title) + '</span></div>' +
+      '<section class="card flash">' +
+        '<div class="front">' +
+          (hadAudio ? '<button class="listenbtn" data-say="' + esc(q.audio || q.target) + '" aria-label="播放">♪</button>' : '<div class="prompt korean">' + esc(q.target) + '</div>') +
+          '<div class="hint">' + esc(q.prompt) + (q.zh && mode !== 'sound' ? ' · ' + esc(q.zh) : '') + '</div>' +
+        '</div>' +
+        '<div class="phono-options">' + q.options.map(function (p) {
+          return '<button class="btn ghost' + (mode === 'sound' || mode === 'pairs' ? ' korean' : '') + '" data-action="quiz-answer" data-choice="' + esc(p) + '">' + esc(p) + '</button>'
+        }).join('') + '</div>' +
+        (quizRun.feedback
+          ? '<div class="practice-box" style="margin-top:12px"><b>' + (quizRun.feedback.ok ? '✓ 正确' : '✗ 正确答案：' + esc(q.answer)) + '</b>' +
+            '<button class="btn primary small" style="margin-left:10px" data-action="quiz-next">下一题</button></div>'
+          : '') +
+      '</section>' +
+      '<div class="kbdhint">' + (hadAudio ? '先听再选；没听清可以重复点圆钮。' : '看韩语选中文；选完立即判分。') + '</div>' +
+      '</div>'
+  }
+
+  function finalView() {
+    var quizzes = state.quizzes || {}
+    var grammarLast = state.grammar.quizLast
+    var oralLast = state.oral.last
+    var items = [
+      { nav: 'quiz/sound', title: '40 音基线', got: quizzes.sound ? quizzes.sound.correct + '/20' : '未测', acc: quizzes.sound ? quizzes.sound.accuracy : -1, need: 90 },
+      { nav: 'quiz/pairs', title: '最小对立', got: quizzes.pairs ? quizzes.pairs.correct + '/15' : '未测', acc: quizzes.pairs ? quizzes.pairs.accuracy : -1, need: 80 },
+      { nav: 'quiz/vocab', title: '主动词抽测', got: quizzes.vocab ? quizzes.vocab.correct + '/20' : '未测', acc: quizzes.vocab ? quizzes.vocab.accuracy : -1, need: 80 },
+      { nav: 'quiz/listen', title: '场景听力', got: quizzes.listen ? quizzes.listen.correct + '/20' : '未测', acc: quizzes.listen ? quizzes.listen.accuracy : -1, need: 80 },
+      { nav: 'grammar/quiz', title: '36 句型全量', got: grammarLast ? grammarLast.correct + '/' + grammarLast.total : '未测', acc: grammarLast ? grammarLast.accuracy : -1, need: 80 },
+      { nav: 'oral', title: '100 词口述', got: oralLast ? (oralLast.score ? oralLast.score + '/5 · ' + Math.round(oralLast.duration) + ' 秒' : Math.round(oralLast.duration) + ' 秒') : '未测', acc: oralLast && oralLast.score ? oralLast.score * 20 : -1, need: 60 }
+    ]
+    var passed = items.filter(function (x) { return x.acc >= x.need }).length
+    return '<div class="page">' +
+      pageHead({ back: '今日', eyebrow: 'D30 · Final check', title: '结营综合测试', desc: '六项独立评分；每项可单独重测，不再只看拼读和录音次数。', right: '<span class="chip">' + passed + '/6 达标</span>' }) +
+      '<section class="soft" style="padding:16px"><div class="statgrid"><div class="stat"><div class="n">' + passed + '</div><div class="k">达标项</div></div><div class="stat"><div class="n">6</div><div class="k">总项</div></div><div class="stat"><div class="n">' + (state.final.runs || []).length + '</div><div class="k">完成轮次</div></div></div></section>' +
+      '<div class="quickgrid" style="margin-top:14px">' + items.map(function (x) {
+        return '<button class="quick" data-nav="' + esc(x.nav) + '"><div class="t">' + esc(x.title) + '</div><div class="d">' + esc(x.got) + ' · 线 ' + x.need + '%</div></button>'
+      }).join('') + '</div>' +
+      '<div class="footer-note">达标线：40 音 ≥90%，其余 ≥80%；口述按 5 分自评折算（≥60% 即 3/5）。这不是自动发音评分，录音用于自评与回放。</div>' +
+      (items.every(function (x) { return x.acc >= 0 }) ? '<div class="actions"><button class="btn primary" data-action="final-record">记录本次结营结果</button></div>' : '<div class="footer-note">六项都测过之后，可以记录一次结营结果。</div>') +
+      '</div>'
+  }
+
+  function oralWords() {
+    var words = C.vocab.words.slice()
+    var seed = dayIndex()
+    var out = []
+    for (var i = 0; i < 100; i++) {
+      seed = (seed * 1103515245 + 12345) % 2147483648
+      out.push(words[seed % words.length])
+    }
+    var uniq = []
+    out.forEach(function (w) { if (uniq.indexOf(w.kr) < 0) uniq.push(w.kr) })
+    for (var j = 0; uniq.length < 100 && j < words.length; j++) if (uniq.indexOf(words[j].kr) < 0) uniq.push(words[j].kr)
+    return uniq.slice(0, 100)
+  }
+
+  function oralView() {
+    var list = oralWords()
+    var recReady = !!(recUrl && recMeta && recMeta.kind === 'oral')
+    var attempts = state.oral.attempts || []
+    var last = state.oral.last
+    var label = recording ? '■ 停止并保存' : recReady ? '↺ 重录一次' : '● 开始 3 分钟口述'
+    return '<div class="page">' +
+      pageHead({ back: '结营测试', eyebrow: 'D30 · 100 words', title: '100 词口述', desc: '随机 100 个主动词，3 分钟连续说；说不出来就跳过，先保证不断线。', right: '<span class="chip">' + list.length + ' 词</span>' }) +
+      '<section class="soft" style="padding:16px"><div class="example-chips" style="max-height:240px;overflow:auto">' + list.map(function (w) { return '<span class="chip korean">' + esc(w) + '</span>' }).join('') + '</div></section>' +
+      '<section class="soft" style="margin-top:12px;padding:16px">' +
+        '<div class="between"><h2>录音</h2><span class="chip">' + (recording ? '计时中' : '3 分钟上限') + '</span></div>' +
+        '<p class="small muted" style="margin:6px 0 10px">录音只在本机保存；停止后回放一次，再按 1–5 分自评。</p>' +
+        '<div class="actions"><button class="btn primary" data-action="oral-record">' + label + '</button>' +
+        (recReady ? '<button class="btn ghost" data-action="play-mine">▶ 回放我的</button>' : '') + '</div>' +
+        (recording ? '<p class="tiny muted" id="oralClock" style="margin-top:8px">3:00</p>' : '') +
+        (recReady ? '<div class="example-chips" style="margin-top:10px">' + [1, 2, 3, 4, 5].map(function (n) {
+          return '<button class="chip" data-action="oral-rate" data-score="' + n + '">' + n + ' 分</button>'
+        }).join('') + '</div>' : '') +
+      '</section>' +
+      (last ? '<div class="footer-note">最近一次：' + Math.round(last.duration) + ' 秒 · ' + (last.score ? last.score + '/5' : '未自评') + ' · ' + esc(String(last.at).slice(0, 16).replace('T', ' ')) + '</div>' : '') +
+      '<div class="footer-note">已保存录音 ' + attempts.length + ' 次。这个页面不调用云端 ASR；安卓完整版仍可在跟读页用系统/Vosk 识别。</div>' +
+      '</div>'
+  }
+
+  function numbersView() {
+    var n = NUMBERS || {}
+    function grid(rows, label) {
+      return '<div class="numgrid">' + (rows || []).map(function (x) {
+        return '<button class="numcell" data-say="' + esc(x.kr) + '"><b>' + esc(x.kr) + '</b><span>' + esc(label ? label(x) : (x.zh || (x.n != null ? x.n : ''))) + '</span></button>'
+      }).join('') + '</div>'
+    }
+    return '<div class="page">' +
+      pageHead({ back: '今日', eyebrow: 'Numbers · Time · Counters', title: '数字与时间', desc: '固有数词 1–10、汉字数词 1–10、整十、大数、量词、时间词和 10 个例句。' }) +
+      '<section class="soft"><h2>固有数词 <span class="tiny muted">1–10 · 量词/年龄/小时</span></h2>' + grid(n.native, function (x) { return String(x.n) }) + '</section>' +
+      '<section class="soft" style="margin-top:12px"><h2>汉字数词 <span class="tiny muted">1–10 · 钱/日期/分钟</span></h2>' + grid(n.sino, function (x) { return String(x.n) }) + '</section>' +
+      '<section class="soft" style="margin-top:12px"><h2>整十</h2>' + grid(n.tens, function (x) { return String(x.n) }) + '</section>' +
+      '<section class="soft" style="margin-top:12px"><h2>大数</h2>' + grid(n.big, function (x) { return String(x.n) }) + '</section>' +
+      '<section class="soft" style="margin-top:12px"><h2>量词</h2>' + grid(n.counters, function (x) { return x.zh + ' · ' + x.system }) + '</section>' +
+      '<section class="soft" style="margin-top:12px"><h2>时间词</h2>' + grid(n.time_words, function (x) { return x.zh }) + '</section>' +
+      '<section class="soft" style="margin-top:12px"><h2>例句</h2>' + (n.samples || []).map(function (x) {
+        return '<div class="numline"><button class="listenbtn" data-say="' + esc(x.kr) + '">♪</button><div><b class="korean">' + esc(x.kr) + '</b><div class="tiny muted">' + esc(x.zh) + '</div></div></div>'
+      }).join('') + '</section>' +
+      '<div class="footer-note">数字没有单独做测验；先在 D7 前把两套 1–10 和 12 个量词读顺，再在句型里替换价格/时间。</div>' +
+      '</div>'
+  }
+
+  /* ---------- 分支对话：A 说一句，你选 B 的回应 ---------- */
+  var DIALOGUES = {
+    hotel: {
+      title: '酒店办理入住', scene: 'hotel',
+      steps: [
+        { a: '어서 오세요. 예약하셨나요?', zh: '欢迎光临。您预订了吗？', options: [
+          { kr: '네, 오늘부터 이틀 묵을 거예요.', zh: '是的，从今天住两天。', ok: true },
+          { kr: '아니요, 지도 한 장 주세요.', zh: '不，请给我一张地图。' },
+          { kr: '감사합니다. 안녕히 가세요.', zh: '谢谢，再见。' }
+        ] },
+        { a: '성함이 어떻게 되세요?', zh: '请问您贵姓？', options: [
+          { kr: '김민수입니다.', zh: '我叫金民秀。', ok: true },
+          { kr: '이틀입니다.', zh: '两天。' },
+          { kr: '카드로 할게요.', zh: '我刷卡。' }
+        ] },
+        { a: '여권을 보여 주시겠어요?', zh: '能出示一下护照吗？', options: [
+          { kr: '네, 여기 있습니다.', zh: '好的，给您。', ok: true },
+          { kr: '방이 두 개 필요해요.', zh: '我需要两个房间。' },
+          { kr: '내일 다시 올게요.', zh: '我明天再来。' }
+        ] }
+      ]
+    },
+    hospital: {
+      title: '医院说症状', scene: 'hospital',
+      steps: [
+        { a: '어디가 불편하세요?', zh: '您哪里不舒服？', options: [
+          { kr: '어제부터 열이 나고 목이 아파요.', zh: '从昨天开始发烧、嗓子疼。', ok: true },
+          { kr: '여기 근처에 약국이 있어요?', zh: '这附近有药店吗？' },
+          { kr: '방을 예약하고 싶어요.', zh: '我想订房间。' }
+        ] },
+        { a: '증상이 언제부터 시작됐나요?', zh: '症状从什么时候开始的？', options: [
+          { kr: '어제 저녁부터요.', zh: '从昨天晚上开始。', ok: true },
+          { kr: '은행에 가려고요.', zh: '我要去银行。' },
+          { kr: '택시를 불러 주세요.', zh: '请帮我叫出租车。' }
+        ] },
+        { a: '이 약을 하루 세 번 드세요.', zh: '这个药一天吃三次。', options: [
+          { kr: '네, 알겠습니다. 감사합니다.', zh: '好的，明白了。谢谢。', ok: true },
+          { kr: '이틀 묵을 거예요.', zh: '我要住两天。' },
+          { kr: '출구가 어디예요?', zh: '出口在哪里？' }
+        ] }
+      ]
+    },
+    bank: {
+      title: '银行取钱', scene: 'bank',
+      steps: [
+        { a: '무엇을 도와 드릴까요?', zh: '有什么可以帮您？', options: [
+          { kr: '돈을 찾고 싶어요.', zh: '我想取钱。', ok: true },
+          { kr: '비빔밥 하나 주세요.', zh: '请给我一份拌饭。' },
+          { kr: '방이 깨끗해요.', zh: '房间很干净。' }
+        ] },
+        { a: '신분증을 보여 주세요.', zh: '请出示身份证件。', options: [
+          { kr: '여권 여기 있습니다.', zh: '护照在这里。', ok: true },
+          { kr: '목이 아파요.', zh: '我嗓子疼。' },
+          { kr: '내일 출발해요.', zh: '我明天出发。' }
+        ] },
+        { a: '얼마를 찾으시겠어요?', zh: '您要取多少？', options: [
+          { kr: '오만 원 찾을게요.', zh: '我取五万韩元。', ok: true },
+          { kr: '호텔까지 가 주세요.', zh: '请去酒店。' },
+          { kr: '이 약을 주세요.', zh: '请给我这个药。' }
+        ] }
+      ]
+    },
+    emergency: {
+      title: '求助与报警', scene: 'emergency',
+      steps: [
+        { a: '무슨 일이에요?', zh: '发生什么事了？', options: [
+          { kr: '지갑을 잃어버렸어요.', zh: '我的钱包丢了。', ok: true },
+          { kr: '커피 두 잔 주세요.', zh: '请给我两杯咖啡。' },
+          { kr: '예약을 확인해 주세요.', zh: '请帮我确认预订。' }
+        ] },
+        { a: '언제 어디에서 잃어버렸어요?', zh: '什么时候、在哪里丢的？', options: [
+          { kr: '아까 지하철에서 잃어버렸어요.', zh: '刚才在地铁上丢的。', ok: true },
+          { kr: '방은 3층이에요.', zh: '房间在三楼。' },
+          { kr: '카드로 계산할게요.', zh: '我刷卡。' }
+        ] },
+        { a: '경찰에 신고해 드릴까요?', zh: '需要我帮您报警吗？', options: [
+          { kr: '네, 부탁드립니다.', zh: '是的，拜托了。', ok: true },
+          { kr: '비빔밥은 맵지 않아요.', zh: '拌饭不辣。' },
+          { kr: '내일 다시 올게요.', zh: '我明天再来。' }
+        ] }
+      ]
+    }
+  }
+  var dialogueRun = null
+
+  function dialogueView(sceneId) {
+    var d = DIALOGUES[sceneId]
+    if (!d) {
+      return '<div class="page">' +
+        pageHead({ back: '今日', eyebrow: 'Dialogue · Branching', title: '分支对话', desc: 'A 说一句，你从三个回应里选最合适的一句；选错会提示，不扣分但会记录。' }) +
+        '<div class="quickgrid">' + Object.keys(DIALOGUES).map(function (k) {
+          var x = DIALOGUES[k]; var best = state.dialogue.best[k]
+          return '<button class="quick" data-nav="dialogue/' + k + '"><div class="t">' + esc(x.title) + '</div><div class="d">' + x.steps.length + ' 轮 · ' + (best ? '最佳 ' + best + '/' + x.steps.length : '未完成') + '</div></button>'
+        }).join('') + '</div>' +
+        '<div class="footer-note">对话文本按 4 个场景编写，覆盖酒店、医院、银行、求助；音频用 TTS，离线可用。</div>' +
+        '</div>'
+    }
+    if (!dialogueRun || dialogueRun.scene !== sceneId || dialogueRun.done) {
+      var best = state.dialogue.best[sceneId]
+      return '<div class="page">' +
+        pageHead({ back: '分支对话', eyebrow: 'Dialogue · ' + d.steps.length + ' turns', title: d.title, desc: '先听 A 的话，再选你的回应。', right: '<span class="chip">' + (best ? '最佳 ' + best + '/' + d.steps.length : '未完成') + '</span>' }) +
+        '<section class="soft" style="padding:18px"><div class="big">' + d.steps.length + '</div><p class="small muted">轮一问一答；选错可重选，最后按一次选对计分。</p>' +
+        '<div class="actions" style="margin-top:14px"><button class="btn primary" data-action="dialogue-start" data-scene="' + sceneId + '">开始对话</button>' +
+        '<button class="btn ghost" data-nav="phrases">去练场景句</button></div></section>' +
+        '<div class="footer-note">场景关键词：' + esc(d.scene) + '。所有句子都在 190 句场景库内可找到同义表达。</div>' +
+        '</div>'
+    }
+    if (dialogueRun.done) {
+      return '<div class="page">' +
+        pageHead({ back: '分支对话', eyebrow: 'Dialogue · Result', title: dialogueRun.score + ' / ' + d.steps.length + ' 一次选对', desc: '错选 ' + dialogueRun.wrong + ' 次。' }) +
+        '<section class="soft"><h2>回放你的选择</h2>' + dialogueRun.log.map(function (x, i) {
+          return '<div class="phono-error"><span class="k">' + (i + 1) + '</span><span>' + esc(x.a) + ' → <b>' + esc(x.choice) + '</b>' + (x.wrong ? '（错 ' + x.wrong + ' 次）' : '') + '</span></div>'
+        }).join('') + '</section>' +
+        '<div class="actions"><button class="btn primary" data-action="dialogue-start" data-scene="' + sceneId + '">再来一次</button><button class="btn ghost" data-nav="dialogue">换场景</button></div>' +
+        '</div>'
+    }
+    var step = d.steps[dialogueRun.idx]
+    return '<div class="page">' +
+      pageHead({ back: '分支对话', eyebrow: 'Dialogue · Turn ' + (dialogueRun.idx + 1), title: d.title, desc: 'A 说：' + step.zh }) +
+      '<section class="soft dialogue-a"><div class="tiny muted">A</div><div class="korean bigline">' + esc(step.a) + '</div><button class="listenbtn" data-say="' + esc(step.a) + '" aria-label="播放 A">♪</button></section>' +
+      '<p class="small muted" style="margin:12px 0 6px">你要怎么回应？</p>' +
+      '<div class="quickgrid one">' + step.options.map(function (o, i) {
+        return '<button class="quick" data-action="dialogue-answer" data-i="' + i + '"><div class="t korean">' + esc(o.kr) + '</div><div class="d">' + esc(o.zh) + '</div></button>'
+      }).join('') + '</div>' +
+      (dialogueRun.feedback ? '<div class="practice-box" style="margin-top:12px"><b>' + (dialogueRun.feedback.ok ? '✓ 合适' : '✗ 这个回应不贴合场景，再选一次') + '</b>' + (dialogueRun.feedback.ok ? '<button class="btn primary small" style="margin-left:10px" data-action="dialogue-next">下一轮</button>' : '') + '</div>' : '') +
+      '<div class="footer-note">一次选对计 1 分；错选会记录，但可以继续选到对为止。</div>' +
+      '</div>'
+  }
+
+  function startDialogue(sceneId) {
+    var d = DIALOGUES[sceneId]
+    if (!d) return
+    dialogueRun = { scene: sceneId, idx: 0, score: 0, wrong: 0, log: [], done: false, feedback: null }
+    navigate('dialogue', sceneId)
+  }
+
+  function answerDialogue(i) {
+    if (!dialogueRun || dialogueRun.done || dialogueRun.feedback) return
+    var d = DIALOGUES[dialogueRun.scene]
+    var step = d.steps[dialogueRun.idx]
+    var o = step.options[i]
+    if (!o) return
+    if (o.ok) {
+      dialogueRun.score++
+      dialogueRun.feedback = { ok: true }
+      dialogueRun.log.push({ a: step.a, choice: o.kr, wrong: 0 })
+    } else {
+      dialogueRun.wrong++
+      dialogueRun.feedback = { ok: false }
+      var last = dialogueRun.log[dialogueRun.log.length - 1]
+      if (last && last.a === step.a) last.wrong++
+      else dialogueRun.log.push({ a: step.a, choice: o.kr, wrong: 1 })
+    }
+    render()
+  }
+
+  function nextDialogue() {
+    if (!dialogueRun || !dialogueRun.feedback || !dialogueRun.feedback.ok) return
+    dialogueRun.feedback = null
+    dialogueRun.idx++
+    if (dialogueRun.idx >= DIALOGUES[dialogueRun.scene].steps.length) {
+      dialogueRun.done = true
+      var best = state.dialogue.best[dialogueRun.scene] || 0
+      state.dialogue.best[dialogueRun.scene] = Math.max(best, dialogueRun.score)
+      state.dialogue.runs = (state.dialogue.runs || []).concat([{ scene: dialogueRun.scene, score: dialogueRun.score, wrong: dialogueRun.wrong, at: new Date().toISOString() }]).slice(-12)
+      save()
+    }
+    render()
+  }
+
   /* ---------- 渲染 ---------- */
   function render(forceTop) {
     var r = route()
     var y = window.scrollY
     var samePage = lastRender.name === r.name && lastRender.param === (r.param || null)
-    if (r.name !== 'speak' && r.name !== 'intro' && (recording || recStream || recUrl)) resetRecording()
-    if (r.name !== 'speak' && r.name !== 'intro') stopSpeech()
+    if (r.name !== 'speak' && r.name !== 'intro' && r.name !== 'oral' && (recording || recStream || recUrl)) resetRecording()
+    if (r.name !== 'speak' && r.name !== 'intro' && r.name !== 'oral') stopSpeech()
     if (r.name !== 'check') { stopCheckClock(); checkItemStart = 0 }
     var view = r.name === 'letters' ? lettersView(r.param)
       : r.name === 'spell' ? spellView()
@@ -3658,6 +4332,11 @@
       : r.name === 'library' ? libraryView(r.param)
       : r.name === 'stats' ? statsView()
       : r.name === 'review' ? reviewView(r.param)
+      : r.name === 'numbers' ? numbersView()
+      : r.name === 'quiz' ? quizView(r.param)
+      : r.name === 'final' ? finalView()
+      : r.name === 'oral' ? oralView()
+      : r.name === 'dialogue' ? dialogueView(r.param)
       : todayView()
 
     app.innerHTML = topbar(r) + '<main class="shell">' + view + '</main>' + tabbar(r.name)
@@ -3684,6 +4363,22 @@
         phonoAutoKey = qkey
         var pq = phonoQuiz.items[phonoQuiz.idx]
         if (pq) speak(phonoQuiz.mode === 'final' ? pq.written : pq.pronounced)
+      }
+    }
+    if (r.name === 'dialogue' && dialogueRun && !dialogueRun.done && !dialogueRun.feedback) {
+      var dkey = dialogueRun.scene + ':' + dialogueRun.idx
+      if (quizAutoKey !== dkey) {
+        quizAutoKey = dkey
+        var dstep = DIALOGUES[dialogueRun.scene].steps[dialogueRun.idx]
+        if (dstep) speak(dstep.a)
+      }
+    }
+    if (r.name === 'quiz' && quizRun && !quizRun.done && ['sound', 'pairs', 'listen', 'finals'].indexOf(quizRun.mode) >= 0 && !quizRun.feedback) {
+      var zkey = quizRun.mode + ':' + quizRun.idx
+      if (quizAutoKey !== zkey) {
+        quizAutoKey = zkey
+        var zq = quizRun.items[quizRun.idx]
+        if (zq) speak(zq.audio || zq.target)
       }
     }
   }
@@ -3721,6 +4416,7 @@
       return
     }
     if (action === 'review-practice') { practiceReview(t.dataset.date || dateKey()); return }
+    if (action === 'review-filter') { state.ui.reviewWrong = !state.ui.reviewWrong; save(); render(); return }
     if (action === 'review-resume') { resumeLastSession(); return }
     if (action === 'start-check') { startCheck(); return }
     if (action === 'check-good') { markCheck(true); return }
@@ -3732,7 +4428,48 @@
       navigate('grammar', t.dataset.pattern); return
     }
     if (action === 'grammar-quiz-start') {
-      startGrammarQuiz(); return
+      startGrammarQuiz(!!t.dataset.all); return
+    }
+    if (action === 'final-record') {
+      var qz = state.quizzes || {}
+      var gl = state.grammar.quizLast
+      var ol = state.oral.last
+      var hits = [
+        !!(qz.sound && qz.sound.accuracy >= 90),
+        !!(qz.pairs && qz.pairs.accuracy >= 80),
+        !!(qz.vocab && qz.vocab.accuracy >= 80),
+        !!(qz.listen && qz.listen.accuracy >= 80),
+        !!(gl && gl.accuracy >= 80),
+        !!(ol && ol.score >= 3)
+      ].filter(Boolean).length
+      var run = { at: new Date().toISOString(), passed: hits, total: 6 }
+      state.final.runs = (state.final.runs || []).concat([run]).slice(-6)
+      state.final.last = run
+      save()
+      toast('已记录：' + hits + '/6 项达标')
+      render(); return
+    }
+    if (action === 'quiz-start') { startQuiz(t.dataset.mode); return }
+    if (action === 'quiz-answer') { quizAnswer(t.dataset.choice); return }
+    if (action === 'quiz-next') { quizNext(); return }
+    if (action === 'dialogue-start') { startDialogue(t.dataset.scene); return }
+    if (action === 'dialogue-answer') { answerDialogue(Number(t.dataset.i)); return }
+    if (action === 'dialogue-next') { nextDialogue(); return }
+    if (action === 'oral-record') {
+      if (recording) stopRecording()
+      else if (recUrl && recMeta && recMeta.kind === 'oral') { resetRecording(); render() }
+      else startRecording('oral-100', { kind: 'oral', label: '100 词口述' })
+      return
+    }
+    if (action === 'oral-rate') {
+      var oscore = Number(t.dataset.score) || 0
+      if (!state.oral.attempts.length) { toast('先录一段口述'); return }
+      var olast = state.oral.attempts[state.oral.attempts.length - 1]
+      olast.score = oscore
+      state.oral.last = olast
+      save()
+      toast('已记录口述自评 ' + oscore + '/5')
+      render(); return
     }
     if (action === 'grammar-quiz-answer') {
       grammarQuizAnswer(t.dataset.value); return
@@ -3747,6 +4484,8 @@
     if (action === 'grammar-mark') {
       var gkey = t.dataset.pattern + ':' + t.dataset.word
       state.grammar.practiced[gkey] = (Number(state.grammar.practiced[gkey]) || 0) + 1
+      if (t.dataset.ok === '1') state.grammar.correct[gkey] = (Number(state.grammar.correct[gkey]) || 0) + 1
+      else state.grammar.wrong[gkey] = (Number(state.grammar.wrong[gkey]) || 0) + 1
       grammarPick = null
       save()
       toast(t.dataset.ok === '1' ? '已记录：说对了' : '已记录：还不熟，下次再练')
@@ -3885,7 +4624,13 @@
     }
     if (action === 'export') { exportState(); return }
     if (action === 'export-bundle') { exportBundle(); return }
-    if (action === 'import') { var f = document.getElementById('importFile'); if (f) f.click(); return }
+    if (action === 'import') { pendingImportMode = 'replace'; var f = document.getElementById('importFile'); if (f) f.click(); return }
+    if (action === 'import-merge') {
+      pendingImportMode = 'merge'
+      var fm = document.getElementById('importFile')
+      if (fm) fm.click()
+      return
+    }
     if (action === 'reset') {
       if (window.confirm('清空全部学习记录与录音，从今天重新开始 30 天？此操作不可撤销。')) {
         state = defaultState()
@@ -3916,7 +4661,8 @@
       if (sel && /douyin\.com$/i.test(host)) sel.value = 'douyin'
     }
     if (e.target.id === 'importFile' && e.target.files && e.target.files[0]) {
-      importState(e.target.files[0])
+      importState(e.target.files[0], pendingImportMode)
+      e.target.value = ''
     }
   })
 
@@ -3939,6 +4685,7 @@
   window.addEventListener('resize', updateTopBack)
 
   if (!location.hash) location.hash = '#/today'
+  loadSessionSnapshot()
   refreshClips().then(function () {
     if (route().name === 'stats') render()
   }).catch(function () {})

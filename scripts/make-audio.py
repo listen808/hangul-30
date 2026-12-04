@@ -54,6 +54,16 @@ for f in bundle.get("phonology", {}).get("finalSounds", []):
     if f.get("audio") and f.get("example"):
         jobs.append((f["audio"], f["example"]["kr"], f"final-{f['id']}", VOICE))
 
+for f in bundle.get("phonology", {}).get("finalWords", []):
+    if f.get("audio") and f.get("kr"):
+        jobs.append((f["audio"], f["kr"], f"final-word-{f['final']}-{f['kr']}", VOICE))
+
+for p in bundle.get("phonology", {}).get("minimalPairs", []):
+    if p.get("a", {}).get("audio"):
+        jobs.append((p["a"]["audio"], p["a"]["kr"], f"pair-{p['id']}-a", VOICE))
+    if p.get("b", {}).get("audio"):
+        jobs.append((p["b"]["audio"], p["b"]["kr"], f"pair-{p['id']}-b", VOICE_B))
+
 sem = asyncio.Semaphore(CONCURRENCY)
 done = 0
 failed = []

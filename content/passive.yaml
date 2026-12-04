@@ -1,0 +1,803 @@
+version: 1
+note: 只读词表：只要求看懂，不进 SRS；与 200 主动词合计 400。
+words:
+  - id: ps-001
+    kr: 년
+    zh: 年
+    pos: n
+  - id: ps-002
+    kr: 월
+    zh: 月
+    pos: n
+  - id: ps-003
+    kr: 요일
+    zh: 星期
+    pos: n
+  - id: ps-004
+    kr: 월요일
+    zh: 星期一
+    pos: n
+  - id: ps-005
+    kr: 화요일
+    zh: 星期二
+    pos: n
+  - id: ps-006
+    kr: 수요일
+    zh: 星期三
+    pos: n
+  - id: ps-007
+    kr: 목요일
+    zh: 星期四
+    pos: n
+  - id: ps-008
+    kr: 금요일
+    zh: 星期五
+    pos: n
+  - id: ps-009
+    kr: 토요일
+    zh: 星期六
+    pos: n
+  - id: ps-010
+    kr: 일요일
+    zh: 星期日
+    pos: n
+  - id: ps-011
+    kr: 새벽
+    zh: 凌晨
+    pos: n
+  - id: ps-012
+    kr: 오전
+    zh: 上午
+    pos: n
+  - id: ps-013
+    kr: 오후
+    zh: 下午
+    pos: n
+  - id: ps-014
+    kr: 밤
+    zh: 夜晚
+    pos: n
+  - id: ps-015
+    kr: 낮
+    zh: 白天
+    pos: n
+  - id: ps-016
+    kr: 이번
+    zh: 这次
+    pos: det
+  - id: ps-017
+    kr: 다음
+    zh: 下一个
+    pos: det
+  - id: ps-018
+    kr: 매일
+    zh: 每天
+    pos: adv
+  - id: ps-019
+    kr: 부모님
+    zh: 父母
+    pos: n
+  - id: ps-020
+    kr: 할아버지
+    zh: 爷爷
+    pos: n
+  - id: ps-021
+    kr: 할머니
+    zh: 奶奶
+    pos: n
+  - id: ps-022
+    kr: 형
+    zh: 哥哥（男称）
+    pos: n
+  - id: ps-023
+    kr: 오빠
+    zh: 哥哥（女称）
+    pos: n
+  - id: ps-024
+    kr: 누나
+    zh: 姐姐（男称）
+    pos: n
+  - id: ps-025
+    kr: 언니
+    zh: 姐姐（女称）
+    pos: n
+  - id: ps-026
+    kr: 아들
+    zh: 儿子
+    pos: n
+  - id: ps-027
+    kr: 딸
+    zh: 女儿
+    pos: n
+  - id: ps-028
+    kr: 아이
+    zh: 孩子
+    pos: n
+  - id: ps-029
+    kr: 어른
+    zh: 大人
+    pos: n
+  - id: ps-030
+    kr: 남자
+    zh: 男人
+    pos: n
+  - id: ps-031
+    kr: 여자
+    zh: 女人
+    pos: n
+  - id: ps-032
+    kr: 손님
+    zh: 客人
+    pos: n
+  - id: ps-033
+    kr: 주인
+    zh: 主人
+    pos: n
+  - id: ps-034
+    kr: 이웃
+    zh: 邻居
+    pos: n
+  - id: ps-035
+    kr: 몸
+    zh: 身体
+    pos: n
+  - id: ps-036
+    kr: 머리
+    zh: 头
+    pos: n
+  - id: ps-037
+    kr: 눈
+    zh: 眼睛/雪
+    pos: n
+  - id: ps-038
+    kr: 코
+    zh: 鼻子
+    pos: n
+  - id: ps-039
+    kr: 입
+    zh: 嘴
+    pos: n
+  - id: ps-040
+    kr: 귀
+    zh: 耳朵
+    pos: n
+  - id: ps-041
+    kr: 손
+    zh: 手
+    pos: n
+  - id: ps-042
+    kr: 발
+    zh: 脚
+    pos: n
+  - id: ps-043
+    kr: 배
+    zh: 肚子/梨
+    pos: n
+  - id: ps-044
+    kr: 다리
+    zh: 腿/桥
+    pos: n
+  - id: ps-045
+    kr: 목
+    zh: 脖子/喉咙
+    pos: n
+  - id: ps-046
+    kr: 열
+    zh: 热/发烧
+    pos: n
+  - id: ps-047
+    kr: 감기
+    zh: 感冒
+    pos: n
+  - id: ps-048
+    kr: 병
+    zh: 病
+    pos: n
+  - id: ps-049
+    kr: 의사
+    zh: 医生
+    pos: n
+  - id: ps-050
+    kr: 간호사
+    zh: 护士
+    pos: n
+  - id: ps-051
+    kr: 약국
+    zh: 药店
+    pos: n
+  - id: ps-052
+    kr: 주사
+    zh: 注射
+    pos: n
+  - id: ps-053
+    kr: 건강
+    zh: 健康
+    pos: n
+  - id: ps-054
+    kr: 쌀
+    zh: 大米
+    pos: n
+  - id: ps-055
+    kr: 소고기
+    zh: 牛肉
+    pos: n
+  - id: ps-056
+    kr: 돼지고기
+    zh: 猪肉
+    pos: n
+  - id: ps-057
+    kr: 닭고기
+    zh: 鸡肉
+    pos: n
+  - id: ps-058
+    kr: 생선
+    zh: 鱼
+    pos: n
+  - id: ps-059
+    kr: 바나나
+    zh: 香蕉
+    pos: n
+  - id: ps-060
+    kr: 채소
+    zh: 蔬菜
+    pos: n
+  - id: ps-061
+    kr: 라면
+    zh: 拉面
+    pos: n
+  - id: ps-062
+    kr: 숟가락
+    zh: 勺子
+    pos: n
+  - id: ps-063
+    kr: 젓가락
+    zh: 筷子
+    pos: n
+  - id: ps-064
+    kr: 컵
+    zh: 杯子
+    pos: n
+  - id: ps-065
+    kr: 문
+    zh: 门
+    pos: n
+  - id: ps-066
+    kr: 창문
+    zh: 窗户
+    pos: n
+  - id: ps-067
+    kr: 부엌
+    zh: 厨房
+    pos: n
+  - id: ps-068
+    kr: 침대
+    zh: 床
+    pos: n
+  - id: ps-069
+    kr: 책상
+    zh: 书桌
+    pos: n
+  - id: ps-070
+    kr: 의자
+    zh: 椅子
+    pos: n
+  - id: ps-071
+    kr: 옷
+    zh: 衣服
+    pos: n
+  - id: ps-072
+    kr: 신발
+    zh: 鞋
+    pos: n
+  - id: ps-073
+    kr: 열쇠
+    zh: 钥匙
+    pos: n
+  - id: ps-074
+    kr: 시계
+    zh: 表
+    pos: n
+  - id: ps-075
+    kr: 도시
+    zh: 城市
+    pos: n
+  - id: ps-076
+    kr: 시골
+    zh: 乡下
+    pos: n
+  - id: ps-077
+    kr: 거리
+    zh: 街道/距离
+    pos: n
+  - id: ps-078
+    kr: 공원
+    zh: 公园
+    pos: n
+  - id: ps-079
+    kr: 우체국
+    zh: 邮局
+    pos: n
+  - id: ps-080
+    kr: 편의점
+    zh: 便利店
+    pos: n
+  - id: ps-081
+    kr: 자전거
+    zh: 自行车
+    pos: n
+  - id: ps-082
+    kr: 주차장
+    zh: 停车场
+    pos: n
+  - id: ps-083
+    kr: 교실
+    zh: 教室
+    pos: n
+  - id: ps-084
+    kr: 선생님
+    zh: 老师
+    pos: n
+  - id: ps-085
+    kr: 사무실
+    zh: 办公室
+    pos: n
+  - id: ps-086
+    kr: 직장
+    zh: 工作单位
+    pos: n
+  - id: ps-087
+    kr: 공책
+    zh: 笔记本
+    pos: n
+  - id: ps-088
+    kr: 연필
+    zh: 铅笔
+    pos: n
+  - id: ps-089
+    kr: 펜
+    zh: 笔
+    pos: n
+  - id: ps-090
+    kr: 칠판
+    zh: 黑板
+    pos: n
+  - id: ps-091
+    kr: 회의
+    zh: 会议
+    pos: n
+  - id: ps-092
+    kr: 하늘
+    zh: 天空
+    pos: n
+  - id: ps-093
+    kr: 해
+    zh: 太阳
+    pos: n
+  - id: ps-094
+    kr: 달
+    zh: 月亮
+    pos: n
+  - id: ps-095
+    kr: 별
+    zh: 星星
+    pos: n
+  - id: ps-096
+    kr: 비
+    zh: 雨
+    pos: n
+  - id: ps-097
+    kr: 바람
+    zh: 风
+    pos: n
+  - id: ps-098
+    kr: 구름
+    zh: 云
+    pos: n
+  - id: ps-099
+    kr: 봄
+    zh: 春天
+    pos: n
+  - id: ps-100
+    kr: 여름
+    zh: 夏天
+    pos: n
+  - id: ps-101
+    kr: 가을
+    zh: 秋天
+    pos: n
+  - id: ps-102
+    kr: 겨울
+    zh: 冬天
+    pos: n
+  - id: ps-103
+    kr: 꽃
+    zh: 花
+    pos: n
+  - id: ps-104
+    kr: 나무
+    zh: 树
+    pos: n
+  - id: ps-105
+    kr: 산
+    zh: 山
+    pos: n
+  - id: ps-106
+    kr: 바다
+    zh: 海
+    pos: n
+  - id: ps-107
+    kr: 강
+    zh: 江
+    pos: n
+  - id: ps-108
+    kr: 동물
+    zh: 动物
+    pos: n
+  - id: ps-109
+    kr: 고양이
+    zh: 猫
+    pos: n
+  - id: ps-110
+    kr: 팔다
+    zh: 卖
+    pos: v
+  - id: ps-111
+    kr: 앉다
+    zh: 坐
+    pos: v
+  - id: ps-112
+    kr: 서다
+    zh: 站
+    pos: v
+  - id: ps-113
+    kr: 뛰다
+    zh: 跑
+    pos: v
+  - id: ps-114
+    kr: 내리다
+    zh: 下/降
+    pos: v
+  - id: ps-115
+    kr: 주다
+    zh: 给
+    pos: v
+  - id: ps-116
+    kr: 받다
+    zh: 收
+    pos: v
+  - id: ps-117
+    kr: 찾다
+    zh: 找
+    pos: v
+  - id: ps-118
+    kr: 일하다
+    zh: 工作
+    pos: v
+  - id: ps-119
+    kr: 놀다
+    zh: 玩
+    pos: v
+  - id: ps-120
+    kr: 울다
+    zh: 哭
+    pos: v
+  - id: ps-121
+    kr: 만들다
+    zh: 做/制造
+    pos: v
+  - id: ps-122
+    kr: 닦다
+    zh: 擦/刷
+    pos: v
+  - id: ps-123
+    kr: 끓이다
+    zh: 煮
+    pos: v
+  - id: ps-124
+    kr: 굽다
+    zh: 烤
+    pos: v
+  - id: ps-125
+    kr: 썰다
+    zh: 切
+    pos: v
+  - id: ps-126
+    kr: 담다
+    zh: 装
+    pos: v
+  - id: ps-127
+    kr: 넣다
+    zh: 放入
+    pos: v
+  - id: ps-128
+    kr: 빼다
+    zh: 取出/减
+    pos: v
+  - id: ps-129
+    kr: 걸다
+    zh: 挂/打电话
+    pos: v
+  - id: ps-130
+    kr: 벗다
+    zh: 脱
+    pos: v
+  - id: ps-131
+    kr: 입다
+    zh: 穿
+    pos: v
+  - id: ps-132
+    kr: 끼다
+    zh: 戴（戒指/手套）
+    pos: v
+  - id: ps-133
+    kr: 도착하다
+    zh: 到达
+    pos: v
+  - id: ps-134
+    kr: 출발하다
+    zh: 出发
+    pos: v
+  - id: ps-135
+    kr: 높다
+    zh: 高
+    pos: adj
+  - id: ps-136
+    kr: 낮다
+    zh: 低
+    pos: adj
+  - id: ps-137
+    kr: 길다
+    zh: 长
+    pos: adj
+  - id: ps-138
+    kr: 짧다
+    zh: 短
+    pos: adj
+  - id: ps-139
+    kr: 빠르다
+    zh: 快
+    pos: adj
+  - id: ps-140
+    kr: 느리다
+    zh: 慢
+    pos: adj
+  - id: ps-141
+    kr: 새롭다
+    zh: 新
+    pos: adj
+  - id: ps-142
+    kr: 예쁘다
+    zh: 漂亮
+    pos: adj
+  - id: ps-143
+    kr: 귀엽다
+    zh: 可爱
+    pos: adj
+  - id: ps-144
+    kr: 지루하다
+    zh: 无聊
+    pos: adj
+  - id: ps-145
+    kr: 따뜻하다
+    zh: 温暖
+    pos: adj
+  - id: ps-146
+    kr: 시원하다
+    zh: 凉爽
+    pos: adj
+  - id: ps-147
+    kr: 맑다
+    zh: 晴朗
+    pos: adj
+  - id: ps-148
+    kr: 흐리다
+    zh: 阴
+    pos: adj
+  - id: ps-149
+    kr: 배고프다
+    zh: 饿
+    pos: adj
+  - id: ps-150
+    kr: 목마르다
+    zh: 渴
+    pos: adj
+  - id: ps-151
+    kr: 행복하다
+    zh: 幸福
+    pos: adj
+  - id: ps-152
+    kr: 슬프다
+    zh: 悲伤
+    pos: adj
+  - id: ps-153
+    kr: 기쁘다
+    zh: 高兴
+    pos: adj
+  - id: ps-154
+    kr: 조용하다
+    zh: 安静
+    pos: adj
+  - id: ps-155
+    kr: 맵다
+    zh: 辣
+    pos: adj
+  - id: ps-156
+    kr: 달다
+    zh: 甜
+    pos: adj
+  - id: ps-157
+    kr: 짜다
+    zh: 咸
+    pos: adj
+  - id: ps-158
+    kr: 시다
+    zh: 酸
+    pos: adj
+  - id: ps-159
+    kr: 뜨겁다
+    zh: 烫
+    pos: adj
+  - id: ps-160
+    kr: 차갑다
+    zh: 冷
+    pos: adj
+  - id: ps-161
+    kr: 아름답다
+    zh: 美
+    pos: adj
+  - id: ps-162
+    kr: 멋있다
+    zh: 帅/酷
+    pos: adj
+  - id: ps-163
+    kr: 아주
+    zh: 非常
+    pos: adv
+  - id: ps-164
+    kr: 매우
+    zh: 很
+    pos: adv
+  - id: ps-165
+    kr: 조금
+    zh: 一点
+    pos: adv
+  - id: ps-166
+    kr: 많이
+    zh: 很多
+    pos: adv
+  - id: ps-167
+    kr: 잘
+    zh: 好/擅长
+    pos: adv
+  - id: ps-168
+    kr: 못
+    zh: 不能
+    pos: adv
+  - id: ps-169
+    kr: 빨리
+    zh: 快
+    pos: adv
+  - id: ps-170
+    kr: 늦게
+    zh: 晚
+    pos: adv
+  - id: ps-171
+    kr: 일찍
+    zh: 早
+    pos: adv
+  - id: ps-172
+    kr: 함께
+    zh: 一起
+    pos: adv
+  - id: ps-173
+    kr: 안경
+    zh: 眼镜
+    pos: n
+  - id: ps-174
+    kr: 모자
+    zh: 帽子
+    pos: n
+  - id: ps-175
+    kr: 양말
+    zh: 袜子
+    pos: n
+  - id: ps-176
+    kr: 장갑
+    zh: 手套
+    pos: n
+  - id: ps-177
+    kr: 반지
+    zh: 戒指
+    pos: n
+  - id: ps-178
+    kr: 목걸이
+    zh: 项链
+    pos: n
+  - id: ps-179
+    kr: 그림
+    zh: 画
+    pos: n
+  - id: ps-180
+    kr: 사진
+    zh: 照片
+    pos: n
+  - id: ps-181
+    kr: 축구
+    zh: 足球
+    pos: n
+  - id: ps-182
+    kr: 야구
+    zh: 棒球
+    pos: n
+  - id: ps-183
+    kr: 수영
+    zh: 游泳
+    pos: n
+  - id: ps-184
+    kr: 여행
+    zh: 旅行
+    pos: n
+  - id: ps-185
+    kr: 휴가
+    zh: 休假
+    pos: n
+  - id: ps-186
+    kr: 생일
+    zh: 生日
+    pos: n
+  - id: ps-187
+    kr: 파티
+    zh: 派对
+    pos: n
+  - id: ps-188
+    kr: 결혼
+    zh: 结婚
+    pos: n
+  - id: ps-189
+    kr: 약속
+    zh: 约定
+    pos: n
+  - id: ps-190
+    kr: 선물
+    zh: 礼物
+    pos: n
+  - id: ps-191
+    kr: 주소
+    zh: 地址
+    pos: n
+  - id: ps-192
+    kr: 나이
+    zh: 年龄
+    pos: n
+  - id: ps-193
+    kr: 국적
+    zh: 国籍
+    pos: n
+  - id: ps-194
+    kr: 언어
+    zh: 语言
+    pos: n
+  - id: ps-195
+    kr: 영어
+    zh: 英语
+    pos: n
+  - id: ps-196
+    kr: 일본어
+    zh: 日语
+    pos: n
+  - id: ps-197
+    kr: 중국어
+    zh: 中文
+    pos: n
+  - id: ps-198
+    kr: 요리
+    zh: 料理
+    pos: n
+  - id: ps-199
+    kr: 주스
+    zh: 果汁
+    pos: n
+  - id: ps-200
+    kr: 맥주
+    zh: 啤酒
+    pos: n

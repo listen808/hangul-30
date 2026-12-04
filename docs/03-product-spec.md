@@ -506,3 +506,14 @@ node scripts/build.mjs
 - 记录边界：0.17 及更早只有每日汇总，没有逐卡明细；回顾页对这类日期显示「这一天有 N 次评分，但没有逐卡明细」，不伪造卡片。
 - 版本：`0.18.0` / `versionCode 23`；包体大小与 SHA-256 见 `docs/05-platforms.md` 第十八节。
 - 验证：全新状态完成 5 张字母卡，完成页显示 5 张摘要；`#/review` 显示 5 张、5 次评分、5 张新学；展开 `ㄱ` 显示「松音 · 代表音 k」；切到昨天显示空态；「再练一遍」回到 1/5；提前退出进入回顾。13 路由 390×844 无横向溢出、无 JS 异常。
+
+---
+
+## 0.20.0 功能口径（2026-12-04）
+
+- 路由从 13 个扩到 18 个路由名 / 23 个页面状态：原有 13 个 + `#/numbers`、`#/quiz/sound`、`#/quiz/pairs`、`#/quiz/vocab`、`#/quiz/passive`、`#/quiz/listen`、`#/quiz/finals`、`#/final`、`#/oral`、`#/dialogue`（含 4 个场景参数）。
+- 内容源从五份扩到八份：新增 `numbers.yaml`、`passive.yaml`；`hangul.yaml`/`phonology.yaml`/`grammar.yaml`/`vocab.yaml`/`phrases.yaml`/`plan.yaml` 全部迁移到 0.20 规模。
+- 卡片从 260 张扩到 315 张：字母 40 / 音变 32 / 收音 7 / 主动词 200 / 句型 36；场景句 190 不建卡。
+- 测验统一为「一轮 N 题 + 自动判分 + 错题列表 + 重测」；`state.quizzes` 保存最近一次，`state.final` 保存结营六项，`state.oral` 保存 3 分钟口述。
+- 备份格式 `hangul30.h30` 升 `version: 2` / `schemaVersion: 2`，导入支持覆盖与合并；旧 `version: 1` 仍可读。
+- 版本口径：`package.json 0.20.0`、Android `versionCode 26`、Windows 安装包 `Hangul30-0.20.0-windows-setup.exe`。

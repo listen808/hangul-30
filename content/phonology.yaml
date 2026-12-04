@@ -1,5 +1,3 @@
-# 音变规则与例词（4 条主规则 × 5 例 = 20）
-# priority 1 = 30 天内必须掌握；2 = 只认不练。
 version: 1
 rules:
   - id: liaison
@@ -9,12 +7,21 @@ rules:
     formula: 받침 移到下一音节的初声位置
     tip: 听起来像「把尾巴借给下一个字」，是最自然的一条
     examples:
-      - {written: "한국어", pronounced: "한구거", zh: "韩语"}
-      - {written: "밥을",   pronounced: "바블",   zh: "饭（宾格）"}
-      - {written: "옷이",   pronounced: "오시",   zh: "衣服（主格）"}
-      - {written: "집에",   pronounced: "지베",   zh: "家里"}
-      - {written: "책을",   pronounced: "채글",   zh: "书（宾格）"}
-
+      - written: 한국어
+        pronounced: 한구거
+        zh: 韩语
+      - written: 밥을
+        pronounced: 바블
+        zh: 饭（宾格）
+      - written: 옷이
+        pronounced: 오시
+        zh: 衣服（主格）
+      - written: 집에
+        pronounced: 지베
+        zh: 家里
+      - written: 책을
+        pronounced: 채글
+        zh: 书（宾格）
   - id: nasalization
     name: 鼻音化
     priority: 1
@@ -22,12 +29,21 @@ rules:
     formula: 终声变为同部位的鼻音（ㄱ→ㅇ、ㄷ→ㄴ、ㅂ→ㅁ）
     tip: 中文母语者最容易漏，因为中文没有「받침 + 鼻音」的连读
     examples:
-      - {written: "국물",   pronounced: "궁물",   zh: "汤"}
-      - {written: "한국말", pronounced: "한궁말", zh: "韩语"}
-      - {written: "밥만",   pronounced: "밤만",   zh: "只有饭"}
-      - {written: "앞문",   pronounced: "암문",   zh: "前门"}
-      - {written: "닫는",   pronounced: "단는",   zh: "关（定语形）"}
-
+      - written: 국물
+        pronounced: 궁물
+        zh: 汤
+      - written: 한국말
+        pronounced: 한궁말
+        zh: 韩语
+      - written: 밥만
+        pronounced: 밤만
+        zh: 只有饭
+      - written: 앞문
+        pronounced: 암문
+        zh: 前门
+      - written: 닫는
+        pronounced: 단는
+        zh: 关（定语形）
   - id: tensification
     name: 紧音化
     priority: 1
@@ -35,12 +51,21 @@ rules:
     formula: 后一个初声变紧音（ㄲ/ㄸ/ㅃ/ㅆ/ㅉ）
     tip: 不是「读得重」，而是喉部先收紧再放
     examples:
-      - {written: "학기",     pronounced: "학끼", zh: "学期"}
-      - {written: "국밥", pronounced: "국빱", zh: "汤饭"}
-      - {written: "밥집", pronounced: "밥찝", zh: "饭馆"}
-      - {written: "옷장", pronounced: "옫짱", zh: "衣柜"}
-      - {written: "집밥", pronounced: "집빱", zh: "家常饭"}
-
+      - written: 학기
+        pronounced: 학끼
+        zh: 学期
+      - written: 국밥
+        pronounced: 국빱
+        zh: 汤饭
+      - written: 밥집
+        pronounced: 밥찝
+        zh: 饭馆
+      - written: 옷장
+        pronounced: 옫짱
+        zh: 衣柜
+      - written: 집밥
+        pronounced: 집빱
+        zh: 家常饭
   - id: h-weakening
     name: ㅎ 弱化
     priority: 1
@@ -48,18 +73,418 @@ rules:
     formula: ㅎ 脱落或与相邻音合并（ㅎ+ㄱ→ㅋ、ㅎ+ㄷ→ㅌ 等）
     tip: 先记「좋다 读 조타」这一组，再推其他
     examples:
-      - {written: "좋아서",   pronounced: "조아서",   zh: "因为好"}
-      - {written: "좋아요",   pronounced: "조아요",   zh: "好（敬语）"}
-      - {written: "싫어요",   pronounced: "시러요",   zh: "讨厌（敬语）"}
-      - {written: "많아요",   pronounced: "마나요",   zh: "多（敬语）"}
-      - {written: "괜찮습니다", pronounced: "괜찬씀니다", zh: "没关系（正式）"}
-
-# 7 个收音代表音（받침 的实际听感只有 7 类）
+      - written: 좋아서
+        pronounced: 조아서
+        zh: 因为好
+      - written: 좋아요
+        pronounced: 조아요
+        zh: 好（敬语）
+      - written: 싫어요
+        pronounced: 시러요
+        zh: 讨厌（敬语）
+      - written: 많아요
+        pronounced: 마나요
+        zh: 多（敬语）
+      - written: 괜찮습니다
+        pronounced: 괜찬씀니다
+        zh: 没关系（正式）
+  - id: aspiration
+    name: 送气化
+    priority: 1
+    trigger: 终声 ㄱ/ㄷ/ㅂ/ㅈ + 初声 ㅎ，或 ㅎ + 松音
+    formula: ㅎ 的气流把前/后松音推成送气音（ㄱ→ㅋ、ㄷ→ㅌ、ㅂ→ㅍ、ㅈ→ㅊ）
+    tip: 先看「축하→추카」，再推「입학→이팍」；不是所有 ㅎ 都弱化。
+    examples:
+      - written: 축하
+        pronounced: 추카
+        zh: 祝贺
+      - written: 입학
+        pronounced: 이팍
+        zh: 入学
+      - written: 잡히다
+        pronounced: 자피다
+        zh: 被抓住
+      - written: 굳히다
+        pronounced: 구티다
+        zh: 加固
+  - id: liquidization
+    name: 流音化
+    priority: 1
+    trigger: ㄴ + ㄹ 或 ㄹ + ㄴ 相邻
+    formula: 两个流音合并成 ㄹㄹ；听感接近两个 l 连读
+    tip: 「신라」读「실라」，不要读成「신나」；先慢读再加速。
+    examples:
+      - written: 신라
+        pronounced: 실라
+        zh: 新罗
+      - written: 연락
+        pronounced: 열락
+        zh: 联系
+      - written: 한라산
+        pronounced: 할라산
+        zh: 汉拿山
+      - written: 권력
+        pronounced: 궐력
+        zh: 权力
+  - id: palatalization
+    name: 口盖音化
+    priority: 1
+    trigger: ㄷ/ㅌ + ㅣ 或 히
+    formula: ㄷ→ㅈ、ㅌ→ㅊ；听起来像「지/치」
+    tip: 「같이」读「가치」，「굳이」读「구지」；先记两个高频词。
+    examples:
+      - written: 같이
+        pronounced: 가치
+        zh: 一起
+      - written: 굳이
+        pronounced: 구지
+        zh: 非要
+      - written: 닫히다
+        pronounced: 다치다
+        zh: 被关上
+      - written: 붙이다
+        pronounced: 부치다
+        zh: 粘贴
 final_sounds:
-  - {id: "k",  letter: "ㄱ", sound: "k",  family: "ㄱ · ㄲ · ㅋ · ㄳ · ㄺ", title: "舌根音", tip: "舌根抬起挡住气流，不爆破", example: {kr: "국",   zh: "汤"},     audio: "audio/finals/k-01.mp3"}
-  - {id: "n",  letter: "ㄴ", sound: "n",  family: "ㄴ · ㄵ · ㄶ",          title: "舌尖鼻音", tip: "舌尖抵住上齿龈，气从鼻腔出", example: {kr: "계란", zh: "鸡蛋"},   audio: "audio/finals/n-01.mp3"}
-  - {id: "t",  letter: "ㄷ", sound: "t",  family: "ㄷ · ㅅ · ㅆ · ㅈ · ㅊ · ㅌ · ㅎ", title: "舌尖音", tip: "舌尖抵住上齿龈，不爆破；옷 也读 t", example: {kr: "옷",   zh: "衣服"},   audio: "audio/finals/t-01.mp3"}
-  - {id: "l",  letter: "ㄹ", sound: "l",  family: "ㄹ · ㄼ · ㄽ · ㄾ · ㅀ", title: "舌侧音", tip: "舌尖抵住上齿龈，气流从舌两侧出", example: {kr: "물",   zh: "水"},     audio: "audio/finals/l-01.mp3"}
-  - {id: "m",  letter: "ㅁ", sound: "m",  family: "ㅁ · ㄻ",              title: "双唇鼻音", tip: "双唇闭合，气从鼻腔出", example: {kr: "이름", zh: "名字"},   audio: "audio/finals/m-01.mp3"}
-  - {id: "p",  letter: "ㅂ", sound: "p",  family: "ㅂ · ㅄ · ㄿ",          title: "双唇音", tip: "双唇闭合，不爆破", example: {kr: "밥",   zh: "饭"},     audio: "audio/finals/p-01.mp3"}
-  - {id: "ng", letter: "ㅇ", sound: "ng", family: "ㅇ",                   title: "软腭鼻音", tip: "舌根抬起，气从鼻腔出，像 -ng", example: {kr: "방",   zh: "房间"},   audio: "audio/finals/ng-01.mp3"}
+  - id: k
+    letter: ㄱ
+    sound: k
+    family: ㄱ · ㄲ · ㅋ · ㄳ · ㄺ
+    title: 舌根音
+    tip: 舌根抬起挡住气流，不爆破
+    example:
+      kr: 국
+      zh: 汤
+    audio: audio/finals/k-01.mp3
+  - id: n
+    letter: ㄴ
+    sound: n
+    family: ㄴ · ㄵ · ㄶ
+    title: 舌尖鼻音
+    tip: 舌尖抵住上齿龈，气从鼻腔出
+    example:
+      kr: 계란
+      zh: 鸡蛋
+    audio: audio/finals/n-01.mp3
+  - id: t
+    letter: ㄷ
+    sound: t
+    family: ㄷ · ㅅ · ㅆ · ㅈ · ㅊ · ㅌ · ㅎ
+    title: 舌尖音
+    tip: 舌尖抵住上齿龈，不爆破；옷 也读 t
+    example:
+      kr: 옷
+      zh: 衣服
+    audio: audio/finals/t-01.mp3
+  - id: l
+    letter: ㄹ
+    sound: l
+    family: ㄹ · ㄼ · ㄽ · ㄾ · ㅀ
+    title: 舌侧音
+    tip: 舌尖抵住上齿龈，气流从舌两侧出
+    example:
+      kr: 물
+      zh: 水
+    audio: audio/finals/l-01.mp3
+  - id: m
+    letter: ㅁ
+    sound: m
+    family: ㅁ · ㄻ
+    title: 双唇鼻音
+    tip: 双唇闭合，气从鼻腔出
+    example:
+      kr: 이름
+      zh: 名字
+    audio: audio/finals/m-01.mp3
+  - id: p
+    letter: ㅂ
+    sound: p
+    family: ㅂ · ㅄ · ㄿ
+    title: 双唇音
+    tip: 双唇闭合，不爆破
+    example:
+      kr: 밥
+      zh: 饭
+    audio: audio/finals/p-01.mp3
+  - id: ng
+    letter: ㅇ
+    sound: ng
+    family: ㅇ
+    title: 软腭鼻音
+    tip: 舌根抬起，气从鼻腔出，像 -ng
+    example:
+      kr: 방
+      zh: 房间
+    audio: audio/finals/ng-01.mp3
+minimal_pairs:
+  - id: mp-01
+    type: ㅂ/ㅃ
+    a:
+      kr: 불
+      zh: 火
+      audio: audio/pairs/mp-01-a.mp3
+    b:
+      kr: 뿔
+      zh: 角
+      audio: audio/pairs/mp-01-b.mp3
+  - id: mp-02
+    type: ㄷ/ㅌ
+    a:
+      kr: 달
+      zh: 月亮
+      audio: audio/pairs/mp-02-a.mp3
+    b:
+      kr: 탈
+      zh: 面具
+      audio: audio/pairs/mp-02-b.mp3
+  - id: mp-03
+    type: ㄱ/ㄲ
+    a:
+      kr: 개
+      zh: 狗
+      audio: audio/pairs/mp-03-a.mp3
+    b:
+      kr: 깨
+      zh: 芝麻
+      audio: audio/pairs/mp-03-b.mp3
+  - id: mp-04
+    type: ㅈ/ㅊ
+    a:
+      kr: 자다
+      zh: 睡
+      audio: audio/pairs/mp-04-a.mp3
+    b:
+      kr: 차다
+      zh: 踢/冷
+      audio: audio/pairs/mp-04-b.mp3
+  - id: mp-05
+    type: ㄱ/ㄲ
+    a:
+      kr: 굴
+      zh: 牡蛎
+      audio: audio/pairs/mp-05-a.mp3
+    b:
+      kr: 꿀
+      zh: 蜂蜜
+      audio: audio/pairs/mp-05-b.mp3
+  - id: mp-06
+    type: ㅅ/ㅆ
+    a:
+      kr: 살
+      zh: 肉/皮肤
+      audio: audio/pairs/mp-06-a.mp3
+    b:
+      kr: 쌀
+      zh: 大米
+      audio: audio/pairs/mp-06-b.mp3
+  - id: mp-07
+    type: ㅅ/ㅆ
+    a:
+      kr: 시
+      zh: 诗
+      audio: audio/pairs/mp-07-a.mp3
+    b:
+      kr: 씨
+      zh: 种子
+      audio: audio/pairs/mp-07-b.mp3
+  - id: mp-08
+    type: ㅐ/ㅣ
+    a:
+      kr: 배
+      zh: 梨/船
+      audio: audio/pairs/mp-08-a.mp3
+    b:
+      kr: 비
+      zh: 雨
+      audio: audio/pairs/mp-08-b.mp3
+  - id: mp-09
+    type: ㅐ/ㅔ
+    a:
+      kr: 새
+      zh: 鸟
+      audio: audio/pairs/mp-09-a.mp3
+    b:
+      kr: 세
+      zh: 三（固有）
+      audio: audio/pairs/mp-09-b.mp3
+  - id: mp-10
+    type: ㅔ/ㅐ
+    a:
+      kr: 네
+      zh: 是/你的
+      audio: audio/pairs/mp-10-a.mp3
+    b:
+      kr: 내
+      zh: 我的
+      audio: audio/pairs/mp-10-b.mp3
+  - id: mp-11
+    type: ㅙ/ㅚ
+    a:
+      kr: 왜
+      zh: 为什么
+      audio: audio/pairs/mp-11-a.mp3
+    b:
+      kr: 외
+      zh: 外面/独
+      audio: audio/pairs/mp-11-b.mp3
+  - id: mp-12
+    type: ㅝ/ㅟ
+    a:
+      kr: 워
+      zh: （워 词干）
+      audio: audio/pairs/mp-12-a.mp3
+    b:
+      kr: 위
+      zh: 上面
+      audio: audio/pairs/mp-12-b.mp3
+  - id: mp-13
+    type: ㅇ/ㅁ 终声
+    a:
+      kr: 방
+      zh: 房间
+      audio: audio/pairs/mp-13-a.mp3
+    b:
+      kr: 밤
+      zh: 夜晚
+      audio: audio/pairs/mp-13-b.mp3
+  - id: mp-14
+    type: ㅂ/ㄹ 终声
+    a:
+      kr: 밥
+      zh: 饭
+      audio: audio/pairs/mp-14-a.mp3
+    b:
+      kr: 발
+      zh: 脚
+      audio: audio/pairs/mp-14-b.mp3
+  - id: mp-15
+    type: ㅇ/ㅁ 终声
+    a:
+      kr: 공
+      zh: 球
+      audio: audio/pairs/mp-15-a.mp3
+    b:
+      kr: 곰
+      zh: 熊
+      audio: audio/pairs/mp-15-b.mp3
+final_words:
+  - final: k
+    kr: 국
+    zh: 汤
+    audio: audio/finals/words/k-01.mp3
+  - final: k
+    kr: 책
+    zh: 书
+    audio: audio/finals/words/k-02.mp3
+  - final: k
+    kr: 부엌
+    zh: 厨房
+    audio: audio/finals/words/k-03.mp3
+  - final: k
+    kr: 밖
+    zh: 外面
+    audio: audio/finals/words/k-04.mp3
+  - final: k
+    kr: 약
+    zh: 药
+    audio: audio/finals/words/k-05.mp3
+  - final: n
+    kr: 계란
+    zh: 鸡蛋
+    audio: audio/finals/words/n-01.mp3
+  - final: n
+    kr: 눈
+    zh: 眼睛/雪
+    audio: audio/finals/words/n-02.mp3
+  - final: n
+    kr: 문
+    zh: 门
+    audio: audio/finals/words/n-03.mp3
+  - final: n
+    kr: 손
+    zh: 手
+    audio: audio/finals/words/n-04.mp3
+  - final: t
+    kr: 옷
+    zh: 衣服
+    audio: audio/finals/words/t-01.mp3
+  - final: t
+    kr: 낮
+    zh: 白天
+    audio: audio/finals/words/t-02.mp3
+  - final: t
+    kr: 낫
+    zh: 镰刀
+    audio: audio/finals/words/t-03.mp3
+  - final: t
+    kr: 꽃
+    zh: 花
+    audio: audio/finals/words/t-04.mp3
+  - final: l
+    kr: 물
+    zh: 水
+    audio: audio/finals/words/l-01.mp3
+  - final: l
+    kr: 발
+    zh: 脚
+    audio: audio/finals/words/l-02.mp3
+  - final: l
+    kr: 길
+    zh: 路
+    audio: audio/finals/words/l-03.mp3
+  - final: l
+    kr: 서울
+    zh: 首尔
+    audio: audio/finals/words/l-04.mp3
+  - final: m
+    kr: 이름
+    zh: 名字
+    audio: audio/finals/words/m-01.mp3
+  - final: m
+    kr: 밤
+    zh: 夜晚
+    audio: audio/finals/words/m-02.mp3
+  - final: m
+    kr: 곰
+    zh: 熊
+    audio: audio/finals/words/m-03.mp3
+  - final: m
+    kr: 마음
+    zh: 心
+    audio: audio/finals/words/m-04.mp3
+  - final: p
+    kr: 밥
+    zh: 饭
+    audio: audio/finals/words/p-01.mp3
+  - final: p
+    kr: 집
+    zh: 家
+    audio: audio/finals/words/p-02.mp3
+  - final: p
+    kr: 컵
+    zh: 杯子
+    audio: audio/finals/words/p-03.mp3
+  - final: p
+    kr: 앞
+    zh: 前面
+    audio: audio/finals/words/p-04.mp3
+  - final: p
+    kr: 잎
+    zh: 叶子
+    audio: audio/finals/words/p-05.mp3
+  - final: ng
+    kr: 방
+    zh: 房间
+    audio: audio/finals/words/ng-01.mp3
+  - final: ng
+    kr: 공
+    zh: 球
+    audio: audio/finals/words/ng-02.mp3
+  - final: ng
+    kr: 강
+    zh: 江
+    audio: audio/finals/words/ng-03.mp3
+  - final: ng
+    kr: 형
+    zh: 哥哥（男称）
+    audio: audio/finals/words/ng-04.mp3

@@ -1,0 +1,186 @@
+version: 1
+native:
+  - n: 1
+    kr: 하나
+  - n: 2
+    kr: 둘
+  - n: 3
+    kr: 셋
+  - n: 4
+    kr: 넷
+  - n: 5
+    kr: 다섯
+  - n: 6
+    kr: 여섯
+  - n: 7
+    kr: 일곱
+  - n: 8
+    kr: 여덟
+  - n: 9
+    kr: 아홉
+  - n: 10
+    kr: 열
+sino:
+  - n: 1
+    kr: 일
+  - n: 2
+    kr: 이
+  - n: 3
+    kr: 삼
+  - n: 4
+    kr: 사
+  - n: 5
+    kr: 오
+  - n: 6
+    kr: 육
+  - n: 7
+    kr: 칠
+  - n: 8
+    kr: 팔
+  - n: 9
+    kr: 구
+  - n: 10
+    kr: 십
+tens:
+  - n: 10
+    kr: 십
+  - n: 20
+    kr: 이십
+  - n: 30
+    kr: 삼십
+  - n: 40
+    kr: 사십
+  - n: 50
+    kr: 오십
+  - n: 60
+    kr: 육십
+  - n: 70
+    kr: 칠십
+  - n: 80
+    kr: 팔십
+  - n: 90
+    kr: 구십
+big:
+  - n: 100
+    kr: 백
+  - n: 1000
+    kr: 천
+  - n: 10000
+    kr: 만
+  - n: 100000
+    kr: 십만
+  - n: 1000000
+    kr: 백만
+counters:
+  - kr: 개
+    zh: 个
+    system: native
+    example: 두 개
+  - kr: 명
+    zh: 位（人）
+    system: native
+    example: 세 명
+  - kr: 권
+    zh: 本（书）
+    system: native
+    example: 한 권
+  - kr: 잔
+    zh: 杯
+    system: native
+    example: 두 잔
+  - kr: 병
+    zh: 瓶
+    system: native
+    example: 한 병
+  - kr: 장
+    zh: 张
+    system: native
+    example: 두 장
+  - kr: 시간
+    zh: 小时
+    system: native
+    example: 두 시간
+  - kr: 시
+    zh: 点
+    system: native
+    example: 세 시
+  - kr: 분
+    zh: 分
+    system: sino
+    example: 이십 분
+  - kr: 살
+    zh: 岁
+    system: native
+    example: 스물두 살
+  - kr: 원
+    zh: 韩元
+    system: sino
+    example: 오천 원
+  - kr: 번
+    zh: 号/次
+    system: sino
+    example: 일 번
+time_words:
+  - kr: 오늘
+    zh: 今天
+  - kr: 어제
+    zh: 昨天
+  - kr: 내일
+    zh: 明天
+  - kr: 아침
+    zh: 早上
+  - kr: 점심
+    zh: 中午
+  - kr: 저녁
+    zh: 晚上
+  - kr: 밤
+    zh: 夜
+  - kr: 주말
+    zh: 周末
+  - kr: 지난주
+    zh: 上周
+  - kr: 이번 주
+    zh: 这周
+  - kr: 다음 주
+    zh: 下周
+  - kr: 월
+    zh: 月
+  - kr: 일
+    zh: 日
+  - kr: 요일
+    zh: 星期
+  - kr: 월요일
+    zh: 星期一
+  - kr: 화요일
+    zh: 星期二
+  - kr: 수요일
+    zh: 星期三
+  - kr: 목요일
+    zh: 星期四
+  - kr: 금요일
+    zh: 星期五
+  - kr: 토요일
+    zh: 星期六
+  - kr: 일요일
+    zh: 星期日
+samples:
+  - kr: 지금 두 시예요.
+    zh: 现在两点。
+  - kr: 열한 시 삼십 분이에요.
+    zh: 十一点三十分。
+  - kr: 스물두 살이에요.
+    zh: 二十二岁。
+  - kr: 오천 원이에요.
+    zh: 五千韩元。
+  - kr: 만 이천 원이에요.
+    zh: 一万二千韩元。
+  - kr: 세 명이에요.
+    zh: 三位。
+  - kr: 책 두 권이에요.
+    zh: 两本书。
+  - kr: 커피 한 잔 주세요.
+    zh: 请给一杯咖啡。
+  - kr: 내일 오후 세 시에 만나요.
+    zh: 明天下午三点见。
+  - kr: 주말에 뭐 해요?
+    zh: 周末做什么？

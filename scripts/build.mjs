@@ -14,13 +14,17 @@ const CHECK_ONLY = process.argv.includes('--check')
 
 const BUDGET = {
   letters: 40,
-  phonologyRules: 4,
-  phonologyExamples: 20,
+  phonologyRules: 7,
+  phonologyExamples: 32,
   finalSounds: 7,
-  grammar: 30,
-  vocab: 170,
-  phrases: 150,
-  cards: 260
+  finalWords: 30,
+  minimalPairs: 15,
+  grammar: 36,
+  vocab: 200,
+  phrases: 190,
+  scenes: 16,
+  passive: 200,
+  cards: 315
 }
 
 const FINAL_OK = new Set(['k', 'n', 't', 'l', 'm', 'p', 'ng'])
@@ -51,6 +55,8 @@ const grammar = readYaml('grammar.yaml')
 const vocab = readYaml('vocab.yaml')
 const phrases = readYaml('phrases.yaml')
 const planFile = readYaml('plan.yaml')
+const numbersFile = readYaml('numbers.yaml')
+const passiveFile = readYaml('passive.yaml')
 const cardsFile = readYaml('cards.yaml') // 可选：手写补充卡
 
 // ---------- 字母 ----------
@@ -74,11 +80,17 @@ else {
     }
     if (!Array.isArray(l.examples) || l.examples.length === 0) err(`${l.id}: examples 为空`)
     if (/[a-zA-Z]/.test(l.examples?.join('') ?? '')) err(`${l.id}: examples 含拉丁字母`)
+    if (!Number.isInteger(l.day) || l.day < 1 || l.day > 4) err(`${l.id}: day 应在 1–4`)
+    if (!l.articulation) err(`${l.id}: 缺少 articulation 口型提示`)
   }
   const c = letters.filter((l) => l.kind === 'consonant').length
   const v = letters.filter((l) => l.kind === 'vowel').length
   if (c !== 19) err(`辅音数量 ${c}，应为 19`)
   if (v !== 21) err(`元音数量 ${v}，应为 21`)
+  for (const [day, want] of [[1, 11], [2, 9], [3, 9], [4, 11]]) {
+    const n = letters.filter((l) => l.day === day).length
+    if (n !== want) err(`D${day} 字母映数 ${n}，应为 ${want}`)
+  }
 }
 
 // ---------- 音变 ----------
@@ -91,6 +103,18 @@ else {
   }
   if (finalSounds.length !== BUDGET.finalSounds) {
     err(`7 代表音 ${finalSounds.length} 条，应为 ${BUDGET.finalSounds} 条`)
+  }
+  if (rules.length > BUDGET.phonologyRules) err(`音变规则 ${rules.length} 条，目标 ${BUDGET.phonologyRules} 条`)
+  const pairs = phonology.minimal_pairs ?? []
+  if (pairs.length !== BUDGET.minimalPairs) err(`最小对立 ${pairs.length} 组，应为 ${BUDGET.minimalPairs} 组`)
+  for (const p of pairs) {
+    if (!p.id || !p.a?.kr || !p.b?.kr) err(`${p.id ?? '?'}: 最小对立缺少 a/b`)
+    if (!p.a?.audio || !p.b?.audio) err(`${p.id ?? '?'}: 最小对立缺少 a/b 音频`)
+  }
+  const finalWords = phonology.final_words ?? []
+  if (finalWords.length !== BUDGET.finalWords) err(`收音练习词 ${finalWords.length}，应为 ${BUDGET.finalWords}`)
+  for (const f of finalWords) {
+    if (!FINAL_OK.has(f.final) || !f.kr || !f.zh || !f.audio) err(`收音词 ${f.kr ?? '?'}: 字段不全`)
   }
   const fids = new Set()
   for (const f of finalSounds) {
@@ -141,6 +165,11 @@ else {
       if (!ex.kr || !ex.zh) err(`${p.id}: 例句缺少 kr/zh`)
       if (/[a-zA-Z]/.test(ex.kr ?? '')) err(`${p.id}: 例句含拉丁字母`)
     }
+    if (!Number.isInteger(p.day) || p.day < 15 || p.day > 20) err(`${p.id}: day 应在 15–20`)
+  }
+  for (let d = 15; d <= 20; d++) {
+    const n = patterns.filter((p) => p.day === d).length
+    if (n !== 6) err(`D${d} 句型 ${n} 条，应为 6 条`)
   }
 }
 
@@ -165,9 +194,9 @@ else {
     if (typeof w.day !== 'number' || w.day < 8 || w.day > 29) err(`${w.id}: day 应在 8–29`)
   }
   const byDay = (from, to) => words.filter((w) => w.day >= from && w.day <= to).length
-  if (byDay(8, 14) !== 84) err(`W2 词量 ${byDay(8, 14)}，应为 84`)
-  if (byDay(15, 21) !== 56) err(`W3 词量 ${byDay(15, 21)}，应为 56`)
-  if (byDay(22, 29) !== 30) err(`W4 词量 ${byDay(22, 29)}，应为 30`)
+  if (byDay(8, 14) !== 96) err(`W2 词量 ${byDay(8, 14)}，应为 96`)
+  if (byDay(15, 21) !== 68) err(`W3 词量 ${byDay(15, 21)}，应为 68`)
+  if (byDay(22, 29) !== 36) err(`W4 词量 ${byDay(22, 29)}，应为 36`)
   for (let d = 8; d <= 29; d++) {
     if (d === 14 || d === 21) continue // 整合日：0 新词，按设计允许
     if (!words.some((w) => w.day === d)) err(`第 ${d} 天没有词`)
@@ -196,6 +225,37 @@ else {
     }
   }
   if (count !== BUDGET.phrases) err(`场景句 ${count} 条，应为 ${BUDGET.phrases}`)
+  if (scenes.length !== BUDGET.scenes) err(`场景 ${scenes.length} 个，应为 ${BUDGET.scenes}`)
+  for (const id of ['hotel', 'hospital', 'bank', 'emergency']) {
+    if (!scenes.some((s) => s.id === id)) err(`缺少刚需场景 ${id}`)
+  }
+}
+
+// ---------- 数字/时间 ----------
+const nums = numbersFile
+if (!nums) err('numbers.yaml 缺失')
+else {
+  if ((nums.native ?? []).length !== 10) err('固有数词 1–10 应为 10 条')
+  if ((nums.sino ?? []).length !== 10) err('汉字数词 1–10 应为 10 条')
+  if ((nums.tens ?? []).length !== 9) err('汉字数词整十 10–90 应为 9 条')
+  if ((nums.big ?? []).length < 3) err('100/1,000/10,000 至少 3 条')
+  if ((nums.counters ?? []).length < 12) err('量词至少 12 条')
+  if ((nums.time_words ?? []).length < 21) err('时间词至少 21 条')
+  if ((nums.samples ?? []).length < 10) err('数字时间例句至少 10 条')
+}
+
+// ---------- 只读词 200 ----------
+const passiveWords = passiveFile?.words ?? []
+if (!passiveFile) err('passive.yaml 缺失')
+else {
+  if (passiveWords.length !== BUDGET.passive) err(`只读词 ${passiveWords.length}，应为 ${BUDGET.passive}`)
+  const seen = new Set()
+  for (const w of passiveWords) {
+    if (!w.id || !w.kr || !w.zh || !w.pos) err(`只读词字段不全：${w.id ?? '?'}`)
+    if (seen.has(w.kr)) err(`只读词重复：${w.kr}`)
+    seen.add(w.kr)
+    if (words.some((a) => a.kr === w.kr)) err(`只读词与主动词重复：${w.kr}`)
+  }
 }
 
 // ---------- 30 天计划 ----------
@@ -220,30 +280,24 @@ else {
 
 // ---------- 派生卡片 ----------
 const cards = []
-let consonantIndex = -1
-let vowelIndex = -1
 for (const l of letters) {
-  let day
-  if (l.kind === 'consonant') {
-    day = 1 + Math.floor(++consonantIndex / 5)
-  } else {
-    vowelIndex++
-    day = 2 + (vowelIndex < 5 ? 0 : vowelIndex < 10 ? 1 : vowelIndex < 15 ? 2 : 3)
-  }
   cards.push({
     id: `a-${l.id}`,
     deck: 'hangul.letters',
     prompt: l.id,
-    answer: { zh: `${l.class} / 代表音 ${l.final_sound ?? '-'}`, examples: l.examples ?? [] },
+    answer: {
+      zh: `${l.class} / 代表音 ${l.final_sound ?? '-'}`,
+      examples: l.examples ?? [],
+      articulation: l.articulation,
+      audio_source: l.audio_source
+    },
     audio: `audio/letters/${l.id}.mp3`,
-    day
+    day: l.day
   })
 }
-let phonologyIndex = 0
 for (const r of rules) {
   ;(r.examples ?? []).forEach((ex, i) => {
-    const day = 6 + Math.floor(phonologyIndex / 10)
-    phonologyIndex++
+    const day = ['liaison', 'nasalization', 'tensification', 'h-weakening'].includes(r.id) ? 6 : 7
     cards.push({
       id: `p-${r.id}-${String(i + 1).padStart(2, '0')}`,
       deck: 'phonology.rules',
@@ -252,6 +306,16 @@ for (const r of rules) {
       audio: `audio/phonology/${r.id}-${String(i + 1).padStart(2, '0')}.mp3`,
       day
     })
+  })
+}
+for (const f of finalSounds) {
+  cards.push({
+    id: `f-${f.id}`,
+    deck: 'phonology.finals',
+    prompt: f.example.kr,
+    answer: { zh: f.example.zh, final: f.id, letter: f.letter, sound: f.sound, tip: f.tip },
+    audio: f.audio,
+    day: 5
   })
 }
 for (const p of patterns) {
@@ -360,12 +424,35 @@ const finalSoundsOut = finalSounds.map((f) => {
   return { ...f, audioReady: false }
 })
 
+let fixedFinalWordAudio = 0
+const finalWordsOut = (phonology?.final_words ?? []).map((f) => {
+  if (fs.existsSync(path.join(ROOT, f.audio))) {
+    fixedFinalWordAudio++
+    audioMap[f.kr] = f.audio
+    return { ...f, audioReady: true }
+  }
+  warn(`收音词 ${f.kr} 音频缺失：${f.audio}`)
+  return { ...f, audioReady: false }
+})
+
+let fixedPairAudio = 0
+const pairsOut = (phonology?.minimal_pairs ?? []).map((p) => {
+  const a = fs.existsSync(path.join(ROOT, p.a.audio))
+  const b = fs.existsSync(path.join(ROOT, p.b.audio))
+  if (a) { fixedPairAudio++; audioMap[p.a.kr] = p.a.audio }
+  if (b) { fixedPairAudio++; audioMap[p.b.kr] = p.b.audio }
+  if (!a || !b) warn(`最小对立 ${p.id} 音频缺失`)
+  return { ...p, a: { ...p.a, audioReady: a }, b: { ...p.b, audioReady: b } }
+})
+
 // ---------- 输出 ----------
 const bundle = {
   version: 1,
   builtAt: new Date().toISOString(),
   letters,
-  phonology: { rules, finalSounds: finalSoundsOut },
+  numbers: nums ?? null,
+  passive: { words: passiveWords },
+  phonology: { rules, finalSounds: finalSoundsOut, finalWords: finalWordsOut, minimalPairs: pairsOut },
   grammar: { patterns },
   vocab: { words },
   phrases: { scenes },
@@ -383,12 +470,15 @@ const bundle = {
     rules: rules.length,
     patterns: patterns.length,
     words: words.length,
+    passive: passiveWords.length,
     phrases: scenes.reduce((n, s) => n + (s.items?.length ?? 0), 0),
     planDays: planDays.length,
-    audio: fixedCardAudio + fixedPhraseAudio + fixedFinalAudio + Object.keys(audioBMap).length,
+    audio: fixedCardAudio + fixedPhraseAudio + fixedFinalAudio + fixedFinalWordAudio + fixedPairAudio + Object.keys(audioBMap).length,
     cardAudio: fixedCardAudio,
     phraseAudio: fixedPhraseAudio,
     finalAudio: fixedFinalAudio,
+    finalWordAudio: fixedFinalWordAudio,
+    pairAudio: fixedPairAudio,
     letterAudioB: Object.keys(audioBMap).length - fixedPhraseAudioB,
     phraseAudioB: fixedPhraseAudioB,
     cards: cards.length
@@ -396,9 +486,9 @@ const bundle = {
 }
 
 const report = [
-  `字母 ${bundle.stats.letters}/40  音变规则 ${bundle.stats.rules}/4  例词 ${rules.reduce((n, r) => n + (r.examples?.length ?? 0), 0)}/20`,
-  `句型 ${bundle.stats.patterns}/30  词 ${bundle.stats.words}/170  句 ${bundle.stats.phrases}/150`,
-  `计划 ${bundle.stats.planDays}/30  卡片 ${bundle.stats.cards}/260  音频 ${bundle.stats.audio} 条（卡 ${bundle.stats.cardAudio} + 句 ${bundle.stats.phraseAudio} + 收音 ${bundle.stats.finalAudio} + 字母B音 ${bundle.stats.letterAudioB} + 句B音 ${bundle.stats.phraseAudioB}；缺失 ${missingAudio}）`
+  `字母 ${bundle.stats.letters}/40  音变规则 ${bundle.stats.rules}/7  例词 ${rules.reduce((n, r) => n + (r.examples?.length ?? 0), 0)}/32  最小对立 ${pairsOut.length}/15`,
+  `句型 ${bundle.stats.patterns}/36  主动词 ${bundle.stats.words}/200  只读词 ${bundle.stats.passive}/200  句 ${bundle.stats.phrases}/190  场景 ${scenes.length}/16`,
+  `计划 ${bundle.stats.planDays}/30  卡片 ${bundle.stats.cards}/315  音频 ${bundle.stats.audio} 条（卡 ${bundle.stats.cardAudio} + 句 ${bundle.stats.phraseAudio} + 收音 ${bundle.stats.finalAudio} + 收音词 ${bundle.stats.finalWordAudio} + 对立 ${bundle.stats.pairAudio} + 字母B音 ${bundle.stats.letterAudioB} + 句B音 ${bundle.stats.phraseAudioB}；缺失 ${missingAudio}）`
 ]
 console.log('— 构建报告 —')
 report.forEach((l) => console.log(l))

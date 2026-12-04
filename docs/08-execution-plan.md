@@ -344,3 +344,12 @@
 - 构建：`npm run build:web` → `npx cap sync android` → Gradle `assembleWithVoskDebug assembleNoVoskDebug`（JDK 21、SDK 36、Gradle 8.14.3）；Inno Setup 6.7.3；便携 ZIP `Compress-Archive`。
 - 包体：完整版 135,936,314 bytes / `62F164EF…`；轻量版 13,674,294 / `24B6F0DA…`；Setup 7,558,677 / `3CAA1F8E…`；ZIP 5,785,691 / `59D9DFAF…`。
 - 未完成：真机安装、Vosk 真机识别、跨真机直传、真人字母音。
+
+---
+
+## 0.20.0 执行状态（2026-12-04 补记）
+
+- M1 数据骨架：315 卡（40 字母 / 32 音变 / 7 收音 / 200 主动词 / 36 句型），另有 200 只读词不进 SRS。
+- M4 语料：16 场景 / 190 句 / 759 个唯一 MP3；7 规则 32 例、15 组最小对立、30 收音词。
+- M5 学习闭环：SRS、30 天回顾、六类测验、D30 六项 + 100 词口述、分支对话、覆盖/合并导入。
+- 当前仍缺：40 字母真人音、15 组最小对立真人音；APK 未真机安装；Vosk 真机识别未现场跑。

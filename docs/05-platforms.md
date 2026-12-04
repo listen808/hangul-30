@@ -346,3 +346,13 @@ M6 若换 SQLite，可改为 zip：`progress.json` + `recordings/` + `manifest.j
 - **轻量版**：`dist/Hangul30-0.19.0-android-lite.apk` 13,674,294 bytes，SHA256 `24B6F0DAE5E7139F875C824A1AFAD67A4730F966AECE907A105DDB4BE2DD61EA`，`versionCode 25` / `0.19.0-novosk`，`com.hangul30.app.novosk`，577 MP3、0 Vosk 条目。
 - **Windows**：安装包 `dist/Hangul30-0.19.0-windows-setup.exe` 7,558,677 bytes，SHA256 `3CAA1F8EF66572616612443614E0ECB17A9EFF22DC442205DA3C89AF0275A1AE`；便携 ZIP `dist/Hangul30-0.19.0-windows-portable.zip` 5,785,691 bytes，SHA256 `59D9DFAFA3C491D387F0872161D7F1140AE7C1B05B912148AC7B5467FC526F15`，583 项 / 577 MP3 / 无 profile；静默安装到临时目录 577 MP3、`index.html` 1,390,042 bytes。
 - **验证边界**：两包只做静态构建与内容核对，未装真机；Vosk 真机识别、跨两台真机直传未现场跑；40 字母真人录音仍缺。详细审计见 `docs/11-ui-consistency.md`。
+
+## 二十一、0.20.0 教学覆盖面补强（2026-12-04）
+
+- **内容**：40 字母 / 7 音变规则 / 32 例 / 15 组最小对立 / 7 代表音 / 30 收音词 / 36 句型 / 200 主动词 / 200 只读词 / 16 场景 / 190 句 / 30 天 / 315 卡 / 765 音频。
+- **Web 内核**：`app/web/index.html` 1,501,905 bytes；`data/content.bundle.json` 348,903 bytes；新增 `#/numbers`、`#/quiz/sound|pairs|vocab|passive|listen|finals`、`#/final`、`#/oral`、`#/dialogue`、`#/dialogue/hotel|hospital|bank|emergency`。
+- **完整版 APK**：`dist/Hangul30-0.20.0-android-with-vosk.apk` 138,431,379 bytes，SHA256 `A09D6BCE0216AF42D3146135891BCB2E608BDED5D2AA2A900752B7C05361A651`，`versionCode 26` / `0.20.0`，`com.hangul30.app`，759 MP3、Vosk 模型、4 ABI `libvosk.so`、`assets/public/index.html` 1,501,905 bytes。
+- **轻量版 APK**：`dist/Hangul30-0.20.0-android-lite.apk` 16,169,363 bytes，SHA256 `814EFC10C557C49E3A1614B5F3F38BA050938F845988B67C41C87511860179B6`，`versionCode 26` / `0.20.0-novosk`，`com.hangul30.app.novosk`，759 MP3、0 Vosk 条目。
+- **Windows 安装包**：`dist/Hangul30-0.20.0-windows-setup.exe` 9,006,900 bytes，SHA256 `3389CB6CFFABD46115D008287D37D6326056681EE5EFA85E99FF8A7D6CA5D4C9`；静默安装到临时目录 exit=0，759 MP3、`index.html` 1,501,905 bytes。
+- **Windows 便携 ZIP**：`dist/Hangul30-0.20.0-windows-portable.zip` 7,368,705 bytes，SHA256 `70EEADBE821E17F6AB064DAC0CC31EF29CC5B53B6FD1F51C0A04685E95770418`，765 项 / 759 MP3 / 无 profile。
+- **验证边界**：两版 APK 仍只做静态构建与内容核对，未真机安装；Vosk 真机识别、跨真机 LAN 直传未现场跑；40 字母真人录音与 15 组最小对立真人音仍缺。
