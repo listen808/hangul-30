@@ -592,6 +592,23 @@ h3 { font-size: 15px; font-weight: 700; }
 }
 .phono-error b { color: var(--accent); }
 
+.phono-mode { margin-top: 10px; display: grid; gap: 8px; }
+.phono-mode-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 10px; align-items: center; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: #fffdf7;
+}
+.phono-mode-row b { font-size: 14px; }
+.listenfront { text-align: center; padding: 8px 0 2px; }
+.listenbtn {
+  width: 86px; height: 86px; border-radius: 50%;
+  border: 1.5px solid var(--ink); background: #f7f1e5;
+  font-size: 34px; color: var(--ink); margin: 4px auto 12px;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 3px 4px 0 rgba(42, 39, 33, .16);
+}
+.listenbtn:active { transform: translateY(1px); box-shadow: 1px 2px 0 rgba(42, 39, 33, .16); }
+
 /* ---------- 1 分钟自介 ---------- */
 .intro-clock {
   font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums;
