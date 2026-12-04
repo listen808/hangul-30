@@ -445,3 +445,13 @@ node scripts/build.mjs
 | 遥测 | 不做；崩溃日志仅本地保留 7 天，由用户主动导出 |
 | 录音 | 视为个人数据，不上传、不分享、不进仓库 |
 | 卸载 | 安卓卸载会删私有目录，安装说明里必须先提示导出 |
+
+---
+
+### 4.8 v0.13.0 实现状态（2026-12-04）
+
+- 30 句型新增「句意配对」20 题：每题给中文，3 个韩语例句选项，自动判分，结果写 `state.grammar.quizRuns` / `quizLast`；不覆盖 `grammar.practiced` 的替换自评。实现位于 `grammarQuizView`、`startGrammarQuiz`、`grammarQuizAnswer`、`grammarQuizNext`。
+- Android 新增 SQLite 七表 `hangul30.db`：schema=1；`meta` 存完整 `progress_json`，其余六表按 `seen/log/checkpoints/library/intro` 拆分。Web 端 `save()` 镜像，启动时空 localStorage 可从 SQLite 恢复。
+- Android 新增 `H30Speech` 可选系统语音识别，用于拼读自测辅助判分；桌面不暴露入口，离线能力取决于系统韩语离线包。
+- Windows 发布形态改为 Inno Setup 安装包 + 便携 ZIP；Tauri 仍不作为当前发布路径。
+- 仍未满足的设计项：40 字母真人录音、A/B 双音轨、桌面 ASR、真机验收。

@@ -250,3 +250,14 @@ M6 若换 SQLite，可改为 zip：`progress.json` + `recordings/` + `manifest.j
 - **0.12.0 包**：Android APK `dist/Hangul30-0.12.0-android-debug.apk` 9,241,040 bytes，SHA256 前16 `7609DFA23C4D22C2`；`versionCode 17` / `versionName 0.12.0`。Windows 便携版 ZIP 3,053,611 bytes，SHA256 前16 `7F61C0D6CBC9DF35`。
 - Android 构建踩坑：AGP 8.13 自带 aapt2 在本机启动失败，已在 `android/gradle.properties` 设 `android.aapt2FromMavenOverride` 指向 Build-Tools 36 的 aapt2；Gradle wrapper 下载被证书链拦住，改用本地 Gradle 8.14.3 发行版构建。
 - 未做：Tauri 2 原生壳（本机缺 MSVC `link.exe`，无法编译）、SQLite、真人字母音/最小对立对、Android 真机上的音频解码、麦克风、IndexedDB 与分享面板验证。`.h30` 的 Java bridge 已在 Edge 里用桩函数验证参数（JSON 564 字节、含 1 条录音的包 28,444 字节 base64），但 FileProvider 到系统「保存到文件」的最后一跳仍需真机确认。
+
+---
+
+## 十三、0.13.0 原生层与安装包（2026-12-04）
+
+- **Android SQLite 七表**：新增 `android/app/src/main/java/com/hangul30/app/H30Db.java`，实现 `meta / card_state / session / checkpoint / mistake / recording / external_ref` 七张表（schema=1）。Web 内核每次 `save()` 同步一份进度 JSON 到 `meta.progress_json`，并把状态拆进 `card_state`（FSRS 字段）、`session`（日期/新卡/复习）、`checkpoint`、`mistake`（lapses>0）、`recording`（自介录音元数据）、`external_ref`（学习台账）。`loadState()` 在 localStorage 为空时读 SQLite；页面启动 500ms 后还有一次 `restoreFromDbIfNeeded()` 兜底，避免 WebView 注入时序导致漏读。
+- **SQLite 验收**：桌面用桩对象验证「save 写入 → localStorage 清空 → reload 从 SQLite 恢复」链路，恢复出 `seen=1` 与 `grammar.quizLast=88`；APK dex 已确认包含 `H30Db`/`H30Db$DbHelper`。真实 Android 数据库读写在真机上尚未运行验证。
+- **安卓系统语音判分**：新增 `SpeechBridge.java`，`SpeechRecognizer` + `ko-KR` + `EXTRA_PREFER_OFFLINE`，结果通过 `window.H30SpeechResult` 回传。拼读自测页只在 `window.H30Speech` 存在时显示「系统语音判分」；识别到目标词自动判对，识别错则展示转写文本并让用户手判。离线可用性取决于手机是否安装韩语离线识别包；桌面无此按钮。
+- **Windows 安装包**：新增 `installer/hangul30.iss`，用 Inno Setup 6.7.3 编译为 `dist/Hangul30-0.13.0-windows-setup.exe`，安装到 `%LOCALAPPDATA%\Hangul30`，开始菜单/桌面快捷方式直接以 Edge `--app` 打开内置 `index.html`，profile 在 `%LOCALAPPDATA%\Hangul30\profile`。静默安装到临时目录验证：退出码 0、387 个 MP3、`index.html` 含 `restoreFromDbIfNeeded`，卸载后目录清空。Tauri 仍未编译，安装包不依赖 Tauri。
+- **包体**：APK `dist/Hangul30-0.13.0-android-debug.apk` 9,359,935 bytes，SHA256 `59E346A9C634A7E72B388E4898BD529CE1E591EC934EDB0B8863DCB98F5BD04A`；`versionCode 18` / `versionName 0.13.0`。Windows 安装包 4,982,124 bytes，SHA256 `FE53AB6A615CDB06C0EA0B670FD78182846A5F930F6FE5E461258DC24D0FCDBF`。便携 ZIP 3,061,639 bytes，SHA256 `74EC498343D20522C0B82B6FBFD2EA2ECD21B2A4B745820DDD09B656FA484289`，387 个 MP3。
+- **仍缺**：40 字母真人录音（仍是 Edge TTS 合成音）、A/B 双音轨、Android 真机上的音频/麦克风/IndexedDB/`H30Db` 运行验证（`adb devices` 仍为空）、桌面 ASR。

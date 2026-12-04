@@ -12,6 +12,8 @@ public class MainActivity extends BridgeActivity {
         WebView webView = getBridge().getWebView();
         if (webView != null) {
             webView.addJavascriptInterface(new BackupBridge(this), "H30Native");
+            webView.addJavascriptInterface(new H30Db(this), "H30Db");
+            webView.addJavascriptInterface(new SpeechBridge(this, webView), "H30Speech");
         }
     }
 

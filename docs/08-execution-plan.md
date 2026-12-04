@@ -252,3 +252,15 @@
 - **0.11.0 P1 补纯听辨**：音变自测拆成两套模式。看字选音保持原逻辑；听音选写法只播该例的实际发音 MP3，题干不显示韩文，三个选项为同规则例词的写法，答对判定为 `choice === written`。两套结果分别写 `phonology.runs/last` 与 `phonology.listenRuns/listenLast`，各自保留最近 12 次；错题回看按模式显示「应读」或「应选」。每题进入自动播一次，圆钮可重播；`.h30` 随 `progress` 带走两套历史。`versionCode 16` / `versionName 0.11.0`。Edge 390×900 验证：音变页出现两种练法；听音模式首题无韩文题干、3 个同规则写法选项、自动播放；20 题答完写入 `listenLast`（示例 25%），回到规则页显示「听音选写 25%」；看字选音仍正常。缺口：7 代表音专项、Android 真机仍未复测。
 
 - **0.12.0 P1 补 7 代表音**：`content/phonology.yaml` 新增 `final_sounds` 7 条，字段含 `letter/sound/family/title/tip/example/audio`；`build.mjs` 校验 7 条、例词与音频存在，并把这 7 个例词写进 `audioMap`，`stats.audio` 由 380 变 387。`#/phonology` 新增「7 代表音」九宫格：ㄱ k、ㄴ n、ㄷ t、ㄹ l、ㅁ m、ㅂ p、ㅇ ng，各自显示例词（국/계란/옷/물/이름/밥/방）与中文，点一下播离线词音；新增「词 → 选收音」7 题，7 个选项，自动播放题干词音，单独写 `phonology.finalRuns/finalLast`。页脚增加「7 代表音与 20 例各 ≥80%」的结营线判断；错题按「应选 ㄱ k · 你选 ㄷ t」显示。`versionCode 17` / `versionName 0.12.0`。Edge 390×900 验证：7 个 tile 完整、无横向溢出；首题「계란」7 选项、自动播放；全选首项得 0%，按正确类别逐个点得 100%，`finalLast` 写入 `mode:'final'`、`total:7`、`correct:7`；首页显示「7 代表音 100%」与「结营线：未达标」（20 例仍 40%）。音频清单更新为 387/387，失败 0。
+
+---
+
+## 0.13.0 执行记录（2026-12-04）
+
+- **句型自动判分**：`#/grammar` 增加「句意配对」20 题，取自 30 句型首个例句 + 2 个跨句型干扰项；答完写 `grammar.quizRuns/quizLast`，进度页新增一行「句意配对」。Edge 390×900 实测 20 题跑通，结果页、错题回看与再测正常。
+- **SQLite 七表**：`H30Db.java` 建 `meta/card_state/session/checkpoint/mistake/recording/external_ref`；`save()` 全量镜像，`loadState()` 和 500ms 兜底 `restoreFromDbIfNeeded()` 可从 SQLite 恢复。桩测试清空 localStorage 后恢复出 `seen=1`、`quizLast=88`；APK dex 确认类存在。
+- **安卓 ASR**：`SpeechBridge.java` 接系统 `SpeechRecognizer`，`ko-KR` + 优先离线；拼读页显示「系统语音判分」，识别匹配自动判对，不匹配显示转写并保留手判。未真机运行。
+- **Windows 安装包**：`installer/hangul30.iss` 用 Inno Setup 编译 `Hangul30-0.13.0-windows-setup.exe`；静默安装到临时目录验证退出码 0、387 个 MP3、卸载干净。
+- **版本/包**：`versionCode 18` / `0.13.0`。APK 9,359,935 bytes / SHA256 `59E346A9…F5BD04A`；安装包 4,982,124 bytes / `FE53AB6A…0FCDBF`；便携 ZIP 3,061,639 bytes / `74EC4983…484289`。
+- `.h30` 实测导出 151,502 bytes，含 `app:'0.13.0'`、4 条录音、`quizLast=10`；回导后 `quizLast=10` 恢复。
+- 仍未做：真人字母录音、A/B 双音轨、桌面 ASR、Android 真机运行验证；`adb devices` 为空。

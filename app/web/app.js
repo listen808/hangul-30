@@ -94,7 +94,7 @@
       speak: { count: 0, scene: 'greeting', idx: 0, ratings: {}, lastAt: null },
       check: { runs: [], last: null },
       checkpoints: {},
-      grammar: { practiced: {} },
+      grammar: { practiced: {}, quizRuns: [], quizLast: null },
       phonology: { runs: [], last: null, listenRuns: [], listenLast: null, finalRuns: [], finalLast: null },
       intro: { attempts: [] },
       library: { refs: [], drafts: [] },
@@ -130,7 +130,9 @@
       },
       checkpoints: s.checkpoints && typeof s.checkpoints === 'object' ? s.checkpoints : {},
       grammar: {
-        practiced: s.grammar && s.grammar.practiced && typeof s.grammar.practiced === 'object' ? s.grammar.practiced : {}
+        practiced: s.grammar && s.grammar.practiced && typeof s.grammar.practiced === 'object' ? s.grammar.practiced : {},
+        quizRuns: s.grammar && Array.isArray(s.grammar.quizRuns) ? s.grammar.quizRuns.slice(-12) : [],
+        quizLast: s.grammar && s.grammar.quizLast && typeof s.grammar.quizLast === 'object' ? s.grammar.quizLast : null
       },
       phonology: {
         runs: s.phonology && Array.isArray(s.phonology.runs) ? s.phonology.runs.slice(-12) : [],
@@ -188,19 +190,28 @@
     }
   }
   function loadState() {
+    var raw = null
+    try { raw = localStorage.getItem(KEY) } catch (e) {}
+    if (!raw && window.H30Db && typeof H30Db.loadProgress === 'function') {
+      try { raw = H30Db.loadProgress() } catch (e2) {}
+    }
     try {
-      var raw = localStorage.getItem(KEY)
       return raw ? normalize(JSON.parse(raw)) : defaultState()
     } catch (e) {
       return defaultState()
     }
   }
   var state = loadState()
+  if (window.H30Db && typeof H30Db.saveProgress === 'function') {
+    try { H30Db.saveProgress(JSON.stringify(state)) } catch (e) {}
+  }
   var session = null
   var checkRun = null
   var checkTimer = null
   var checkItemStart = 0
+  var checkAsr = null
   var grammarPick = null
+  var grammarQuiz = null
   var phonoQuiz = null
   var phonoAutoKey = ''
   var introDeadline = 0
@@ -225,6 +236,28 @@
 
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(state)) } catch (e) {}
+    if (window.H30Db && typeof H30Db.saveProgress === 'function') {
+      try { H30Db.saveProgress(JSON.stringify(state)) } catch (e2) {}
+    }
+  }
+  function dbCounts() {
+    if (!window.H30Db || typeof H30Db.tableCounts !== 'function') return null
+    try {
+      var v = JSON.parse(H30Db.tableCounts())
+      return v && !v.error ? v : null
+    } catch (e) { return null }
+  }
+  function restoreFromDbIfNeeded() {
+    try {
+      if (localStorage.getItem(KEY)) return
+      if (!window.H30Db || typeof H30Db.loadProgress !== 'function') return
+      var raw = H30Db.loadProgress()
+      if (!raw) return
+      state = normalize(JSON.parse(raw))
+      save()
+      render()
+      toast('已从 SQLite 恢复本机进度')
+    } catch (e) {}
   }
 
   /* ---------- FSRS ---------- */
@@ -451,11 +484,12 @@
     return a
   }
 
-  function bumpLog(again) {
+  function bumpLog(again, isNew) {
     var k = dateKey()
-    if (!state.log[k]) state.log[k] = { n: 0, again: 0 }
+    if (!state.log[k]) state.log[k] = { n: 0, again: 0, new: 0 }
     state.log[k].n++
     if (again) state.log[k].again++
+    if (isNew) state.log[k].new = (state.log[k].new || 0) + 1
   }
 
   /* ---------- 语音 ---------- */
@@ -863,7 +897,47 @@
       done: false,
       result: null
     }
+    checkAsr = null
     checkItemStart = 0
+    render()
+  }
+
+  function normKo(s) {
+    return String(s || '').replace(/[^가-힣]/g, '')
+  }
+
+  function startCheckAsr() {
+    if (!checkRun || checkRun.done) return
+    if (!window.H30Speech || typeof H30Speech.start !== 'function') {
+      toast('这台设备没有系统语音识别，继续用自判')
+      return
+    }
+    checkAsr = null
+    var item = checkRun.items[checkRun.idx]
+    if (!item) return
+    var status = H30Speech.start('ko-KR')
+    if (status === 'permission') toast('已请求麦克风权限，允许后再点一次')
+    else if (status === 'unavailable') toast('系统没有韩语识别服务，继续自判')
+    else if (status === 'busy') toast('还在识别上一句')
+    else toast('请读：' + item.kr)
+  }
+
+  window.H30SpeechResult = function (r) {
+    if (!checkRun || checkRun.done || !r) return
+    var item = checkRun.items[checkRun.idx]
+    if (!item) return
+    var heard = String(r.text || '').trim()
+    if (r.ok && heard) {
+      var a = normKo(heard), b = normKo(item.kr)
+      if (a === b || (b && a.indexOf(b) >= 0)) {
+        toast('识别为「' + heard + '」，判读对')
+        markCheck(true)
+        return
+      }
+      checkAsr = { text: heard, alternatives: r.alternatives || [] }
+    } else {
+      checkAsr = { text: '', error: r.error || '没有听清' }
+    }
     render()
   }
 
@@ -874,6 +948,7 @@
     checkRun.marks.push({ kr: item.kr, correct: !!correct, slow: ms > 3000, ms: ms })
     checkRun.idx++
     checkItemStart = 0
+    checkAsr = null
     if (checkRun.idx >= checkRun.items.length) finishCheck()
     render()
   }
@@ -962,7 +1037,7 @@
         '<button class="quick" data-nav="phrases"><div class="t">✎ 12 个场景</div><div class="d">150 句，可跟读连播</div></button>' +
         '<button class="quick" data-nav="speak"><div class="t">◉ 跟读录音</div><div class="d">原声 / 我的，AB 对比</div></button>' +
         '<button class="quick" data-nav="check"><div class="t">◷ 拼读自测</div><div class="d">20 词 · 3 秒计时 · 最弱 5 音</div></button>' +
-        '<button class="quick" data-nav="grammar"><div class="t">✎ 30 句型</div><div class="d">5 例句 + 3 替换槽</div></button>' +
+        '<button class="quick" data-nav="grammar"><div class="t">✎ 30 句型</div><div class="d">5 例句 + 替换 + 句意配对</div></button>' +
         '<button class="quick" data-nav="phonology"><div class="t">≋ 音变规则</div><div class="d">4 规则 · 20 例 · 自动判分</div></button>' +
         '<button class="quick" data-nav="intro"><div class="t">◉ 1 分钟自介</div><div class="d">60 秒计时 · D26/D29 对比</div></button>' +
         '<button class="quick" data-nav="library"><div class="t">▤ 学习台账</div><div class="d">链接 + 3 条收获 + 卡片草稿</div></button>' +
@@ -1138,6 +1213,7 @@
     if (!session || session.idx >= session.queue.length) return
     var c = session.queue[session.idx]
     var now = new Date()
+    var wasNew = !state.seen[c.id]
     if (engine) {
       var rating = q === 'again' ? F.Rating.Again : q === 'hard' ? F.Rating.Hard : q === 'easy' ? F.Rating.Easy : F.Rating.Good
       try {
@@ -1162,7 +1238,7 @@
       s.due = Date.now() + Math.max(0.0069, s.interval) * MS
       state.seen[c.id] = s
     }
-    bumpLog(q === 'again')
+    bumpLog(q === 'again', wasNew)
     session.reviewed++
     session.idx++
     session.flipped = false
@@ -1274,7 +1350,7 @@
         '<p class="muted" style="margin-top:8px">20 个双音节以上例词，逐词读出声音。每个词 3 秒计时；超过 3 秒记「慢」，但读对仍算对。读不准就点「读错了」，系统会统计最弱 5 个字母。</p>' +
         '<section class="soft" style="margin-top:14px;padding:16px">' +
           '<div class="between"><span class="chip">20 词</span><span class="chip">3 秒 / 词</span><span class="chip">自判对错</span></div>' +
-          '<p class="small muted" style="margin-top:10px">题目来自 D5–D6 的 20 个音变例词（如 한국어 → 한구거）。这是「看字读出声」的检查，不是听力题；没有自动语音识别，结果靠自己诚实判断。</p>' +
+          '<p class="small muted" style="margin-top:10px">题目来自 D5–D6 的 20 个音变例词（如 한국어 → 한구거）。这是「看字读出声」的检查，不是听力题。安卓可点「系统语音判分」；识别是否离线取决于手机是否装了韩语离线包。桌面或识别不可用时仍靠自判。</p>' +
           '<button class="btn primary" style="margin-top:12px;width:100%" data-action="start-check">开始 20 词</button>' +
         '</section>' +
         lastHtml +
@@ -1330,6 +1406,11 @@
           '<button class="btn primary" data-action="check-good">读对了</button>' +
           '<button class="btn ghost" data-action="check-bad" style="color:var(--accent)">读错了</button>' +
         '</div>' +
+        (window.H30Speech ? '<button class="btn ghost small" style="width:100%;margin-top:10px" data-action="check-asr">系统语音判分</button>' : '') +
+        (checkAsr ? '<div class="soft" style="margin-top:10px;padding:10px">' +
+          '<div class="tiny muted">' + (checkAsr.text ? '识别为「' + esc(checkAsr.text) + '」，不是目标词' : '没听清：' + esc(checkAsr.error || '')) + '</div>' +
+          '<p class="small muted" style="margin:6px 0 0">识别可能有误差；确认自己读对就点上面的「读对了」，否则点「读错了」。</p>' +
+        '</div>' : '') +
       '</section>' +
       '<div class="kbdhint">超过 3 秒仍可判对，只计入「慢」；点按钮后立即进入下一词。</div>' +
       '</div>'
@@ -1383,12 +1464,119 @@
     }).length
   }
 
+  function startGrammarQuiz() {
+    var patterns = C.grammar.patterns
+    var items = shuffle(patterns).slice(0, 20).map(function (p) {
+      var ex = (p.examples || [])[0]
+      if (!ex) return null
+      var pool = shuffle(patterns.filter(function (x) {
+        return x.id !== p.id && (x.examples || [])[0]
+      })).slice(0, 2).map(function (x) { return x.examples[0].kr })
+      return {
+        id: p.id, pattern: p.pattern, zh: ex.zh, answer: ex.kr,
+        options: shuffle([ex.kr].concat(pool))
+      }
+    }).filter(Boolean)
+    grammarQuiz = { items: items, idx: 0, marks: [], done: false, result: null, feedback: null }
+    navigate('grammar', 'quiz')
+  }
+
+  function grammarQuizAnswer(choice) {
+    if (!grammarQuiz || grammarQuiz.done || grammarQuiz.feedback) return
+    var q = grammarQuiz.items[grammarQuiz.idx]
+    if (!q) return
+    grammarQuiz.feedback = { choice: choice, ok: choice === q.answer }
+    render()
+  }
+
+  function grammarQuizNext() {
+    if (!grammarQuiz || grammarQuiz.done) return
+    var q = grammarQuiz.items[grammarQuiz.idx]
+    var fb = grammarQuiz.feedback
+    if (!q || !fb) return
+    grammarQuiz.marks.push({ id: q.id, pattern: q.pattern, zh: q.zh, answer: q.answer, choice: fb.choice, ok: fb.ok })
+    grammarQuiz.feedback = null
+    grammarQuiz.idx++
+    if (grammarQuiz.idx >= grammarQuiz.items.length) {
+      var correct = grammarQuiz.marks.filter(function (m) { return m.ok }).length
+      grammarQuiz.result = {
+        at: new Date().toISOString(), day: dayIndex(), total: grammarQuiz.marks.length,
+        correct: correct, accuracy: grammarQuiz.marks.length ? Math.round(correct / grammarQuiz.marks.length * 100) : 0,
+        marks: grammarQuiz.marks.slice()
+      }
+      grammarQuiz.done = true
+      state.grammar.quizRuns = (state.grammar.quizRuns || []).concat([grammarQuiz.result]).slice(-12)
+      state.grammar.quizLast = grammarQuiz.result
+      save()
+    }
+    render()
+  }
+
+  function grammarQuizView() {
+    if (!grammarQuiz) {
+      return '<div class="page">' +
+        '<span class="eyebrow">Grammar quiz · 20 items</span><h1 style="margin-top:4px">句意配对</h1>' +
+        '<p class="muted" style="margin-top:8px">看中文，从 3 句韩语里选出意思正确的一句。题目取自 30 句型的 5 个例句，自动判分，补上「口头自评」看不到的漏洞。</p>' +
+        '<section class="soft" style="margin-top:14px;padding:16px">' +
+          '<button class="btn primary" style="width:100%" data-action="grammar-quiz-start">开始 20 题</button>' +
+        '</section>' +
+        '<p class="footer-note">答完写进本机历史，不覆盖句型替换的自评记录。</p>' +
+        '</div>'
+    }
+    if (grammarQuiz.done && grammarQuiz.result) {
+      var r = grammarQuiz.result
+      var wrong = r.marks.filter(function (m) { return !m.ok })
+      var rows = r.marks.map(function (m, i) {
+        return '<div class="check-row"><span class="n">' + (i + 1) + '</span>' +
+          '<span class="k korean">' + esc(m.answer) + '</span>' +
+          '<span class="' + (m.ok ? 'ok' : 'bad') + '">' + (m.ok ? '对' : '错') + '</span>' +
+          '<span class="tiny muted">' + esc(m.pattern) + '</span></div>'
+      }).join('')
+      return '<div class="page">' +
+        '<span class="eyebrow">Grammar result · D' + r.day + '</span><h1 style="margin-top:4px">' + r.accuracy + '% 正确</h1>' +
+        '<p class="muted" style="margin-top:6px">' + r.correct + '/' + r.total + ' 句配对正确</p>' +
+        '<section class="soft" style="margin-top:14px;padding:16px"><h2>错题</h2>' +
+          (wrong.length ? wrong.map(function (m) {
+            return '<div class="phono-error"><span class="k korean">' + esc(m.answer) + '</span><span>' +
+              esc(m.pattern) + ' · ' + esc(m.zh) + '</span></div>'
+          }).join('') : '<p class="small muted">全对。</p>') +
+        '</section>' +
+        '<section class="soft" style="margin-top:12px;padding:16px"><h2>逐题</h2><div class="check-list">' + rows + '</div></section>' +
+        '<div class="actions"><button class="btn primary" data-action="grammar-quiz-start">再测一次</button>' +
+        '<button class="btn ghost" data-nav="grammar">回句型页</button></div>' +
+        '</div>'
+    }
+    var q = grammarQuiz.items[grammarQuiz.idx]
+    var fb = grammarQuiz.feedback
+    var opts = q.options.map(function (o) {
+      var cls = 'btn small' + (fb ? (o === q.answer ? ' good' : (o === fb.choice ? ' ghost' : ' ghost')) : ' ghost')
+      return '<button class="' + cls + '" style="width:100%;text-align:left;margin-top:8px" data-action="grammar-quiz-answer" data-value="' + esc(o) + '"' +
+        (fb ? ' disabled' : '') + '>' + esc(o) + '</button>'
+    }).join('')
+    return '<div class="page">' +
+      '<div class="sessionbar"><span>' + (grammarQuiz.idx + 1) + ' / ' + grammarQuiz.items.length + '</span>' +
+        '<div class="bar"><i style="width:' + Math.round(grammarQuiz.idx / grammarQuiz.items.length * 100) + '%"></i></div>' +
+        '<span>D' + dayIndex() + '</span></div>' +
+      '<section class="card flash"><div class="meta"><span class="chip">看中文选韩语</span><span class="chip">' + esc(q.pattern) + '</span></div>' +
+        '<div class="front"><div class="prompt" style="font-size:20px">' + esc(q.zh) + '</div>' +
+        '<div class="hint">哪一句韩语的意思正确？</div></div>' +
+        '<div style="margin-top:12px">' + opts + '</div>' +
+        (fb ? '<div class="soft" style="margin-top:12px;padding:12px">' +
+          '<div class="' + (fb.ok ? 'ok' : 'bad') + '">' + (fb.ok ? '回答正确' : '应选：' + esc(q.answer)) + '</div>' +
+          '<button class="btn primary small" style="margin-top:8px" data-action="grammar-quiz-next">下一题</button></div>' : '') +
+      '</section>' +
+      '<div class="kbdhint">每题只判一次；答完立刻看正确答案。</div>' +
+      '</div>'
+  }
+
   function grammarView(selected) {
+    if (selected === 'quiz') return grammarQuizView()
     var patterns = C.grammar.patterns
     var p = patterns.filter(function (x) { return x.id === selected })[0] || patterns[0]
     var picked = grammarPick && grammarPick.pattern === p.id ? grammarPick.word : null
     var done = patternPracticeCount(p.id)
     var totalDone = Object.keys(state.grammar.practiced || {}).length
+    var quizLast = state.grammar.quizLast
 
     var list = patterns.map(function (x) {
       var n = patternPracticeCount(x.id)
@@ -1424,6 +1612,12 @@
       '<div class="between"><div><span class="eyebrow">Grammar · 30 patterns</span><h1 style="margin-top:4px">30 句型</h1></div>' +
         '<span class="chip">已练 ' + totalDone + '/90</span></div>' +
       '<p class="muted small" style="margin:6px 0 12px">每个句型 5 个例句 + 3 个替换槽。先看懂公式，再点替换词口头造句；练完 30 个句型正好覆盖 90 个槽位。</p>' +
+      '<section class="soft" style="padding:14px">' +
+        '<div class="between"><div><div class="eyebrow">Grammar quiz · 20 items</div><h2 style="margin-top:2px">句意配对</h2></div>' +
+          '<span class="chip">' + (quizLast ? '最近 ' + quizLast.accuracy + '%' : '未测') + '</span></div>' +
+        '<p class="small muted" style="margin:6px 0 0">看中文，从 3 句韩语里选正确的一句；自动判分，不覆盖下面的替换自评。</p>' +
+        '<button class="btn primary small" style="margin-top:10px" data-action="grammar-quiz-start">开始 20 题</button>' +
+      '</section>' +
       '<div class="scenechips pattern-strip">' + list + '</div>' +
       '<section class="soft" style="margin-top:14px;padding:16px">' +
         '<div class="between"><div>' +
@@ -2064,6 +2258,7 @@
         '<div class="setting"><span>跟读录音</span><span class="muted small">' + state.speak.count + ' 次' + (state.speak.lastAt ? ' · 最近 ' + esc(state.speak.lastAt.slice(0, 10)) : '') + '</span></div>' +
         '<div class="setting"><span>跟读自评</span><span class="muted small">均分 ' + rateAvg + ' · 已评 ' + rate.rated + '/' + rate.total + ' 句</span></div>' +
         '<div class="setting"><span>句型替换</span><span class="muted small">已练 ' + grammarDone + '/90 槽位</span></div>' +
+        '<div class="setting"><span>句意配对</span><span class="muted small">' + (state.grammar.quizLast ? '最近 ' + state.grammar.quizLast.accuracy + '% · ' + state.grammar.quizLast.correct + '/' + state.grammar.quizLast.total : '还没测') + '</span></div>' +
         '<div class="setting"><span>拼读自测</span><span class="muted small">' + (state.check.last ? '最近 ' + state.check.last.accuracy + '% · ' + state.check.last.total + ' 词' + (state.check.last.slow ? ' · 慢 ' + state.check.last.slow : '') : '还没测') + '</span></div>' +
         '<div class="setting"><span>音变自测</span><span class="muted small">' +
           (state.phonology.last ? '看字选音 ' + state.phonology.last.accuracy + '% · ' + state.phonology.last.total + ' 例' : '看字选音未测') +
@@ -2073,6 +2268,11 @@
         '<div class="setting"><span>学习台账</span><span class="muted small">' + state.library.refs.length + ' 条 · ' + state.library.drafts.length + ' 条卡片草稿</span></div>' +
         '<div class="setting"><span>自制卡片</span><span class="muted small">' + customCardCount() + ' 张 · 已并入 SRS</span></div>' +
         '<div class="setting"><span>录音库</span><span class="muted small">' + clipCache.length + ' 条 · 仅本机</span></div>' +
+        '<div class="setting"><span>数据层</span><span class="muted small">' + (function () {
+          var db = dbCounts()
+          if (!db) return '浏览器 localStorage · 安卓壳自动镜像 SQLite'
+          return 'SQLite 七表 · 卡 ' + db.card_state + ' / 会话 ' + db.session + ' / 检查点 ' + db.checkpoint + ' / 录音 ' + db.recording
+        })() + '</span></div>' +
       '</section>' +
       '<section class="soft" style="margin-top:14px;padding:16px">' +
         '<h2>录音库</h2>' +
@@ -2082,7 +2282,7 @@
       '</section>' +
       '<section class="soft" style="margin-top:14px;padding:16px">' +
         '<h2>备份与恢复</h2>' +
-        '<p class="muted small" style="margin:4px 0 12px">进度存在这台设备的 localStorage，录音存在 IndexedDB。换机或重装前导出 <b>.h30</b>，进度与录音一起带走；只备份进度可用 JSON。安卓会打开系统分享，选「保存到文件」。</p>' +
+        '<p class="muted small" style="margin:4px 0 12px">进度存在本机（安卓同时镜像到 SQLite 七表），录音存在 IndexedDB。换机或重装前导出 <b>.h30</b>，进度与录音一起带走；只备份进度可用 JSON。安卓会打开系统分享，选「保存到文件」。</p>' +
         '<div class="row wrap">' +
           '<button class="btn" data-action="export-bundle">导出 .h30（含录音）</button>' +
           '<button class="btn ghost" data-action="export">仅导出进度 JSON</button>' +
@@ -2130,7 +2330,7 @@
         return {
           format: 'hangul30.h30',
           version: 1,
-          app: '0.12.0',
+          app: '0.13.0',
           exportedAt: new Date().toISOString(),
           progress: state,
           recordings: recordings
@@ -2285,9 +2485,19 @@
     if (action === 'start-check') { startCheck(); return }
     if (action === 'check-good') { markCheck(true); return }
     if (action === 'check-bad') { markCheck(false); return }
+    if (action === 'check-asr') { startCheckAsr(); return }
     if (action === 'grammar-pattern') {
       grammarPick = null
       navigate('grammar', t.dataset.pattern); return
+    }
+    if (action === 'grammar-quiz-start') {
+      startGrammarQuiz(); return
+    }
+    if (action === 'grammar-quiz-answer') {
+      grammarQuizAnswer(t.dataset.value); return
+    }
+    if (action === 'grammar-quiz-next') {
+      grammarQuizNext(); return
     }
     if (action === 'grammar-pick') {
       grammarPick = { pattern: t.dataset.pattern, word: t.dataset.word }
@@ -2461,5 +2671,6 @@
     if (route().name === 'stats') render()
   }).catch(function () {})
   render()
+  setTimeout(restoreFromDbIfNeeded, 500)
 })()
 
