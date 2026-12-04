@@ -22,7 +22,7 @@ capacitor.config.json
 - **字母**：19 辅音 / 21 元音分组，点开看罗马字、代表音、例词。
 - **场景**：12 个场景 150 句，逐句发音、整段连播、中文可隐藏。
 - **跟读**：按场景选句，听原声 → MediaRecorder 录音 → 听我的 → 原声/我的 AB 对比；自评两维（流利度、连音，1–5 分）。录音写入本机 IndexedDB（展示最近 30 条），自评写入进度 JSON，不进 SRS。
-- **进度**：本机 localStorage；新卡上限可调；导出/导入 JSON；重置 30 天；录音库可回放/删除。
+- **进度**：本机 localStorage；新卡上限可调；导出 `.h30`（含录音）或仅进度 JSON，导入自动合并录音；重置 30 天；录音库可回放/删除。
 - **语音**：优先播放 `audio/` 下的离线 MP3（字母、音变、词汇、场景句），缺文件或播放失败才退回 `speechSynthesis` 的 ko-KR 系统音；场景连播逐句串接。
 
 ## 构建
@@ -41,5 +41,5 @@ Android 构建需要 `JAVA_HOME` 指向 JDK 21、`ANDROID_HOME` 指向 SDK；本
 - Tauri 2 桌面壳与 Windows 安装包；当前 Windows 用 `dist/windows/Hangul30.bat` 的 Edge 应用窗口模式。
 - FSRS 已接（M3），剩下 SQLite 与周预算硬约束；字母判分 C1–C8、录音持久化与四维自评（M5）、真机验收。
 - 音频已接（M4，380 条合成音）；40 个字母音与最小对立对仍需真人重录；Android WebView 的 MP3 解码与 `speechSynthesis` 兜底需真机复测。
-- 录音已接（M5 两维版）：安卓已声明 `RECORD_AUDIO`，Capacitor 的 `BridgeWebChromeClient` 会自动申请运行时权限；真机麦克风与录音格式尚未验证。录音存 IndexedDB，`.h30` 打包导出未做。
-- 平台适配层：现在直接用 localStorage 与浏览器下载；导出在 Android WebView 里可能不落盘，套壳后换成 storage/files 适配器。
+- 录音已接（M5 两维版）：安卓已声明 `RECORD_AUDIO`，Capacitor 的 `BridgeWebChromeClient` 会自动申请运行时权限；真机麦克风与录音格式尚未验证。录音存 IndexedDB；进度页可导出 `.h30`（进度 + 录音 base64）并完整导入，普通 JSON 只含进度。
+- 平台适配层：现在直接用 localStorage 与浏览器下载；Android WebView 的 blob 下载可能不落盘，`.h30` 在安卓上的保存/分享入口仍需原生 adapter（M6）。

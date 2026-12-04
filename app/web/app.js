@@ -362,14 +362,21 @@
     })
   }
   function clipPut(clip) { return clipTx('readwrite', function (s) { return s.put(clip) }) }
+  function clipPutMany(clips) {
+    return clipTx('readwrite', function (s) {
+      for (var i = 0; i < clips.length; i++) s.put(clips[i])
+    })
+  }
   function clipGet(id) { return clipTx('readonly', function (s) { return s.get(id) }) }
   function clipDelete(id) { return clipTx('readwrite', function (s) { return s.delete(id) }) }
   function clipClear() { return clipTx('readwrite', function (s) { return s.clear() }) }
-  function clipList(limit) {
+  function clipAll() {
     return clipTx('readonly', function (s) { return s.getAll() }).then(function (all) {
-      var list = (all || []).sort(function (a, b) { return String(b.createdAt).localeCompare(String(a.createdAt)) })
-      return list.slice(0, limit || 30)
+      return (all || []).sort(function (a, b) { return String(b.createdAt).localeCompare(String(a.createdAt)) })
     })
+  }
+  function clipList(limit) {
+    return clipAll().then(function (list) { return list.slice(0, limit || 30) })
   }
   function refreshClips() {
     return clipList(30).then(function (list) { clipCache = list; return list }).catch(function () { return clipCache })
@@ -923,7 +930,7 @@
         '<button class="btn ghost small" data-action="speak-step" data-step="1"' + (idx >= scene.items.length - 1 ? ' disabled' : '') + '>下一句 →</button>' +
       '</div>' +
       '<div class="speak-list" style="margin-top:14px">' + list + '</div>' +
-      '<div class="footer-note">录音保存在本机 IndexedDB，仅展示最近 30 条；不上传、不进导出 JSON。在「进度 → 录音库」可回放或删除。</div>' +
+      '<div class="footer-note">录音保存在本机 IndexedDB，展示最近 30 条；普通进度 JSON 不含录音，导出 .h30 才会把录音一起打包。在「进度 → 录音库」可回放或删除。</div>' +
       '</div>'
   }
 
@@ -972,19 +979,20 @@
       '</section>' +
       '<section class="soft" style="margin-top:14px;padding:16px">' +
         '<h2>录音库</h2>' +
-        '<p class="muted small" style="margin:4px 0 10px">只存在这台设备的 IndexedDB，最多保留最近 30 条；不上传、不进导出 JSON。</p>' +
+        '<p class="muted small" style="margin:4px 0 10px">只存在这台设备的 IndexedDB，展示最近 30 条；不上传。普通 JSON 不含录音，.h30 备份会一起打包。</p>' +
         (clipRows ? '<div class="clip-list">' + clipRows + '</div>' : '<p class="muted small">还没有保存的录音，去「跟读」录一句。</p>') +
         (clipCache.length ? '<button class="btn ghost small" data-action="clear-clips" style="margin-top:10px;color:var(--accent)">清空录音库</button>' : '') +
       '</section>' +
       '<section class="soft" style="margin-top:14px;padding:16px">' +
         '<h2>备份与恢复</h2>' +
-        '<p class="muted small" style="margin:4px 0 12px">进度只存在这台设备的 localStorage。换机或重装前导出 JSON，再在另一端导入。</p>' +
+        '<p class="muted small" style="margin:4px 0 12px">进度存在这台设备的 localStorage，录音存在 IndexedDB。换机或重装前导出 <b>.h30</b>，进度与录音一起带走；只备份进度可用 JSON。</p>' +
         '<div class="row wrap">' +
-          '<button class="btn" data-action="export">导出进度 JSON</button>' +
-          '<button class="btn ghost" data-action="import">导入 JSON</button>' +
+          '<button class="btn" data-action="export-bundle">导出 .h30（含录音）</button>' +
+          '<button class="btn ghost" data-action="export">仅导出进度 JSON</button>' +
+          '<button class="btn ghost" data-action="import">导入备份</button>' +
           '<button class="btn ghost" data-action="reset" style="color:var(--accent)">重新开始 30 天</button>' +
         '</div>' +
-        '<input type="file" id="importFile" accept="application/json,.json" style="display:none">' +
+        '<input type="file" id="importFile" accept="application/json,.json,.h30" style="display:none">' +
       '</section>' +
       '<div class="footer-note">' +
         'SRS 用 FSRS 6 调度：目标留存 90%，忘记 / 模糊 / 记住三档，最长间隔 60 天；旧版固定间隔记录在首次评分时迁移。' +
@@ -995,14 +1003,63 @@
   }
 
   /* ---------- 外部动作 ---------- */
-  function exportState() {
-    var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })
+  function blobToBase64(blob) {
+    return new Promise(function (resolve, reject) {
+      var r = new FileReader()
+      r.onload = function () {
+        var s = String(r.result)
+        resolve(s.slice(s.indexOf(',') + 1))
+      }
+      r.onerror = function () { reject(r.error || new Error('read-blob-failed')) }
+      r.readAsDataURL(blob)
+    })
+  }
+  function base64ToBlob(b64, mime) {
+    var bin = atob(b64)
+    var bytes = new Uint8Array(bin.length)
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i)
+    return new Blob([bytes], { type: mime || 'audio/webm' })
+  }
+  function buildBundle() {
+    return clipAll().then(function (all) {
+      return Promise.all(all.map(function (c) {
+        return blobToBase64(c.blob).then(function (data) {
+          return {
+            id: c.id, task: c.task, scene: c.scene, kr: c.kr,
+            createdAt: c.createdAt, duration: c.duration, mime: c.mime, data: data
+          }
+        })
+      })).then(function (recordings) {
+        return {
+          format: 'hangul30.h30',
+          version: 1,
+          app: '0.6.0',
+          exportedAt: new Date().toISOString(),
+          progress: state,
+          recordings: recordings
+        }
+      })
+    })
+  }
+  function downloadBlob(blob, name) {
     var a = document.createElement('a')
     a.href = URL.createObjectURL(blob)
-    a.download = 'hangul30-progress-' + dateKey() + '.json'
+    a.download = name
     document.body.appendChild(a)
     a.click()
-    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove() }, 500)
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove() }, 15000)
+  }
+  function exportState() {
+    downloadBlob(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }), 'hangul30-progress-' + dateKey() + '.json')
+  }
+  function exportBundle() {
+    toast('正在打包录音…')
+    buildBundle().then(function (bundle) {
+      downloadBlob(new Blob([JSON.stringify(bundle)], { type: 'application/json' }), 'hangul30-backup-' + dateKey() + '.h30')
+      toast('已导出 ' + bundle.recordings.length + ' 条录音')
+    }).catch(function (e) {
+      toast('打包失败：' + (e && e.message ? e.message : '未知错误'))
+    })
   }
 
   function importState(file) {
@@ -1010,14 +1067,42 @@
     reader.onload = function () {
       try {
         var obj = JSON.parse(String(reader.result))
-        if (!obj || typeof obj.startDate !== 'string' || typeof obj.seen !== 'object') throw new Error('bad file')
-        state = normalize(obj)
+        var bundle = obj && obj.format === 'hangul30.h30'
+        var payload = bundle ? obj.progress : obj
+        if (!payload || typeof payload.startDate !== 'string' || typeof payload.seen !== 'object') throw new Error('bad file')
+        var clips = []
+        if (bundle) {
+          if (!Array.isArray(obj.recordings)) throw new Error('bad recordings')
+          if (obj.recordings.length > 200) throw new Error('too many recordings')
+          clips = obj.recordings.map(function (r) {
+            if (!r || !r.id || !r.data) throw new Error('bad recording')
+            return {
+              id: String(r.id), task: String(r.task || ''), scene: String(r.scene || ''),
+              kr: String(r.kr || ''), createdAt: String(r.createdAt || ''),
+              duration: Number(r.duration || 0), mime: String(r.mime || 'audio/webm'),
+              blob: base64ToBlob(String(r.data), String(r.mime || 'audio/webm'))
+            }
+          })
+        }
+        state = normalize(payload)
         session = null
         save()
-        toast('进度已导入')
-        render()
+        if (bundle && clips.length) {
+          clipPutMany(clips).then(function () {
+            return refreshClips()
+          }).then(function () {
+            toast('已导入进度与 ' + clips.length + ' 条录音')
+            render()
+          }).catch(function () {
+            toast('进度已导入，录音恢复失败')
+            render()
+          })
+        } else {
+          toast(bundle ? '进度已导入（备份中没有录音）' : '进度已导入')
+          render()
+        }
       } catch (e) {
-        toast('导入失败：不是有效的进度文件')
+        toast('导入失败：不是有效的进度或 .h30 备份')
       }
     }
     reader.readAsText(file)
@@ -1102,6 +1187,7 @@
       return
     }
     if (action === 'export') { exportState(); return }
+    if (action === 'export-bundle') { exportBundle(); return }
     if (action === 'import') { var f = document.getElementById('importFile'); if (f) f.click(); return }
     if (action === 'reset') {
       if (window.confirm('清空全部学习记录与录音，从今天重新开始 30 天？此操作不可撤销。')) {

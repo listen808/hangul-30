@@ -126,15 +126,15 @@ app/src (HTML/CSS/JS) ───────────────────�
 - 跟读：逐句播放 → 录音 → AB 对比回放。
 - 影子跟读：0.8x / 1.0x 双速，原声不停顿，用户滞后 1–2 词复述。
 - 自评量表：桌面四维（流利度、连音、语调、准确度，1–5 分）；手机两维（流利度、连音）。
-- 录音默认保存在 app 私有目录，导出时汇总成一个 `.h30` 包。
+- 录音默认保存在浏览器 IndexedDB；导出 `.h30` 时把录音 base64 一并写入，恢复时重新落回 IndexedDB。
 
-> v0.5.1 已实现两维自评、AB 回放、`MediaRecorder` 录音与 IndexedDB 持久化（展示最近 30 条，可回放/删除）；录音不进导出 JSON。四维、`.h30` 打包与 SQLite 索引仍未做。
+> v0.6.0 已实现两维自评、AB 回放、`MediaRecorder` 录音、IndexedDB 持久化（展示最近 30 条，可回放/删除）与 `.h30` 备份恢复。`.h30` 当前是单文件 JSON 容器：`format/version/app/exportedAt/progress/recordings[{id,task,scene,kr,createdAt,duration,mime,data}]`；普通进度 JSON 不含录音。四维与 SQLite 索引仍未做。
 
 ### 6. 进度同步（无云）
 
 | 方式 | 适用 | 机制 |
 | --- | --- | --- |
-| 导出/导入 | 任意 | 生成 `.h30`（zip：`progress.json` + `recordings/`），另一端点「导入」 |
+| 导出/导入 | 任意 | 生成 `.h30`（v0.6 为 JSON 容器：`progress` + `recordings` base64），另一端点「导入」；M6 可换 zip 容器 |
 | 局域网直传（M6 可选） | 同一 WiFi | 桌面开一个只绑定内网的临时端口，手机扫码 POST；两端校验时间戳，新者覆盖，旧者自动备份 |
 
 冲突规则：**按 `updatedAt` 取新**，覆盖前把旧库改名 `hangul30.db.bak-<时间>`，永不静默丢失。
