@@ -17,7 +17,8 @@
     'phonology.rules': '音变',
     'grammar.pattern': '句型',
     'vocab.core': '词汇',
-    'vocab.false-friend': '易混词'
+    'vocab.false-friend': '易混词',
+    custom: '自制卡'
   }
   var CLASS_ZH = {
     plain: '松音', tense: '紧音', aspirated: '送气音', 'nasal-liquid': '鼻音 / 流音',
@@ -80,14 +81,15 @@
       seen: {},
       log: {},
       settings: { newLimit: 14, showZh: true, shadowRate: 0.8 },
-      ui: { letterTab: 'consonant' },
+      ui: { letterTab: 'consonant', phraseRole: 'off' },
       speak: { count: 0, scene: 'greeting', idx: 0, ratings: {}, lastAt: null },
       check: { runs: [], last: null },
       checkpoints: {},
       grammar: { practiced: {} },
       phonology: { runs: [], last: null },
       intro: { attempts: [] },
-      library: { refs: [], drafts: [] }
+      library: { refs: [], drafts: [] },
+      customCards: []
     }
   }
   function normalize(s) {
@@ -102,7 +104,10 @@
         showZh: s.settings && s.settings.showZh === false ? false : true,
         shadowRate: Number(s.settings && s.settings.shadowRate) === 1 ? 1 : 0.8
       },
-      ui: { letterTab: s.ui && s.ui.letterTab === 'vowel' ? 'vowel' : 'consonant' },
+      ui: {
+        letterTab: s.ui && s.ui.letterTab === 'vowel' ? 'vowel' : 'consonant',
+        phraseRole: s.ui && ['A', 'B'].indexOf(s.ui.phraseRole) >= 0 ? s.ui.phraseRole : 'off'
+      },
       speak: {
         count: Math.max(0, Number(s.speak && s.speak.count) || 0),
         scene: s.speak && typeof s.speak.scene === 'string' ? s.speak.scene : 'greeting',
@@ -153,7 +158,20 @@
             createdAt: typeof x.createdAt === 'string' ? x.createdAt : ''
           }
         })
-      }
+      },
+      customCards: (Array.isArray(s.customCards) ? s.customCards : []).filter(function (c) {
+        return c && typeof c === 'object' && typeof c.id === 'string' && typeof c.front === 'string' && c.front
+      }).slice(0, 100).map(function (c) {
+        return {
+          id: c.id,
+          front: c.front.slice(0, 200),
+          back: typeof c.back === 'string' ? c.back.slice(0, 800) : '',
+          source: typeof c.source === 'string' ? c.source : '',
+          refId: typeof c.refId === 'string' ? c.refId : '',
+          day: Math.max(1, Math.min(30, Number(c.day) || 1)),
+          createdAt: typeof c.createdAt === 'string' ? c.createdAt : ''
+        }
+      })
     }
   }
   function loadState() {
@@ -172,6 +190,24 @@
   var grammarPick = null
   var phonoQuiz = null
   var introDeadline = 0
+
+  function customCardViews() {
+    return (state.customCards || []).map(function (c) {
+      return {
+        id: c.id,
+        deck: 'custom',
+        day: c.day,
+        prompt: c.front,
+        answer: { zh: c.back },
+        source: c.source,
+        refId: c.refId,
+        custom: true
+      }
+    })
+  }
+  function allCards() { return CARDS.concat(customCardViews()) }
+  function totalCards() { return allCards().length }
+  function customCardCount() { return (state.customCards || []).length }
 
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(state)) } catch (e) {}
@@ -261,11 +297,15 @@
     return Math.max(1, Math.min(30, diff + 1))
   }
 
-  function learnCount() { return Object.keys(state.seen).length }
+  function learnCount() {
+    var ids = {}
+    allCards().forEach(function (c) { ids[c.id] = true })
+    return Object.keys(state.seen).filter(function (id) { return ids[id] }).length
+  }
 
   function dueList() {
     var now = Date.now()
-    return CARDS.filter(function (c) {
+    return allCards().filter(function (c) {
       var s = state.seen[c.id]
       if (!s || !s.due) return false
       var due = s.due instanceof Date ? s.due.getTime() : new Date(s.due).getTime()
@@ -274,7 +314,11 @@
   }
 
   function newList(day) {
-    return CARDS.filter(function (c) { return c.day <= day && !state.seen[c.id] })
+    return allCards().filter(function (c) { return c.day <= day && !state.seen[c.id] })
+      .sort(function (a, b) {
+        var ca = a.deck === 'custom' ? 0 : 1, cb = b.deck === 'custom' ? 0 : 1
+        return ca - cb || a.day - b.day
+      })
   }
 
   function todayReviewCount() {
@@ -837,10 +881,10 @@
   /* ---------- 顶栏 / 底栏 ---------- */
   function topbar() {
     var learned = learnCount()
-    var pct = Math.round(learned / CARDS.length * 100)
+    var pct = Math.round(learned / totalCards() * 100)
     return '<header class="topbar"><div class="topbar-inner">' +
       '<div class="brand"><span class="mark">한글 30</span><span class="sub">30 DAYS</span></div>' +
-      '<div class="top-progress"><div class="bar"><i style="width:' + pct + '%"></i></div><span>' + learned + '/' + CARDS.length + '</span></div>' +
+      '<div class="top-progress"><div class="bar"><i style="width:' + pct + '%"></i></div><span>' + learned + '/' + totalCards() + '</span></div>' +
       '</div></header>'
   }
 
@@ -932,11 +976,13 @@
     var hint = c.deck === 'grammar.pattern' ? '用韩语说出这个句型'
       : c.deck === 'hangul.letters' ? '读出这个字母，并说出代表音'
       : c.deck === 'phonology.rules' ? '实际怎么读？'
+      : c.deck === 'custom' ? '先在心里回想答案，再翻面'
       : '中文意思是什么？'
+    var hasKr = /[\uAC00-\uD7A3]/.test(String(c.prompt || ''))
     return '<div class="front">' +
-      '<div class="' + promptClass + (c.deck === 'grammar.pattern' ? '' : ' korean') + '">' + esc(c.prompt) + '</div>' +
+      '<div class="' + promptClass + (c.deck === 'grammar.pattern' ? '' : c.deck === 'custom' ? '' : ' korean') + '">' + esc(c.prompt) + '</div>' +
       '<div class="hint">' + hint + '</div>' +
-      (c.deck === 'vocab.core' || c.deck === 'vocab.false-friend' || c.deck === 'hangul.letters' || c.deck === 'phonology.rules'
+      ((c.deck === 'vocab.core' || c.deck === 'vocab.false-friend' || c.deck === 'hangul.letters' || c.deck === 'phonology.rules' || (c.deck === 'custom' && hasKr))
         ? '<button class="btn small ghost" data-say="' + esc(c.prompt) + '">♪ 听发音</button>' : '') +
       '</div>'
   }
@@ -980,6 +1026,12 @@
         examplesHTML(a.examples || [], true) +
         '</div>'
     }
+    if (c.deck === 'custom') {
+      return '<div class="back">' +
+        '<div class="answer-zh" style="white-space:pre-wrap">' + esc(a.zh || '') + '</div>' +
+        (c.source && /^https?:\/\//i.test(c.source) ? '<div class="formula small">来源：<a href="' + esc(c.source) + '" target="_blank" rel="noopener noreferrer">' + esc(hostOf(c.source)) + '</a></div>' : '') +
+        '</div>'
+    }
     return '<div class="back">' +
       '<div class="answer-zh">' + esc(a.zh) + '</div>' +
       '<div class="row wrap" style="margin-top:6px"><span class="chip">' + esc(posName(a.pos)) + '</span></div>' +
@@ -988,22 +1040,45 @@
       '</div>'
   }
 
-  function cardsView() {
+  function cardsView(param) {
+    if (param === 'new') return cardFormView(null, true)
+    if (param) {
+      var editCard = (state.customCards || []).filter(function (c) { return c.id === param })[0]
+      if (editCard) return cardFormView(editCard, false)
+    }
     if (!session) {
       var day = dayIndex()
       var due = dueList().length
       var fresh = newList(day).length
       var learned = learnCount()
+      var own = state.customCards || []
+      var ownRows = own.map(function (c) {
+        var seen = state.seen[c.id]
+        return '<div class="lib-card">' +
+          '<div class="between"><span class="chip">自制卡</span><span class="tiny muted">D' + c.day + (seen ? ' · 已学' : ' · 未学') + '</span></div>' +
+          '<div class="k" style="margin-top:6px">' + esc(c.front) + '</div>' +
+          '<div class="small muted" style="margin-top:4px;white-space:pre-wrap">' + esc(c.back).slice(0, 120) + '</div>' +
+          '<div class="row wrap" style="margin-top:8px">' +
+            '<button class="btn small ghost" data-action="card-edit" data-id="' + esc(c.id) + '">编辑</button>' +
+            '<button class="btn small ghost" data-action="card-del" data-id="' + esc(c.id) + '">删除</button>' +
+          '</div></div>'
+      }).join('')
       return '<div class="page">' +
         '<span class="eyebrow">SRS · 第 ' + day + ' 天</span>' +
         '<h1 style="margin-top:6px">今日卡片</h1>' +
         '<div class="card empty" style="margin-top:16px">' +
           '<div class="big">▤</div>' +
           '<h2 style="margin-top:8px">' + due + ' 张到期 · ' + Math.min(fresh, state.settings.newLimit) + ' 张新卡</h2>' +
-          '<p class="muted small" style="margin:8px 0 18px">已学 ' + learned + ' / ' + CARDS.length + '；新卡上限 ' + state.settings.newLimit + ' 张/天，可在进度页调整。</p>' +
+          '<p class="muted small" style="margin:8px 0 18px">已学 ' + learned + ' / ' + totalCards() + '；新卡上限 ' + state.settings.newLimit + ' 张/天，可在进度页调整。</p>' +
           '<button class="btn primary" data-action="start">开始这一轮</button>' +
+          '<div style="margin-top:10px"><button class="btn ghost small" data-action="card-new">＋ 自制卡片</button></div>' +
         '</div>' +
-        '<div class="footer-note">队列先排到期复习，再排新卡。忘记的卡按 FSRS 排到下一次到期；所有间隔只存在本机。</div>' +
+        '<section class="soft" style="margin-top:14px;padding:16px">' +
+          '<div class="between"><h2>自制卡片</h2><span class="chip">' + own.length + ' 张</span></div>' +
+          '<p class="small muted" style="margin:6px 0 0">自己写的卡会进入同一套 SRS，并在新卡队列里优先出现。来自学习台账的草稿可一键转成自制卡。</p>' +
+          (own.length ? '<div class="lib-list">' + ownRows + '</div>' : '<p class="tiny muted" style="margin-top:8px">还没有自制卡。可以手动写，也可以去学习台账把草稿转过来。</p>') +
+        '</section>' +
+        '<div class="footer-note">队列先排到期复习，再排新卡；自制卡排在新卡最前。忘记的卡按 FSRS 排到下一次到期；所有间隔只存在本机。</div>' +
         '</div>'
     }
 
@@ -1041,6 +1116,7 @@
           : '<div class="flipbar"><button class="btn primary" style="flex:1" data-action="flip">显示答案</button></div>') +
       '</section>' +
       '<div class="kbdhint">空格翻面 · 1 忘记 · 2 模糊 · 3 记住 · 4 简单</div>' +
+      '<div class="row" style="justify-content:center;margin-top:10px"><button class="btn small ghost" data-action="card-exit">结束这一轮</button></div>' +
       '</div>'
   }
 
@@ -1078,6 +1154,87 @@
     session.flipped = false
     save()
     render()
+  }
+
+  function cardFormView(card, isNew) {
+    var editing = !!card && !isNew
+    return '<div class="page">' +
+      '<div class="between"><div><span class="eyebrow">Cards · 自制</span><h1 style="margin-top:4px">' +
+        (editing ? '编辑卡片' : '新建卡片') + '</h1></div>' +
+        '<button class="btn small ghost" data-action="card-cancel">取消</button></div>' +
+      '<p class="muted small" style="margin:6px 0 0">正面写提问，背面写答案；保存后进入同一套 FSRS 调度，新卡队列优先出现。</p>' +
+      '<section class="soft" style="margin-top:14px;padding:16px">' +
+        '<label class="field"><span>正面（提问 / 韩语 / 中文）</span>' +
+          '<textarea id="cardFront" rows="3" maxlength="200" placeholder="例：한국어 的发音是？">' + esc(editing ? card.front : '') + '</textarea></label>' +
+        '<label class="field"><span>背面（答案 / 解释 / 3 条收获）</span>' +
+          '<textarea id="cardBack" rows="5" maxlength="800" placeholder="例：한구거；ㄱ 在词中间连读到下一个元音。">' + esc(editing ? card.back : '') + '</textarea></label>' +
+        '<label class="field"><span>来源链接（选填）</span>' +
+          '<input id="cardSource" type="url" maxlength="500" placeholder="https://..." value="' + esc(editing ? card.source : '') + '"></label>' +
+        '<button class="btn primary" style="margin-top:14px;width:100%" data-action="card-save">保存卡片</button>' +
+      '</section>' +
+      '<div class="footer-note">卡片只在本机；随 .h30 备份一起走。删除卡片不会影响原始内容包里的 260 张卡。</div>' +
+      '</div>'
+  }
+
+  function saveCardForm() {
+    var get = function (id) { var e = document.getElementById(id); return e ? e.value.trim() : '' }
+    var front = get('cardFront'), back = get('cardBack'), source = get('cardSource')
+    if (!front || !back) { toast('正面和背面都要写'); return }
+    if (source && !/^https?:\/\//i.test(source)) source = 'https://' + source
+    var param = route().param
+    var old = param && param !== 'new'
+      ? (state.customCards || []).filter(function (c) { return c.id === param })[0]
+      : null
+    var now = new Date().toISOString()
+    var card = {
+      id: old ? old.id : 'card-' + Date.now(),
+      front: front.slice(0, 200),
+      back: back.slice(0, 800),
+      source: source.slice(0, 500),
+      refId: old ? old.refId : '',
+      day: old ? old.day : dayIndex(),
+      createdAt: old ? old.createdAt : now
+    }
+    if (old) {
+      state.customCards = state.customCards.map(function (c) { return c.id === old.id ? card : c })
+    } else {
+      state.customCards = [card].concat(state.customCards || []).slice(0, 100)
+    }
+    save()
+    session = null
+    toast(old ? '卡片已更新' : '卡片已加入新卡队列')
+    navigate('cards')
+  }
+
+  function deleteCustomCard(id) {
+    var card = (state.customCards || []).filter(function (c) { return c.id === id })[0]
+    if (!card) return
+    if (!window.confirm('删除自制卡「' + card.front + '」？')) return
+    state.customCards = (state.customCards || []).filter(function (c) { return c.id !== id })
+    delete state.seen[id]
+    save(); toast('自制卡已删除'); navigate('cards')
+  }
+
+  function draftToCard(id) {
+    var d = (state.library.drafts || []).filter(function (x) { return x.id === id })[0]
+    if (!d) return
+    var old = (state.customCards || []).filter(function (c) { return c.refId && c.refId === d.refId })[0]
+    var card = {
+      id: old ? old.id : 'card-' + Date.now(),
+      front: d.front,
+      back: d.back,
+      source: old ? old.source : (state.library.refs.filter(function (r) { return r.id === d.refId })[0] || {}).url || '',
+      refId: d.refId,
+      day: old ? old.day : dayIndex(),
+      createdAt: old ? old.createdAt : new Date().toISOString()
+    }
+    state.customCards = old
+      ? state.customCards.map(function (c) { return c.id === old.id ? card : c })
+      : [card].concat(state.customCards || []).slice(0, 100)
+    state.library.drafts = state.library.drafts.filter(function (x) { return x.id !== id })
+    save()
+    toast(old ? '草稿已更新到自制卡' : '草稿已转为自制卡，进入新卡队列')
+    navigate('cards')
   }
 
   /* ---------- D7 拼读自测 ---------- */
@@ -1549,7 +1706,8 @@
     }).join('')
     var draftRows = drafts.map(function (d) {
       return '<div class="draft-card"><div class="between"><span class="eyebrow">卡片草稿</span>' +
-        '<button class="btn small ghost" data-action="lib-draft-del" data-id="' + esc(d.id) + '">删除</button></div>' +
+        '<span class="row"><button class="btn small" data-action="lib-card" data-id="' + esc(d.id) + '">转为卡片</button>' +
+        '<button class="btn small ghost" data-action="lib-draft-del" data-id="' + esc(d.id) + '">删除</button></span></div>' +
         '<div class="k" style="margin-top:6px">' + esc(d.front) + '</div>' +
         '<div class="small muted" style="margin-top:4px;white-space:pre-wrap">' + esc(d.back) + '</div></div>'
     }).join('')
@@ -1560,7 +1718,7 @@
       '<button class="btn primary" style="width:100%" data-action="lib-new">＋ 新增一条台账</button>' +
       (refs.length ? '<div class="lib-list">' + rows + '</div>' : '<div class="empty" style="margin-top:14px">还没有台账。第一次可以记下今天看的一集：标题、链接、3 条收获。</div>') +
       (drafts.length ? '<section class="soft" style="margin-top:16px;padding:16px"><div class="between"><h2>卡片草稿</h2><span class="tiny muted">' + drafts.length + ' 条 · 不自动进 SRS</span></div>' + draftRows + '</section>' : '') +
-      '<div class="footer-note">台账只在本机，随 .h30 一起备份；卡片草稿只是文本，不会自动加入 260 张卡。</div>' +
+      '<div class="footer-note">台账只在本机，随 .h30 一起备份；卡片草稿只是文本，点「转为卡片」后才会进入 SRS。</div>' +
       '</div>'
   }
 
@@ -1632,18 +1790,29 @@
     var scenes = C.phrases.scenes
     var scene = scenes.filter(function (s) { return s.id === selected })[0] || scenes[0]
     var showZh = state.settings.showZh
+    var role = state.ui.phraseRole || 'off'
 
     var chips = scenes.map(function (s) {
       return '<button class="chip' + (s.id === scene.id ? ' on' : '') + '" data-action="scene" data-scene="' + esc(s.id) + '">' +
         esc(s.zh) + '<span class="tiny">D' + s.day + '</span></button>'
     }).join('')
 
-    var items = scene.items.map(function (it) {
-      return '<div class="phrase">' +
-        '<div><div class="kr">' + esc(it.kr) + '</div>' +
-          (showZh ? '<div class="zh">' + esc(it.zh) + '</div>' : '') + '</div>' +
-        '<button class="play" data-say="' + esc(it.kr) + '" aria-label="播放">♪</button>' +
-        '</div>'
+    var items = scene.items.map(function (it, i) {
+      var side = i % 2 === 0 ? 'A' : 'B'
+      var body = '<div><div class="kr">' + esc(it.kr) + '</div>' +
+        (showZh ? '<div class="zh">' + esc(it.zh) + '</div>' : '') + '</div>' +
+        '<button class="play" data-say="' + esc(it.kr) + '" aria-label="播放">♪</button>'
+      if (role !== 'off' && side !== role) {
+        return '<details class="phrase fold"><summary><span class="role ' + side + '">' + side + '</span>' +
+          '对方台词 · 点开对照</summary><div class="foldbody">' +
+          '<span class="role ' + side + '">' + side + '</span>' + body + '</div></details>'
+      }
+      return '<div class="phrase"><span class="role ' + side + '">' + side + '</span>' + body + '</div>'
+    }).join('')
+
+    var roleBtns = ['off', 'A', 'B'].map(function (r) {
+      var label = r === 'off' ? '自由看' : '演 ' + r
+      return '<button class="chip' + (role === r ? ' on' : '') + '" data-action="phrase-role" data-role="' + r + '">' + label + '</button>'
     }).join('')
 
     return '<div class="page">' +
@@ -1652,8 +1821,12 @@
       '<div class="scenechips" style="margin-top:14px">' + chips + '</div>' +
       '<div class="between" style="margin-top:14px"><span class="chip">' + esc(scene.zh) + ' · ' + scene.items.length + ' 句</span>' +
         '<button class="btn small" data-action="play-scene" data-scene="' + esc(scene.id) + '">▶ 连播</button></div>' +
+      '<div class="between" style="margin-top:12px"><span class="tiny muted">角色练习：你只演一边</span><span class="row">' + roleBtns + '</span></div>' +
+      (role !== 'off'
+        ? '<p class="tiny muted" style="margin-top:6px">你演 ' + role + '：' + role + ' 的台词直接显示，另一边的台词折叠；点开可偷看或核对。A/B 按句子顺序交替。</p>'
+        : '<p class="tiny muted" style="margin-top:6px">自由看模式显示全部句子；选「演 A / 演 B」会隐藏对方台词。</p>') +
       '<div class="phrase-list">' + items + '</div>' +
-      '<div class="footer-note">先听懂再开口：每句点一次 ♪，跟读两遍；连播用来做影子跟读。</div>' +
+      '<div class="footer-note">先听懂再开口：每句点一次 ♪，跟读两遍；连播用来做影子跟读。角色模式适合两个人分句练，也适合一个人自问自答。</div>' +
       '</div>'
   }
 
@@ -1743,7 +1916,7 @@
     var started = state.startDate
     var fixedAudio = (C.stats && C.stats.audio) || Object.keys(C.audioMap || {}).length
     var tts = fixedAudio ? ('离线音频 ' + fixedAudio + ' 条；缺的用系统语音') : (!synth ? '浏览器不支持语音' : koVoice ? '韩语语音已就绪' : '未找到韩语语音，会用系统默认音')
-    var pctRaw = learned / CARDS.length * 100
+    var pctRaw = learned / totalCards() * 100
     var pct = pctRaw > 0 && pctRaw < 10 ? pctRaw.toFixed(1) : Math.round(pctRaw)
     var clipRows = clipCache.slice(0, 5).map(function (c) {
       return '<div class="clip-row">' +
@@ -1777,7 +1950,7 @@
       '<span class="eyebrow">Progress · 本机</span>' +
       '<h1 style="margin-top:4px">进度与数据</h1>' +
       '<div class="statrow" style="margin-top:16px">' +
-        '<div class="soft stat"><div class="n">' + learned + '</div><div class="k">已学卡片 / ' + CARDS.length + '</div></div>' +
+        '<div class="soft stat"><div class="n">' + learned + '</div><div class="k">已学卡片 / ' + totalCards() + '</div></div>' +
         '<div class="soft stat"><div class="n">' + pct + '%</div><div class="k">覆盖率</div></div>' +
         '<div class="soft stat"><div class="n">' + reviews + '</div><div class="k">累计评分次数</div></div>' +
         '<div class="soft stat"><div class="n">' + streak + '</div><div class="k">连续学习天数</div></div>' +
@@ -1806,6 +1979,7 @@
         '<div class="setting"><span>音变自测</span><span class="muted small">' + (state.phonology.last ? '最近 ' + state.phonology.last.accuracy + '% · ' + state.phonology.last.total + ' 例' : '还没测') + '</span></div>' +
         '<div class="setting"><span>1 分钟自介</span><span class="muted small">' + (state.intro.attempts.length ? '已录 ' + state.intro.attempts.length + ' 次 · 最近 ' + Number(state.intro.attempts[state.intro.attempts.length - 1].duration || 0).toFixed(1) + ' 秒' : '还没录') + '</span></div>' +
         '<div class="setting"><span>学习台账</span><span class="muted small">' + state.library.refs.length + ' 条 · ' + state.library.drafts.length + ' 条卡片草稿</span></div>' +
+        '<div class="setting"><span>自制卡片</span><span class="muted small">' + customCardCount() + ' 张 · 已并入 SRS</span></div>' +
         '<div class="setting"><span>录音库</span><span class="muted small">' + clipCache.length + ' 条 · 仅本机</span></div>' +
       '</section>' +
       '<section class="soft" style="margin-top:14px;padding:16px">' +
@@ -1828,7 +2002,7 @@
       '<div class="footer-note">' +
         'SRS 用 FSRS 6 调度：目标留存 90%，忘记 / 模糊 / 记住三档，最长间隔 60 天；旧版固定间隔记录在首次评分时迁移。' +
         '<br>音频：230 张卡与 150 句场景已固定为离线 MP3（合成音，字母音发布前替换为自录）；缺的用系统语音兜底。' +
-        '<br>内容版本 ' + esc(C.builtAt.slice(0, 10)) + ' · ' + CARDS.length + ' 卡 · ' + C.phrases.scenes.reduce(function (n, s) { return n + s.items.length }, 0) + ' 句' +
+        '<br>内容版本 ' + esc(C.builtAt.slice(0, 10)) + ' · ' + totalCards() + ' 卡 · ' + C.phrases.scenes.reduce(function (n, s) { return n + s.items.length }, 0) + ' 句' +
       '</div>' +
       '</div>'
   }
@@ -1864,7 +2038,7 @@
         return {
           format: 'hangul30.h30',
           version: 1,
-          app: '0.9.0',
+          app: '0.10.0',
           exportedAt: new Date().toISOString(),
           progress: state,
           recordings: recordings
@@ -1975,7 +2149,7 @@
     if (r.name !== 'speak' && r.name !== 'intro') stopSpeech()
     if (r.name !== 'check') { stopCheckClock(); checkItemStart = 0 }
     var view = r.name === 'letters' ? lettersView(r.param)
-      : r.name === 'cards' ? cardsView()
+      : r.name === 'cards' ? cardsView(r.param)
       : r.name === 'phrases' ? phrasesView(r.param)
       : r.name === 'speak' ? speakView()
       : r.name === 'check' ? checkView()
@@ -2002,6 +2176,12 @@
 
     var action = t.dataset.action
     if (action === 'start') { startSession(); return }
+    if (action === 'card-new') { session = null; navigate('cards', 'new'); return }
+    if (action === 'card-edit') { session = null; navigate('cards', t.dataset.id); return }
+    if (action === 'card-cancel') { navigate('cards'); return }
+    if (action === 'card-save') { saveCardForm(); return }
+    if (action === 'card-del') { deleteCustomCard(t.dataset.id); return }
+    if (action === 'card-exit') { session = null; navigate('cards'); return }
     if (action === 'start-check') { startCheck(); return }
     if (action === 'check-good') { markCheck(true); return }
     if (action === 'check-bad') { markCheck(false); return }
@@ -2044,6 +2224,7 @@
     if (action === 'lib-save') { saveLibForm(); return }
     if (action === 'lib-del') { deleteLib(t.dataset.id); return }
     if (action === 'lib-draft') { makeLibDraft(t.dataset.id); return }
+    if (action === 'lib-card') { draftToCard(t.dataset.id); return }
     if (action === 'lib-draft-del') {
       state.library.drafts = (state.library.drafts || []).filter(function (d) { return d.id !== t.dataset.id })
       save(); toast('草稿已删除'); render(); return
@@ -2074,6 +2255,10 @@
       save(); render(); return
     }
     if (action === 'scene') { navigate('phrases', t.dataset.scene); return }
+    if (action === 'phrase-role') {
+      state.ui.phraseRole = ['A', 'B'].indexOf(t.dataset.role) >= 0 ? t.dataset.role : 'off'
+      save(); render(); return
+    }
     if (action === 'speak-scene') {
       resetRecording()
       state.speak.scene = t.dataset.scene
