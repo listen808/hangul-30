@@ -79,14 +79,15 @@
       startDate: dateKey(),
       seen: {},
       log: {},
-      settings: { newLimit: 14, showZh: true },
+      settings: { newLimit: 14, showZh: true, shadowRate: 0.8 },
       ui: { letterTab: 'consonant' },
       speak: { count: 0, scene: 'greeting', idx: 0, ratings: {}, lastAt: null },
       check: { runs: [], last: null },
       checkpoints: {},
       grammar: { practiced: {} },
       phonology: { runs: [], last: null },
-      intro: { attempts: [] }
+      intro: { attempts: [] },
+      library: { refs: [], drafts: [] }
     }
   }
   function normalize(s) {
@@ -98,7 +99,8 @@
       log: s.log && typeof s.log === 'object' ? s.log : {},
       settings: {
         newLimit: Math.max(4, Math.min(30, Number(s.settings && s.settings.newLimit) || d.settings.newLimit)),
-        showZh: s.settings && s.settings.showZh === false ? false : true
+        showZh: s.settings && s.settings.showZh === false ? false : true,
+        shadowRate: Number(s.settings && s.settings.shadowRate) === 1 ? 1 : 0.8
       },
       ui: { letterTab: s.ui && s.ui.letterTab === 'vowel' ? 'vowel' : 'consonant' },
       speak: {
@@ -122,6 +124,35 @@
       },
       intro: {
         attempts: s.intro && Array.isArray(s.intro.attempts) ? s.intro.attempts.slice(-4) : []
+      },
+      library: {
+        refs: (s.library && Array.isArray(s.library.refs) ? s.library.refs : []).filter(function (r) {
+          return r && typeof r === 'object' && typeof r.id === 'string'
+        }).slice(0, 100).map(function (r) {
+          return {
+            id: r.id,
+            platform: ['douyin', 'bilibili', 'other'].indexOf(r.platform) >= 0 ? r.platform : 'other',
+            creator: typeof r.creator === 'string' ? r.creator : '',
+            url: typeof r.url === 'string' ? r.url : '',
+            title: typeof r.title === 'string' ? r.title : '',
+            learned: (Array.isArray(r.learned) ? r.learned : String(r.learned || '').split('\n')).slice(0, 3).map(function (x) { return String(x || '').trim() }),
+            tag: ['发音', '语法', '口语', '场景'].indexOf(r.tag) >= 0 ? r.tag : '发音',
+            day: Math.max(1, Math.min(30, Number(r.day) || 1)),
+            createdAt: typeof r.createdAt === 'string' ? r.createdAt : '',
+            updatedAt: typeof r.updatedAt === 'string' ? r.updatedAt : ''
+          }
+        }),
+        drafts: (s.library && Array.isArray(s.library.drafts) ? s.library.drafts : []).filter(function (x) {
+          return x && typeof x === 'object' && typeof x.id === 'string'
+        }).slice(0, 100).map(function (x) {
+          return {
+            id: x.id,
+            refId: typeof x.refId === 'string' ? x.refId : '',
+            front: typeof x.front === 'string' ? x.front : '',
+            back: typeof x.back === 'string' ? x.back : '',
+            createdAt: typeof x.createdAt === 'string' ? x.createdAt : ''
+          }
+        })
       }
     }
   }
@@ -387,10 +418,10 @@
     else synth.onvoiceschanged = pickVoice
   }
 
-  function utter(text) {
+  function utter(text, rate) {
     var u = new SpeechSynthesisUtterance(String(text).replace(/[“”"]/g, ''))
     u.lang = 'ko-KR'
-    u.rate = 0.88
+    u.rate = Number(rate) || 0.88
     if (koVoice) u.voice = koVoice
     return u
   }
@@ -410,18 +441,21 @@
     if (!synth) { toast('这个浏览器不支持语音播放'); return }
     synth.speak(utter(text))
   }
-  function speakTTSWithEnd(text, onEnd) {
+  function speakTTSWithEnd(text, onEnd, rate) {
     if (!synth) { onEnd(); return }
-    var u = utter(text)
+    var u = utter(text, rate)
     u.onend = onEnd
     synth.speak(u)
   }
 
-  function playOne(text, onEnd, token) {
+  function playOne(text, onEnd, token, rate) {
     var src = C.audioMap && C.audioMap[text]
-    if (!src || !window.Audio) { speakTTSWithEnd(text, onEnd); return }
+    if (!src || !window.Audio) { speakTTSWithEnd(text, onEnd, rate); return }
     var a = new Audio(src)
     currentAudio = a
+    if (rate) {
+      try { a.playbackRate = rate } catch (e) {}
+    }
     var settled = false
     function finish() {
       if (settled) return
@@ -434,7 +468,7 @@
       if (settled) return
       settled = true
       if (currentAudio === a) currentAudio = null
-      if (token === speechToken) speakTTSWithEnd(text, onEnd)
+      if (token === speechToken) speakTTSWithEnd(text, onEnd, rate)
       else onEnd()
     }
     var p = a.play()
@@ -442,7 +476,7 @@
       if (settled) return
       settled = true
       if (currentAudio === a) currentAudio = null
-      if (token === speechToken) speakTTSWithEnd(text, onEnd)
+      if (token === speechToken) speakTTSWithEnd(text, onEnd, rate)
       else onEnd()
     })
   }
@@ -453,15 +487,16 @@
     playOne(text, function () {}, token)
   }
 
-  function playSequence(texts) {
+  function playSequence(texts, rate, gap) {
     stopSpeech()
     var token = speechToken
+    var between = gap == null ? 280 : gap
     function next(i) {
       if (token !== speechToken || i >= texts.length) return
       playOne(texts[i], function () {
         if (token !== speechToken) return
-        setTimeout(function () { if (token === speechToken) next(i + 1) }, 280)
-      }, token)
+        setTimeout(function () { if (token === speechToken) next(i + 1) }, between)
+      }, token, rate)
     }
     next(0)
   }
@@ -872,6 +907,7 @@
         '<button class="quick" data-nav="grammar"><div class="t">✎ 30 句型</div><div class="d">5 例句 + 3 替换槽</div></button>' +
         '<button class="quick" data-nav="phonology"><div class="t">≋ 音变规则</div><div class="d">4 规则 · 20 例 · 自动判分</div></button>' +
         '<button class="quick" data-nav="intro"><div class="t">◉ 1 分钟自介</div><div class="d">60 秒计时 · D26/D29 对比</div></button>' +
+        '<button class="quick" data-nav="library"><div class="t">▤ 学习台账</div><div class="d">链接 + 3 条收获 + 卡片草稿</div></button>' +
         '<button class="quick" data-nav="stats"><div class="t">▦ 进度与导出</div><div class="d">本地保存，可备份 JSON</div></button>' +
       '</div>' +
       '<div class="footer-note">单词卡用 FSRS 6 调度：目标留存 90%，忘记 / 模糊 / 记住三档，最长间隔 60 天。旧版固定间隔记录会在首次评分时自动迁移。</div>' +
@@ -1428,6 +1464,169 @@
       '</div>'
   }
 
+  /* ---------- 学习台账 ---------- */
+  var LIB_PLATFORMS = [
+    { id: 'douyin', zh: '抖音' },
+    { id: 'bilibili', zh: 'B 站' },
+    { id: 'other', zh: '其他' }
+  ]
+  var LIB_TAGS = ['发音', '语法', '口语', '场景']
+
+  function platformZh(id) {
+    var p = LIB_PLATFORMS.filter(function (x) { return x.id === id })[0]
+    return p ? p.zh : '其他'
+  }
+  function hostOf(url) {
+    return String(url || '').replace(/^https?:\/\//i, '').replace(/\/.*$/, '')
+  }
+  function learnedOf(r) {
+    return (r.learned || []).map(function (x) { return String(x || '').trim() }).filter(Boolean)
+  }
+
+  function libraryFormView(ref, isNew) {
+    var r = ref || { title: '', url: '', creator: '', platform: 'douyin', tag: '发音', day: dayIndex(), learned: ['', '', ''] }
+    var opts = function (arr, cur, valueKey, labelKey) {
+      return arr.map(function (x) {
+        var v = valueKey ? x[valueKey] : x
+        var label = labelKey ? x[labelKey] : x
+        return '<option value="' + esc(String(v)) + '"' + (String(cur) === String(v) ? ' selected' : '') + '>' + esc(String(label)) + '</option>'
+      }).join('')
+    }
+    var learned = (r.learned || []).concat(['', '', '']).slice(0, 3)
+    return '<div class="page">' +
+      '<div class="between"><div><span class="eyebrow">Library · 外部素材</span><h1 style="margin-top:4px">' + (isNew ? '新增台账' : '编辑台账') + '</h1></div>' +
+        '<button class="btn small ghost" data-action="lib-cancel">取消</button></div>' +
+      '<p class="muted small" style="margin:6px 0 12px">只存链接和笔记，不缓存视频或音频。3 条收获用自己的话写，之后可一键转成卡片草稿。</p>' +
+      '<section class="soft" style="padding:16px">' +
+        '<label class="field"><span>标题</span><input id="libTitle" value="' + esc(r.title || '') + '" placeholder="例如：Candy 第 3 讲 收音" maxlength="80"></label>' +
+        '<label class="field"><span>链接</span><input id="libUrl" value="' + esc(r.url || '') + '" placeholder="https://..." inputmode="url"></label>' +
+        '<div class="field-row">' +
+          '<label class="field"><span>平台</span><select id="libPlatform">' + opts(LIB_PLATFORMS, r.platform, 'id', 'zh') + '</select></label>' +
+          '<label class="field"><span>标签</span><select id="libTag">' + opts(LIB_TAGS, r.tag) + '</select></label>' +
+        '</div>' +
+        '<div class="field-row">' +
+          '<label class="field"><span>博主</span><input id="libCreator" value="' + esc(r.creator || '') + '" placeholder="EZ韩语_朴老师 / Candy老师"></label>' +
+          '<label class="field"><span>对应天数</span><input id="libDay" type="number" min="1" max="30" value="' + Number(r.day || dayIndex()) + '"></label>' +
+        '</div>' +
+        '<label class="field"><span>收获 1</span><textarea id="libL1" rows="2" maxlength="200">' + esc(learned[0]) + '</textarea></label>' +
+        '<label class="field"><span>收获 2</span><textarea id="libL2" rows="2" maxlength="200">' + esc(learned[1]) + '</textarea></label>' +
+        '<label class="field"><span>收获 3</span><textarea id="libL3" rows="2" maxlength="200">' + esc(learned[2]) + '</textarea></label>' +
+        '<div class="row wrap" style="margin-top:8px">' +
+          '<button class="btn primary" data-action="lib-save">' + (isNew ? '保存台账' : '保存修改') + '</button>' +
+        '</div>' +
+      '</section>' +
+      '</div>'
+  }
+
+  function libraryView(param) {
+    var refs = state.library.refs || []
+    if (param === 'new') return libraryFormView(null, true)
+    if (param) {
+      var edit = refs.filter(function (r) { return r.id === param })[0]
+      if (edit) return libraryFormView(edit, false)
+    }
+    var drafts = state.library.drafts || []
+    var rows = refs.map(function (r) {
+      var learned = learnedOf(r)
+      var draft = drafts.filter(function (d) { return d.refId === r.id })[0]
+      var link = /^https?:\/\//i.test(r.url || '')
+        ? '<a class="btn small ghost" href="' + esc(r.url) + '" target="_blank" rel="noopener noreferrer">打开链接</a>'
+        : '<span class="tiny muted">' + esc(r.url || '无链接') + '</span>'
+      return '<div class="lib-card">' +
+        '<div class="between"><div class="row wrap">' +
+          '<span class="chip">' + esc(platformZh(r.platform)) + '</span>' +
+          '<span class="tiny">' + esc(r.creator || '未填博主') + ' · D' + Number(r.day || 0) + '</span>' +
+          '<span class="tag">' + esc(r.tag || '') + '</span>' +
+        '</div><span class="tiny muted">' + esc(String(r.updatedAt || r.createdAt || '').slice(0, 10)) + '</span></div>' +
+        '<h2 style="margin-top:8px">' + esc(r.title || hostOf(r.url) || '未命名') + '</h2>' +
+        (learned.length ? '<ol class="lib-learned">' + learned.map(function (x) { return '<li>' + esc(x) + '</li>' }).join('') + '</ol>' : '<p class="tiny muted" style="margin-top:6px">还没有写收获。</p>') +
+        '<div class="row wrap" style="margin-top:10px">' + link +
+          '<button class="btn small ghost" data-action="lib-edit" data-id="' + esc(r.id) + '">编辑</button>' +
+          '<button class="btn small" data-action="lib-draft" data-id="' + esc(r.id) + '">' + (draft ? '更新卡片草稿' : '转卡片草稿') + '</button>' +
+          '<button class="btn small ghost" data-action="lib-del" data-id="' + esc(r.id) + '">删除</button>' +
+        '</div>' +
+      '</div>'
+    }).join('')
+    var draftRows = drafts.map(function (d) {
+      return '<div class="draft-card"><div class="between"><span class="eyebrow">卡片草稿</span>' +
+        '<button class="btn small ghost" data-action="lib-draft-del" data-id="' + esc(d.id) + '">删除</button></div>' +
+        '<div class="k" style="margin-top:6px">' + esc(d.front) + '</div>' +
+        '<div class="small muted" style="margin-top:4px;white-space:pre-wrap">' + esc(d.back) + '</div></div>'
+    }).join('')
+    return '<div class="page">' +
+      '<div class="between"><div><span class="eyebrow">Library · 本机</span><h1 style="margin-top:4px">学习台账</h1></div>' +
+        '<span class="chip">' + refs.length + ' 条</span></div>' +
+      '<p class="muted small" style="margin:6px 0 12px">记录从 EZ韩语_朴老师、Candy 老师或其他来源学到的一个点：链接 + 3 条收获 + 标签。只存链接和笔记，不缓存视频。</p>' +
+      '<button class="btn primary" style="width:100%" data-action="lib-new">＋ 新增一条台账</button>' +
+      (refs.length ? '<div class="lib-list">' + rows + '</div>' : '<div class="empty" style="margin-top:14px">还没有台账。第一次可以记下今天看的一集：标题、链接、3 条收获。</div>') +
+      (drafts.length ? '<section class="soft" style="margin-top:16px;padding:16px"><div class="between"><h2>卡片草稿</h2><span class="tiny muted">' + drafts.length + ' 条 · 不自动进 SRS</span></div>' + draftRows + '</section>' : '') +
+      '<div class="footer-note">台账只在本机，随 .h30 一起备份；卡片草稿只是文本，不会自动加入 260 张卡。</div>' +
+      '</div>'
+  }
+
+  function saveLibForm() {
+    var get = function (id) { var e = document.getElementById(id); return e ? e.value.trim() : '' }
+    var title = get('libTitle'), url = get('libUrl'), creator = get('libCreator')
+    var learned = [get('libL1'), get('libL2'), get('libL3')]
+    if (!title && !url && !learned.join('')) { toast('至少写标题、链接或一条收获'); return }
+    if (url && !/^https?:\/\//i.test(url)) url = 'https://' + url
+    var platform = get('libPlatform') || 'other'
+    var host = hostOf(url)
+    if (/bilibili\.com$/i.test(host) && platform === 'douyin') platform = 'bilibili'
+    if (/douyin\.com$/i.test(host) && platform === 'bilibili') platform = 'douyin'
+    var day = Math.max(1, Math.min(30, Number(get('libDay')) || dayIndex()))
+    var now = new Date().toISOString()
+    var param = route().param
+    var old = param && param !== 'new' ? state.library.refs.filter(function (r) { return r.id === param })[0] : null
+    var ref = {
+      id: old ? old.id : 'ref-' + Date.now(),
+      platform: platform,
+      creator: creator,
+      url: url,
+      title: title || hostOf(url),
+      learned: learned,
+      tag: get('libTag') || '发音',
+      day: day,
+      createdAt: old ? old.createdAt : now,
+      updatedAt: now
+    }
+    if (old) {
+      state.library.refs = state.library.refs.map(function (r) { return r.id === old.id ? ref : r })
+    } else {
+      state.library.refs = [ref].concat(state.library.refs || []).slice(0, 100)
+    }
+    save()
+    toast(old ? '台账已更新' : '台账已保存')
+    navigate('library')
+  }
+
+  function makeLibDraft(id) {
+    var ref = (state.library.refs || []).filter(function (r) { return r.id === id })[0]
+    if (!ref) return
+    var learned = learnedOf(ref)
+    var front = ref.title || learned[0] || hostOf(ref.url) || '未命名'
+    var back = learned.join('\n') + (ref.url ? '\n来源：' + ref.url : '')
+    var did = 'draft-' + ref.id
+    var old = (state.library.drafts || []).filter(function (d) { return d.id === did })[0]
+    var draft = {
+      id: did, refId: ref.id, front: front, back: back,
+      createdAt: old ? old.createdAt : new Date().toISOString()
+    }
+    state.library.drafts = [draft].concat((state.library.drafts || []).filter(function (d) { return d.id !== did })).slice(0, 100)
+    save()
+    toast(old ? '卡片草稿已更新' : '已生成卡片草稿（不自动进 SRS）')
+    render()
+  }
+
+  function deleteLib(id) {
+    var ref = (state.library.refs || []).filter(function (r) { return r.id === id })[0]
+    if (!ref) return
+    if (!window.confirm('删除台账「' + (ref.title || hostOf(ref.url) || '未命名') + '」？')) return
+    state.library.refs = state.library.refs.filter(function (r) { return r.id !== id })
+    state.library.drafts = (state.library.drafts || []).filter(function (d) { return d.refId !== id })
+    save(); toast('台账已删除'); render()
+  }
+
   /* ---------- 场景 ---------- */
   function phrasesView(selected) {
     var scenes = C.phrases.scenes
@@ -1514,6 +1713,18 @@
           '<div class="tiny" style="margin-top:6px">1 很卡 · 3 能跟上 · 5 接近原声。自评只记录，不进 SRS。</div>' +
         '</div>' +
       '</section>' +
+      '<section class="soft shadowbox" style="margin-top:12px;padding:16px">' +
+        '<div class="between"><div><h2>影子跟读</h2><div class="tiny muted">原声不停，滞后 1–2 词复述</div></div>' +
+          '<div class="row">' +
+            '<button class="chip' + (state.settings.shadowRate === 0.8 ? ' on' : '') + '" data-action="shadow-rate" data-rate="0.8">0.8x</button>' +
+            '<button class="chip' + (state.settings.shadowRate === 1 ? ' on' : '') + '" data-action="shadow-rate" data-rate="1">1.0x</button>' +
+          '</div></div>' +
+        '<p class="small muted" style="margin:8px 0 0">从当前句开始，连续播到本场景最后一句；不逐句暂停。先跟上节奏，再回头抠发音。</p>' +
+        '<div class="row wrap" style="margin-top:10px">' +
+          '<button class="btn primary" data-action="shadow-play">▶ ' + state.settings.shadowRate.toFixed(1) + 'x 影子跟读</button>' +
+          '<button class="btn ghost" data-action="stop-audio">■ 停</button>' +
+        '</div>' +
+      '</section>' +
       '<div class="row wrap" style="margin-top:12px">' +
         '<button class="btn ghost small" data-action="speak-step" data-step="-1"' + (idx <= 0 ? ' disabled' : '') + '>← 上一句</button>' +
         '<button class="btn ghost small" data-action="speak-step" data-step="1"' + (idx >= scene.items.length - 1 ? ' disabled' : '') + '>下一句 →</button>' +
@@ -1594,6 +1805,7 @@
         '<div class="setting"><span>拼读自测</span><span class="muted small">' + (state.check.last ? '最近 ' + state.check.last.accuracy + '% · ' + state.check.last.total + ' 词' + (state.check.last.slow ? ' · 慢 ' + state.check.last.slow : '') : '还没测') + '</span></div>' +
         '<div class="setting"><span>音变自测</span><span class="muted small">' + (state.phonology.last ? '最近 ' + state.phonology.last.accuracy + '% · ' + state.phonology.last.total + ' 例' : '还没测') + '</span></div>' +
         '<div class="setting"><span>1 分钟自介</span><span class="muted small">' + (state.intro.attempts.length ? '已录 ' + state.intro.attempts.length + ' 次 · 最近 ' + Number(state.intro.attempts[state.intro.attempts.length - 1].duration || 0).toFixed(1) + ' 秒' : '还没录') + '</span></div>' +
+        '<div class="setting"><span>学习台账</span><span class="muted small">' + state.library.refs.length + ' 条 · ' + state.library.drafts.length + ' 条卡片草稿</span></div>' +
         '<div class="setting"><span>录音库</span><span class="muted small">' + clipCache.length + ' 条 · 仅本机</span></div>' +
       '</section>' +
       '<section class="soft" style="margin-top:14px;padding:16px">' +
@@ -1652,7 +1864,7 @@
         return {
           format: 'hangul30.h30',
           version: 1,
-          app: '0.8.0',
+          app: '0.9.0',
           exportedAt: new Date().toISOString(),
           progress: state,
           recordings: recordings
@@ -1760,6 +1972,7 @@
   function render() {
     var r = route()
     if (r.name !== 'speak' && r.name !== 'intro' && (recording || recStream || recUrl)) resetRecording()
+    if (r.name !== 'speak' && r.name !== 'intro') stopSpeech()
     if (r.name !== 'check') { stopCheckClock(); checkItemStart = 0 }
     var view = r.name === 'letters' ? lettersView(r.param)
       : r.name === 'cards' ? cardsView()
@@ -1769,6 +1982,7 @@
       : r.name === 'grammar' ? grammarView(r.param)
       : r.name === 'phonology' ? phonologyView(r.param)
       : r.name === 'intro' ? introView()
+      : r.name === 'library' ? libraryView(r.param)
       : r.name === 'stats' ? statsView()
       : todayView()
 
@@ -1810,6 +2024,29 @@
     if (action === 'phonology-rule') {
       phonoQuiz = null
       navigate('phonology', t.dataset.rule); return
+    }
+    if (action === 'shadow-rate') {
+      state.settings.shadowRate = t.dataset.rate === '1' ? 1 : 0.8
+      save(); stopSpeech(); render(); return
+    }
+    if (action === 'shadow-play') {
+      var shScene = C.phrases.scenes.filter(function (s) { return s.id === state.speak.scene })[0]
+      if (!shScene) return
+      var shItems = shScene.items.slice(Math.max(0, state.speak.idx))
+      playSequence(shItems.map(function (it) { return it.kr }), state.settings.shadowRate, 120)
+      toast(state.settings.shadowRate.toFixed(1) + 'x 影子跟读 · ' + shItems.length + ' 句')
+      return
+    }
+    if (action === 'stop-audio') { stopSpeech(); toast('已停止播放'); return }
+    if (action === 'lib-new') { navigate('library', 'new'); return }
+    if (action === 'lib-edit') { navigate('library', t.dataset.id); return }
+    if (action === 'lib-cancel') { navigate('library'); return }
+    if (action === 'lib-save') { saveLibForm(); return }
+    if (action === 'lib-del') { deleteLib(t.dataset.id); return }
+    if (action === 'lib-draft') { makeLibDraft(t.dataset.id); return }
+    if (action === 'lib-draft-del') {
+      state.library.drafts = (state.library.drafts || []).filter(function (d) { return d.id !== t.dataset.id })
+      save(); toast('草稿已删除'); render(); return
     }
     if (action === 'start-phonology') { startPhonoQuiz(); return }
     if (action === 'phono-answer') { phonoAnswer(t.dataset.choice); return }
@@ -1906,6 +2143,12 @@
     if (e.target.id === 'newLimit') {
       state.settings.newLimit = Math.max(4, Math.min(30, Number(e.target.value) || 14))
       save(); render()
+    }
+    if (e.target.id === 'libUrl') {
+      var host = hostOf(e.target.value)
+      var sel = document.getElementById('libPlatform')
+      if (sel && /bilibili\.com$/i.test(host)) sel.value = 'bilibili'
+      if (sel && /douyin\.com$/i.test(host)) sel.value = 'douyin'
     }
     if (e.target.id === 'importFile' && e.target.files && e.target.files[0]) {
       importState(e.target.files[0])
