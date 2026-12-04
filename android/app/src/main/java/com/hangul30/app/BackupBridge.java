@@ -5,7 +5,6 @@ import android.content.Intent;
 import android.net.Uri;
 import android.util.Base64;
 import android.webkit.JavascriptInterface;
-import android.webkit.WebView;
 import android.widget.Toast;
 
 import androidx.core.content.FileProvider;
@@ -24,11 +23,6 @@ public class BackupBridge {
     @JavascriptInterface
     public void saveBackup(String filename, String base64, String mime) {
         try {
-            WebView webView = activity.getBridge().getWebView();
-            String url = webView == null ? null : webView.getUrl();
-            if (url == null || !(url.startsWith("https://localhost") || url.startsWith("file://"))) {
-                return;
-            }
             String safe = filename == null ? "hangul30-backup.h30" : filename.replaceAll("[^A-Za-z0-9._-]", "_");
             File dir = new File(activity.getCacheDir(), "exports");
             if (!dir.exists() && !dir.mkdirs()) throw new IOException("cannot create export dir");

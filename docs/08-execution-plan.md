@@ -231,7 +231,7 @@
 
 ---
 
-## 十二、M6 安卓保存完成记录（2026-12-04，0.6.2）
+## 十二、M6 安卓保存完成记录（2026-12-04，0.6.2 → 0.6.3）
 
 - `MainActivity.onCreate` 向 Capacitor WebView 注册 `H30Native` JS 接口；新增 `BackupBridge.java`，`@JavascriptInterface saveBackup(filename, base64, mime)`。
 - 导出路径：JS 把 Blob 转 base64 → `H30Native.saveBackup` → Java 解码写入应用缓存 `cache/exports/` → `FileProvider` 生成 content URI → `ACTION_SEND` 系统分享面板，用户选「保存到文件」、微信或网盘；不再依赖 WebView 的 blob 下载。
@@ -239,4 +239,6 @@
 - 桌面没有 `H30Native`，`deliverBlob` 自动回退浏览器下载；进度 JSON 与 `.h30` 共用同一路径。
 - 验收（Edge 桩函数替身）：注入 `H30Native` 后点「仅导出进度 JSON」，收到 `hangul30-progress-2026-12-04.json`、`application/json`、564 字符 base64；点「导出 .h30」收到 `hangul30-backup-2026-12-04.h30`、28,444 字符 base64，解码头为 `{"format":"hangul30.h30"`；提示「已导出 1 条录音：选择保存位置」。
 - 编译：`assembleDebug` 成功；仅 `onBackPressed` 的过时 API 警告，不影响。`versionCode 9` / `versionName 0.6.2`。
+- **真机反馈（0.6.2）**：安装后点「导出 .h30」提示「备份写入失败：java.lang.Throwable: A WebView method was called on thread 'JavaBridge'」——`BackupBridge` 在 JavaBridge 线程调用了 `WebView.getUrl()`，违反 WebView 单线程约束。
+- **0.6.3 修复**：删除分享桥里的 `getUrl()` 来源校验，接口仍只注入 Capacitor 本地 WebView；文件写入与 `startActivity` 不变。`versionCode 10` / `versionName 0.6.3`，APK 9,128,260 bytes。真机未连接，修复后仍需再点一次导出确认。
 - 未做：真机安装、FileProvider 到「保存到文件」的最后一跳、微信接收 `.h30` 后回传导入；仍无模拟器/真机。下一步必须做真机三件套：录音权限、离线 MP3、`.h30` 保存与回导。

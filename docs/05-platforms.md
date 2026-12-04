@@ -120,7 +120,7 @@ hangul30-backup-2026-12-04.h30
 {
   "format": "hangul30.h30",
   "version": 1,
-  "app": "0.6.2",
+  "app": "0.6.3",
   "exportedAt": "2026-12-04T...",
   "progress": { ... },          // 与 localStorage 同结构
   "recordings": [               // 可选；每条录音 base64 内嵌
@@ -129,7 +129,7 @@ hangul30-backup-2026-12-04.h30
 }
 ```
 
-M6 若换 SQLite，可改为 zip：`progress.json` + `recordings/` + `manifest.json`（版本、导出时间、校验和）；当前实现优先跨 Windows/Android WebView 可用，不依赖解压库。0.6.2 起安卓导出不再依赖 WebView 的 blob 下载：`BackupBridge` 把 base64 写入应用缓存 `exports/`，再经 FileProvider 打开系统分享面板，由用户选「保存到文件」或发给微信/网盘；桌面仍走浏览器下载。
+M6 若换 SQLite，可改为 zip：`progress.json` + `recordings/` + `manifest.json`（版本、导出时间、校验和）；当前实现优先跨 Windows/Android WebView 可用，不依赖解压库。0.6.2 起安卓导出不再依赖 WebView 的 blob 下载：`BackupBridge` 把 base64 写入应用缓存 `exports/`，再经 FileProvider 打开系统分享面板，由用户选「保存到文件」或发给微信/网盘；桌面仍走浏览器下载。0.6.3 修掉了分享桥在 `JavaBridge` 线程调用 `WebView.getUrl()` 的崩溃，来源校验改为只在本地页面暴露接口。
 
 | 方式 | 步骤 | 冲突处理 |
 | --- | --- | --- |
@@ -245,7 +245,7 @@ M6 若换 SQLite，可改为 zip：`progress.json` + `recordings/` + `manifest.j
 - 页面：今日计划（读 `content/plan.yaml`）、260 卡 SRS 预览、40 音字母表、12 场景 150 句、进度与 JSON 导出/导入。
 - 响应式在 390×900 与 760 宽下实测无横向溢出；390 宽时底部五栏、卡片、字母 5 列均正常。
 - 调度已换 ts-fsrs 6（目标留存 90%、四档评分、最长 60 天）；语音用 `speechSynthesis` 的 ko-KR，本机已检测到韩语语音。
-- **Android 壳已落地**：Capacitor 8.6.3，`webDir` 指向 `app/web`，包名 `com.hangul30.app`，minSdk 24 / target 36，竖屏锁定，应用名「한글 30」；0.3.0 产出 4.3 MB debug APK，带自绘 ㅎ 图标、奶油启动图、状态栏安全区与返回键回退。0.4.0 把 380 条音频随 `cap sync` 打进 `assets/public/audio`，APK 9.1 MB；0.6.1 增加跟读、四维自评、IndexedDB 录音库与 `.h30` 备份恢复，声明 `RECORD_AUDIO` 与 `MODIFY_AUDIO_SETTINGS`，由 Capacitor 的 `BridgeWebChromeClient` 申请运行时权限。0.6.2 在 `MainActivity.onCreate` 注册 `H30Native` JS 接口，`BackupBridge` 用 FileProvider 打开系统分享保存 `.h30`；`versionCode 9`。APK 9,131,477 bytes。本机无模拟器/真机，尚未做安装后运行验证。
-- **Windows 便携版**：`dist/Hangul30-0.6.2-windows-portable.zip`（3,000,224 bytes），双击 `Hangul30.bat` 用 Edge 的 `--app` 无边框窗口打开 `index.html`，`audio/` 与 `index.html` 同级；独立 profile 存在同目录，实测窗口标题与页面正常，音频按钮可播放本地 MP3；跟读页首次录音会触发 Edge 麦克风授权，录音写入 IndexedDB 后刷新仍在，进度页可回放/删除并导出 `.h30`。桌面没有 `H30Native`，仍走浏览器下载。
+- **Android 壳已落地**：Capacitor 8.6.3，`webDir` 指向 `app/web`，包名 `com.hangul30.app`，minSdk 24 / target 36，竖屏锁定，应用名「한글 30」；0.3.0 产出 4.3 MB debug APK，带自绘 ㅎ 图标、奶油启动图、状态栏安全区与返回键回退。0.4.0 把 380 条音频随 `cap sync` 打进 `assets/public/audio`，APK 9.1 MB；0.6.1 增加跟读、四维自评、IndexedDB 录音库与 `.h30` 备份恢复，声明 `RECORD_AUDIO` 与 `MODIFY_AUDIO_SETTINGS`，由 Capacitor 的 `BridgeWebChromeClient` 申请运行时权限。0.6.2 在 `MainActivity.onCreate` 注册 `H30Native` JS 接口，`BackupBridge` 用 FileProvider 打开系统分享保存 `.h30`；0.6.3 修复该桥在 JavaBridge 线程调用 WebView 方法导致的崩溃，`versionCode 10`。APK 9,128,260 bytes。本机无模拟器/真机，尚未做安装后完整运行验证。
+- **Windows 便携版**：`dist/Hangul30-0.6.3-windows-portable.zip`（3,000,225 bytes），双击 `Hangul30.bat` 用 Edge 的 `--app` 无边框窗口打开 `index.html`，`audio/` 与 `index.html` 同级；独立 profile 存在同目录，实测窗口标题与页面正常，音频按钮可播放本地 MP3；跟读页首次录音会触发 Edge 麦克风授权，录音写入 IndexedDB 后刷新仍在，进度页可回放/删除并导出 `.h30`。桌面没有 `H30Native`，仍走浏览器下载。
 - Android 构建踩坑：AGP 8.13 自带 aapt2 在本机启动失败，已在 `android/gradle.properties` 设 `android.aapt2FromMavenOverride` 指向 Build-Tools 36 的 aapt2；Gradle wrapper 下载被证书链拦住，改用本地 Gradle 8.14.3 发行版构建。
 - 未做：Tauri 2 原生壳（本机缺 MSVC `link.exe`，无法编译）、SQLite、真人字母音/最小对立对、Android 真机上的音频解码、麦克风、IndexedDB 与分享面板验证。`.h30` 的 Java bridge 已在 Edge 里用桩函数验证参数（JSON 564 字节、含 1 条录音的包 28,444 字节 base64），但 FileProvider 到系统「保存到文件」的最后一跳仍需真机确认。

@@ -1052,7 +1052,7 @@
         return {
           format: 'hangul30.h30',
           version: 1,
-          app: '0.6.2',
+          app: '0.6.3',
           exportedAt: new Date().toISOString(),
           progress: state,
           recordings: recordings
