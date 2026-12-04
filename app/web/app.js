@@ -328,8 +328,66 @@
   var recDuration = 0
   var recording = false
   var recStart = 0
+  var recMeta = null
   var recTimer = null
   var recGen = 0
+
+  /* 录音库：IndexedDB，仅本机 */
+  var clipCache = []
+  var clipDbPromise = null
+  function clipDb() {
+    if (!('indexedDB' in window)) return Promise.reject(new Error('no-indexeddb'))
+    if (!clipDbPromise) {
+      clipDbPromise = new Promise(function (resolve, reject) {
+        var req = indexedDB.open('hangul30.recordings', 1)
+        req.onupgradeneeded = function () {
+          var db = req.result
+          if (!db.objectStoreNames.contains('clips')) db.createObjectStore('clips', { keyPath: 'id' })
+        }
+        req.onsuccess = function () { resolve(req.result) }
+        req.onerror = function () { reject(req.error || new Error('idb-open-failed')) }
+      })
+    }
+    return clipDbPromise
+  }
+  function clipTx(mode, fn) {
+    return clipDb().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction('clips', mode)
+        var store = tx.objectStore('clips')
+        var req = fn(store)
+        tx.oncomplete = function () { resolve(req ? req.result : undefined) }
+        tx.onerror = function () { reject(tx.error || new Error('idb-tx-failed')) }
+      })
+    })
+  }
+  function clipPut(clip) { return clipTx('readwrite', function (s) { return s.put(clip) }) }
+  function clipGet(id) { return clipTx('readonly', function (s) { return s.get(id) }) }
+  function clipDelete(id) { return clipTx('readwrite', function (s) { return s.delete(id) }) }
+  function clipClear() { return clipTx('readwrite', function (s) { return s.clear() }) }
+  function clipList(limit) {
+    return clipTx('readonly', function (s) { return s.getAll() }).then(function (all) {
+      var list = (all || []).sort(function (a, b) { return String(b.createdAt).localeCompare(String(a.createdAt)) })
+      return list.slice(0, limit || 30)
+    })
+  }
+  function refreshClips() {
+    return clipList(30).then(function (list) { clipCache = list; return list }).catch(function () { return clipCache })
+  }
+  function playClip(id) {
+    clipGet(id).then(function (c) {
+      if (!c || !c.blob) { toast('这条录音已不存在'); return }
+      stopSpeech()
+      var url = URL.createObjectURL(c.blob)
+      playUrl(url, function () { URL.revokeObjectURL(url) })
+    })
+  }
+  function deleteClip(id) {
+    clipDelete(id).then(refreshClips).then(function () {
+      if (route().name === 'stats') render()
+      toast('已删除')
+    }).catch(function () { toast('删除失败') })
+  }
 
   function recSupported() {
     return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder)
@@ -392,6 +450,11 @@
     recDuration = 0
     recording = true
     recStart = Date.now()
+    recMeta = { task: task }
+    try {
+      var scene = C.phrases.scenes.filter(function (s) { return s.id === state.speak.scene })[0]
+      if (scene && scene.items[state.speak.idx]) recMeta.kr = scene.items[state.speak.idx].kr
+    } catch (e) {}
     var gen = ++recGen
     recorder.ondataavailable = function (e) { if (e.data && e.data.size) recChunks.push(e.data) }
     recorder.onerror = function () { if (gen !== recGen) return; toast('录音中断，请重试'); recording = false; stopRecStream(); render() }
@@ -409,6 +472,21 @@
       state.speak.count++
       state.speak.lastAt = new Date().toISOString()
       save()
+      var meta = recMeta || { task: task }
+      clipPut({
+        id: meta.task + '-' + Date.now(),
+        task: meta.task,
+        scene: state.speak.scene,
+        kr: meta.kr || '',
+        createdAt: new Date().toISOString(),
+        duration: recDuration,
+        mime: blob.type || 'audio/webm',
+        blob: blob
+      }).then(function () {
+        return refreshClips()
+      }).catch(function () {
+        toast('录音库写入失败，录音只在本次可用')
+      })
       render()
     }
     recorder.start()
@@ -845,7 +923,7 @@
         '<button class="btn ghost small" data-action="speak-step" data-step="1"' + (idx >= scene.items.length - 1 ? ' disabled' : '') + '>下一句 →</button>' +
       '</div>' +
       '<div class="speak-list" style="margin-top:14px">' + list + '</div>' +
-      '<div class="footer-note">录音只存在本次打开的内存里，不落盘、不上传；关闭页面即清除。自评分数会写进进度 JSON，不参与 FSRS。</div>' +
+      '<div class="footer-note">录音保存在本机 IndexedDB，仅展示最近 30 条；不上传、不进导出 JSON。在「进度 → 录音库」可回放或删除。</div>' +
       '</div>'
   }
 
@@ -860,6 +938,14 @@
     var tts = fixedAudio ? ('离线音频 ' + fixedAudio + ' 条；缺的用系统语音') : (!synth ? '浏览器不支持语音' : koVoice ? '韩语语音已就绪' : '未找到韩语语音，会用系统默认音')
     var pctRaw = learned / CARDS.length * 100
     var pct = pctRaw > 0 && pctRaw < 10 ? pctRaw.toFixed(1) : Math.round(pctRaw)
+    var clipRows = clipCache.slice(0, 5).map(function (c) {
+      return '<div class="clip-row">' +
+        '<div><div class="k korean">' + esc(c.kr || c.task) + '</div>' +
+          '<div class="tiny">' + esc(String(c.createdAt).slice(0, 10)) + ' · ' + Number(c.duration || 0).toFixed(1) + ' 秒</div></div>' +
+        '<button class="icon-btn" data-action="play-clip" data-id="' + esc(c.id) + '" aria-label="播放">♪</button>' +
+        '<button class="icon-btn" data-action="delete-clip" data-id="' + esc(c.id) + '" aria-label="删除">×</button>' +
+      '</div>'
+    }).join('')
 
     return '<div class="page">' +
       '<span class="eyebrow">Progress · 本机</span>' +
@@ -882,6 +968,13 @@
         '<div class="setting"><span>语音</span><span class="muted small">' + tts + '</span></div>' +
         '<div class="setting"><span>到期复习</span><span class="muted small">' + due + ' 张</span></div>' +
         '<div class="setting"><span>跟读录音</span><span class="muted small">' + state.speak.count + ' 次' + (state.speak.lastAt ? ' · 最近 ' + esc(state.speak.lastAt.slice(0, 10)) : '') + '</span></div>' +
+        '<div class="setting"><span>录音库</span><span class="muted small">' + clipCache.length + ' 条 · 仅本机</span></div>' +
+      '</section>' +
+      '<section class="soft" style="margin-top:14px;padding:16px">' +
+        '<h2>录音库</h2>' +
+        '<p class="muted small" style="margin:4px 0 10px">只存在这台设备的 IndexedDB，最多保留最近 30 条；不上传、不进导出 JSON。</p>' +
+        (clipRows ? '<div class="clip-list">' + clipRows + '</div>' : '<p class="muted small">还没有保存的录音，去「跟读」录一句。</p>') +
+        (clipCache.length ? '<button class="btn ghost small" data-action="clear-clips" style="margin-top:10px;color:var(--accent)">清空录音库</button>' : '') +
       '</section>' +
       '<section class="soft" style="margin-top:14px;padding:16px">' +
         '<h2>备份与恢复</h2>' +
@@ -986,6 +1079,14 @@
     }
     if (action === 'play-mine') { playMine(); return }
     if (action === 'ab') { playAB(t.dataset.text); return }
+    if (action === 'play-clip') { playClip(t.dataset.id); return }
+    if (action === 'delete-clip') { deleteClip(t.dataset.id); return }
+    if (action === 'clear-clips') {
+      if (window.confirm('删除全部已保存录音？此操作不可撤销。')) {
+        clipClear().then(refreshClips).then(function () { render(); toast('录音库已清空') })
+      }
+      return
+    }
     if (action === 'rate') {
       var task = t.dataset.task
       if (!state.speak.ratings[task]) state.speak.ratings[task] = {}
@@ -1003,9 +1104,11 @@
     if (action === 'export') { exportState(); return }
     if (action === 'import') { var f = document.getElementById('importFile'); if (f) f.click(); return }
     if (action === 'reset') {
-      if (window.confirm('清空全部学习记录，从今天重新开始 30 天？此操作不可撤销。')) {
+      if (window.confirm('清空全部学习记录与录音，从今天重新开始 30 天？此操作不可撤销。')) {
         state = defaultState()
         session = null
+        clipCache = []
+        clipClear().catch(function () {})
         save()
         toast('已重新开始')
         render()
@@ -1040,5 +1143,8 @@
   window.addEventListener('hashchange', render)
 
   if (!location.hash) location.hash = '#/today'
+  refreshClips().then(function () {
+    if (route().name === 'stats') render()
+  }).catch(function () {})
   render()
 })()

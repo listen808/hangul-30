@@ -217,14 +217,13 @@
 
 ---
 
-## 十一、M5 跟读完成记录（2026-12-04，两维版）
+## 十一、M5 跟读完成记录（2026-12-04，两维版 0.5.1）
 
 - 新增 `#/speak` 页面与底栏「跟读」入口：按 12 个场景选句，当前场景逐句列表；上一句/下一句切换。
 - 流程：听原声 → `MediaRecorder` 录音 → 停止 → 听我的 → 「原声 → 我的」AB 对比；录音计时显示到秒。
 - 自评两维（流利度、连音，1–5 分），写入 `state.speak.ratings`；录音次数与最近日期写入进度页。自评不进 SRS。
-- 录音只存在本次页面的 Blob URL 内存，不落盘、不上传；切换场景或离开页面即停止并释放。进度 JSON 只含自评与次数，不含音频。
-- Android 已在 `AndroidManifest.xml` 声明 `RECORD_AUDIO` 与 `MODIFY_AUDIO_SETTINGS`；Capacitor 的 `BridgeWebChromeClient` 会在 `getUserMedia` 时自动走运行时权限。
-- 验收：Edge 390×900 页面无横向溢出；`--use-fake-device-for-media-stream` 下录音 1.2 秒成功，`state.speak.count=1`，回放与 AB 按钮启用；点 4 分流利度后 `ratings.greeting-01.fluency=4` 持久化，进度页显示「跟读录音 1 次」。
-- 未做：四维自评（语调、准确度）、录音落盘/导出、录音文件索引表、安卓真机麦克风验证。四维留到 M6 与 SQLite 一起补。
+- 录音写入本机 IndexedDB（`hangul30.recordings`，展示最近 30 条），进度页可回放/删除；不落用户文件夹、不上传、不进导出 JSON。切换场景或离开页面停止并释放当前 Blob URL。
+- 验收：Edge 390×900 页面无横向溢出；`--use-fake-device-for-media-stream` 下录音 1.2 秒成功，`state.speak.count=1`，回放与 AB 按钮启用；点 4 分流利度后 `ratings.greeting-01.fluency=4` 持久化，进度页显示「跟读录音 1 次」；刷新页面后 IndexedDB 中仍有 1 条录音，进度页显示「录音库 1 条」。
+- 未做：四维自评（语调、准确度）、`.h30` 打包导出、录音文件索引表、安卓真机麦克风验证。四维与 `.h30` 留到 M6。
 
 下一步优先级调整：真人字母音仍第一；第二是安卓真机验证录音权限与 MP3 解码；第三是 SQLite + 录音持久化。

@@ -496,6 +496,10 @@ h3 { font-size: 15px; font-weight: 700; }
 .speak-item .n { color: var(--muted); font-variant-numeric: tabular-nums; }
 .speak-item.on { color: var(--accent); font-weight: 700; }
 
+.clip-list { border-top: 1px dashed var(--line); margin-top: 8px; }
+.clip-row { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; padding: 9px 0; border-bottom: 1px dashed var(--line); }
+.clip-row .k { font-size: 13px; }
+
 /* ---------- 统计 ---------- */
 .statrow { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
 
