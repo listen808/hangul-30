@@ -759,3 +759,7 @@ h3 { font-size: 15px; font-weight: 700; }
   .stat { padding: 8px 9px; }
   .letter-grid { grid-template-columns: repeat(4, 1fr); }
 }
+
+.spell-row { display: flex; gap: 6px; overflow-x: auto; padding: 4px 0 8px; scrollbar-width: none; }
+.spell-row::-webkit-scrollbar { display: none; }
+.spell-row .chip { flex: 0 0 auto; }

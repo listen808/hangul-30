@@ -52,11 +52,19 @@
     ['stats', '进度', '▦']
   ]
   var CP_DAYS = [7, 14, 21, 30]
+  var WEEK_BUDGET = [60, 84, 86, 30]
+  var JAMO_CHO = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ']
+  var JAMO_JUNG = ['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅘ','ㅙ','ㅚ','ㅛ','ㅜ','ㅝ','ㅞ','ㅟ','ㅠ','ㅡ','ㅢ','ㅣ']
+  var JAMO_JONG = ['', 'ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ']
   var CHECK_WORDS = []
   ;(C.phonology && C.phonology.rules || []).forEach(function (rule) {
     (rule.examples || []).forEach(function (e) {
       CHECK_WORDS.push({ kr: e.written, zh: e.zh, pronounced: e.pronounced, rule: rule.id })
     })
+  })
+  var SPELL_WORDS = CHECK_WORDS.filter(function (w) {
+    return w.kr && w.kr.length >= 2 && w.kr.length <= 4 &&
+      !!(C.audioMap && (C.audioMap[w.pronounced] || C.audioMap[w.kr]))
   })
   var PHONO_ITEMS = []
   ;(C.phonology && C.phonology.rules || []).forEach(function (rule) {
@@ -95,6 +103,7 @@
       check: { runs: [], last: null },
       checkpoints: {},
       grammar: { practiced: {}, quizRuns: [], quizLast: null },
+      spell: { cho: 'ㄱ', jung: 'ㅏ', jong: '', out: '', runs: [], last: null },
       phonology: { runs: [], last: null, listenRuns: [], listenLast: null, finalRuns: [], finalLast: null },
       intro: { attempts: [] },
       library: { refs: [], drafts: [] },
@@ -133,6 +142,14 @@
         practiced: s.grammar && s.grammar.practiced && typeof s.grammar.practiced === 'object' ? s.grammar.practiced : {},
         quizRuns: s.grammar && Array.isArray(s.grammar.quizRuns) ? s.grammar.quizRuns.slice(-12) : [],
         quizLast: s.grammar && s.grammar.quizLast && typeof s.grammar.quizLast === 'object' ? s.grammar.quizLast : null
+      },
+      spell: {
+        cho: s.spell && JAMO_CHO.indexOf(s.spell.cho) >= 0 ? s.spell.cho : 'ㄱ',
+        jung: s.spell && JAMO_JUNG.indexOf(s.spell.jung) >= 0 ? s.spell.jung : 'ㅏ',
+        jong: s.spell && JAMO_JONG.indexOf(s.spell.jong) >= 0 ? s.spell.jong : '',
+        out: s.spell && typeof s.spell.out === 'string' ? s.spell.out.slice(0, 80) : '',
+        runs: s.spell && Array.isArray(s.spell.runs) ? s.spell.runs.slice(-12) : [],
+        last: s.spell && s.spell.last && typeof s.spell.last === 'object' ? s.spell.last : null
       },
       phonology: {
         runs: s.phonology && Array.isArray(s.phonology.runs) ? s.phonology.runs.slice(-12) : [],
@@ -212,6 +229,7 @@
   var checkAsr = null
   var grammarPick = null
   var grammarQuiz = null
+  var spellQuiz = null
   var phonoQuiz = null
   var phonoAutoKey = ''
   var introDeadline = 0
@@ -344,6 +362,31 @@
     return Math.max(1, Math.min(30, diff + 1))
   }
 
+  function weekOfDay(day) {
+    day = Math.max(1, Math.min(30, Number(day) || 1))
+    return day <= 7 ? 1 : day <= 14 ? 2 : day <= 21 ? 3 : 4
+  }
+
+  function dayFromDateKey(k) {
+    var start = new Date(state.startDate + 'T00:00:00')
+    var d = new Date(k + 'T00:00:00')
+    if (!isFinite(start.getTime()) || !isFinite(d.getTime())) return 1
+    return Math.max(1, Math.min(30, Math.floor((d.getTime() - start.getTime()) / MS) + 1))
+  }
+
+  function weekNewCount(week) {
+    return Object.keys(state.log || {}).reduce(function (n, k) {
+      if (weekOfDay(dayFromDateKey(k)) !== week) return n
+      return n + Math.max(0, Number(state.log[k] && state.log[k].new) || 0)
+    }, 0)
+  }
+
+  function allowedNew(day) {
+    var week = weekOfDay(day || dayIndex())
+    var cap = WEEK_BUDGET[week - 1] - weekNewCount(week)
+    return Math.max(0, Math.min(Number(state.settings.newLimit) || 14, cap))
+  }
+
   function learnCount() {
     var ids = {}
     allCards().forEach(function (c) { ids[c.id] = true })
@@ -429,10 +472,6 @@
   }
 
   /* 拼读自测：把音节拆成字母，用于统计最弱音 */
-  var JAMO_CHO = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ']
-  var JAMO_JUNG = ['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅘ','ㅙ','ㅚ','ㅛ','ㅜ','ㅝ','ㅞ','ㅟ','ㅠ','ㅡ','ㅢ','ㅣ']
-  var JAMO_JONG = ['', 'ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ']
-
   function jamoOf(text) {
     var out = []
     String(text || '').split('').forEach(function (ch) {
@@ -445,6 +484,20 @@
       if (jong) out.push(jong)
     })
     return out
+  }
+
+  var JONG_REP = {
+    'ㄲ': 'ㄱ', 'ㅋ': 'ㄱ', 'ㅅ': 'ㄷ', 'ㅆ': 'ㄷ', 'ㅈ': 'ㄷ', 'ㅊ': 'ㄷ', 'ㅌ': 'ㄷ', 'ㅎ': 'ㄷ',
+    'ㅍ': 'ㅂ', 'ㄵ': 'ㄴ', 'ㄶ': 'ㄴ', 'ㄻ': 'ㅁ', 'ㅄ': 'ㅂ', 'ㄺ': 'ㄹ', 'ㄼ': 'ㄹ',
+    'ㄽ': 'ㄹ', 'ㄾ': 'ㄹ', 'ㄿ': 'ㄹ', 'ㅀ': 'ㄹ'
+  }
+  function repJong(jong) { return JONG_REP[jong] || jong || '' }
+  function composeSyllable(cho, jung, jong) {
+    var ci = JAMO_CHO.indexOf(cho)
+    var ji = JAMO_JUNG.indexOf(jung)
+    var ki = JAMO_JONG.indexOf(jong || '')
+    if (ci < 0 || ji < 0 || ki < 0) return ''
+    return String.fromCharCode(0xAC00 + ci * 588 + ji * 28 + ki)
   }
 
   function weakestFromMarks(marks) {
@@ -999,7 +1052,9 @@
     var learned = learnCount()
     var due = dueList().length
     var fresh = newList(day).length
-    var limit = state.settings.newLimit
+    var limit = allowedNew(day)
+    var week = weekOfDay(day)
+    var weekUsed = weekNewCount(week)
     var streak = calcStreak()
     var hour = new Date().getHours()
     var hello = hour < 6 ? '深夜好' : hour < 11 ? '早上好' : hour < 14 ? '中午好' : hour < 19 ? '下午好' : '晚上好'
@@ -1020,6 +1075,8 @@
           '<span class="weektag">W' + p.week + ' · ' + esc(C.plan.weeks[p.week - 1].zh) + '</span></div>' +
         '<h1>' + esc(p.title) + '</h1>' +
         '<div class="goal">' + esc(C.plan.weeks[p.week - 1].goal) + '</div>' +
+        '<div class="example-chips" style="margin-top:10px"><span class="chip">本周新卡 ' + weekUsed + ' / ' + WEEK_BUDGET[week - 1] + '</span>' +
+          '<span class="chip">剩余可发 ' + Math.max(0, WEEK_BUDGET[week - 1] - weekUsed) + '</span></div>' +
         '<div class="statgrid">' +
           '<div class="stat"><div class="n">' + Math.min(fresh, limit) + '</div><div class="k">待学新卡' + (fresh > limit ? ' · 共 ' + fresh : '') + '</div></div>' +
           '<div class="stat"><div class="n">' + due + '</div><div class="k">到期复习</div></div>' +
@@ -1039,6 +1096,7 @@
         '<div class="dots">' + dots + '</div></section>' +
       '<div class="quickgrid">' +
         '<button class="quick" data-nav="letters"><div class="t">가 字母表</div><div class="d">40 音 + 代表音 + 例词</div></button>' +
+        '<button class="quick" data-nav="spell"><div class="t">가+ㅏ 拼块</div><div class="d">三选择拼块 · 软键盘 · 盲拼</div></button>' +
         '<button class="quick" data-nav="cards"><div class="t">▤ SRS 卡片</div><div class="d">忘记 / 模糊 / 记住</div></button>' +
         '<button class="quick" data-nav="phrases"><div class="t">✎ 12 个场景</div><div class="d">150 句，可跟读连播</div></button>' +
         '<button class="quick" data-nav="speak"><div class="t">◉ 跟读录音</div><div class="d">原声 / 我的，AB 对比</div></button>' +
@@ -1057,9 +1115,11 @@
   function startSession() {
     var day = dayIndex()
     var due = dueList().slice(0, 60)
-    var fresh = newList(day).slice(0, state.settings.newLimit)
+    var allowed = allowedNew(day)
+    var fresh = newList(day).slice(0, allowed)
     if (!due.length && !fresh.length) {
-      toast('今天没有待学卡片，去场景页练口语吧')
+      if (newList(day).length) toast('本周新卡已到 ' + WEEK_BUDGET[weekOfDay(day) - 1] + ' 张上限，先复习到期卡')
+      else toast('今天没有待学卡片，去场景页练口语吧')
       return
     }
     session = { queue: due.concat(fresh), idx: 0, flipped: false, reviewed: 0 }
@@ -1145,6 +1205,8 @@
       var day = dayIndex()
       var due = dueList().length
       var fresh = newList(day).length
+      var limit = allowedNew(day)
+      var week = weekOfDay(day)
       var learned = learnCount()
       var own = state.customCards || []
       var ownRows = own.map(function (c) {
@@ -1163,8 +1225,8 @@
         '<h1 style="margin-top:6px">今日卡片</h1>' +
         '<div class="card empty" style="margin-top:16px">' +
           '<div class="big">▤</div>' +
-          '<h2 style="margin-top:8px">' + due + ' 张到期 · ' + Math.min(fresh, state.settings.newLimit) + ' 张新卡</h2>' +
-          '<p class="muted small" style="margin:8px 0 18px">已学 ' + learned + ' / ' + totalCards() + '；新卡上限 ' + state.settings.newLimit + ' 张/天，可在进度页调整。</p>' +
+          '<h2 style="margin-top:8px">' + due + ' 张到期 · ' + Math.min(fresh, limit) + ' 张新卡</h2>' +
+          '<p class="muted small" style="margin:8px 0 18px">已学 ' + learned + ' / ' + totalCards() + '；本周新卡 ' + weekNewCount(week) + ' / ' + WEEK_BUDGET[week - 1] + '，本轮最多 ' + limit + ' 张。每天上限 ' + state.settings.newLimit + ' 张，可在进度页调整。</p>' +
           '<button class="btn primary" data-action="start">开始这一轮</button>' +
           '<div style="margin-top:10px"><button class="btn ghost small" data-action="card-new">＋ 自制卡片</button></div>' +
         '</div>' +
@@ -1463,6 +1525,147 @@
       '</div>' +
       '<div class="letter-grid">' + grid + '</div>' +
       detail +
+      '</div>'
+  }
+
+  /* ---------- 拼块 / 软键盘 / 盲拼 ---------- */
+  function spellKeys(kind, list, selected, emptyLabel) {
+    return list.map(function (j) {
+      return '<button class="chip' + (selected === j ? ' on' : '') + '" data-action="spell-jamo" data-kind="' + kind + '" data-jamo="' + esc(j) + '">' +
+        (j ? esc(j) : esc(emptyLabel || '无')) + '</button>'
+    }).join('')
+  }
+
+  function startSpellQuiz() {
+    var items = shuffle(SPELL_WORDS).slice(0, 10)
+    spellQuiz = { items: items, idx: 0, marks: [], done: false, feedback: null, result: null }
+    state.spell.out = ''
+    save()
+    navigate('spell')
+  }
+
+  function spellSubmit() {
+    if (!spellQuiz || spellQuiz.done || spellQuiz.feedback) return
+    var q = spellQuiz.items[spellQuiz.idx]
+    if (!q) return
+    var typed = String(state.spell.out || '').replace(/\s/g, '')
+    if (!typed) { toast('先用软键盘拼一个音节'); return }
+    spellQuiz.feedback = { typed: typed, ok: typed === q.kr, answer: q.kr }
+    render()
+  }
+
+  function spellNext() {
+    if (!spellQuiz || spellQuiz.done) return
+    var q = spellQuiz.items[spellQuiz.idx]
+    var fb = spellQuiz.feedback
+    if (!q || !fb) return
+    spellQuiz.marks.push({ answer: q.kr, zh: q.zh, typed: fb.typed, ok: fb.ok })
+    spellQuiz.feedback = null
+    spellQuiz.idx++
+    state.spell.out = ''
+    if (spellQuiz.idx >= spellQuiz.items.length) {
+      var correct = spellQuiz.marks.filter(function (m) { return m.ok }).length
+      spellQuiz.result = {
+        at: new Date().toISOString(), day: dayIndex(), total: spellQuiz.marks.length,
+        correct: correct, accuracy: spellQuiz.marks.length ? Math.round(correct / spellQuiz.marks.length * 100) : 0,
+        marks: spellQuiz.marks.slice()
+      }
+      spellQuiz.done = true
+      state.spell.runs = (state.spell.runs || []).concat([spellQuiz.result]).slice(-12)
+      state.spell.last = spellQuiz.result
+    }
+    save()
+    render()
+  }
+
+  function spellView() {
+    var st = state.spell
+    var block = composeSyllable(st.cho, st.jung, st.jong)
+    var rep = composeSyllable(st.cho, st.jung, repJong(st.jong))
+    var finalChanged = !!st.jong && repJong(st.jong) !== st.jong
+    var out = String(st.out || '')
+
+    var generator =
+      '<section class="soft" style="padding:16px">' +
+        '<div class="between"><h2>拼块生成器</h2><span class="chip">초성 + 중성 + 종성</span></div>' +
+        '<div class="between" style="margin-top:12px;align-items:flex-end">' +
+          '<div class="big korean" style="font-size:64px;line-height:1">' + (block || '—') + '</div>' +
+          '<div class="small" style="text-align:right">' +
+            '<div>写法 <span class="k korean">' + esc(block || '—') + '</span></div>' +
+            '<div class="muted">实际读音 <span class="k korean">' + esc(rep || '—') + '</span>' + (finalChanged ? '（终声 ' + esc(st.jong) + ' → ' + esc(repJong(st.jong)) + '）' : '') + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="tiny muted" style="margin-top:12px">初声 19</div>' +
+        '<div class="spell-row">' + spellKeys('cho', JAMO_CHO, st.cho) + '</div>' +
+        '<div class="tiny muted">中声 21</div>' +
+        '<div class="spell-row">' + spellKeys('jung', JAMO_JUNG, st.jung) + '</div>' +
+        '<div class="tiny muted">终声 27 + 无</div>' +
+        '<div class="spell-row">' + spellKeys('jong', JAMO_JONG, st.jong, '无') + '</div>' +
+        '<div class="row wrap" style="margin-top:8px">' +
+          (block ? '<button class="btn small" data-say="' + esc(block) + '">♪ 听拼块</button>' : '') +
+          '<button class="btn small primary" data-action="spell-commit">＋ 加入音节</button>' +
+          '<button class="btn small ghost" data-action="spell-clear">清空输入</button>' +
+        '</div>' +
+      '</section>'
+
+    var keyboard =
+      '<section class="soft" style="padding:16px;margin-top:14px">' +
+        '<div class="between"><h2>软键盘输出</h2><span class="chip">' + out.replace(/\s/g, '').length + ' 个音节</span></div>' +
+        '<div class="formula korean" style="font-size:26px;min-height:44px">' + (out ? esc(out) : '<span class="muted" style="font-family:inherit;font-size:14px">点上面的字母，再按「＋ 加入音节」</span>') + '</div>' +
+        '<div class="row wrap" style="margin-top:10px">' +
+          '<button class="btn small" data-action="spell-commit">＋ 音节</button>' +
+          '<button class="btn small ghost" data-action="spell-space">空格</button>' +
+          '<button class="btn small ghost" data-action="spell-back">⌫ 回退</button>' +
+          '<button class="btn small ghost" data-action="spell-clear">清空</button>' +
+        '</div>' +
+        '<p class="tiny muted" style="margin-top:8px">先选初声、中声、终声，预览会实时合成一个韩文音节；按「＋ 加入音节」才写入输出。桌面和手机都不依赖系统韩语输入法。</p>' +
+      '</section>'
+
+    var blind = ''
+    if (!spellQuiz) {
+      blind = '<section class="soft" style="padding:16px;margin-top:14px">' +
+        '<div class="between"><h2>盲拼听写</h2><span class="chip">' + SPELL_WORDS.length + ' 个例词</span></div>' +
+        '<p class="small muted" style="margin:6px 0 12px">听一个词的读音，用上面的软键盘拼出它的写法。10 题，提交后判分；错题会列出正确写法。不看原文，先听再拼。</p>' +
+        '<button class="btn primary" style="width:100%" data-action="spell-quiz-start">开始 10 题</button>' +
+      '</section>'
+    } else if (spellQuiz.done) {
+      var r = spellQuiz.result || { correct: 0, total: 10, accuracy: 0, marks: [] }
+      var wrong = (r.marks || []).filter(function (m) { return !m.ok })
+      blind = '<section class="soft" style="padding:16px;margin-top:14px">' +
+        '<h2>盲拼结果</h2>' +
+        '<div class="statgrid" style="margin-top:10px">' +
+          '<div class="stat"><div class="n">' + r.accuracy + '%</div><div class="k">正确率</div></div>' +
+          '<div class="stat"><div class="n">' + r.correct + '/' + r.total + '</div><div class="k">拼对</div></div>' +
+        '</div>' +
+        (wrong.length ? '<h3 style="margin-top:14px">错题</h3>' + wrong.map(function (m) {
+          return '<div class="phono-error"><span class="k korean">' + esc(m.answer) + '</span><span>你拼 ' + esc(m.typed || '—') + ' · ' + esc(m.zh || '') + '</span></div>'
+        }).join('') : '<p class="small muted" style="margin-top:10px">全对，没有错题。</p>') +
+        '<div class="row wrap" style="margin-top:14px"><button class="btn primary" data-action="spell-quiz-start">再测 10 题</button>' +
+        '<button class="btn ghost" data-nav="letters">回字母表</button></div>' +
+      '</section>'
+    } else {
+      var q = spellQuiz.items[spellQuiz.idx]
+      var fb = spellQuiz.feedback
+      blind = '<section class="soft" style="padding:16px;margin-top:14px">' +
+        '<div class="between"><h2>盲拼听写</h2><span class="chip">' + (spellQuiz.idx + 1) + ' / ' + spellQuiz.items.length + '</span></div>' +
+        (q ? '<p class="small muted" style="margin:6px 0 12px">先按「再听一遍」，然后拼出你听到的词。题目不显示韩文。</p>' +
+          '<button class="btn" data-say="' + esc(q.pronounced) + '">♪ 再听一遍</button>' +
+          '<div class="formula korean" style="margin-top:12px;font-size:24px">' + (out ? esc(out) : '（还没拼）') + '</div>' +
+          (fb
+            ? '<div class="phono-error" style="margin-top:10px"><span class="k korean">' + (fb.ok ? '✓ ' : '✗ ') + esc(fb.answer) + '</span><span>' + (fb.ok ? '拼对了' : '你拼的是 ' + esc(fb.typed)) + '</span></div>' +
+              '<button class="btn primary" style="margin-top:12px" data-action="spell-next">' + (spellQuiz.idx + 1 >= spellQuiz.items.length ? '看结果' : '下一题') + '</button>'
+            : '<button class="btn primary" style="margin-top:12px" data-action="spell-submit">提交这一题</button>') +
+          '<button class="btn ghost" style="margin-top:8px" data-action="spell-quiz-start">重新开始</button>'
+          : '') +
+      '</section>'
+    }
+
+    return '<div class="page">' +
+      '<span class="eyebrow">Hangul · 拼块 / 盲拼</span>' +
+      '<h1 style="margin-top:6px">拼块与盲拼</h1>' +
+      '<p class="muted small" style="margin:6px 0 12px">三种初声中声终声实时合成音节；内置软键盘不依赖系统韩语输入法。盲拼题只听音、不看原文。</p>' +
+      generator + keyboard + blind +
+      '<div class="footer-note">拼块合成使用 Unicode 한글 音节公式；终声不是代表音时，会同时显示实际读音。盲拼题来自音变例词（已有离线音频），判分只比写法。</div>' +
       '</div>'
   }
 
@@ -2219,6 +2422,7 @@
       '</div>'
     }).join('')
     var rate = rateSummary()
+    var pre = preimportInfo()
     var rateAvg = rate.avg ? rate.avg.toFixed(1) : '—'
     var grammarDone = Object.keys(state.grammar.practiced || {}).length
     var cpRows = checkpointRows()
@@ -2299,6 +2503,7 @@
           '<button class="btn ghost" data-action="reset" style="color:var(--accent)">重新开始 30 天</button>' +
         '</div>' +
         '<input type="file" id="importFile" accept="*/*" style="display:none">' +
+        (pre ? '<p class="tiny muted" style="margin-top:10px">导入前自动备份：' + esc(String(pre.at).slice(0, 19).replace('T', ' ')) + ' · <button class="btn ghost small" data-action="restore-preimport">恢复导入前进度</button></p>' : '') +
       '</section>' +
       '<div class="footer-note">' +
         'SRS 用 FSRS 6 调度：目标留存 90%，忘记 / 模糊 / 记住三档，最长间隔 60 天；旧版固定间隔记录在首次评分时迁移。' +
@@ -2326,6 +2531,47 @@
     for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i)
     return new Blob([bytes], { type: mime || 'audio/webm' })
   }
+  var PREIMPORT_KEY = 'hangul30.preimport'
+  function checksumOf(text) {
+    var h = 2166136261
+    var s = String(text || '')
+    for (var i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i)
+      h = (h * 16777619) >>> 0
+    }
+    return ('00000000' + h.toString(16)).slice(-8)
+  }
+  function bundleChecksum(progress, recordings) {
+    return checksumOf(JSON.stringify({ progress: progress, recordings: recordings }))
+  }
+  function savePreImport() {
+    try {
+      localStorage.setItem(PREIMPORT_KEY, JSON.stringify({ at: new Date().toISOString(), progress: state }))
+    } catch (e) {}
+  }
+  function preimportInfo() {
+    try {
+      var raw = localStorage.getItem(PREIMPORT_KEY)
+      if (!raw) return null
+      var obj = JSON.parse(raw)
+      return obj && obj.progress && obj.at ? obj : null
+    } catch (e) { return null }
+  }
+  function restorePreImport() {
+    var pre = preimportInfo()
+    if (!pre) { toast('没有导入前备份'); return }
+    if (!window.confirm('用 ' + String(pre.at).slice(0, 19).replace('T', ' ') + ' 的导入前进度覆盖当前进度？')) return
+    state = normalize(pre.progress)
+    session = null
+    checkRun = null
+    grammarPick = null
+    phonoQuiz = null
+    spellQuiz = null
+    save()
+    toast('已恢复导入前进度')
+    render()
+  }
+
   function buildBundle() {
     return clipAll().then(function (all) {
       return Promise.all(all.map(function (c) {
@@ -2339,8 +2585,9 @@
         return {
           format: 'hangul30.h30',
           version: 1,
-          app: '0.13.0',
+          app: '0.14.0',
           exportedAt: new Date().toISOString(),
+          checksum: bundleChecksum(state, recordings),
           progress: state,
           recordings: recordings
         }
@@ -2399,6 +2646,7 @@
         var bundle = obj && obj.format === 'hangul30.h30'
         var payload = bundle ? obj.progress : obj
         if (!payload || typeof payload.startDate !== 'string' || typeof payload.seen !== 'object') throw new Error('bad file')
+        if (bundle && obj.checksum && obj.checksum !== bundleChecksum(obj.progress, obj.recordings || [])) throw new Error('checksum')
         var clips = []
         if (bundle) {
           if (!Array.isArray(obj.recordings)) throw new Error('bad recordings')
@@ -2413,11 +2661,13 @@
             }
           })
         }
+        savePreImport()
         state = normalize(payload)
         session = null
         checkRun = null
         grammarPick = null
         phonoQuiz = null
+        spellQuiz = null
         save()
         if (bundle && clips.length) {
           clipPutMany(clips).then(function () {
@@ -2434,7 +2684,10 @@
           render()
         }
       } catch (e) {
-        toast('导入失败：' + file.name + '（' + Math.round(file.size / 1024) + ' KB）不是有效备份')
+        var reason = e && e.message === 'checksum' ? '备份校验和不匹配，文件可能被修改或损坏'
+          : e && e.message === 'bad recordings' ? '录音清单损坏'
+          : '不是有效备份'
+        toast('导入失败：' + reason + '（' + file.name + '，' + Math.round(file.size / 1024) + ' KB）')
       }
     }
     reader.onerror = function () {
@@ -2450,6 +2703,7 @@
     if (r.name !== 'speak' && r.name !== 'intro') stopSpeech()
     if (r.name !== 'check') { stopCheckClock(); checkItemStart = 0 }
     var view = r.name === 'letters' ? lettersView(r.param)
+      : r.name === 'spell' ? spellView()
       : r.name === 'cards' ? cardsView(r.param)
       : r.name === 'phrases' ? phrasesView(r.param)
       : r.name === 'speak' ? speakView()
@@ -2486,6 +2740,7 @@
 
     var action = t.dataset.action
     if (action === 'start') { startSession(); return }
+    if (action === 'restore-preimport') { restorePreImport(); return }
     if (action === 'card-new') { session = null; navigate('cards', 'new'); return }
     if (action === 'card-edit') { session = null; navigate('cards', t.dataset.id); return }
     if (action === 'card-cancel') { navigate('cards'); return }
@@ -2521,6 +2776,34 @@
       toast(t.dataset.ok === '1' ? '已记录：说对了' : '已记录：还不熟，下次再练')
       render(); return
     }
+    if (action === 'spell-jamo') {
+      var kind = t.dataset.kind
+      if (kind === 'cho') state.spell.cho = t.dataset.jamo
+      else if (kind === 'jung') state.spell.jung = t.dataset.jamo
+      else if (kind === 'jong') state.spell.jong = t.dataset.jamo
+      save(); render(); return
+    }
+    if (action === 'spell-commit') {
+      var blk = composeSyllable(state.spell.cho, state.spell.jung, state.spell.jong)
+      if (!blk) { toast('这个组合不成立'); return }
+      state.spell.out = (state.spell.out + blk).slice(0, 80)
+      save(); render(); return
+    }
+    if (action === 'spell-space') {
+      if (state.spell.out && !/\s$/.test(state.spell.out)) state.spell.out += ' '
+      save(); render(); return
+    }
+    if (action === 'spell-back') {
+      state.spell.out = String(state.spell.out || '').slice(0, -1)
+      save(); render(); return
+    }
+    if (action === 'spell-clear') {
+      state.spell.out = ''
+      save(); render(); return
+    }
+    if (action === 'spell-quiz-start') { startSpellQuiz(); return }
+    if (action === 'spell-submit') { spellSubmit(); return }
+    if (action === 'spell-next') { spellNext(); return }
     if (action === 'phonology-rule') {
       phonoQuiz = null
       navigate('phonology', t.dataset.rule); return

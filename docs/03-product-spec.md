@@ -128,7 +128,7 @@ app/src (HTML/CSS/JS) ───────────────────�
 - 自评量表：四维（流利度、连音、语调、准确度，1–5 分），desktop 与手机同一套（0.6.1 起手机也显示四维）。
 - 录音默认保存在浏览器 IndexedDB；导出 `.h30` 时把录音 base64 一并写入，恢复时重新落回 IndexedDB。
 
-> v0.6.4 已实现四维自评、AB 回放、`MediaRecorder` 录音、IndexedDB 持久化（展示最近 30 条，可回放/删除）与 `.h30` 备份恢复。`.h30` 是单文件 JSON 容器：`format/version/app/exportedAt/progress/recordings[{id,task,scene,kr,createdAt,duration,mime,data}]`；普通进度 JSON 不含录音。安卓导出通过 `H30Native` 写入缓存并打开系统分享，桌面走浏览器下载；导入文件选择器不限制 MIME，兼容 BOM。SQLite 索引仍未做。
+> v0.6.4 已实现四维自评、AB 回放、`MediaRecorder` 录音、IndexedDB 持久化（展示最近 30 条，可回放/删除）与 `.h30` 备份恢复。`.h30` 是单文件 JSON 容器：`format/version/app/exportedAt/checksum/progress/recordings[{id,task,scene,kr,createdAt,duration,mime,data}]`；`checksum` 为 0.14.0 新增，旧包可缺省；普通进度 JSON 不含录音。安卓导出通过 `H30Native` 写入缓存并打开系统分享，桌面走浏览器下载；导入文件选择器不限制 MIME，兼容 BOM。SQLite 索引仍未做。
 >
 > v0.7.0 追加三个状态块：`check{runs,last}` 存 20 词拼读自测结果，`checkpoints{D7,D14,D21,D30}` 存拼读正确率/四维均分/录音次数，`grammar.practiced{pattern:word}` 存 90 个替换槽的练习计数。新增路由 `#/check` 与 `#/grammar`；底栏仍是 6 项，入口放在今日页快捷格。拼读测试用 3 秒倒计时 + 用户自判，不接 ASR；句型替换用“按公式口头换词 + 说对/还不熟自评”，不自动判分。
 >
@@ -455,3 +455,12 @@ node scripts/build.mjs
 - Android 新增 `H30Speech` 可选系统语音识别，用于拼读自测辅助判分；桌面不暴露入口，离线能力取决于系统韩语离线包。
 - Windows 发布形态改为 Inno Setup 安装包 + 便携 ZIP；Tauri 仍不作为当前发布路径。
 - 字母与场景句已加 A/B 双音轨（A 女声、B 男声，均为 Edge TTS 合成音）；字母详情可切 A/B，场景句按角色自动播 A/B。仍未满足的设计项：40 字母真人录音、桌面 ASR、真机验收。
+### 4.9 v0.14.0 实现状态（2026-12-04）
+
+- 新增 `#/spell`「拼块与盲拼」：初声 19、中声 21、终声 27（含“无”）三排选择；`composeSyllable()` 用 Unicode 公式实时合成，终声非代表音时同时显示实际读音（如 `값` → `갑`）。
+- 内置软键盘：预览音节 +「加入音节」+ 空格 + 回退 + 清空；输出存 `state.spell.out`，不依赖系统韩语输入法。
+- 盲拼听写：从 `CHECK_WORDS` 中筛出有离线音频的 2–4 音节例词（当前 19 个），每轮随机 10 题；只听音、拼写法，提交后判分并列出错题与正确写法；结果写 `state.spell.runs` / `last`。
+- 周新卡预算：`W1–W4 = 60 / 84 / 86 / 30`，`allowedNew()` 取“每日上限”和“本周剩余额度”的较小值；Today、SRS 队列与卡片页都走该函数，达到上限时不再发新卡并提示。
+- `.h30` 增加 `checksum`（FNV-1a；覆盖 `progress` + `recordings`）；导入时若校验和不匹配则拒绝。导入前自动把当前进度写入 `hangul30.preimport`，进度页显示备份时间与「恢复导入前进度」；0.13 旧备份无 `checksum`，仍可导入。
+- Windows 安装包与便携 ZIP、Android APK 升到 0.14.0；安卓 APK 仍为 debug 包，真机运行未验。
+- 仍未满足：40 字母真人录音、桌面 ASR、桌面 SQLite、局域网直传、安卓真机全流程验收。

@@ -261,3 +261,14 @@ M6 若换 SQLite，可改为 zip：`progress.json` + `recordings/` + `manifest.j
 - **Windows 安装包**：新增 `installer/hangul30.iss`，用 Inno Setup 6.7.3 编译为 `dist/Hangul30-0.13.0-windows-setup.exe`，安装到 `%LOCALAPPDATA%\Hangul30`，开始菜单/桌面快捷方式直接以 Edge `--app` 打开内置 `index.html`，profile 在 `%LOCALAPPDATA%\Hangul30\profile`。静默安装到临时目录验证：退出码 0、577 个 MP3、`index.html` 含 `phrases-b` 与 A/B 音轨，卸载后目录清空。Tauri 仍未编译，安装包不依赖 Tauri。
 - **包体**：APK `dist/Hangul30-0.13.0-android-debug.apk` 12,546,916 bytes，SHA256 `C0B108480DA443AFB326DF26C6097558FED1042E7523BCAF493FEA80CE87A5FA`；`versionCode 18` / `versionName 0.13.0`。Windows 安装包 7,200,523 bytes，SHA256 `C57AFBFBD8F08F2DEDAB75B9A8E8CF44717BB7CCE3C20A878A0EAA37236B76BF`。便携 ZIP 5,335,757 bytes，SHA256 `958540ECFE7A68247365D44A01DBB3BBE774D5DAE22795A758E5E628DBD8DBCD`，577 个 MP3。
 - **仍缺**：40 字母真人录音（仍是 Edge TTS 合成音）、Android 真机上的音频/麦克风/IndexedDB/`H30Db` 运行验证（`adb devices` 仍为空）、桌面 ASR。
+---
+
+## 十四、0.14.0 拼块/盲拼/预算/备份（2026-12-04）
+
+- **Web 内核**：新增 `#/spell` 与 `spellView`、`startSpellQuiz`、`spellSubmit`、`spellNext`；`state.spell` 存初/中/终声选择与输出、最近 12 轮盲拼。`composeSyllable` 用 Unicode 公式合成，`repJong` 显示代表音。
+- **周预算**：`WEEK_BUDGET = [60,84,86,30]`，`weekOfDay` / `dayFromDateKey` / `weekNewCount` / `allowedNew`；Today 显示“本周新卡 x / 预算”，`startSession` 与 `cardsView` 均使用 `allowedNew`。实测把当日 `log.new` 写成 60 后，Today 显示 60/60、待学新卡 0，点开始被拦下并提示“本周新卡已到 60 张上限”。
+- **备份**：`.h30` 新增 `checksum`（FNV-1a，8 位十六进制，覆盖 `progress` + `recordings`）；导入校验失败会提示“校验和不匹配”。导入前把当前进度存进 `localStorage` 的 `hangul30.preimport`，进度页可一键「恢复导入前进度」。旧 0.13 备份无校验和，仍可导入。
+- **Windows**：安装到 `%LOCALAPPDATA%\Hangul30`，开始菜单/桌面快捷方式仍用 Edge `--app`；静默安装到临时目录验证 exit=0、577 MP3、`index.html` 含 `spell-quiz-start` 与 `bundleChecksum`，卸载后目录清空。
+- **Android**：`npx cap sync android` 后 Gradle 构建成功，`versionCode 19` / `versionName 0.14.0`；APK 内含 577 MP3、`H30Db`/`SpeechBridge` 仍在。真机仍未连接，运行验证未做。
+- **包体**：APK `dist/Hangul30-0.14.0-android-debug.apk` 12,541,102 bytes，SHA256 `5EE5215BAE619E16AB1D6DC1A10CDCF9717E2FBA979177BB5A9EA7DE7E5C2047`。Windows 安装包 `dist/Hangul30-0.14.0-windows-setup.exe` 7,203,424 bytes，SHA256 `872A7AF76D5F57D76DB527EDFA74CFAE7F5CFF8F799F58915D7C49274632A4AA`。便携 ZIP `dist/Hangul30-0.14.0-windows-portable.zip` 5,339,471 bytes，SHA256 `9045F761CFDC8E94D83CF76657CF8D5261CE49AB5F41CDA46C639D5ED7007FD3`，582 entries / 577 MP3 / 无 profile。
+- **仍缺**：40 字母真人录音、桌面 ASR、桌面 SQLite、局域网直传、安卓真机全流程。
