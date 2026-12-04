@@ -290,7 +290,7 @@ M6 若换 SQLite，可改为 zip：`progress.json` + `recordings/` + `manifest.j
 - **局域网直传**：进度页新增「局域网直传」区块，`lanMakeOffer()` / `lanAccept()` / `lanConnect()` 用 `RTCPeerConnection` + `h30` data channel 手动交换邀请码和应答码。`iceServers: []`，同一 Wi-Fi 下走 host candidate，不经过云端；接收端复用 `applyBundle()`，先校验 checksum、写入导入前备份，再恢复录音。
 - **直传实测**：Edge 两个标签页，邀请码 1,052 字符、应答码 1,052 字符；发起方显示「已发送 0 条录音，等待对方写入」，接收方显示「已接收并导入，可以关闭了」，两边无 JS 异常。0 条录音是因为测试环境录音库为空，录音随 bundle 的打包路径与 `.h30` 相同。
 - **安卓离线 ASR**：APK 内置 `vosk-model-small-ko-0.22`，`VoskBridge` 首次识别把 `assets/vosk-model-small-ko-0.22.zip` 解到私有目录，`AudioRecord` 16 kHz 单声道 PCM 喂 `Recognizer`，最长 12 秒；`SpeechBridge` 在系统 `SpeechRecognizer` 不可用或报错时自动回退。`android:largeHeap="true"` 给模型约 300 MB 运行内存。
-- **包体**：APK `dist/Hangul30-0.16.0-android-debug.apk` 135,902,970 bytes，SHA256 `57308654D9DA021E08DFDF9C62B33469D28AE4CF88DC492B68CDEDB015B5C8D3`，`versionCode 21` / `0.16.0`，含 577 MP3、`assets/vosk-model-small-ko-0.22.zip` 86,914,329 bytes、`assets/public/index.html` 1,353,965 bytes。
+- **包体**：APK `dist/Hangul30-0.16.0-android-debug.apk` 135,902,970 bytes，SHA256 `20349C84F858EADBFA4DEC0552A7B8AD1D014DC2EA3ACB952B1C54AB4D73152D`，`versionCode 21` / `0.16.0`，含 577 MP3、`assets/vosk-model-small-ko-0.22.zip` 86,914,329 bytes、`assets/public/index.html` 1,353,965 bytes。
 - **Windows 包**：安装包 `Hangul30-0.16.0-windows-setup.exe` 7,551,314 bytes，SHA256 `5EA618C9DC22D90486B1E09E3072E3336BFD439DB15132795AE58AC132DE2216`；便携 ZIP `Hangul30-0.16.0-windows-portable.zip` 5,774,446 bytes，SHA256 `87E2A72E161A4ED0146925A8E3F654133B1079B4A46603B0E22741C89C42645A`。
 - **安装验证**：静默安装到临时目录 exit=0，`index.html` 1,353,965 bytes、577 MP3；卸载 exit=0，目录清空。
 - **验证边界**：Vosk 已完成 Java 编译、APK 资产与 native 库检查，尚未在真机上跑一次韩语识别；直传在同机双标签页验证，跨两台真机待现场确认。40 字母真人录音仍未替换。

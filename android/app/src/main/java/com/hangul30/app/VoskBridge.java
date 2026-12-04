@@ -114,7 +114,7 @@ public class VoskBridge {
             }
             if (!finalised) text = textOf(rec.getFinalResult());
             try { rec.close(); } catch (Exception ignored) {}
-        } catch (Exception e) {
+        } catch (Throwable e) {
             error = "Vosk:" + (e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage());
         } finally {
             running = false;
