@@ -19,3 +19,6 @@ audio/generated/
 
 # 自录音频是核心素材，必须入库
 !audio/recordings/**/*.wav
+
+# Android 离线识别模型按 README 下载，不把 83 MB 二进制塞进仓库
+android/vosk/*.zip

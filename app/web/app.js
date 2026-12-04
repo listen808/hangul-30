@@ -234,6 +234,7 @@
   var phonoQuiz = null
   var phonoAutoKey = ''
   var introDeadline = 0
+  var lan = null
 
   function customCardViews() {
     return (state.customCards || []).map(function (c) {
@@ -2692,7 +2693,7 @@
           '<button class="btn small" data-action="toggle-zh">' + (state.settings.showZh ? '开' : '关') + '</button></div>' +
         '<div class="setting"><span>开始日期</span><span class="muted small">' + esc(started) + ' · 第 ' + dayIndex() + ' 天</span></div>' +
         '<div class="setting"><span>语音</span><span class="muted small">' + tts + '</span></div>' +
-        '<div class="setting"><span>语音识别</span><span class="muted small">' + (window.H30Speech ? '安卓系统 SpeechRecognizer' : (speechSupported() ? 'Edge 系统语音识别 · 可能需联网' : '这台设备不可用')) + (speechSupported() ? ' · <button class="btn ghost small" data-action="asr-test">测试</button>' : '') + '</span></div>' +
+        '<div class="setting"><span>语音识别</span><span class="muted small">' + (window.H30Speech ? '安卓离线 Vosk（内置模型）· 系统语音可选' : (speechSupported() ? 'Edge 系统语音识别 · 可能需联网' : '这台设备不可用')) + (speechSupported() ? ' · <button class="btn ghost small" data-action="asr-test">测试</button>' : '') + '</span></div>' +
         (asrProbe ? '<p class="tiny muted" style="margin:4px 0 10px">' + (asrProbe.listening ? '正在听…请说一句韩语' : (asrProbe.text ? '识别为「' + esc(asrProbe.text) + '」' : '没听清：' + esc(asrProbe.error || ''))) + '</p>' : '') +
         '<div class="setting"><span>到期复习</span><span class="muted small">' + due + ' 张</span></div>' +
         '<div class="setting"><span>跟读录音</span><span class="muted small">' + state.speak.count + ' 次' + (state.speak.lastAt ? ' · 最近 ' + esc(state.speak.lastAt.slice(0, 10)) : '') + '</span></div>' +
@@ -2734,6 +2735,19 @@
         '</div>' +
         '<input type="file" id="importFile" accept="*/*" style="display:none">' +
         (pre ? '<p class="tiny muted" style="margin-top:10px">导入前自动备份：' + esc(String(pre.at).slice(0, 19).replace('T', ' ')) + ' · <button class="btn ghost small" data-action="restore-preimport">恢复导入前进度</button></p>' : '') +
+      '</section>' +
+      '<section class="soft" style="margin-top:14px;padding:16px">' +
+        '<h2>局域网直传</h2>' +
+        '<p class="muted small" style="margin:4px 0 10px">两台设备连同一个 Wi-Fi，不经过服务器。发起方生成邀请码；接收方粘贴后生成应答码；发起方再粘贴应答码，连上后自动传进度和录音。只交换这两段码，不上传云端。</p>' +
+        '<textarea id="lanCode" rows="3" spellcheck="false" placeholder="在这里粘贴对方的邀请码 / 应答码" style="width:100%;box-sizing:border-box;font:12px/1.5 ui-monospace,monospace;padding:10px;border:1px solid var(--line);border-radius:12px;background:#fffdf8;resize:vertical">' + lanCodeBox() + '</textarea>' +
+        '<div class="row wrap" style="margin-top:8px">' +
+          '<button class="btn" data-action="lan-offer">发起直传</button>' +
+          '<button class="btn ghost" data-action="lan-accept">接收邀请</button>' +
+          '<button class="btn ghost" data-action="lan-connect">完成连接</button>' +
+          '<button class="btn ghost" data-action="lan-copy">复制直传码</button>' +
+          '<button class="btn ghost" data-action="lan-cancel" style="color:var(--accent)">取消</button>' +
+        '</div>' +
+        '<p class="tiny muted" id="lanStatus" style="margin-top:8px">' + esc(lan ? lan.status : '未开始') + '</p>' +
       '</section>' +
       '<div class="footer-note">' +
         'SRS 用 FSRS 6 调度：目标留存 90%，忘记 / 模糊 / 记住三档，最长间隔 60 天；旧版固定间隔记录在首次评分时迁移。' +
@@ -2815,7 +2829,7 @@
         return {
           format: 'hangul30.h30',
           version: 1,
-          app: '0.15.0',
+          app: '0.16.0',
           exportedAt: new Date().toISOString(),
           checksum: bundleChecksum(state, recordings),
           progress: state,
@@ -2864,6 +2878,49 @@
     })
   }
 
+  function applyBundle(obj, sourceLabel) {
+    var bundle = obj && obj.format === 'hangul30.h30'
+    var payload = bundle ? obj.progress : obj
+    if (!payload || typeof payload.startDate !== 'string' || typeof payload.seen !== 'object') throw new Error('bad file')
+    if (bundle && obj.checksum && obj.checksum !== bundleChecksum(obj.progress, obj.recordings || [])) throw new Error('checksum')
+    var clips = []
+    if (bundle) {
+      if (!Array.isArray(obj.recordings)) throw new Error('bad recordings')
+      if (obj.recordings.length > 200) throw new Error('too many recordings')
+      clips = obj.recordings.map(function (r) {
+        if (!r || !r.id || !r.data) throw new Error('bad recording')
+        return {
+          id: String(r.id), task: String(r.task || ''), scene: String(r.scene || ''),
+          kr: String(r.kr || ''), createdAt: String(r.createdAt || ''),
+          duration: Number(r.duration || 0), mime: String(r.mime || 'audio/webm'),
+          blob: base64ToBlob(String(r.data), String(r.mime || 'audio/webm'))
+        }
+      })
+    }
+    savePreImport()
+    state = normalize(payload)
+    session = null
+    checkRun = null
+    grammarPick = null
+    phonoQuiz = null
+    spellQuiz = null
+    save()
+    if (bundle && clips.length) {
+      clipPutMany(clips).then(function () {
+        return refreshClips()
+      }).then(function () {
+        toast('已从' + sourceLabel + '导入进度与 ' + clips.length + ' 条录音')
+        render()
+      }).catch(function () {
+        toast('进度已导入，录音恢复失败')
+        render()
+      })
+    } else {
+      toast(bundle ? '已从' + sourceLabel + '导入进度（备份中没有录音）' : '已从' + sourceLabel + '导入进度')
+      render()
+    }
+  }
+
   function importState(file) {
     if (!file) return
     if (!file.size) { toast('导入失败：' + file.name + ' 是空文件'); return }
@@ -2872,47 +2929,7 @@
     reader.onload = function () {
       try {
         var raw = String(reader.result).replace(/^\uFEFF/, '').trim()
-        var obj = JSON.parse(raw)
-        var bundle = obj && obj.format === 'hangul30.h30'
-        var payload = bundle ? obj.progress : obj
-        if (!payload || typeof payload.startDate !== 'string' || typeof payload.seen !== 'object') throw new Error('bad file')
-        if (bundle && obj.checksum && obj.checksum !== bundleChecksum(obj.progress, obj.recordings || [])) throw new Error('checksum')
-        var clips = []
-        if (bundle) {
-          if (!Array.isArray(obj.recordings)) throw new Error('bad recordings')
-          if (obj.recordings.length > 200) throw new Error('too many recordings')
-          clips = obj.recordings.map(function (r) {
-            if (!r || !r.id || !r.data) throw new Error('bad recording')
-            return {
-              id: String(r.id), task: String(r.task || ''), scene: String(r.scene || ''),
-              kr: String(r.kr || ''), createdAt: String(r.createdAt || ''),
-              duration: Number(r.duration || 0), mime: String(r.mime || 'audio/webm'),
-              blob: base64ToBlob(String(r.data), String(r.mime || 'audio/webm'))
-            }
-          })
-        }
-        savePreImport()
-        state = normalize(payload)
-        session = null
-        checkRun = null
-        grammarPick = null
-        phonoQuiz = null
-        spellQuiz = null
-        save()
-        if (bundle && clips.length) {
-          clipPutMany(clips).then(function () {
-            return refreshClips()
-          }).then(function () {
-            toast('已导入进度与 ' + clips.length + ' 条录音')
-            render()
-          }).catch(function () {
-            toast('进度已导入，录音恢复失败')
-            render()
-          })
-        } else {
-          toast(bundle ? '进度已导入（备份中没有录音）' : '进度已导入')
-          render()
-        }
+        applyBundle(JSON.parse(raw), '文件')
       } catch (e) {
         var reason = e && e.message === 'checksum' ? '备份校验和不匹配，文件可能被修改或损坏'
           : e && e.message === 'bad recordings' ? '录音清单损坏'
@@ -2924,6 +2941,144 @@
       toast('导入失败：读取 ' + file.name + ' 失败')
     }
     reader.readAsText(file)
+  }
+
+  /* ---------- 局域网直传：无服务器 WebRTC，手动交换一次邀请码 ---------- */
+  function lanStatus(text) {
+    if (lan) lan.status = text
+    var el = document.getElementById('lanStatus')
+    if (el) el.textContent = text
+  }
+  function lanReset() {
+    if (lan) {
+      try { if (lan.dc) lan.dc.close() } catch (e) {}
+      try { if (lan.pc) lan.pc.close() } catch (e2) {}
+    }
+    lan = null
+  }
+  function lanEncode(desc) {
+    var payload = JSON.stringify({ format: 'hangul30.lan1', sdp: desc.sdp })
+    return btoa(unescape(encodeURIComponent(payload)))
+  }
+  function lanDecode(text) {
+    var raw = String(text || '').replace(/\s+/g, '')
+    if (!raw) throw new Error('empty')
+    var obj = JSON.parse(decodeURIComponent(escape(atob(raw))))
+    if (!obj || obj.format !== 'hangul30.lan1' || typeof obj.sdp !== 'string') throw new Error('bad code')
+    return obj.sdp
+  }
+  function lanPeer() {
+    if (!window.RTCPeerConnection) throw new Error('这台设备不支持 WebRTC')
+    return new RTCPeerConnection({ iceServers: [] })
+  }
+  function lanGather(pc) {
+    return new Promise(function (resolve) {
+      if (pc.iceGatheringState === 'complete') { resolve(); return }
+      var done = false
+      function finish() {
+        if (done) return
+        done = true
+        pc.removeEventListener('icegatheringstatechange', onChange)
+        resolve()
+      }
+      function onChange() { if (pc.iceGatheringState === 'complete') finish() }
+      pc.addEventListener('icegatheringstatechange', onChange)
+      setTimeout(finish, 4500)
+    })
+  }
+  function lanReadCode() {
+    var box = document.getElementById('lanCode')
+    return box ? box.value : ''
+  }
+  function lanMakeOffer() {
+    lanReset()
+    try {
+      var pc = lanPeer()
+      lan = { role: 'offer', pc: pc, dc: null, code: '', status: '正在生成邀请码…' }
+      var dc = pc.createDataChannel('h30')
+      lan.dc = dc
+      dc.onopen = function () {
+        lanStatus('已连接，正在打包并发送…')
+        buildBundle().then(function (bundle) {
+          dc.send(JSON.stringify(bundle))
+          lanStatus('已发送 ' + bundle.recordings.length + ' 条录音，等待对方写入')
+        }).catch(function (e) {
+          lanStatus('打包失败：' + (e && e.message ? e.message : '未知错误'))
+        })
+      }
+      dc.onclose = function () { lanStatus('连接已关闭') }
+      pc.createOffer().then(function (offer) { return pc.setLocalDescription(offer) })
+        .then(function () { return lanGather(pc) })
+        .then(function () {
+          lan.code = lanEncode(pc.localDescription)
+          lan.status = '把邀请码发给另一台设备，等它回应答码'
+          render()
+        })
+        .catch(function (e) { lanStatus('生成失败：' + (e && e.message ? e.message : '未知错误')) })
+    } catch (e) {
+      toast('直传不可用：' + (e && e.message ? e.message : '未知错误'))
+    }
+  }
+  function lanAccept() {
+    var offerSdp
+    try { offerSdp = lanDecode(lanReadCode()) } catch (e) { toast('邀请码无效，请完整粘贴'); return }
+    lanReset()
+    try {
+      var pc = lanPeer()
+      lan = { role: 'answer', pc: pc, dc: null, code: '', status: '正在生成应答码…' }
+      pc.ondatachannel = function (ev) {
+        var dc = ev.channel
+        lan.dc = dc
+        dc.onopen = function () { lanStatus('已连接，等待对方发送') }
+        dc.onmessage = function (msg) {
+          try {
+            var obj = JSON.parse(String(msg.data))
+            applyBundle(obj, '局域网')
+            lanStatus('已接收并导入，可以关闭了')
+          } catch (e2) {
+            lanStatus('接收失败：' + (e2 && e2.message === 'checksum' ? '校验和不匹配' : '数据损坏'))
+          }
+        }
+      }
+      pc.setRemoteDescription({ type: 'offer', sdp: offerSdp })
+        .then(function () { return pc.createAnswer() })
+        .then(function (answer) { return pc.setLocalDescription(answer) })
+        .then(function () { return lanGather(pc) })
+        .then(function () {
+          lan.code = lanEncode(pc.localDescription)
+          lan.status = '把应答码回给发起方，保持此页打开'
+          render()
+        })
+        .catch(function (e) { lanStatus('生成失败：' + (e && e.message ? e.message : '未知错误')) })
+    } catch (e) {
+      toast('直传不可用：' + (e && e.message ? e.message : '未知错误'))
+    }
+  }
+  function lanConnect() {
+    if (!lan || lan.role !== 'offer' || !lan.pc) { toast('请先在本机发起直传'); return }
+    var answerSdp
+    try { answerSdp = lanDecode(lanReadCode()) } catch (e) { toast('应答码无效，请完整粘贴'); return }
+    lan.pc.setRemoteDescription({ type: 'answer', sdp: answerSdp })
+      .then(function () { lanStatus('正在建立连接…') })
+      .catch(function (e) { lanStatus('连接失败：' + (e && e.message ? e.message : '未知错误')) })
+  }
+  function lanCopy() {
+    var text = lan && lan.code ? lan.code : lanReadCode()
+    if (!text) { toast('还没有可复制的直传码'); return }
+    function fallback() {
+      var box = document.getElementById('lanCode')
+      if (!box) return
+      box.value = text
+      box.focus()
+      box.select()
+      try { document.execCommand('copy'); toast('已复制') } catch (e) { toast('请长按文本框复制') }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast('已复制') }).catch(fallback)
+    } else fallback()
+  }
+  function lanCodeBox() {
+    return lan && lan.code ? esc(lan.code) : ''
   }
 
   /* ---------- 渲染 ---------- */
@@ -2971,6 +3126,11 @@
     var action = t.dataset.action
     if (action === 'start') { startSession(); return }
     if (action === 'restore-preimport') { restorePreImport(); return }
+    if (action === 'lan-offer') { lanMakeOffer(); return }
+    if (action === 'lan-accept') { lanAccept(); return }
+    if (action === 'lan-connect') { lanConnect(); return }
+    if (action === 'lan-copy') { lanCopy(); return }
+    if (action === 'lan-cancel') { lanReset(); toast('已取消直传'); render(); return }
     if (action === 'card-new') { session = null; navigate('cards', 'new'); return }
     if (action === 'card-edit') { session = null; navigate('cards', t.dataset.id); return }
     if (action === 'card-cancel') { navigate('cards'); return }

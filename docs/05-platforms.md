@@ -134,7 +134,7 @@ M6 若换 SQLite，可改为 zip：`progress.json` + `recordings/` + `manifest.j
 | 方式 | 步骤 | 冲突处理 |
 | --- | --- | --- |
 | 手动导出/导入 | 桌面导出 `.h30` → 微信/数据线传到手机 → 手机导入 | v0.6：进度覆盖、录音按 id 合并；不做时间比较和自动备份。M6 再加 `exportedAt` 比较与旧库备份 |
-| 局域网直传（M6 可选） | 桌面「开启同步」→ 显示二维码（`http://192.168.x.x:8730` + 一次性 token）→ 手机扫码 POST | 同上；端口只绑内网，60 秒无请求自动关闭 |
+| 局域网直传（M6 可选） | 进度页「发起直传」生成邀请码 → 另一台粘贴后生成应答码 → 发起方回填后 WebRTC 直连 | 0.16 已实现；无服务器、无端口，接收端先备份再导入 |
 
 不做的事：账号、云盘、自动合并、多人共用。单人单机工具，同步只是搬运。
 
@@ -283,4 +283,14 @@ M6 若换 SQLite，可改为 zip：`progress.json` + `recordings/` + `manifest.j
 - **安卓自检**：`H30Db.selftest()` 往 `meta.selftest_nonce` 写时间戳再读回，返回 `ok/writeRead` 与七表行数；`testAsr()` 复用 `SpeechBridge`，转写只显示在进度页，不写学习记录。0.15 APK 真机已点「SQLite 自检」：写入/读取通过、七表、1723 字节；数据层显示卡 5 / 会话 1 / 检查点 0 / 录音 0。用户真机反馈该系统没有韩语识别服务，安卓 ASR 在该机不可用；拼读自测继续用自判。
 - **包体**：APK `dist/Hangul30-0.15.0-android-debug.apk` 13,034,038 bytes，SHA256 `93FF96A7E4BF2DDDB62B7D0A2F676130005D82A932766BE3CAC719AE6907AAEA`，`versionCode 20` / `0.15.0`，577 MP3；安装包 7,549,476 bytes，SHA256 `DB1F4F08F01D7198DEB6BC568FB9302517EC4859245C8272E5078977E8AF3590`；便携 ZIP 5,772,024 bytes，SHA256 `AF623F1BD4562431974D7F38594633C602FE6CC01A26321D35908F7905B89513`，583 entries / 577 MP3。
 - **安装验证**：静默安装到临时目录 exit=0，577 MP3、`index.html` 1,346,594 bytes，卸载 exit=0 且目录清空。
-- **仍缺**：40 字母真人录音（现有 A/B 仍是 Edge TTS 合成音）、局域网直传；安卓 0.15 SQLite 自检已真机通过，ASR 因该机无韩语识别服务不可用。
+- **0.15 状态**：40 字母真人录音仍缺；局域网直传与安卓 Vosk 已在 0.16.0 补上（见第十六节）。
+
+## 十六、0.16.0 局域网直传与安卓离线 ASR（2026-12-04）
+
+- **局域网直传**：进度页新增「局域网直传」区块，`lanMakeOffer()` / `lanAccept()` / `lanConnect()` 用 `RTCPeerConnection` + `h30` data channel 手动交换邀请码和应答码。`iceServers: []`，同一 Wi-Fi 下走 host candidate，不经过云端；接收端复用 `applyBundle()`，先校验 checksum、写入导入前备份，再恢复录音。
+- **直传实测**：Edge 两个标签页，邀请码 1,052 字符、应答码 1,052 字符；发起方显示「已发送 0 条录音，等待对方写入」，接收方显示「已接收并导入，可以关闭了」，两边无 JS 异常。0 条录音是因为测试环境录音库为空，录音随 bundle 的打包路径与 `.h30` 相同。
+- **安卓离线 ASR**：APK 内置 `vosk-model-small-ko-0.22`，`VoskBridge` 首次识别把 `assets/vosk-model-small-ko-0.22.zip` 解到私有目录，`AudioRecord` 16 kHz 单声道 PCM 喂 `Recognizer`，最长 12 秒；`SpeechBridge` 在系统 `SpeechRecognizer` 不可用或报错时自动回退。`android:largeHeap="true"` 给模型约 300 MB 运行内存。
+- **包体**：APK `dist/Hangul30-0.16.0-android-debug.apk` 135,902,970 bytes，SHA256 `57308654D9DA021E08DFDF9C62B33469D28AE4CF88DC492B68CDEDB015B5C8D3`，`versionCode 21` / `0.16.0`，含 577 MP3、`assets/vosk-model-small-ko-0.22.zip` 86,914,329 bytes、`assets/public/index.html` 1,353,965 bytes。
+- **Windows 包**：安装包 `Hangul30-0.16.0-windows-setup.exe` 7,551,314 bytes，SHA256 `5EA618C9DC22D90486B1E09E3072E3336BFD439DB15132795AE58AC132DE2216`；便携 ZIP `Hangul30-0.16.0-windows-portable.zip` 5,774,446 bytes，SHA256 `87E2A72E161A4ED0146925A8E3F654133B1079B4A46603B0E22741C89C42645A`。
+- **安装验证**：静默安装到临时目录 exit=0，`index.html` 1,353,965 bytes、577 MP3；卸载 exit=0，目录清空。
+- **验证边界**：Vosk 已完成 Java 编译、APK 资产与 native 库检查，尚未在真机上跑一次韩语识别；直传在同机双标签页验证，跨两台真机待现场确认。40 字母真人录音仍未替换。

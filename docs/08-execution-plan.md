@@ -286,3 +286,12 @@
 - **包体**：APK 13,034,038 bytes / `93FF96A7E4BF2DDDB62B7D0A2F676130005D82A932766BE3CAC719AE6907AAEA`；安装包 7,549,476 bytes / `DB1F4F08F01D7198DEB6BC568FB9302517EC4859245C8272E5078977E8AF3590`；便携 ZIP 5,772,024 bytes / `AF623F1BD4562431974D7F38594633C602FE6CC01A26321D35908F7905B89513`，583 entries / 577 MP3 / 无 profile。
 - **安装验证**：静默安装 exit=0，577 MP3、`index.html` 1,346,594 bytes；卸载 exit=0，目录清空。
 - 仍未做：真人字母录音、局域网直传；安卓 0.15 的 SQLite 自检已真机通过（七表、1723 字节）；ASR 因该机无韩语识别服务不可用，保留自判。
+
+## 0.16.0 执行记录（2026-12-04）
+
+- **局域网直传**：`app/web/app.js` 新增 `lanMakeOffer()`、`lanAccept()`、`lanConnect()`、`lanCopy()`、`lanReset()`；`RTCPeerConnection` 不配 STUN/TURN，SDP 用 base64 手动交换；接收端走 `applyBundle()`，复用 `.h30` 的 checksum、导入前备份、录音入库与回退。
+- **直传实测**：Edge 两个标签页，A 生成 1,052 字符邀请码，B 生成 1,052 字符应答码，A 完成后显示「已发送 0 条录音，等待对方写入」，B 显示「已接收并导入，可以关闭了」；两边 `window.__err` 为空。测试录音库为空，所以是 0 条。
+- **安卓离线 ASR**：`android/app/build.gradle` 加 `com.alphacephei:vosk-android:0.3.47` 与 `assets.srcDirs += ['../vosk']`；`VoskBridge.java` 首次识别解压 `vosk-model-small-ko-0.22.zip` 到 `filesDir`，用 `AudioRecord` 16 kHz PCM 喂 `Recognizer`；`SpeechBridge` 在系统服务不可用或识别报错时自动回退，`android:largeHeap="true"`。
+- **构建**：`npm run build:web` 通过（260 卡 / 150 句 / 577 音频）；`npx cap sync android` 通过；Gradle `assembleDebug` 通过；APK `versionCode 21` / `0.16.0`，135,902,970 bytes，含模型与 4 个 ABI 的 `libvosk.so`。
+- **Windows**：`index.html` 1,353,965 bytes 复制进 `dist/windows`，Inno Setup 6.7.3 编译成功；静默安装 exit=0、577 MP3、卸载 exit=0 目录清空。
+- **仍未做**：Vosk 真机识别未实际跑；跨两台真机的直传未现场测；40 字母真人录音仍无素材。

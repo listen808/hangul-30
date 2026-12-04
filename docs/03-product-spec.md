@@ -147,7 +147,7 @@ app/src (HTML/CSS/JS) ───────────────────�
 | 方式 | 适用 | 机制 |
 | --- | --- | --- |
 | 导出/导入 | 任意 | 生成 `.h30`（v0.6 为 JSON 容器：`progress` + `recordings` base64），另一端点「导入」；M6 可换 zip 容器 |
-| 局域网直传（M6 可选） | 同一 WiFi | 桌面开一个只绑定内网的临时端口，手机扫码 POST；两端校验时间戳，新者覆盖，旧者自动备份 |
+| 局域网直传（M6 可选） | 同一 WiFi | 0.16 用 WebRTC data channel，手动交换一次邀请码/应答码；无服务器、无临时端口，接收端先备份再覆盖 |
 
 冲突规则：**按 `updatedAt` 取新**，覆盖前把旧库改名 `hangul30.db.bak-<时间>`，永不静默丢失。
 
@@ -437,7 +437,7 @@ node scripts/build.mjs
 
 | 项 | 约定 |
 | --- | --- |
-| 网络 | 默认零请求；仅「局域网同步」在内网临时开端口，60 秒无请求自动关闭 |
+| 网络 | 默认零请求；局域网直传只用 WebRTC host candidate，不连云端、不开端口 |
 | 权限 | 只申请麦克风；不读通讯录、位置、外部存储、剪贴板 |
 | 数据位置 | 桌面 `%APPDATA%\hangul30\`；安卓 app 私有目录 |
 | 删除 | 设置 →「清空进度」二次确认 → 删 `hangul30.db` 与 `recordings/`，不可恢复 |
@@ -473,4 +473,14 @@ node scripts/build.mjs
 - 桌面 ASR：`speechStart()` 优先用安卓 `H30Speech`，否则用 `SpeechRecognition/webkitSpeechRecognition`（`ko-KR`，3 个候选）；拼读自测页出现「系统语音判分」，进度页出现「语音识别 · 测试」。Edge 识别可能联网，取决于系统语音包。
 - 安卓 ASR 自检：进度页「语音识别 · 测试」直接调用 `SpeechBridge`，结果只显示转写，不写学习记录。
 - 版本：`package.json` / `package-lock.json` 0.15.0；`versionCode 20` / `versionName 0.15.0`；安装包 `Hangul30-0.15.0-windows-setup`。
-- 仍未满足：40 字母真人录音、局域网直传、安卓 0.15 APK 上 SQLite/ASR 自检的真机截图确认。
+- 仍未满足（0.16.0 已补局域网直传与安卓 Vosk，见 4.11）：40 字母真人录音。
+
+### 4.11 v0.16.0 实现状态（2026-12-04）
+
+- 局域网直传：进度页新增「局域网直传」区块。`lanMakeOffer()` 建立 `RTCPeerConnection` 与 `h30` data channel，等 ICE 收集完成后把 SDP base64 成邀请码；`lanAccept()` 解析邀请码、生成应答码；`lanConnect()` 用应答码完成连接。连接建立后发送 `.h30` 同构的 `{format,version,app,checksum,progress,recordings}`，接收端复用 `applyBundle()` 的校验、导入前备份与录音入库逻辑。
+- 传输约束：`iceServers: []`，同一 Wi-Fi 下走 host candidate，不经过云端；只交换一次邀请码/应答码，不需要账号、服务器或二维码库。数据通道只接收一次 bundle，接收后提示「已接收并导入」。
+- 安卓离线 ASR：`SpeechBridge.available()` 先看系统 `SpeechRecognizer`，不可用时看 APK 内置 Vosk 模型。`VoskBridge` 首次识别把 `assets/vosk-model-small-ko-0.22.zip` 解压到应用私有目录，加载 `Model`，用 `AudioRecord` 16 kHz 单声道 PCM 喂 `Recognizer`，最多 12 秒；系统识别报错时自动回退到 Vosk。识别结果仍只回传文本，不写学习记录。
+- 模型：`vosk-model-small-ko-0.22`（Apache-2.0，86,914,329 字节，SHA-256 `EEA36124087FED26C59996A4761519458E3BD185E8EA9D9865AD8760C4A1D989`）；APK 内含 `assets/vosk-model-small-ko-0.22.zip`，首次使用解压约 250 MB，`android:largeHeap="true"`。
+- 安卓 SQLite 真机：0.15 APK 进度页「SQLite 自检」显示「写入/读取通过 · 7 表 · 1723 字节」，数据层「卡 5 / 会话 1 / 检查点 0 / 录音 0」。
+- 版本：`package.json` / `package-lock.json` 0.16.0；`versionCode 21` / `versionName "0.16.0"`；安装包 `Hangul30-0.16.0-windows-setup`；APK `Hangul30-0.16.0-android-debug.apk`（135,902,970 字节）。
+- 仍未满足：40 字母真人录音（现有 A/B 仍是 Edge TTS 合成音）。其余学习、备份、SQLite、局域网直传、离线 ASR 链路已闭环。

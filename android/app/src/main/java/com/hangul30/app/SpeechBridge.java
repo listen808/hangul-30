@@ -28,26 +28,34 @@ public class SpeechBridge {
     private static final int REQ_AUDIO = 7301;
     private final Activity activity;
     private final WebView webView;
+    private final VoskBridge vosk;
     private SpeechRecognizer recognizer;
     private boolean busy;
+    private boolean fallbackTried;
 
     public SpeechBridge(Activity activity, WebView webView) {
         this.activity = activity;
         this.webView = webView;
+        this.vosk = new VoskBridge(activity, webView);
     }
 
     @JavascriptInterface
     public String available() {
         try {
-            return SpeechRecognizer.isRecognitionAvailable(activity) ? "yes" : "no";
-        } catch (Exception e) {
-            return "no";
-        }
+            if (SpeechRecognizer.isRecognitionAvailable(activity)) return "yes";
+        } catch (Exception ignored) {}
+        return vosk.available() ? "yes" : "no";
     }
 
     @JavascriptInterface
     public String start(String lang) {
-        if (!SpeechRecognizer.isRecognitionAvailable(activity)) return "unavailable";
+        if (!SpeechRecognizer.isRecognitionAvailable(activity)) {
+            if (vosk.available()) {
+                fallbackTried = true;
+                return vosk.start();
+            }
+            return "unavailable";
+        }
         if (busy) return "busy";
         if (ContextCompat.checkSelfPermission(activity, Manifest.permission.RECORD_AUDIO)
                 != PackageManager.PERMISSION_GRANTED) {
@@ -55,12 +63,14 @@ public class SpeechBridge {
                     ActivityCompat.requestPermissions(activity, new String[]{Manifest.permission.RECORD_AUDIO}, REQ_AUDIO));
             return "permission";
         }
+        fallbackTried = false;
         activity.runOnUiThread(() -> startInternal(lang == null || lang.isEmpty() ? "ko-KR" : lang));
         return "ok";
     }
 
     @JavascriptInterface
     public void stop() {
+        vosk.stop();
         activity.runOnUiThread(() -> {
             if (recognizer != null) {
                 try { recognizer.stopListening(); } catch (Exception ignored) {}
@@ -102,6 +112,11 @@ public class SpeechBridge {
         @Override
         public void onError(int error) {
             busy = false;
+            if (!fallbackTried && vosk.available()) {
+                fallbackTried = true;
+                String r = vosk.start();
+                if ("ok".equals(r) || "permission".equals(r) || "busy".equals(r)) return;
+            }
             emit(false, "", null, "error:" + error);
         }
 
