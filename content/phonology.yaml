@@ -53,3 +53,13 @@ rules:
       - {written: "싫어요",   pronounced: "시러요",   zh: "讨厌（敬语）"}
       - {written: "많아요",   pronounced: "마나요",   zh: "多（敬语）"}
       - {written: "괜찮습니다", pronounced: "괜찬씀니다", zh: "没关系（正式）"}
+
+# 7 个收音代表音（받침 的实际听感只有 7 类）
+final_sounds:
+  - {id: "k",  letter: "ㄱ", sound: "k",  family: "ㄱ · ㄲ · ㅋ · ㄳ · ㄺ", title: "舌根音", tip: "舌根抬起挡住气流，不爆破", example: {kr: "국",   zh: "汤"},     audio: "audio/finals/k-01.mp3"}
+  - {id: "n",  letter: "ㄴ", sound: "n",  family: "ㄴ · ㄵ · ㄶ",          title: "舌尖鼻音", tip: "舌尖抵住上齿龈，气从鼻腔出", example: {kr: "계란", zh: "鸡蛋"},   audio: "audio/finals/n-01.mp3"}
+  - {id: "t",  letter: "ㄷ", sound: "t",  family: "ㄷ · ㅅ · ㅆ · ㅈ · ㅊ · ㅌ · ㅎ", title: "舌尖音", tip: "舌尖抵住上齿龈，不爆破；옷 也读 t", example: {kr: "옷",   zh: "衣服"},   audio: "audio/finals/t-01.mp3"}
+  - {id: "l",  letter: "ㄹ", sound: "l",  family: "ㄹ · ㄼ · ㄽ · ㄾ · ㅀ", title: "舌侧音", tip: "舌尖抵住上齿龈，气流从舌两侧出", example: {kr: "물",   zh: "水"},     audio: "audio/finals/l-01.mp3"}
+  - {id: "m",  letter: "ㅁ", sound: "m",  family: "ㅁ · ㄻ",              title: "双唇鼻音", tip: "双唇闭合，气从鼻腔出", example: {kr: "이름", zh: "名字"},   audio: "audio/finals/m-01.mp3"}
+  - {id: "p",  letter: "ㅂ", sound: "p",  family: "ㅂ · ㅄ · ㄿ",          title: "双唇音", tip: "双唇闭合，不爆破", example: {kr: "밥",   zh: "饭"},     audio: "audio/finals/p-01.mp3"}
+  - {id: "ng", letter: "ㅇ", sound: "ng", family: "ㅇ",                   title: "软腭鼻音", tip: "舌根抬起，气从鼻腔出，像 -ng", example: {kr: "방",   zh: "房间"},   audio: "audio/finals/ng-01.mp3"}

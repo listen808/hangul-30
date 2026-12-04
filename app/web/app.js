@@ -67,6 +67,15 @@
       })
     })
   })
+  var FINAL_ITEMS = []
+  ;(C.phonology && C.phonology.finalSounds || []).forEach(function (f) {
+    if (!f.example) return
+    FINAL_ITEMS.push({
+      final: f.id, letter: f.letter, sound: f.sound, family: f.family, title: f.title, tip: f.tip,
+      written: f.example.kr, zh: f.example.zh, audio: f.audio,
+      label: f.letter + ' ' + f.sound
+    })
+  })
   var INTRO_SCENE = (C.phrases.scenes || []).filter(function (s) { return s.id === 'intro' })[0] || null
 
   /* ---------- 状态 ---------- */
@@ -86,7 +95,7 @@
       check: { runs: [], last: null },
       checkpoints: {},
       grammar: { practiced: {} },
-      phonology: { runs: [], last: null, listenRuns: [], listenLast: null },
+      phonology: { runs: [], last: null, listenRuns: [], listenLast: null, finalRuns: [], finalLast: null },
       intro: { attempts: [] },
       library: { refs: [], drafts: [] },
       customCards: []
@@ -127,7 +136,9 @@
         runs: s.phonology && Array.isArray(s.phonology.runs) ? s.phonology.runs.slice(-12) : [],
         last: s.phonology && s.phonology.last && typeof s.phonology.last === 'object' ? s.phonology.last : null,
         listenRuns: s.phonology && Array.isArray(s.phonology.listenRuns) ? s.phonology.listenRuns.slice(-12) : [],
-        listenLast: s.phonology && s.phonology.listenLast && typeof s.phonology.listenLast === 'object' ? s.phonology.listenLast : null
+        listenLast: s.phonology && s.phonology.listenLast && typeof s.phonology.listenLast === 'object' ? s.phonology.listenLast : null,
+        finalRuns: s.phonology && Array.isArray(s.phonology.finalRuns) ? s.phonology.finalRuns.slice(-12) : [],
+        finalLast: s.phonology && s.phonology.finalLast && typeof s.phonology.finalLast === 'object' ? s.phonology.finalLast : null
       },
       intro: {
         attempts: s.intro && Array.isArray(s.intro.attempts) ? s.intro.attempts.slice(-4) : []
@@ -1433,6 +1444,9 @@
 
   /* ---------- 音变 ---------- */
   function phonoOptions(item, mode) {
+    if (mode === 'final') {
+      return shuffle(FINAL_ITEMS.map(function (f) { return f.label }))
+    }
     var rule = C.phonology.rules.filter(function (r) { return r.id === item.rule })[0]
     var pool = (rule && rule.examples || [])
     if (mode === 'listen') {
@@ -1444,11 +1458,17 @@
   }
 
   function startPhonoQuiz(mode) {
-    var modeValue = mode === 'listen' ? 'listen' : 'read'
+    var modeValue = mode === 'listen' ? 'listen' : mode === 'final' ? 'final' : 'read'
+    var source = modeValue === 'final' ? FINAL_ITEMS : PHONO_ITEMS
     phonoQuiz = {
       mode: modeValue,
-      items: shuffle(PHONO_ITEMS).map(function (q) {
-        var copy = { rule: q.rule, ruleName: q.ruleName, written: q.written, pronounced: q.pronounced, zh: q.zh }
+      items: shuffle(source).map(function (q) {
+        var copy = modeValue === 'final'
+          ? {
+              final: q.final, letter: q.letter, sound: q.sound, family: q.family,
+              ruleName: q.title, written: q.written, pronounced: q.written, zh: q.zh, label: q.label
+            }
+          : { rule: q.rule, ruleName: q.ruleName, written: q.written, pronounced: q.pronounced, zh: q.zh }
         copy.options = phonoOptions(copy, modeValue)
         return copy
       }),
@@ -1465,7 +1485,7 @@
     var marks = phonoQuiz.marks
     var correct = marks.filter(function (m) { return m.ok }).length
     var errors = marks.filter(function (m) { return !m.ok }).map(function (m) {
-      return { written: m.written, pronounced: m.pronounced, choice: m.choice, zh: m.zh, rule: m.ruleName }
+      return { written: m.written, pronounced: m.pronounced, choice: m.choice, expected: m.expected, zh: m.zh, rule: m.ruleName }
     })
     var result = {
       at: new Date().toISOString(), day: dayIndex(), mode: phonoQuiz.mode,
@@ -1478,6 +1498,9 @@
     if (phonoQuiz.mode === 'listen') {
       state.phonology.listenRuns = (state.phonology.listenRuns || []).concat([result]).slice(-12)
       state.phonology.listenLast = result
+    } else if (phonoQuiz.mode === 'final') {
+      state.phonology.finalRuns = (state.phonology.finalRuns || []).concat([result]).slice(-12)
+      state.phonology.finalLast = result
     } else {
       state.phonology.runs = (state.phonology.runs || []).concat([result]).slice(-12)
       state.phonology.last = result
@@ -1491,7 +1514,8 @@
     phonoQuiz.marks.push({
       written: q.written, pronounced: q.pronounced, choice: choice,
       zh: q.zh, rule: q.ruleName,
-      ok: choice === (phonoQuiz.mode === 'listen' ? q.written : q.pronounced)
+      expected: phonoQuiz.mode === 'final' ? q.label : phonoQuiz.mode === 'listen' ? q.written : q.pronounced,
+      ok: choice === (phonoQuiz.mode === 'listen' ? q.written : phonoQuiz.mode === 'final' ? q.label : q.pronounced)
     })
     phonoQuiz.idx++
     if (phonoQuiz.idx >= phonoQuiz.items.length) finishPhonoQuiz()
@@ -1503,50 +1527,58 @@
       if (phonoQuiz.done && phonoQuiz.result) {
         var r = phonoQuiz.result
         var isListen = r.mode === 'listen'
+        var isFinal = r.mode === 'final'
         var errRows = r.errors.map(function (e) {
-          var expected = isListen ? e.written : e.pronounced
+          var expected = isFinal ? e.expected : isListen ? e.written : e.pronounced
           return '<div class="phono-error"><span class="k korean">' + esc(e.written) + '</span>' +
-            '<span>' + (isListen ? '应选 ' : '应读 ') + '<b>' + esc(expected) + '</b> · 你选 ' + esc(e.choice) + '</span>' +
+            '<span>' + (isFinal ? '应选 ' : isListen ? '应选 ' : '应读 ') + '<b>' + esc(expected) + '</b> · 你选 ' + esc(e.choice) + '</span>' +
             '<span class="tiny muted">' + esc(e.rule) + '</span></div>'
         }).join('')
         return '<div class="page">' +
-          '<span class="eyebrow">Phonology ' + (isListen ? 'listening' : 'reading') + ' · 20</span>' +
+          '<span class="eyebrow">Phonology ' + (isFinal ? 'final sounds' : isListen ? 'listening' : 'reading') + ' · ' + r.total + '</span>' +
           '<h1 style="margin-top:4px">' + r.accuracy + '% 正确</h1>' +
-          '<p class="muted" style="margin-top:6px">20 例中 ' + r.correct + ' 例选对。' +
-            (isListen ? '本轮是听音选写法；错题会列出正确拼写。' : '本轮是看写法选读音；错题会列出应读形式。') + '</p>' +
+          '<p class="muted" style="margin-top:6px">' + r.total + (isFinal ? ' 个代表音中 ' : ' 例中 ') + r.correct + (isFinal ? ' 个选对。' : ' 例选对。') +
+            (isFinal ? '本轮是词 → 收音；错题会列出正确类别。' : isListen ? '本轮是听音选写法；错题会列出正确拼写。' : '本轮是看写法选读音；错题会列出应读形式。') + '</p>' +
           '<section class="soft" style="margin-top:14px;padding:16px">' +
             '<h2>错题</h2>' +
             (errRows || '<p class="small muted" style="margin-top:6px">全对，没有错题。</p>') +
           '</section>' +
           '<div class="actions">' +
-            '<button class="btn primary" data-action="start-phonology" data-mode="' + (isListen ? 'listen' : 'read') + '">再测一次</button>' +
+            '<button class="btn primary" data-action="start-phonology" data-mode="' + (isFinal ? 'final' : isListen ? 'listen' : 'read') + '">再测一次</button>' +
             '<button class="btn ghost" data-action="phonology-back">回规则页</button>' +
           '</div>' +
           '</div>'
       }
       var q = phonoQuiz.items[phonoQuiz.idx]
       var listen = phonoQuiz.mode === 'listen'
+      var finalMode = phonoQuiz.mode === 'final'
       var pct = Math.round(phonoQuiz.idx / phonoQuiz.items.length * 100)
       return '<div class="page">' +
         '<div class="sessionbar"><span>' + (phonoQuiz.idx + 1) + ' / ' + phonoQuiz.items.length + '</span>' +
           '<div class="bar"><i style="width:' + pct + '%"></i></div><span>' + esc(q.ruleName) + '</span></div>' +
         '<section class="card flash">' +
-          '<div class="meta"><span class="chip">' + (listen ? '听音 → 选写法' : '写法 → 实际发音') + '</span><span class="tiny muted">' + esc(q.ruleName) + '</span></div>' +
+          '<div class="meta"><span class="chip">' + (finalMode ? '词 → 选收音' : listen ? '听音 → 选写法' : '写法 → 实际发音') + '</span><span class="tiny muted">' + esc(q.ruleName) + '</span></div>' +
           (listen
             ? '<div class="front listenfront">' +
                 '<button class="listenbtn" data-say="' + esc(q.pronounced) + '" aria-label="再听一遍">♪</button>' +
                 '<div class="hint">听发音，选出正确的韩语写法；不显示原文。</div>' +
                 '<div class="tiny muted" style="margin-top:4px">' + esc(q.zh) + '</div>' +
               '</div>'
-            : '<div class="front">' +
-                '<div class="prompt korean check-word">' + esc(q.written) + '</div>' +
-                '<div class="hint">' + esc(q.zh) + ' · 实际怎么读？</div>' +
-              '</div>') +
-          '<div class="phono-options">' + q.options.map(function (p) {
+            : finalMode
+              ? '<div class="front finalfront">' +
+                  '<div class="prompt korean check-word">' + esc(q.written) + '</div>' +
+                  '<div class="hint">' + esc(q.zh) + ' · 这个词的收音是哪一类？</div>' +
+                  '<button class="btn small" data-say="' + esc(q.written) + '">♪ 再听一遍</button>' +
+                '</div>'
+              : '<div class="front">' +
+                  '<div class="prompt korean check-word">' + esc(q.written) + '</div>' +
+                  '<div class="hint">' + esc(q.zh) + ' · 实际怎么读？</div>' +
+                '</div>') +
+          '<div class="phono-options' + (finalMode ? ' final-options' : '') + '">' + q.options.map(function (p) {
             return '<button class="btn ghost' + (listen ? ' korean' : '') + '" data-action="phono-answer" data-choice="' + esc(p) + '">' + esc(p) + '</button>'
           }).join('') + '</div>' +
         '</section>' +
-        '<div class="kbdhint">' + (listen ? '先听再看选项；没听清就点圆钮重播。' : '按音变规则判断，不靠背答案；选完立即进入下一题。') + '</div>' +
+        '<div class="kbdhint">' + (finalMode ? '7 类收音：k / n / t / l / m / p / ng；先听尾音，再看选项。' : listen ? '先听再看选项；没听清就点圆钮重播。' : '按音变规则判断，不靠背答案；选完立即进入下一题。') + '</div>' +
         '</div>'
     }
 
@@ -1554,6 +1586,17 @@
     var rule = rules.filter(function (x) { return x.id === selected })[0] || rules[0]
     var last = state.phonology.last
     var lastListen = state.phonology.listenLast
+    var lastFinal = state.phonology.finalLast
+    var best20 = Math.max(last ? last.accuracy : 0, lastListen ? lastListen.accuracy : 0)
+    var phonoPass = !!(lastFinal && best20 && lastFinal.accuracy >= 80 && best20 >= 80)
+    var finalTiles = (C.phonology.finalSounds || []).map(function (f) {
+      return '<button class="final-tile" data-say="' + esc(f.example.kr) + '">' +
+        '<span class="k korean">' + esc(f.letter) + '</span>' +
+        '<span class="final-sound">' + esc(f.sound) + '</span>' +
+        '<em class="korean">' + esc(f.example.kr) + '</em>' +
+        '<span class="tiny muted">' + esc(f.example.zh) + '</span>' +
+        '</button>'
+    }).join('')
     var chips = rules.map(function (x) {
       return '<button class="chip' + (x.id === rule.id ? ' on' : '') + '" data-action="phonology-rule" data-rule="' + esc(x.id) + '">' +
         esc(x.name) + '<span class="tiny">' + x.examples.length + ' 例</span></button>'
@@ -1580,8 +1623,16 @@
         '<div class="phono-list">' + rows + '</div>' +
       '</section>' +
       '<section class="soft" style="margin-top:12px;padding:16px">' +
-        '<div class="between"><div><h2>20 例自测</h2><p class="small muted" style="margin:4px 0 0">四个规则混排，两种练法分开计分。</p></div>' +
-          '<span class="chip">20 例</span></div>' +
+        '<div class="between"><div><h2>7 代表音</h2><p class="small muted" style="margin:4px 0 0">받침 的实际听感只有 7 类；点一个听例词。</p></div>' +
+          '<span class="chip">7 类</span></div>' +
+        '<div class="final-grid">' + finalTiles + '</div>' +
+        '<div class="phono-mode" style="margin-top:10px">' +
+          '<div class="phono-mode-row"><div><b>词 → 选收音</b><div class="tiny muted">看一个词，判断尾音属于哪一类；7 题</div></div>' +
+            '<span class="tiny muted">' + (lastFinal ? lastFinal.accuracy + '%' : '未测') + '</span>' +
+            '<button class="btn small" data-action="start-phonology" data-mode="final">' + (lastFinal ? '再测' : '开始') + '</button></div>' +
+        '</div>' +
+      '</section>' +
+      '<section class="soft" style="margin-top:12px;padding:16px">' +
         '<div class="phono-mode">' +
           '<div class="phono-mode-row"><div><b>看字选读音</b><div class="tiny muted">写法 → 实际发音</div></div>' +
             '<span class="tiny muted">' + (last ? last.accuracy + '%' : '未测') + '</span>' +
@@ -1594,6 +1645,8 @@
       '<div class="footer-note">音变不是加规则，而是读到条件反射；先按 4 条主规则走，遇到例外再记。' +
         (last ? '<br>看字选音最近：' + last.accuracy + '%（' + last.correct + '/' + last.total + '），' + esc(String(last.at).slice(0, 10)) : '') +
         (lastListen ? '<br>听音选写法最近：' + lastListen.accuracy + '%（' + lastListen.correct + '/' + lastListen.total + '），' + esc(String(lastListen.at).slice(0, 10)) : '') +
+        (lastFinal ? '<br>7 代表音最近：' + lastFinal.accuracy + '%（' + lastFinal.correct + '/' + lastFinal.total + '），' + esc(String(lastFinal.at).slice(0, 10)) : '') +
+        '<br>结营线（7 代表音与 20 例各 ≥80%）：' + (phonoPass ? '已达标' : (lastFinal && best20 ? '未达标' : '未测')) +
       '</div>' +
       '</div>'
   }
@@ -2014,7 +2067,8 @@
         '<div class="setting"><span>拼读自测</span><span class="muted small">' + (state.check.last ? '最近 ' + state.check.last.accuracy + '% · ' + state.check.last.total + ' 词' + (state.check.last.slow ? ' · 慢 ' + state.check.last.slow : '') : '还没测') + '</span></div>' +
         '<div class="setting"><span>音变自测</span><span class="muted small">' +
           (state.phonology.last ? '看字选音 ' + state.phonology.last.accuracy + '% · ' + state.phonology.last.total + ' 例' : '看字选音未测') +
-          (state.phonology.listenLast ? ' · 听音选写 ' + state.phonology.listenLast.accuracy + '%' : ' · 听音选写未测') + '</span></div>' +
+          (state.phonology.listenLast ? ' · 听音选写 ' + state.phonology.listenLast.accuracy + '%' : ' · 听音选写未测') +
+          (state.phonology.finalLast ? ' · 7 代表音 ' + state.phonology.finalLast.accuracy + '%' : ' · 7 代表音未测') + '</span></div>' +
         '<div class="setting"><span>1 分钟自介</span><span class="muted small">' + (state.intro.attempts.length ? '已录 ' + state.intro.attempts.length + ' 次 · 最近 ' + Number(state.intro.attempts[state.intro.attempts.length - 1].duration || 0).toFixed(1) + ' 秒' : '还没录') + '</span></div>' +
         '<div class="setting"><span>学习台账</span><span class="muted small">' + state.library.refs.length + ' 条 · ' + state.library.drafts.length + ' 条卡片草稿</span></div>' +
         '<div class="setting"><span>自制卡片</span><span class="muted small">' + customCardCount() + ' 张 · 已并入 SRS</span></div>' +
@@ -2076,7 +2130,7 @@
         return {
           format: 'hangul30.h30',
           version: 1,
-          app: '0.11.0',
+          app: '0.12.0',
           exportedAt: new Date().toISOString(),
           progress: state,
           recordings: recordings
@@ -2201,12 +2255,12 @@
     app.innerHTML = topbar() + '<main class="shell">' + view + '</main>' + tabbar(r.name)
     window.scrollTo(0, 0)
     if (r.name === 'check' && checkRun && !checkRun.done) startCheckClock()
-    if (r.name === 'phonology' && phonoQuiz && !phonoQuiz.done && phonoQuiz.mode === 'listen') {
+    if (r.name === 'phonology' && phonoQuiz && !phonoQuiz.done && (phonoQuiz.mode === 'listen' || phonoQuiz.mode === 'final')) {
       var qkey = String(phonoQuiz.idx)
       if (phonoAutoKey !== qkey) {
         phonoAutoKey = qkey
         var pq = phonoQuiz.items[phonoQuiz.idx]
-        if (pq) speak(pq.pronounced)
+        if (pq) speak(phonoQuiz.mode === 'final' ? pq.written : pq.pronounced)
       }
     }
   }

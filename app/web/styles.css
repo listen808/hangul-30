@@ -608,6 +608,21 @@ h3 { font-size: 15px; font-weight: 700; }
   box-shadow: 3px 4px 0 rgba(42, 39, 33, .16);
 }
 .listenbtn:active { transform: translateY(1px); box-shadow: 1px 2px 0 rgba(42, 39, 33, .16); }
+.final-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.final-tile {
+  display: flex; flex-direction: column; align-items: center; gap: 1px;
+  padding: 9px 6px 8px; border: 1px solid var(--line); border-radius: 10px;
+  background: #fffdf7; color: var(--ink); text-align: center;
+}
+.final-tile .k { font-size: 20px; line-height: 1.2; }
+.final-tile .final-sound { font-size: 11px; color: var(--accent); letter-spacing: .04em; }
+.final-tile em { font-style: normal; font-size: 13px; margin-top: 3px; }
+.final-tile .tiny { line-height: 1.25; }
+.final-tile:active { transform: translateY(1px); }
+.final-options { grid-template-columns: 1fr 1fr; }
+.final-options .btn { min-height: 44px; font-size: 14px; }
+.finalfront { text-align: center; padding: 4px 0 2px; }
+.finalfront .btn { margin-top: 10px; }
 
 /* ---------- 1 分钟自介 ---------- */
 .intro-clock {

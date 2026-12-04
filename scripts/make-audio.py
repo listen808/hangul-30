@@ -46,6 +46,10 @@ for scene in bundle["phrases"]["scenes"]:
     for i, item in enumerate(scene["items"], 1):
         jobs.append((f"audio/phrases/{scene['id']}-{i:02d}.mp3", item["kr"], f"{scene['id']}-{i:02d}"))
 
+for f in bundle.get("phonology", {}).get("finalSounds", []):
+    if f.get("audio") and f.get("example"):
+        jobs.append((f["audio"], f["example"]["kr"], f"final-{f['id']}"))
+
 sem = asyncio.Semaphore(CONCURRENCY)
 done = 0
 failed = []

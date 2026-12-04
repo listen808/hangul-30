@@ -41,9 +41,9 @@ out = inject(out, '/*__APP__*/', app)
 const target = path.join(WEB, 'index.html')
 
 fs.rmSync(WEB_AUDIO, { recursive: true, force: true })
-for (const sub of ['letters', 'phonology', 'vocab', 'phrases']) {
-  const src = path.join(AUDIO, sub)
-  if (fs.existsSync(src)) fs.cpSync(src, path.join(WEB_AUDIO, sub), { recursive: true })
+for (const entry of fs.readdirSync(AUDIO, { withFileTypes: true })) {
+  if (!entry.isDirectory()) continue
+  fs.cpSync(path.join(AUDIO, entry.name), path.join(WEB_AUDIO, entry.name), { recursive: true })
 }
 if (fs.existsSync(path.join(AUDIO, 'manifest.json'))) {
   fs.mkdirSync(WEB_AUDIO, { recursive: true })

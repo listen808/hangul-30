@@ -204,11 +204,11 @@
 
 | 项 | 结果 |
 | --- | --- |
-| 音频总量 | 380 条 MP3，4.51 MB：230 张卡（40 字母 + 20 音变 + 170 词）+ 150 句场景 |
+| 音频总量 | 387 条 MP3：230 张卡（40 字母 + 20 音变 + 170 词）+ 150 句场景 + 7 代表音 |
 | 生成方式 | `scripts/make-audio.py`，Edge TTS `ko-KR-SunHiNeural`，语速 `-5%`；4 并发、3 次重试、断点续跑 |
 | 内容策略 | 字母读「字母名 + 首个例词」（如「기역. 가.」）；音变读实际发音；词汇读原形；场景句读整句 |
-| 清单 | `audio/manifest.json` 记录 380 条的路径、文本、音色、`synthetic=true` 与许可说明；MP3 不入库，清单入库 |
-| 构建 | `build.mjs` 检查 230/230 卡 + 150/150 句，输出 `stats.audio=380`、`audioMap` 400 个键（含音变原形/实际音双映射） |
+| 清单 | `audio/manifest.json` 记录 387 条的路径、文本、音色、`synthetic=true` 与许可说明；MP3 不入库，清单入库 |
+| 构建 | `build.mjs` 检查 230/230 卡 + 150/150 句 + 7/7 代表音，输出 `stats.audio=387`、`audioMap` 401 个键（含音变原形/实际音双映射） |
 | Web | `build-web.mjs` 将 `audio/` 复制到 `app/web/audio/`；`app.js` 优先播 MP3，失败或缺失才退回 `speechSynthesis`；场景「连播」逐句串接 |
 | 验收 | Edge 实测 `new Audio` 返回 `readyState=4`、时长 2.976s；点击字母与场景按钮分别命中 `ㄱ.mp3`、`greeting-01.mp3`；390×900 三页截图无溢出 |
 | 合规缺口 | 字母音仍为合成音，发布前必须换真人；最小对立对未生成，听辨训练仍缺；Edge TTS 产物仅个人离线使用，不随仓库分发 |
@@ -250,3 +250,5 @@
 - **0.10.0 P2 补全**：`#/cards` 增加自制卡片 CRUD：正面、背面、来源链接，可新增/编辑/删除；自制卡以 `deck:'custom'` 并入同一套 FSRS，`allCards()` 统一参与到期/新卡队列，新卡排序把自制卡置顶，删除时同时清掉 `state.seen` 中该卡。学习台账的草稿增加「转为卡片」，同一 `refId` 只保留一张对应自制卡，重复转换走更新；转换后草稿移除。`#/phrases` 增加 A/B 角色练习：`ui.phraseRole` 存 `off/A/B`，按句子顺序交替分配，己方台词直显，对方台词折叠为可展开的 `details`，播放与中文开关保留。卡片回合增加「结束这一轮」。`versionCode 15` / `versionName 0.10.0`。Edge 390×900 验证：角色 A/B 各折叠 5 句、展开正常、无横向溢出；自制卡新增后队列首张即自制卡，编辑/删除、草稿转卡、`.h30` 导出回导（`customCards:1`、`ui.phraseRole:"B"`）均通过。缺口：Android 真机仍未复测。
 
 - **0.11.0 P1 补纯听辨**：音变自测拆成两套模式。看字选音保持原逻辑；听音选写法只播该例的实际发音 MP3，题干不显示韩文，三个选项为同规则例词的写法，答对判定为 `choice === written`。两套结果分别写 `phonology.runs/last` 与 `phonology.listenRuns/listenLast`，各自保留最近 12 次；错题回看按模式显示「应读」或「应选」。每题进入自动播一次，圆钮可重播；`.h30` 随 `progress` 带走两套历史。`versionCode 16` / `versionName 0.11.0`。Edge 390×900 验证：音变页出现两种练法；听音模式首题无韩文题干、3 个同规则写法选项、自动播放；20 题答完写入 `listenLast`（示例 25%），回到规则页显示「听音选写 25%」；看字选音仍正常。缺口：7 代表音专项、Android 真机仍未复测。
+
+- **0.12.0 P1 补 7 代表音**：`content/phonology.yaml` 新增 `final_sounds` 7 条，字段含 `letter/sound/family/title/tip/example/audio`；`build.mjs` 校验 7 条、例词与音频存在，并把这 7 个例词写进 `audioMap`，`stats.audio` 由 380 变 387。`#/phonology` 新增「7 代表音」九宫格：ㄱ k、ㄴ n、ㄷ t、ㄹ l、ㅁ m、ㅂ p、ㅇ ng，各自显示例词（국/계란/옷/물/이름/밥/방）与中文，点一下播离线词音；新增「词 → 选收音」7 题，7 个选项，自动播放题干词音，单独写 `phonology.finalRuns/finalLast`。页脚增加「7 代表音与 20 例各 ≥80%」的结营线判断；错题按「应选 ㄱ k · 你选 ㄷ t」显示。`versionCode 17` / `versionName 0.12.0`。Edge 390×900 验证：7 个 tile 完整、无横向溢出；首题「계란」7 选项、自动播放；全选首项得 0%，按正确类别逐个点得 100%，`finalLast` 写入 `mode:'final'`、`total:7`、`correct:7`；首页显示「7 代表音 100%」与「结营线：未达标」（20 例仍 40%）。音频清单更新为 387/387，失败 0。

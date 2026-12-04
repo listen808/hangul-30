@@ -3,7 +3,7 @@
  "rate": "-5%",
  "synthetic": true,
  "license": "Microsoft Edge TTS 合成音，仅个人离线学习；不随仓库分发，发布前用自录音替换字母音。",
- "generatedAt": "2026-12-04T05:18:47+08:00",
+ "generatedAt": "2026-12-04T12:01:42+08:00",
  "items": [
   {
    "path": "audio/letters/ㄱ.mp3",
@@ -1904,6 +1904,41 @@
    "path": "audio/phrases/intro-15.mp3",
    "text": "잘 부탁드립니다.",
    "key": "intro-15"
+  },
+  {
+   "path": "audio/finals/k-01.mp3",
+   "text": "국",
+   "key": "final-k"
+  },
+  {
+   "path": "audio/finals/n-01.mp3",
+   "text": "계란",
+   "key": "final-n"
+  },
+  {
+   "path": "audio/finals/t-01.mp3",
+   "text": "옷",
+   "key": "final-t"
+  },
+  {
+   "path": "audio/finals/l-01.mp3",
+   "text": "물",
+   "key": "final-l"
+  },
+  {
+   "path": "audio/finals/m-01.mp3",
+   "text": "이름",
+   "key": "final-m"
+  },
+  {
+   "path": "audio/finals/p-01.mp3",
+   "text": "밥",
+   "key": "final-p"
+  },
+  {
+   "path": "audio/finals/ng-01.mp3",
+   "text": "방",
+   "key": "final-ng"
   }
  ]
 }
