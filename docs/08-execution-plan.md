@@ -241,4 +241,5 @@
 - 编译：`assembleDebug` 成功；仅 `onBackPressed` 的过时 API 警告，不影响。`versionCode 9` / `versionName 0.6.2`。
 - **真机反馈（0.6.2）**：安装后点「导出 .h30」提示「备份写入失败：java.lang.Throwable: A WebView method was called on thread 'JavaBridge'」——`BackupBridge` 在 JavaBridge 线程调用了 `WebView.getUrl()`，违反 WebView 单线程约束。
 - **0.6.3 修复**：删除分享桥里的 `getUrl()` 来源校验，接口仍只注入 Capacitor 本地 WebView；文件写入与 `startActivity` 不变。`versionCode 10` / `versionName 0.6.3`，APK 9,128,260 bytes。真机未连接，修复后仍需再点一次导出确认。
+- **0.6.4 导入修复**：真机反馈「有保存文件，但导入不了导出的文件」。最可能原因是安卓文件选择器按 MIME 过滤，`.h30` 被识别为 `application/octet-stream` 而不在 `application/json` 可选项中。把 `#importFile` 的 `accept` 改为 `*/*`；解析前去掉 UTF-8 BOM；空文件、读取失败、解析失败分别提示，并带上文件名与 KB 大小。`versionCode 11` / `versionName 0.6.4`，APK 9,128,488 bytes。Edge 注入 `.h30`（21,291 bytes，1 条录音）验证：`accept=*/*`，提示「已导入进度与 1 条录音」，IndexedDB 计数恢复为 1。安卓文件选择器是否已显示 `.h30` 仍需真机复测。
 - 未做：真机安装、FileProvider 到「保存到文件」的最后一跳、微信接收 `.h30` 后回传导入；仍无模拟器/真机。下一步必须做真机三件套：录音权限、离线 MP3、`.h30` 保存与回导。

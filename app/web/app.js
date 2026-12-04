@@ -1011,7 +1011,7 @@
           '<button class="btn ghost" data-action="import">导入备份</button>' +
           '<button class="btn ghost" data-action="reset" style="color:var(--accent)">重新开始 30 天</button>' +
         '</div>' +
-        '<input type="file" id="importFile" accept="application/json,.json,.h30" style="display:none">' +
+        '<input type="file" id="importFile" accept="*/*" style="display:none">' +
       '</section>' +
       '<div class="footer-note">' +
         'SRS 用 FSRS 6 调度：目标留存 90%，忘记 / 模糊 / 记住三档，最长间隔 60 天；旧版固定间隔记录在首次评分时迁移。' +
@@ -1052,7 +1052,7 @@
         return {
           format: 'hangul30.h30',
           version: 1,
-          app: '0.6.3',
+          app: '0.6.4',
           exportedAt: new Date().toISOString(),
           progress: state,
           recordings: recordings
@@ -1101,10 +1101,14 @@
   }
 
   function importState(file) {
+    if (!file) return
+    if (!file.size) { toast('导入失败：' + file.name + ' 是空文件'); return }
+    toast('正在读取 ' + file.name + '…')
     var reader = new FileReader()
     reader.onload = function () {
       try {
-        var obj = JSON.parse(String(reader.result))
+        var raw = String(reader.result).replace(/^\uFEFF/, '').trim()
+        var obj = JSON.parse(raw)
         var bundle = obj && obj.format === 'hangul30.h30'
         var payload = bundle ? obj.progress : obj
         if (!payload || typeof payload.startDate !== 'string' || typeof payload.seen !== 'object') throw new Error('bad file')
@@ -1140,8 +1144,11 @@
           render()
         }
       } catch (e) {
-        toast('导入失败：不是有效的进度或 .h30 备份')
+        toast('导入失败：' + file.name + '（' + Math.round(file.size / 1024) + ' KB）不是有效备份')
       }
+    }
+    reader.onerror = function () {
+      toast('导入失败：读取 ' + file.name + ' 失败')
     }
     reader.readAsText(file)
   }
