@@ -454,4 +454,4 @@ node scripts/build.mjs
 - Android 新增 SQLite 七表 `hangul30.db`：schema=1；`meta` 存完整 `progress_json`，其余六表按 `seen/log/checkpoints/library/intro` 拆分。Web 端 `save()` 镜像，启动时空 localStorage 可从 SQLite 恢复。
 - Android 新增 `H30Speech` 可选系统语音识别，用于拼读自测辅助判分；桌面不暴露入口，离线能力取决于系统韩语离线包。
 - Windows 发布形态改为 Inno Setup 安装包 + 便携 ZIP；Tauri 仍不作为当前发布路径。
-- 仍未满足的设计项：40 字母真人录音、A/B 双音轨、桌面 ASR、真机验收。
+- 字母与场景句已加 A/B 双音轨（A 女声、B 男声，均为 Edge TTS 合成音）；字母详情可切 A/B，场景句按角色自动播 A/B。仍未满足的设计项：40 字母真人录音、桌面 ASR、真机验收。

@@ -540,8 +540,8 @@
     synth.speak(u)
   }
 
-  function playOne(text, onEnd, token, rate) {
-    var src = C.audioMap && C.audioMap[text]
+  function playOne(text, onEnd, token, rate, srcOverride) {
+    var src = srcOverride || (C.audioMap && C.audioMap[text])
     if (!src || !window.Audio) { speakTTSWithEnd(text, onEnd, rate); return }
     var a = new Audio(src)
     currentAudio = a
@@ -573,10 +573,16 @@
     })
   }
 
-  function speak(text) {
+  function speak(text, voice) {
     stopSpeech()
     var token = speechToken
-    playOne(text, function () {}, token)
+    var src = voice === 'B' && C.audioBMap ? C.audioBMap[text] : null
+    if (voice === 'B' && !src) toast('B 音轨未打包，先播放 A 音')
+    playOne(text, function () {}, token, 0, src)
+  }
+
+  function speakLetter(letter, voice) {
+    speak(letter, voice)
   }
 
   function playSequence(texts, rate, gap) {
@@ -1431,7 +1437,10 @@
     if (sel) {
       detail = '<section class="soft letter-detail">' +
         '<div class="between"><div class="big korean">' + esc(sel.id) + '</div>' +
-          '<button class="icon-btn" data-say="' + esc(sel.id) + '" aria-label="播放">♪</button></div>' +
+          '<div class="example-chips" style="margin:0">' +
+            '<button class="chip" data-letter-audio="' + esc(sel.id) + '" data-voice="A">♪ A 女声</button>' +
+            (C.audioBMap && C.audioBMap[sel.id] ? '<button class="chip" data-letter-audio="' + esc(sel.id) + '" data-voice="B">♪ B 男声</button>' : '') +
+          '</div></div>' +
         '<div class="meta"><span class="chip">' + (sel.kind === 'consonant' ? '辅音' : '元音') + '</span>' +
           '<span class="chip">' + esc(CLASS_ZH[sel.class] || sel.class) + '</span>' +
           '<span class="chip">罗马字 ' + esc(sel.romanization || '-') + '</span>' +
@@ -1440,7 +1449,7 @@
         '<div class="example-chips">' + (sel.examples || []).map(function (w) {
           return '<button class="chip" data-say="' + esc(w) + '">' + esc(w) + ' ♪</button>'
         }).join('') + '</div>' +
-        '<div class="footer-note">笔顺数字为教学常用值，做笔顺动画前会逐字复核。</div>' +
+        '<div class="footer-note">A/B 为两条离线合成音轨，音色不同、读音相同；真人录音尚未替换。笔顺数字为教学常用值，做笔顺动画前会逐字复核。</div>' +
         '</section>'
     }
 
@@ -2084,7 +2093,7 @@
       var side = i % 2 === 0 ? 'A' : 'B'
       var body = '<div><div class="kr">' + esc(it.kr) + '</div>' +
         (showZh ? '<div class="zh">' + esc(it.zh) + '</div>' : '') + '</div>' +
-        '<button class="play" data-say="' + esc(it.kr) + '" aria-label="播放">♪</button>'
+        '<button class="play" data-say="' + esc(it.kr) + '" data-voice="' + side + '" aria-label="播放">♪</button>'
       if (role !== 'off' && side !== role) {
         return '<details class="phrase fold"><summary><span class="role ' + side + '">' + side + '</span>' +
           '对方台词 · 点开对照</summary><div class="foldbody">' +
@@ -2467,12 +2476,13 @@
 
   /* ---------- 事件 ---------- */
   app.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-nav],[data-action],[data-grade],[data-say]')
+    var t = e.target.closest('[data-nav],[data-action],[data-grade],[data-say],[data-letter-audio]')
     if (!t) return
 
     if (t.dataset.nav) { navigate(t.dataset.nav); return }
     if (t.dataset.grade) { grade(t.dataset.grade); return }
-    if (t.dataset.say) { speak(t.dataset.say); return }
+    if (t.dataset.say) { speak(t.dataset.say, t.dataset.voice); return }
+    if (t.dataset.letterAudio) { speakLetter(t.dataset.letterAudio, t.dataset.voice || 'A'); return }
 
     var action = t.dataset.action
     if (action === 'start') { startSession(); return }

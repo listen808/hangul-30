@@ -204,16 +204,16 @@
 
 | 项 | 结果 |
 | --- | --- |
-| 音频总量 | 387 条 MP3：230 张卡（40 字母 + 20 音变 + 170 词）+ 150 句场景 + 7 代表音 |
-| 生成方式 | `scripts/make-audio.py`，Edge TTS `ko-KR-SunHiNeural`，语速 `-5%`；4 并发、3 次重试、断点续跑 |
+| 音频总量 | 577 条 MP3：230 张卡（40 字母 + 20 音变 + 170 词）+ 150 句场景 + 7 代表音 + 40 字母 B 音 + 150 句 B 音 |
+| 生成方式 | `scripts/make-audio.py`，Edge TTS A 音 `ko-KR-SunHiNeural`、B 音 `ko-KR-InJoonNeural`，语速 `-5%`；4 并发、3 次重试、断点续跑 |
 | 内容策略 | 字母读「字母名 + 首个例词」（如「기역. 가.」）；音变读实际发音；词汇读原形；场景句读整句 |
-| 清单 | `audio/manifest.json` 记录 387 条的路径、文本、音色、`synthetic=true` 与许可说明；MP3 不入库，清单入库 |
-| 构建 | `build.mjs` 检查 230/230 卡 + 150/150 句 + 7/7 代表音，输出 `stats.audio=387`、`audioMap` 401 个键（含音变原形/实际音双映射） |
+| 清单 | `audio/manifest.json` 记录 577 条的路径、文本、音色（A/B）、`synthetic=true` 与许可说明；MP3 不入库，清单入库 |
+| 构建 | `build.mjs` 检查 230/230 卡 + 150/150 句 + 7/7 代表音，输出 `stats.audio=577`、`audioMap` 与 `audioBMap`；`stats.letterAudioB=40`、`stats.phraseAudioB=150` |
 | Web | `build-web.mjs` 将 `audio/` 复制到 `app/web/audio/`；`app.js` 优先播 MP3，失败或缺失才退回 `speechSynthesis`；场景「连播」逐句串接 |
 | 验收 | Edge 实测 `new Audio` 返回 `readyState=4`、时长 2.976s；点击字母与场景按钮分别命中 `ㄱ.mp3`、`greeting-01.mp3`；390×900 三页截图无溢出 |
-| 合规缺口 | 字母音仍为合成音，发布前必须换真人；最小对立对未生成，听辨训练仍缺；Edge TTS 产物仅个人离线使用，不随仓库分发 |
+| 合规缺口 | 字母音仍为合成音（现有 A/B 两条合成音轨），发布前必须换真人；最小对立对未生成，听辨训练仍缺；Edge TTS 产物仅个人离线使用，不随仓库分发 |
 
-下一步优先级：① 40 字母 + 5 组最小对立对真人录音（约 30–35 分钟）替换合成音；② 安卓真机验证音频解码、`localStorage`、返回键；③ SQLite 七表与周预算硬约束。
+下一步优先级：① 40 字母 + 5 组最小对立对真人录音（约 30–35 分钟）替换合成音；② 安卓真机验证音频解码、`localStorage`、返回键、SQLite 与 ASR；③ 周预算硬约束、`.h30` 校验和与覆盖前备份。
 
 ---
 
@@ -260,7 +260,7 @@
 - **句型自动判分**：`#/grammar` 增加「句意配对」20 题，取自 30 句型首个例句 + 2 个跨句型干扰项；答完写 `grammar.quizRuns/quizLast`，进度页新增一行「句意配对」。Edge 390×900 实测 20 题跑通，结果页、错题回看与再测正常。
 - **SQLite 七表**：`H30Db.java` 建 `meta/card_state/session/checkpoint/mistake/recording/external_ref`；`save()` 全量镜像，`loadState()` 和 500ms 兜底 `restoreFromDbIfNeeded()` 可从 SQLite 恢复。桩测试清空 localStorage 后恢复出 `seen=1`、`quizLast=88`；APK dex 确认类存在。
 - **安卓 ASR**：`SpeechBridge.java` 接系统 `SpeechRecognizer`，`ko-KR` + 优先离线；拼读页显示「系统语音判分」，识别匹配自动判对，不匹配显示转写并保留手判。未真机运行。
-- **Windows 安装包**：`installer/hangul30.iss` 用 Inno Setup 编译 `Hangul30-0.13.0-windows-setup.exe`；静默安装到临时目录验证退出码 0、387 个 MP3、卸载干净。
-- **版本/包**：`versionCode 18` / `0.13.0`。APK 9,359,935 bytes / SHA256 `59E346A9…F5BD04A`；安装包 4,982,124 bytes / `FE53AB6A…0FCDBF`；便携 ZIP 3,061,639 bytes / `74EC4983…484289`。
+- **Windows 安装包**：`installer/hangul30.iss` 用 Inno Setup 编译 `Hangul30-0.13.0-windows-setup.exe`；静默安装到临时目录验证退出码 0、577 个 MP3、卸载干净。
+- **版本/包**：`versionCode 18` / `0.13.0`。APK 12,546,916 bytes / SHA256 `C0B10848…87A5FA`；安装包 7,200,523 bytes / `C57AFBFB…B76BF`；便携 ZIP 5,335,757 bytes / `958540EC…D8DBCD`；577 条 MP3。
 - `.h30` 实测导出 151,502 bytes，含 `app:'0.13.0'`、4 条录音、`quizLast=10`；回导后 `quizLast=10` 恢复。
-- 仍未做：真人字母录音、A/B 双音轨、桌面 ASR、Android 真机运行验证；`adb devices` 为空。
+- 字母与场景句已补 A/B 双音轨（Edge TTS A 女/B 男）。仍未做：真人字母录音、桌面 ASR、Android 真机运行验证；`adb devices` 为空。
