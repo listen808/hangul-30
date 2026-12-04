@@ -120,7 +120,7 @@ hangul30-backup-2026-12-04.h30
 {
   "format": "hangul30.h30",
   "version": 1,
-  "app": "0.6.0",
+  "app": "0.6.1",
   "exportedAt": "2026-12-04T...",
   "progress": { ... },          // 与 localStorage 同结构
   "recordings": [               // 可选；每条录音 base64 内嵌
@@ -245,7 +245,7 @@ M6 若换 SQLite，可改为 zip：`progress.json` + `recordings/` + `manifest.j
 - 页面：今日计划（读 `content/plan.yaml`）、260 卡 SRS 预览、40 音字母表、12 场景 150 句、进度与 JSON 导出/导入。
 - 响应式在 390×900 与 760 宽下实测无横向溢出；390 宽时底部五栏、卡片、字母 5 列均正常。
 - 调度已换 ts-fsrs 6（目标留存 90%、四档评分、最长 60 天）；语音用 `speechSynthesis` 的 ko-KR，本机已检测到韩语语音。
-- **Android 壳已落地**：Capacitor 8.6.3，`webDir` 指向 `app/web`，包名 `com.hangul30.app`，minSdk 24 / target 36，竖屏锁定，应用名「한글 30」；0.3.0 产出 4.3 MB debug APK，带自绘 ㅎ 图标、奶油启动图、状态栏安全区与返回键回退。0.4.0 把 380 条音频随 `cap sync` 打进 `assets/public/audio`，APK 9.1 MB；0.6.0 增加跟读、IndexedDB 录音库与 `.h30` 备份恢复，声明 `RECORD_AUDIO` 与 `MODIFY_AUDIO_SETTINGS`，由 Capacitor 的 `BridgeWebChromeClient` 申请运行时权限；APK 9,124,488 bytes。本机无模拟器/真机，尚未做安装后运行验证。
-- **Windows 便携版**：`dist/Hangul30-0.6.0-windows-portable.zip`（2,999,528 bytes），双击 `Hangul30.bat` 用 Edge 的 `--app` 无边框窗口打开 `index.html`，`audio/` 与 `index.html` 同级；独立 profile 存在同目录，实测窗口标题与页面正常，音频按钮可播放本地 MP3；跟读页首次录音会触发 Edge 麦克风授权，录音写入 IndexedDB 后刷新仍在，进度页可回放/删除并导出 `.h30`。
+- **Android 壳已落地**：Capacitor 8.6.3，`webDir` 指向 `app/web`，包名 `com.hangul30.app`，minSdk 24 / target 36，竖屏锁定，应用名「한글 30」；0.3.0 产出 4.3 MB debug APK，带自绘 ㅎ 图标、奶油启动图、状态栏安全区与返回键回退。0.4.0 把 380 条音频随 `cap sync` 打进 `assets/public/audio`，APK 9.1 MB；0.6.1 增加跟读、四维自评、IndexedDB 录音库与 `.h30` 备份恢复，声明 `RECORD_AUDIO` 与 `MODIFY_AUDIO_SETTINGS`，由 Capacitor 的 `BridgeWebChromeClient` 申请运行时权限；APK 9,125,360 bytes。本机无模拟器/真机，尚未做安装后运行验证。
+- **Windows 便携版**：`dist/Hangul30-0.6.1-windows-portable.zip`（2,999,935 bytes），双击 `Hangul30.bat` 用 Edge 的 `--app` 无边框窗口打开 `index.html`，`audio/` 与 `index.html` 同级；独立 profile 存在同目录，实测窗口标题与页面正常，音频按钮可播放本地 MP3；跟读页首次录音会触发 Edge 麦克风授权，录音写入 IndexedDB 后刷新仍在，进度页可回放/删除并导出 `.h30`。
 - Android 构建踩坑：AGP 8.13 自带 aapt2 在本机启动失败，已在 `android/gradle.properties` 设 `android.aapt2FromMavenOverride` 指向 Build-Tools 36 的 aapt2；Gradle wrapper 下载被证书链拦住，改用本地 Gradle 8.14.3 发行版构建。
 - 未做：Tauri 2 原生壳（本机缺 MSVC `link.exe`，无法编译）、SQLite、真人字母音/最小对立对、Android 真机上的音频解码与 `.h30` 保存验证。`.h30` 当前靠浏览器 blob 下载，Android WebView 可能不落盘，M6 需接原生保存/分享。

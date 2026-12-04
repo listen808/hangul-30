@@ -27,6 +27,12 @@
     n: '名词', v: '动词', adj: '形容词', adv: '副词', num: '数词',
     pron: '代词', phrase: '短语', det: '冠形词'
   }
+  var SPEAK_DIMS = [
+    { k: 'fluency', label: '流利度', hint: '卡顿 / 语速' },
+    { k: 'linking', label: '连音', hint: '连读 / 收尾' },
+    { k: 'intonation', label: '语调', hint: '起伏 / 句尾' },
+    { k: 'accuracy', label: '准确度', hint: '发音 / 收音' }
+  ]
   var F = window.FSRS
   var engine = F ? F.fsrs({
     request_retention: 0.9,
@@ -920,9 +926,10 @@
         '</div>' +
         '<div id="recStatus" class="recstatus">' + esc(status) + '</div>' +
         '<div class="ratings">' +
-          '<div class="rating-row"><span>流利度</span>' + scoreButtons('fluency') + '</div>' +
-          '<div class="rating-row"><span>连音</span>' + scoreButtons('linking') + '</div>' +
-          '<div class="tiny" style="margin-top:6px">1 很卡 · 3 能跟上 · 5 接近原声</div>' +
+          SPEAK_DIMS.map(function (d) {
+            return '<div class="rating-row"><span title="' + esc(d.hint) + '">' + d.label + '</span>' + scoreButtons(d.k) + '</div>'
+          }).join('') +
+          '<div class="tiny" style="margin-top:6px">1 很卡 · 3 能跟上 · 5 接近原声。自评只记录，不进 SRS。</div>' +
         '</div>' +
       '</section>' +
       '<div class="row wrap" style="margin-top:12px">' +
@@ -953,6 +960,17 @@
         '<button class="icon-btn" data-action="delete-clip" data-id="' + esc(c.id) + '" aria-label="删除">×</button>' +
       '</div>'
     }).join('')
+    var rateSum = 0, rateN = 0, ratedTasks = 0, totalTasks = 0
+    C.phrases.scenes.forEach(function (s) { totalTasks += s.items.length })
+    Object.keys(state.speak.ratings || {}).forEach(function (task) {
+      var r = state.speak.ratings[task] || {}, hit = false
+      SPEAK_DIMS.forEach(function (d) {
+        var v = Number(r[d.k]) || 0
+        if (v >= 1 && v <= 5) { rateSum += v; rateN++; hit = true }
+      })
+      if (hit) ratedTasks++
+    })
+    var rateAvg = rateN ? (rateSum / rateN).toFixed(1) : '—'
 
     return '<div class="page">' +
       '<span class="eyebrow">Progress · 本机</span>' +
@@ -975,6 +993,7 @@
         '<div class="setting"><span>语音</span><span class="muted small">' + tts + '</span></div>' +
         '<div class="setting"><span>到期复习</span><span class="muted small">' + due + ' 张</span></div>' +
         '<div class="setting"><span>跟读录音</span><span class="muted small">' + state.speak.count + ' 次' + (state.speak.lastAt ? ' · 最近 ' + esc(state.speak.lastAt.slice(0, 10)) : '') + '</span></div>' +
+        '<div class="setting"><span>跟读自评</span><span class="muted small">均分 ' + rateAvg + ' · 已评 ' + ratedTasks + '/' + totalTasks + ' 句</span></div>' +
         '<div class="setting"><span>录音库</span><span class="muted small">' + clipCache.length + ' 条 · 仅本机</span></div>' +
       '</section>' +
       '<section class="soft" style="margin-top:14px;padding:16px">' +
@@ -1033,7 +1052,7 @@
         return {
           format: 'hangul30.h30',
           version: 1,
-          app: '0.6.0',
+          app: '0.6.1',
           exportedAt: new Date().toISOString(),
           progress: state,
           recordings: recordings

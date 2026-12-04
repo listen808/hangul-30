@@ -49,7 +49,7 @@ app/src (HTML/CSS/JS) ───────────────────�
 | 学习台账 | `/library` | 记录在外部博主那里学到的点 | 粘贴链接 + 写 3 条收获 + 打标签；可一键转成卡片草稿 | ★● |
 | 场景句 | `/phrases` | 150 句按场景取用 | 场景切换、A/B 角色、隐藏对方台词 | ●★ |
 | 句型 | `/grammar` | 30 句型 + 替换练习 | 公式、5 例句、替换槽点选、cloze | ★ |
-| 输出训练 | `/speak` | 开口与自评 | 跟读计时、0.8x 影子跟读、录音回放、四维自评 | ★（手机两维） |
+| 输出训练 | `/speak` | 开口与自评 | 跟读计时、0.8x 影子跟读、录音回放、四维自评 | ★（手机四维） |
 | 进度 | `/progress` | 看见投入与短板 | streak、词量、拼读正确率、检查点曲线、错题 Top 10 | ★● |
 | 设置 | `/settings` | 备份、同步、字体大小 | 导出/导入、局域网直传、主题 | ★● |
 
@@ -125,10 +125,10 @@ app/src (HTML/CSS/JS) ───────────────────�
 
 - 跟读：逐句播放 → 录音 → AB 对比回放。
 - 影子跟读：0.8x / 1.0x 双速，原声不停顿，用户滞后 1–2 词复述。
-- 自评量表：桌面四维（流利度、连音、语调、准确度，1–5 分）；手机两维（流利度、连音）。
+- 自评量表：四维（流利度、连音、语调、准确度，1–5 分），desktop 与手机同一套（0.6.1 起手机也显示四维）。
 - 录音默认保存在浏览器 IndexedDB；导出 `.h30` 时把录音 base64 一并写入，恢复时重新落回 IndexedDB。
 
-> v0.6.0 已实现两维自评、AB 回放、`MediaRecorder` 录音、IndexedDB 持久化（展示最近 30 条，可回放/删除）与 `.h30` 备份恢复。`.h30` 当前是单文件 JSON 容器：`format/version/app/exportedAt/progress/recordings[{id,task,scene,kr,createdAt,duration,mime,data}]`；普通进度 JSON 不含录音。四维与 SQLite 索引仍未做。
+> v0.6.1 已实现四维自评、AB 回放、`MediaRecorder` 录音、IndexedDB 持久化（展示最近 30 条，可回放/删除）与 `.h30` 备份恢复。`.h30` 当前是单文件 JSON 容器：`format/version/app/exportedAt/progress/recordings[{id,task,scene,kr,createdAt,duration,mime,data}]`；普通进度 JSON 不含录音。SQLite 索引仍未做。
 
 ### 6. 进度同步（无云）
 

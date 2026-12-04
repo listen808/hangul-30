@@ -1,6 +1,6 @@
 {
   "name": "hangul-30",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "private": true,
   "type": "module",
   "description": "30 天韩语发音训练包：内容数据与双端学习器",
@@ -22,4 +22,3 @@
     "ts-fsrs": "^5.4.2"
   }
 }
-
