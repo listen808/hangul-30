@@ -48,13 +48,37 @@
     relearning_steps: []
   }) : null
   var NAV = [
-    ['today', '今日', '◐'],
-    ['cards', '卡片', '▤'],
-    ['letters', '字母', '가'],
-    ['phrases', '场景', '✎'],
-    ['speak', '跟读', '◉'],
-    ['stats', '进度', '▦']
+    ['today', '今日', 'today'],
+    ['cards', '卡片', 'cards'],
+    ['letters', '字母', 'letters'],
+    ['phrases', '场景', 'phrases'],
+    ['speak', '跟读', 'speak'],
+    ['stats', '进度', 'stats']
   ]
+  var ICONS = {
+    today: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/>',
+    cards: '<rect x="4" y="7" width="12" height="14" rx="2"/><path d="M8 7V4h12v12h-4"/><path d="M7 12h6M7 16h4"/>',
+    letters: '<path d="M4 5.5C6.5 4.5 9 4.5 12 6.5v13c-3-2-4.5-2-8-1V5.5z"/><path d="M20 5.5C17.5 4.5 15 4.5 12 6.5v13c3-2 4.5-2 8-1V5.5z"/>',
+    phrases: '<path d="M4 5h16v10H9l-5 4V5z"/><path d="M8 9h8M8 12h5"/>',
+    speak: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"/>',
+    stats: '<path d="M4 20V10M9 20V4M14 20V13M19 20V7"/>',
+    check: '<circle cx="12" cy="13" r="7"/><path d="M12 9v4l3 2M9 2h6"/>',
+    review: '<path d="M4 10a8 8 0 1 1 2.3 6.7"/><path d="M4 4v6h6"/>',
+    final: '<path d="M5 3v18M5 4h11l-2 4 2 4H5"/>',
+    spell: '<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/><path d="M11 7h2a2 2 0 0 1 2 2v2"/>',
+    grammar: '<path d="M5 7h5v6H5V7zM5 7c0 6-1 8-3 9M15 7h4v6h-4V7zM15 7c0 6-1 8-3 9"/>',
+    phonology: '<path d="M2 12h3l2-5 3 10 3-7 2 2h5"/>',
+    numbers: '<path d="M9 3 7 21M17 3l-2 18M4 9h16M3 15h16"/>',
+    sound: '<path d="M4 12h2M8 8v8M12 5v14M16 9v6M20 11v2"/>',
+    vocab: '<rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 9h6M9 13h4"/>',
+    passive: '<path d="M2 12s4-6 10-6 10 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/>',
+    listen: '<path d="M7 9a5 5 0 0 1 10 0c0 4-3 4-3 7"/><path d="M6 9a6 6 0 0 1 12 0"/>',
+    pairs: '<path d="M4 8h14l-3-3M20 16H6l3 3"/>',
+    dialogue: '<path d="M3 4h12v8H7l-4 3V4z"/><path d="M10 12h11v7h-3l-3 3v-3h-5v-7z"/>',
+    intro: '<circle cx="12" cy="7.5" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>',
+    library: '<path d="M6 3h12v18l-6-4-6 4V3z"/>'
+  }
+
   var CP_DAYS = [7, 14, 21, 30]
   var WEEK_BUDGET = [79, 96, 104, 36]
   var RATING_NAME = { again: '忘记', hard: '模糊', good: '记住', easy: '简单' }
@@ -954,13 +978,13 @@
         '</div>'
       : ''
     var filterEmpty = wrongOnly && allRows.length && !rows.length
-      ? '<div class="soft empty" style="margin-top:14px"><div class="big">◌</div>' +
+      ? '<div class="soft empty" style="margin-top:14px"><div class="empty-icon">' + icon('review') + '</div>' +
           '<h2 style="margin-top:8px">这天没有忘记/错题卡</h2>' +
           '<p class="muted small" style="margin:8px 0 16px">这天有 ' + allRows.length + ' 张逐卡记录，但都不符合当前筛选。关掉筛选可以看全部。</p>' +
           '<button class="btn ghost" data-action="review-filter">看全部记录</button></div>'
       : ''
     var empty = !allRows.length && !legacyCount
-      ? '<div class="soft empty" style="margin-top:14px"><div class="big">◌</div>' +
+      ? '<div class="soft empty" style="margin-top:14px"><div class="empty-icon">' + icon('review') + '</div>' +
           '<h2 style="margin-top:8px">' + (isToday ? '今天还没有学习记录' : '这天没有逐卡记录') + '</h2>' +
           '<p class="muted small" style="margin:8px 0 16px">' + (isToday ? '完成一轮 SRS 后，这里会按卡片列出你刚学的内容，点开就能看答案、听发音。' : '可以回到今天继续学习，或选择其他日期。') + '</p>' +
           '<button class="btn primary" data-nav="today">回今日</button></div>'
@@ -1409,6 +1433,9 @@
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;')
   }
   function korean(s) { return '<span class="korean">' + esc(s) + '</span>' }
+  function icon(name) {
+    return '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + (ICONS[name] || ICONS.today) + '</svg>'
+  }
   function deckName(c) { return DECK[c.deck] || c.deck }
   function posName(p) { return POS_ZH[p] || p || '' }
 
@@ -1748,7 +1775,7 @@
     return '<header class="topbar' + (sub ? ' has-back' : '') + '"><div class="topbar-inner">' +
       (sub ? '<button type="button" class="top-back" data-action="app-back" aria-label="返回"><span aria-hidden="true">←</span></button>' : '') +
       '<div class="brand"><span class="mark">한글 30</span><span class="sub">30 DAYS</span></div>' +
-      '<div class="top-progress"><div class="bar"><i style="width:' + pct + '%"></i></div><span>' + learned + '/' + totalCards() + '</span></div>' +
+      '<div class="top-progress" role="progressbar" aria-label="学习进度" aria-valuemin="0" aria-valuemax="' + totalCards() + '" aria-valuenow="' + learned + '"><div class="bar"><i style="width:' + pct + '%"></i></div><span>' + learned + '/' + totalCards() + '</span></div>' +
       '</div></header>'
   }
 
@@ -1766,7 +1793,7 @@
       NAV.map(function (n) {
         return '<button type="button" class="tab' + (n[0] === on ? ' on' : '') + '" data-nav="' + n[0] + '"' +
           (n[0] === on ? ' aria-current="page"' : '') + '>' +
-          '<span class="g">' + n[2] + '</span><span>' + n[1] + '</span></button>'
+          '<span class="g">' + icon(n[2]) + '</span><span>' + n[1] + '</span></button>'
       }).join('') +
       '</div></nav>'
   }
@@ -1850,30 +1877,30 @@
       '<section class="weekstrip"><div class="between"><h2>30 天进度</h2><span class="small muted">已学 ' + learned + ' 张</span></div>' +
         '<div class="dots">' + dots + '</div></section>' +
       '<div class="quickgrid">' +
-        '<button class="quick" data-nav="cards"><div class="t">▤ SRS 卡片</div><div class="d">到期复习 + 今日新卡</div></button>' +
-        '<button class="quick" data-nav="phrases"><div class="t">✎ 16 个场景</div><div class="d">190 句，可跟读连播</div></button>' +
-        '<button class="quick" data-nav="speak"><div class="t">◉ 跟读录音</div><div class="d">原声 / 我的，AB 对比</div></button>' +
-        '<button class="quick" data-nav="check"><div class="t">◷ 拼读自测</div><div class="d">20 词 · 3 秒计时 · 最弱 5 音</div></button>' +
-        '<button class="quick" data-nav="review"><div class="t">↺ 学习回顾</div><div class="d">逐卡答案 · 最近 30 天 · 错题筛选</div></button>' +
-        (day >= 28 ? '<button class="quick" data-nav="final"><div class="t">◎ D30 结营</div><div class="d">六项综合 · 100 词口述</div></button>' : '') +
+        '<button class="quick" data-nav="cards"><div class="t">' + icon('cards') + '<span>SRS 卡片</span></div><div class="d">到期复习 + 今日新卡</div></button>' +
+        '<button class="quick" data-nav="phrases"><div class="t">' + icon('phrases') + '<span>16 个场景</span></div><div class="d">190 句，可跟读连播</div></button>' +
+        '<button class="quick" data-nav="speak"><div class="t">' + icon('speak') + '<span>跟读录音</span></div><div class="d">原声 / 我的，AB 对比</div></button>' +
+        '<button class="quick" data-nav="check"><div class="t">' + icon('check') + '<span>拼读自测</span></div><div class="d">20 词 · 3 秒计时 · 最弱 5 音</div></button>' +
+        '<button class="quick" data-nav="review"><div class="t">' + icon('review') + '<span>学习回顾</span></div><div class="d">逐卡答案 · 最近 30 天 · 错题筛选</div></button>' +
+        (day >= 28 ? '<button class="quick" data-nav="final"><div class="t">' + icon('final') + '<span>D30 结营</span></div><div class="d">六项综合 · 100 词口述</div></button>' : '') +
       '</div>' +
       '<details class="more-tools">' +
         '<summary>更多专项练习<span class="count">' + moreCount + ' 项</span></summary>' +
         '<div class="quickgrid">' +
-          '<button class="quick" data-nav="letters"><div class="t">가 字母表</div><div class="d">40 音 + 口型 + 例词</div></button>' +
-          '<button class="quick" data-nav="spell"><div class="t">가+ㅏ 拼块</div><div class="d">三选择拼块 · 软键盘 · 盲拼</div></button>' +
-          '<button class="quick" data-nav="grammar"><div class="t">✎ 36 句型</div><div class="d">5 例句 + 108 槽 · 全量配对</div></button>' +
-          '<button class="quick" data-nav="phonology"><div class="t">≋ 音变规则</div><div class="d">7 规则 · 32 例 · 15 组对立</div></button>' +
-          '<button class="quick" data-nav="numbers"><div class="t">数字/时间</div><div class="d">两套数词 · 量词 · 报时间价格</div></button>' +
-          '<button class="quick" data-nav="quiz/sound"><div class="t">40 音基线</div><div class="d">20 题抽样 · 从 40 音里抽</div></button>' +
-          '<button class="quick" data-nav="quiz/vocab"><div class="t">词汇抽测</div><div class="d">200 词 · 韩→中 20 题</div></button>' +
-          '<button class="quick" data-nav="quiz/passive"><div class="t">只读词认义</div><div class="d">200 个只读词 · 不进 SRS</div></button>' +
-          '<button class="quick" data-nav="quiz/listen"><div class="t">场景听力</div><div class="d">190 句 · 听音选义 20 题</div></button>' +
-          '<button class="quick" data-nav="quiz/pairs"><div class="t">最小对立</div><div class="d">15 组 · 听音选词</div></button>' +
-          (day < 28 ? '<button class="quick" data-nav="final"><div class="t">◎ 结营测试</div><div class="d">六项综合 + 100 词口述</div></button>' : '') +
-          '<button class="quick" data-nav="dialogue"><div class="t">☷ 分支对话</div><div class="d">酒店/医院/银行/求助 · 选回应</div></button>' +
-          '<button class="quick" data-nav="intro"><div class="t">◉ 1 分钟自介</div><div class="d">60 秒 · 录音 · 自评</div></button>' +
-          '<button class="quick" data-nav="library"><div class="t">▤ 学习台账</div><div class="d">来源链接 · 卡片草稿</div></button>' +
+          '<button class="quick" data-nav="letters"><div class="t">' + icon('letters') + '<span>字母表</span></div><div class="d">40 音 + 口型 + 例词</div></button>' +
+          '<button class="quick" data-nav="spell"><div class="t">' + icon('spell') + '<span>拼块与盲拼</span></div><div class="d">三选择拼块 · 软键盘 · 盲拼</div></button>' +
+          '<button class="quick" data-nav="grammar"><div class="t">' + icon('grammar') + '<span>36 句型</span></div><div class="d">5 例句 + 108 槽 · 全量配对</div></button>' +
+          '<button class="quick" data-nav="phonology"><div class="t">' + icon('phonology') + '<span>音变规则</span></div><div class="d">7 规则 · 32 例 · 15 组对立</div></button>' +
+          '<button class="quick" data-nav="numbers"><div class="t">' + icon('numbers') + '<span>数字 / 时间</span></div><div class="d">两套数词 · 量词 · 报时间价格</div></button>' +
+          '<button class="quick" data-nav="quiz/sound"><div class="t">' + icon('sound') + '<span>40 音基线</span></div><div class="d">20 题抽样 · 从 40 音里抽</div></button>' +
+          '<button class="quick" data-nav="quiz/vocab"><div class="t">' + icon('vocab') + '<span>词汇抽测</span></div><div class="d">200 词 · 韩→中 20 题</div></button>' +
+          '<button class="quick" data-nav="quiz/passive"><div class="t">' + icon('passive') + '<span>只读词认义</span></div><div class="d">200 个只读词 · 不进 SRS</div></button>' +
+          '<button class="quick" data-nav="quiz/listen"><div class="t">' + icon('listen') + '<span>场景听力</span></div><div class="d">190 句 · 听音选义 20 题</div></button>' +
+          '<button class="quick" data-nav="quiz/pairs"><div class="t">' + icon('pairs') + '<span>最小对立</span></div><div class="d">15 组 · 听音选词</div></button>' +
+          (day < 28 ? '<button class="quick" data-nav="final"><div class="t">' + icon('final') + '<span>结营测试</span></div><div class="d">六项综合 + 100 词口述</div></button>' : '') +
+          '<button class="quick" data-nav="dialogue"><div class="t">' + icon('dialogue') + '<span>分支对话</span></div><div class="d">酒店/医院/银行/求助 · 选回应</div></button>' +
+          '<button class="quick" data-nav="intro"><div class="t">' + icon('intro') + '<span>1 分钟自介</span></div><div class="d">60 秒 · 录音 · 自评</div></button>' +
+          '<button class="quick" data-nav="library"><div class="t">' + icon('library') + '<span>学习台账</span></div><div class="d">来源链接 · 卡片草稿</div></button>' +
         '</div>' +
       '</details>' +
       '<div class="footer-note">单词卡用 FSRS 6 调度：目标留存 90%，忘记 / 模糊 / 记住三档，最长间隔 60 天。旧版固定间隔记录会在首次评分时自动迁移。</div>' +
@@ -2014,7 +2041,7 @@
         }) +
         (invalidParam ? '<p class="tiny muted" style="margin:0 0 10px">没有找到这张卡片，已显示卡片列表。</p>' : '') +
         '<section class="soft empty">' +
-          '<div class="big">▤</div>' +
+          '<div class="empty-icon">' + icon('cards') + '</div>' +
           '<h2 style="margin-top:8px">' + due + ' 张到期' + (dueTotal > due ? '（共 ' + dueTotal + '）' : '') + ' · ' + Math.min(fresh, limit) + ' 张新卡</h2>' +
           '<p class="muted small" style="margin:8px 0 18px">本轮先排最多 60 张到期，再排最多 ' + limit + ' 张新卡；每天新卡上限 ' + state.settings.newLimit + ' 张，可在进度页调整。</p>' +
           (todo ?
@@ -3037,7 +3064,8 @@
         back: '学习台账',
         eyebrow: 'Library · 外部素材',
         title: isNew ? '新增台账' : '编辑台账',
-        desc: '只存链接和笔记，不缓存视频或音频。3 条收获用自己的话写，之后可一键转成卡片草稿。'
+        desc: '只存链接和笔记，不缓存视频或音频。3 条收获用自己的话写，之后可一键转成卡片草稿。',
+        right: '<button class="btn small ghost" data-action="lib-save">保存</button>'
       }) +
       '<section class="soft">' +
         '<label class="field"><span>标题</span><input id="libTitle" value="' + esc(r.title || '') + '" placeholder="例如：Candy 第 3 讲 收音" maxlength="80"></label>' +
@@ -3107,7 +3135,7 @@
       }) +
       (invalidLib ? '<p class="tiny muted" style="margin:0 0 10px">没有找到这条台账，已显示列表。</p>' : '') +
       '<button class="btn primary" style="width:100%" data-action="lib-new">＋ 新增一条台账</button>' +
-      (refs.length ? '<div class="lib-list">' + rows + '</div>' : '<div class="soft empty" style="margin-top:14px"><div class="big">▤</div><h2 style="margin-top:6px">还没有台账</h2><p class="muted small" style="margin:8px 0 0">第一次可以记下今天看的一集：标题、链接、3 条收获。</p></div>') +
+      (refs.length ? '<div class="lib-list">' + rows + '</div>' : '<div class="soft empty" style="margin-top:14px"><div class="empty-icon">' + icon('library') + '</div><h2 style="margin-top:6px">还没有台账</h2><p class="muted small" style="margin:8px 0 0">第一次可以记下今天看的一集：标题、链接、3 条收获。</p></div>') +
       (drafts.length ? '<section class="soft" style="margin-top:16px;padding:16px"><div class="between"><h2>卡片草稿</h2><span class="tiny muted">' + drafts.length + ' 条 · 不自动进 SRS</span></div>' + draftRows + '</section>' : '') +
       '<div class="footer-note">台账只在本机，随 .h30 一起备份；卡片草稿只是文本，点「转为卡片」后才会进入 SRS。</div>' +
       '</div>'
@@ -3221,7 +3249,7 @@
       (sceneInvalid ? '<p class="tiny muted" style="margin:6px 0 0">没有这个场景，已显示第一个场景。</p>' : '') +
       '<div class="between" style="margin-top:14px"><span class="chip">' + esc(scene.zh) + ' · ' + scene.items.length + ' 句</span>' +
         '<button class="btn small" data-action="play-scene" data-scene="' + esc(scene.id) + '">▶ 连播</button></div>' +
-      '<div class="between" style="margin-top:12px"><span class="tiny muted">角色练习：你只演一边</span><span class="row">' + roleBtns + '</span></div>' +
+      '<div class="role-line" style="margin-top:12px"><span class="tiny muted">角色练习：你只演一边</span><span class="row">' + roleBtns + '</span></div>' +
       (role !== 'off'
         ? '<p class="tiny muted" style="margin-top:6px">你演 ' + role + '：' + role + ' 的台词直接显示，另一边的台词折叠；点开可偷看或核对。A/B 按句子顺序交替。</p>'
         : '<p class="tiny muted" style="margin-top:6px">自由看模式显示全部句子；选「演 A / 演 B」会隐藏对方台词。</p>') +
@@ -4267,7 +4295,7 @@
           right: '<span class="chip">' + (last ? '最近 ' + last.accuracy + '%' : '未测') + '</span>'
         }) +
         '<section class="soft" style="padding:18px">' +
-          '<div class="big">' + esc(String(meta.total)) + '</div><p class="small muted">题一轮；自动判分，结果只在本机。</p>' +
+          '<div class="fact"><b>' + esc(String(meta.total)) + '</b><span>题 / 轮</span></div><p class="small muted">自动判分，结果只在本机。</p>' +
           (last ? '<div class="example-chips"><span class="chip">上次 ' + esc(String(last.at).slice(0, 10)) + '</span></div>' : '') +
           '<div class="actions" style="margin-top:14px"><button class="btn primary" data-action="quiz-start" data-mode="' + mode + '">开始测验</button></div>' +
         '</section>' +
@@ -4496,7 +4524,7 @@
       var best = state.dialogue.best[sceneId]
       return '<div class="page">' +
         pageHead({ back: '分支对话', eyebrow: 'Dialogue · ' + d.steps.length + ' turns', title: d.title, desc: '先听 A 的话，再选你的回应。', right: '<span class="chip">' + (best ? '最佳 ' + best + '/' + d.steps.length : '未完成') + '</span>' }) +
-        '<section class="soft" style="padding:18px"><div class="big">' + d.steps.length + '</div><p class="small muted">轮一问一答；选错可重选，最后按一次选对计分。</p>' +
+        '<section class="soft" style="padding:18px"><div class="fact"><b>' + d.steps.length + '</b><span>轮 · 一问一答</span></div><p class="small muted">选错可重选，最后按一次选对计分。</p>' +
         '<div class="actions" style="margin-top:14px"><button class="btn primary" data-action="dialogue-start" data-scene="' + sceneId + '">开始对话</button>' +
         '<button class="btn ghost" data-nav="phrases">去练场景句</button></div></section>' +
         '<div class="footer-note">场景关键词：' + esc(d.scene) + '。所有句子都在 190 句场景库内可找到同义表达。</div>' +

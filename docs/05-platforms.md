@@ -409,3 +409,14 @@ M6 若换 SQLite，可改为 zip：`progress.json` + `recordings/` + `manifest.j
 - **Windows 便携 ZIP**：`dist/Hangul30-0.20.5-windows-portable.zip` 7,881,014 bytes，SHA256 `71A3616E2AEEE524E5B0D301C0FDEC0F89327C46D8519D15BE2B1FE9BE21B6BD`，878 项 / 872 MP3 / 无 profile，`index.html` 同 SHA。
 - **验证**：`npm run check` 通过；`node --check app/web/app.js` 通过；30 路由 390×844 无横向溢出、0 个 <40px 可见按钮；`cards/new`、`phrases/greeting`、`grammar/g-01` 顶栏返回与 `quiz/sound` 回 `phonology` 实测通过；未录音点评分不落库实测通过。
 - **验证边界**：两版 APK 未真机安装；Android WebView / TalkBack / 录音权限 / 系统语音识别未实跑；局域网双机传输未实测。
+
+## 二十七、0.20.6 视觉体系统一与四包（2026-12-05）
+
+- **范围**：30 路由的图标、静态标签/按钮分形、韩文字体、字号与表面 token、语义色、悬空数字、窄屏角色行、设置开关、台账长表单保存入口。
+- **Web 内核**：`app/web/index.html` 1,542,276 bytes，SHA256 `73B8E27DA9C0877C7B1C7483CC75FD99FF3301785F77DDF826394681FB89D109`；`data/content.bundle.json` 367,546 bytes；315 卡 / 190 句 / 36 句型 / 872 个唯一 MP3 / 878 条音频统计，缺失 0。
+- **完整版 APK**：`dist/Hangul30-0.20.6-android-with-vosk.apk` 138,833,614 bytes，SHA256 `37B05686231AFE6516091097F7E032D369DC0528480D7B6112C50632D765C9B9`，`versionCode 32` / `0.20.6`，872 MP3、4 `libvosk.so`，`assets/public/index.html` 1,542,276 bytes / SHA256 `73B8E27D...`。
+- **轻量版 APK**：`dist/Hangul30-0.20.6-android-lite.apk` 16,571,826 bytes，SHA256 `6FE0D6C4236CC64223D5E745A5BCDF14C1C3FDCDC27C262B056E2F8DC546AA1C`，`versionCode 32` / `0.20.6-novosk`，872 MP3、0 Vosk 条目，`assets/public/index.html` 同 SHA。
+- **Windows 安装包**：`dist/Hangul30-0.20.6-windows-setup.exe` 9,478,966 bytes，SHA256 `B4CC116EC2637D9B687F7FA6CF10BB3D0D4F1F4298B96106E7BF6FC6F72A1410`；静默安装到临时目录 exit=0，872 MP3、`index.html` 1,542,276 bytes / SHA256 `73B8E27D...`；卸载 exit=0，目录清空。
+- **Windows 便携 ZIP**：`dist/Hangul30-0.20.6-windows-portable.zip` 7,883,238 bytes，SHA256 `AE454AF7273766F83055AE6164F998AF3EC8EDB970F96353297076D169F09154`，878 项 / 872 MP3 / 无 profile，`index.html` 同 SHA。
+- **验证**：`npm run check` 通过；`npm run test:srs` 通过（315 卡 / 30 天 / 1338 次评分）；`node --check app/web/app.js` 通过；30 路由 390×844 与 320×568 均 0 横向溢出、0 个 <44dp 可见控件；场景角色行、台账页头保存、今日 hero、测验带单位大数字实测通过。
+- **验证边界**：两版 APK 未真机安装；Android WebView / TalkBack / 录音权限 / 系统语音识别未实跑；局域网双机传输未实测；本轮无独立第二评审者，按 oil-ui 注明「未独立评审」。
