@@ -81,6 +81,40 @@
 
   var CP_DAYS = [7, 14, 21, 30]
   var WEEK_BUDGET = [79, 96, 104, 36]
+  var navReturn = null
+  // 今日三段计划分别落到具体页面；顺序为 新内容 / 开口产出 / 复习重点
+  var PLAN_LINKS = {
+    1: ['letters', 'check', 'quiz/sound'],
+    2: ['letters', 'quiz/pairs', 'letters'],
+    3: ['letters', 'speak', 'letters'],
+    4: ['letters', 'quiz/pairs', 'quiz/pairs'],
+    5: ['letters', 'quiz/finals', 'letters'],
+    6: ['phonology', 'phonology', 'quiz/finals'],
+    7: ['phonology', 'quiz/pairs', 'cards'],
+    8: ['phrases', 'intro', 'quiz/sound'],
+    9: ['numbers', 'numbers', 'numbers'],
+    10: ['cards', 'speak', 'numbers'],
+    11: ['phrases', 'phrases', 'phrases'],
+    12: ['phrases', 'phrases', 'phrases'],
+    13: ['phrases', 'phrases', 'phrases'],
+    14: ['dialogue', 'dialogue', 'phrases'],
+    15: ['grammar', 'grammar', 'quiz/vocab'],
+    16: ['grammar', 'grammar', 'grammar'],
+    17: ['grammar', 'grammar', 'grammar'],
+    18: ['grammar', 'grammar', 'grammar'],
+    19: ['grammar', 'grammar', 'grammar'],
+    20: ['grammar', 'grammar', 'grammar'],
+    21: ['grammar', 'grammar', 'grammar'],
+    22: ['intro', 'intro', 'cards'],
+    23: ['speak', 'speak', 'intro'],
+    24: ['dialogue', 'dialogue', 'phrases'],
+    25: ['dialogue', 'dialogue', 'dialogue'],
+    26: ['dialogue', 'intro', 'grammar'],
+    27: ['dialogue', 'dialogue', 'phrases'],
+    28: ['review', 'review', 'review'],
+    29: ['intro', 'intro', 'intro'],
+    30: ['final', 'oral', 'final']
+  }
   var RATING_NAME = { again: '忘记', hard: '模糊', good: '记住', easy: '简单' }
   var JAMO_CHO = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ']
   var JAMO_JUNG = ['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅘ','ㅙ','ㅚ','ㅛ','ㅜ','ㅝ','ㅞ','ㅟ','ㅠ','ㅡ','ㅢ','ㅣ']
@@ -1454,7 +1488,9 @@
     toastTimer = setTimeout(function () { el.classList.remove('show') }, 2200)
   }
 
-  function navigate(name, param) {
+  function navigate(name, param, returnTo) {
+    if (returnTo) navReturn = returnTo
+    else if (route().name !== name) navReturn = null
     if (name !== 'speak' && name !== 'intro') resetRecording()
     var hash = '#/' + name + (param ? '/' + encodeURIComponent(param) : '')
     if (location.hash === hash) render()
@@ -1521,7 +1557,7 @@
     if (r.name === 'quiz' && quizRun && !quizRun.done) {
       if (!window.confirm('退出这次测验？已答的题不会保存。')) return
       quizRun = null
-      navigate(quizParent(r.param))
+      navigate(navReturn || quizParent(r.param))
       return
     }
     if (r.name === 'oral' && (recording || recUrl)) {
@@ -1538,7 +1574,7 @@
     }
     if (r.name === 'dialogue') { navigate(r.param ? 'dialogue' : 'today'); return }
     if (r.name === 'final') { navigate('today'); return }
-    if (r.name === 'quiz') { navigate(quizParent(r.param)); return }
+    if (r.name === 'quiz') { navigate(navReturn || quizParent(r.param)); return }
     if (r.name === 'oral') { navigate('final'); return }
     if (r.name === 'phonology' && r.param) { navigate('phonology'); return }
     if (r.name === 'phrases' && r.param) { navigate('phrases'); return }
@@ -1771,7 +1807,7 @@
     var learned = learnCount()
     var pct = Math.round(learned / totalCards() * 100)
     var cardSession = !!r && r.name === 'cards' && session && session.queue && session.idx < session.queue.length
-    var sub = !!r && !cardSession && (!NAV.some(function (n) { return n[0] === r.name }) || !!r.param)
+    var sub = !!r && !cardSession && (!NAV.some(function (n) { return n[0] === r.name }) || !!r.param || (!!navReturn && r.name !== 'today'))
     return '<header class="topbar' + (sub ? ' has-back' : '') + '"><div class="topbar-inner">' +
       (sub ? '<button type="button" class="top-back" data-action="app-back" aria-label="返回"><span aria-hidden="true">←</span></button>' : '') +
       '<div class="brand"><span class="mark">한글 30</span><span class="sub">30 DAYS</span></div>' +
@@ -1815,6 +1851,7 @@
   function todayView() {
     var day = dayIndex()
     var p = PLAN[day - 1]
+    var planLinks = PLAN_LINKS[p.day] || ['cards', 'speak', 'review']
     var learned = learnCount()
     var dueTotal = dueList().length
     var due = Math.min(dueTotal, 60)
@@ -1869,24 +1906,33 @@
         '<div class="today-meta"><span>今天已评 <b>' + todayDone + '</b> 次</span><span>新学 <b>' + todayNew + '</b> 张</span></div>' +
         (todayDone ? '<button type="button" class="review-cta" data-nav="review"><span>今天学了什么？</span><b>看今日回顾 →</b></button>' : '') +
       '</section>' +
-      '<div class="blocks">' +
-        '<div class="block"><div class="k">新内容 · 20 分钟</div><div class="v">' + esc(p.input) + '</div></div>' +
-        '<div class="block"><div class="k">开口产出 · 12 分钟</div><div class="v">' + esc(p.output) + '</div></div>' +
-        '<div class="block"><div class="k">复习重点 · 10 分钟</div><div class="v">' + esc(p.review) + '</div></div>' +
+      '<div class="blocks" data-return="today">' +
+        '<button type="button" class="block plan" data-nav="' + planLinks[0] + '">' +
+          '<span class="plan-copy"><span class="k">新内容 · 20 分钟</span><span class="v">' + esc(p.input) + '</span></span>' +
+          '<span class="plan-go">去学<span aria-hidden="true">→</span></span>' +
+        '</button>' +
+        '<button type="button" class="block plan" data-nav="' + planLinks[1] + '">' +
+          '<span class="plan-copy"><span class="k">开口产出 · 12 分钟</span><span class="v">' + esc(p.output) + '</span></span>' +
+          '<span class="plan-go">去练<span aria-hidden="true">→</span></span>' +
+        '</button>' +
+        '<button type="button" class="block plan" data-nav="' + planLinks[2] + '">' +
+          '<span class="plan-copy"><span class="k">复习重点 · 10 分钟</span><span class="v">' + esc(p.review) + '</span></span>' +
+          '<span class="plan-go">去复习<span aria-hidden="true">→</span></span>' +
+        '</button>' +
       '</div>' +
       '<section class="weekstrip"><div class="between"><h2>30 天进度</h2><span class="small muted">已学 ' + learned + ' 张</span></div>' +
         '<div class="dots">' + dots + '</div></section>' +
-      '<div class="quickgrid">' +
+      '<div class="quickgrid" data-return="today">' +
         '<button class="quick" data-nav="cards"><div class="t">' + icon('cards') + '<span>SRS 卡片</span></div><div class="d">到期复习 + 今日新卡</div></button>' +
         '<button class="quick" data-nav="phrases"><div class="t">' + icon('phrases') + '<span>16 个场景</span></div><div class="d">190 句，可跟读连播</div></button>' +
         '<button class="quick" data-nav="speak"><div class="t">' + icon('speak') + '<span>跟读录音</span></div><div class="d">原声 / 我的，AB 对比</div></button>' +
-        '<button class="quick" data-nav="check"><div class="t">' + icon('check') + '<span>拼读自测</span></div><div class="d">20 词 · 3 秒计时 · 最弱 5 音</div></button>' +
+        '<button class="quick" data-nav="check"><div class="t">' + icon('check') + '<span>拼读自测</span></div><div class="d">20 词 · 3 秒 · 最弱 5 音</div></button>' +
         '<button class="quick" data-nav="review"><div class="t">' + icon('review') + '<span>学习回顾</span></div><div class="d">逐卡答案 · 最近 30 天 · 错题筛选</div></button>' +
         (day >= 28 ? '<button class="quick" data-nav="final"><div class="t">' + icon('final') + '<span>D30 结营</span></div><div class="d">六项综合 · 100 词口述</div></button>' : '') +
       '</div>' +
       '<details class="more-tools">' +
         '<summary>更多专项练习<span class="count">' + moreCount + ' 项</span></summary>' +
-        '<div class="quickgrid">' +
+        '<div class="quickgrid" data-return="today">' +
           '<button class="quick" data-nav="letters"><div class="t">' + icon('letters') + '<span>字母表</span></div><div class="d">40 音 + 口型 + 例词</div></button>' +
           '<button class="quick" data-nav="spell"><div class="t">' + icon('spell') + '<span>拼块与盲拼</span></div><div class="d">三选择拼块 · 软键盘 · 盲拼</div></button>' +
           '<button class="quick" data-nav="grammar"><div class="t">' + icon('grammar') + '<span>36 句型</span></div><div class="d">5 例句 + 108 槽 · 全量配对</div></button>' +
@@ -4674,7 +4720,15 @@
     var t = e.target.closest('[data-nav],[data-action],[data-grade],[data-say],[data-letter-audio]')
     if (!t) return
 
-    if (t.dataset.nav) { navigate(t.dataset.nav); return }
+    if (t.dataset.nav) {
+      var backTo = t.dataset.return || ''
+      if (!backTo) {
+        var returnScope = t.closest('[data-return]')
+        if (returnScope) backTo = returnScope.dataset.return || ''
+      }
+      navigate(t.dataset.nav, null, backTo || null)
+      return
+    }
     if (t.dataset.grade) { grade(t.dataset.grade); return }
     if (t.dataset.say) { speak(t.dataset.say, t.dataset.voice); return }
     if (t.dataset.letterAudio) { speakLetter(t.dataset.letterAudio, t.dataset.voice || 'A'); return }

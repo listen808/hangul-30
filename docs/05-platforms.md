@@ -420,3 +420,14 @@ M6 若换 SQLite，可改为 zip：`progress.json` + `recordings/` + `manifest.j
 - **Windows 便携 ZIP**：`dist/Hangul30-0.20.6-windows-portable.zip` 7,883,238 bytes，SHA256 `AE454AF7273766F83055AE6164F998AF3EC8EDB970F96353297076D169F09154`，878 项 / 872 MP3 / 无 profile，`index.html` 同 SHA。
 - **验证**：`npm run check` 通过；`npm run test:srs` 通过（315 卡 / 30 天 / 1338 次评分）；`node --check app/web/app.js` 通过；30 路由 390×844 与 320×568 均 0 横向溢出、0 个 <44dp 可见控件；场景角色行、台账页头保存、今日 hero、测验带单位大数字实测通过。
 - **验证边界**：两版 APK 未真机安装；Android WebView / TalkBack / 录音权限 / 系统语音识别未实跑；局域网双机传输未实测；本轮无独立第二评审者，按 oil-ui 注明「未独立评审」。
+
+## 二十八、0.20.7 今日计划入口与返回路径（2026-12-05）
+
+- **范围**：今日页三段计划改为可点任务入口；快捷入口进入一级 tab / 测验后的返回来源；`quiz` 退出返回；不涉及课程内容与调度算法。
+- **Web 内核**：`app/web/index.html` 1,545,620 bytes，SHA256 `BB8AE7A462F9A0600FAF0E60B499CA13AEC74FD2F29C967EB742641EEF3AD35E`；`data/content.bundle.json` 367,546 bytes；315 卡 / 190 句 / 36 句型 / 872 个唯一 MP3 / 878 条音频统计，缺失 0。
+- **完整版 APK**：`dist/Hangul30-0.20.7-android-with-vosk.apk` 138,835,394 bytes，SHA256 `19B818A2B5ACF0D677FE459BF6A0821FB22EE2D4132197FC2F75FBC01A98B7BC`，`versionCode 33` / `0.20.7`，872 MP3、4 `libvosk.so`，`assets/public/index.html` 1,545,620 bytes / SHA256 `BB8AE7A4...`。
+- **轻量版 APK**：`dist/Hangul30-0.20.7-android-lite.apk` 16,573,606 bytes，SHA256 `46693E0B4C2EFEE4769C0977FF66C9E610F02A5CEA83DE782F85F30E38A3D87F`，`versionCode 33` / `0.20.7-novosk`，872 MP3、0 Vosk 条目，`assets/public/index.html` 同 SHA。
+- **Windows 安装包**：`dist/Hangul30-0.20.7-windows-setup.exe` 9,479,567 bytes，SHA256 `2518604399D708D7252B6299182A112EA98BD4DCA94DDE65F5DFA86586F44D57`；静默安装到临时目录 exit=0，872 MP3、`index.html` 1,545,620 bytes / SHA256 `BB8AE7A4...`；卸载 exit=0，目录清空。
+- **Windows 便携 ZIP**：`dist/Hangul30-0.20.7-windows-portable.zip` 7,884,195 bytes，SHA256 `F8EAB1F0AF090CC1D6881CA2FFE8B99BE1A3BE5FD000C4E0B1D3132DFB4E8BA6`，878 项 / 872 MP3 / 无 profile，`index.html` 同 SHA。
+- **验证**：`npm run check` 通过；`npm run test:srs` 通过（315 卡 / 30 天 / 1338 次评分）；`node --check app/web/app.js` 通过；30 路由 390×844 无横向溢出、0 异常；320 今日页三段计划 66px 可点、无横向溢出；今日→字母表 / 卡片 / 40 音基线返回均落 `#/today`；音变页→`quiz/pairs` 返回落 `#/phonology`。
+- **验证边界**：两版 APK 未真机安装；Android WebView / TalkBack / 录音权限 / 系统语音识别未实跑；局域网双机传输未实测；本轮无独立第二评审者，按 oil-ui 注明「未独立评审」。
