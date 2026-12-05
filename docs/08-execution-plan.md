@@ -360,3 +360,21 @@
 - 修复：40 字母 120 个例词去重为 113 个音节，新增 113 条离线音并写入 `audioMap`；`speak()` 增加无离线音 / 无韩语语音包的明确提示。
 - 构建：`npm run check` 878 音频 / 0 缺失；`npm run build:web` 内核 1,516,346 bytes；Android `versionCode 27` / `0.20.1`；Windows 安装包与便携 ZIP 0.20.1。
 - 验证：浏览器点击 `가` 实测请求 `audio/letter-examples/ex-001.mp3`；四包内容核对 872 MP3，Windows 静默安装 exit=0。
+
+## 0.20.4 前端审计执行状态（2026-12-05）
+
+- 审计：通读 `app/web/app.js` 全量；Edge CDP 390×844 真实点击；30 个路由入口逐页渲染；每组场景隔离 localStorage / IndexedDB，测试后恢复现场。
+- 修复：35 类问题，覆盖导入合并、覆盖清录音、备份截断、分支对话、会话快照、到期排序、回顾筛选/练习、检查点、录音跨页、异步录音竞态、播放失败、XSS、非法路由、返回目标、结营入口、60 卡截断、自制卡预算、测验文案、听力泄露、空态、局域网分片、Android 口述记录、死分支、无效 id、检查点自评、构建重复警告。
+- 构建：`node --check` 通过；`npm run build:web` 315 卡 / 190 句 / 36 句型 / 878 音频 / 缺失 0；`npx cap sync android`；Gradle 两 flavor 成功。
+- 四包：`dist/Hangul30-0.20.4-*`，APK `versionCode 30`，Windows `0.20.4`；四包内嵌 `index.html` 均为 1,534,493 bytes / SHA256 `EB250CEA...`。
+- 回归：30 路由 0 异常；合并 / 覆盖 / checkpoint / 录音库 201 / 筛选 1 行 / 分支对话 / 到期排序 / last-session 专项脚本通过。
+- 未完成：Android 真机 WebView / TalkBack / 录音权限 / 系统语音识别、局域网双机、全部 315 卡逐卡、完整 20/30 题、全部 `cards/new` 表单实跑；无独立第二评审者。
+
+## 0.20.5 交互一致性执行状态（2026-12-05）
+
+- 审计：沿 0.20.4 的 30 路由清单，用 Edge CDP 390×844 重新截图与元素盘点；核对返回目标、横向滚动提示、按钮语义、周进度文案与自评前置条件。
+- 修复：二级页顶栏返回统一（`cards/new` / `phrases/<scene>` / `grammar/<id>`）、测验按模式回落练习页、场景/规则/句型横向条加滑动提示、数字格加 ♪ 与发音说明、周进度改“本周已学新卡”、中文显示改明确开关、跟读未录音评分不保存并给出前置提示、无效卡片文案改“没有找到这张卡片”。
+- 构建：`node --check` 通过；`npm run check` 878 音频 / 0 缺失；`npm run build:web` 315 卡 / 190 句 / 36 句型；`npx cap sync android`；Gradle 两 flavor 成功；Inno Setup 与便携 ZIP 成功。
+- 四包：`dist/Hangul30-0.20.5-*`，APK `versionCode 31`，Windows `0.20.5`；四包内嵌 `index.html` 均为 1,537,352 bytes / SHA256 `7583F69C...`；Windows 静默安装 exit=0，872 MP3。
+- 回归：30 路由无横向溢出；0 个 <40px 可见按钮；`cards/new` / `phrases/greeting` / `grammar/g-01` 顶栏返回通过；`quiz/sound` 顶栏返回落 `phonology`；未录音点评分不落库。
+- 未完成：Android 真机 WebView / TalkBack / 录音权限 / 系统语音识别、局域网双机、全部 315 卡逐卡、完整 20/30 题、全部 `cards/new` 表单实跑；无独立第二评审者。

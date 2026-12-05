@@ -379,9 +379,10 @@ h3 { font-size: 15px; font-weight: 700; }
 
 /* ---------- 数字 / 分支对话 ---------- */
 .numgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
-.numcell { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: var(--touch); padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--paper); }
+.numcell { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: var(--touch); padding: 8px 28px 8px 10px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--paper); }
 .numcell b { font-size: 16px; }
 .numcell span { font-size: 11px; color: var(--muted); }
+.numcell::after { content: '♪'; position: absolute; right: 9px; top: 7px; font-size: 12px; color: var(--muted); }
 .numline { display: flex; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
 .numline .listenbtn { width: var(--touch); height: var(--touch); min-height: var(--touch); font-size: 18px; margin: 0; box-shadow: none; flex: none; }
 .numline:last-child { border-bottom: 0; }
@@ -654,7 +655,8 @@ h3 { font-size: 15px; font-weight: 700; }
 .cp-tile.has strong { color: var(--accent); }
 .cp-tile .cp-meter { height: 4px; margin-top: 7px; border-radius: 99px; background: var(--paper-3); overflow: hidden; }
 .cp-tile .cp-meter i { display: block; height: 100%; background: var(--accent); }
-.cp-tile .cp-foot { display: flex; align-items: center; justify-content: center; min-height: 24px; margin-top: 4px; }
+.cp-tile .cp-foot { display: flex; flex-direction: column; gap: 2px; align-items: center; justify-content: center; min-height: 24px; margin-top: 4px; }
+.cp-tile .cp-rate { font-size: 10px; line-height: 1.2; color: var(--muted); white-space: nowrap; }
 .cp-tile .cp-state { font-size: 11px; color: var(--muted); }
 .cp-tile .cp-record { width: var(--touch); min-width: var(--touch); padding: 0; font-size: 11px; }
 
@@ -752,6 +754,11 @@ h3 { font-size: 15px; font-weight: 700; }
 
 .setting select, .setting input[type="file"] { min-height: var(--touch); min-width: 96px; max-width: 180px; }
 .setting select { flex: 0 1 auto; }
+.toggle-switch { gap: 8px; padding-left: 10px; padding-right: 12px; }
+.switch-track { position: relative; display: inline-block; flex: none; width: 28px; height: 16px; border-radius: 999px; background: #d8cfc2; transition: background .18s ease; }
+.switch-track i { position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--paper); transition: transform .18s ease; }
+.toggle-switch[aria-checked="true"] .switch-track { background: var(--ink); }
+.toggle-switch[aria-checked="true"] .switch-track i { transform: translateX(12px); }
 
 .footer-note { margin-top: 18px; color: var(--muted); font-size: 12px; line-height: 1.7; }
 

@@ -276,3 +276,73 @@
 | 字母详情底部 `가 / 고 / 김` 点击无反应 | 例词只走 `data-say`，但 `audioMap` 没有这些音节；安卓 WebView 无韩语 TTS 时静默失败 | 120 个例词去重 113 个音节，生成 `audio/letter-examples/` 并写入 `audioMap`；无离线音且无语音包时 toast 提示 | 浏览器点击 `가` 实测请求 `ex-001.mp3`；113 个例词映射无缺失；`npm run check` 878 音频 / 缺失 0 |
 
 四包统一升 `0.20.1` / `versionCode 27`，872 MP3。真机安装仍未做。
+
+## 二十、0.20.2 / 0.20.3 补记（2026-12-05）
+
+| 版本 | 问题 | 修复 | 证据 |
+| --- | --- | --- | --- |
+| 0.20.2 | 首屏布局与内容折叠 | 首屏信息分层、折叠长内容，四包升 `versionCode 28` | `docs/05` 第二十三节；Web 1,522,145 bytes |
+| 0.20.3 | 二级页顶栏返回键被页内返回链接挤成空白 | 顶栏圆返始终可见，页内重复 `.back-link` 收起；卡片会话保留「← 结束」且不预留顶栏空位 | 390×844 截图；Web 1,522,362 bytes / SHA256 `1AD71796...`；`versionCode 29` |
+
+## 二十一、0.20.4 前端全面审计修复（2026-12-05）
+
+对 25 个路由入口、30 个页面状态做源码通读 + Edge CDP 390×844 真实点击；下列 35 项已落代码并通过回归。
+
+| # | 问题 | 根因 | 修复 | 证据 |
+| --- | --- | --- | --- | --- |
+| 1 | `.h30` 合并导入 TypeError | `mergeProgress()` 对 `reviewLog` 对象调用 `.concat()` | 新增 `mergeReviewLog()`，按日期键、`id+at` 去重合并 | 两个 `.h30` 合并后 `seen` 为 `v-0001 + v-0002` |
+| 2 | `.h30` 合并丢 `check` / `spell` | 只合并 `seen` / `reviewLog` | 合并 `check.runs/last`、`spell.runs/last`，按 `at/total/accuracy` 去重 | 回归脚本通过 |
+| 3 | 纯 JSON 选“合并导入”实际覆盖 | `applyBundle()` 只在 `.h30` 时走 merge | 任意 bundle 的 `merge` 都走 `mergeProgress()` | 纯 JSON 合并后 `seen` 为并集 |
+| 4 | 覆盖导入不清旧录音 | 只追加/替换，不删旧 clip | `mode !== 'merge'` 时先 `clipClear()` | 原库 `c001,c002,c003` 导入后只剩 `c001,c002` |
+| 5 | `.h30` 只备份最旧 200 条 | `slice(-200)` 方向反了 | 改 `slice(0,200)`（最新优先），写 `recordingsTotal`，导出提示截断 | 201 条时备份 `c201..c002` |
+| 6 | 分支对话选错后死锁 | 守卫只看 `feedback` 是否存在 | 守卫改 `feedback.ok`，选错可重试直到选对；同轮合并一条 log | 选错提示“再选一次”，再选正确变“✓” |
+| 7 | 分支对话完成页不可达 | 第一分支带 `|| dialogueRun.done` | 去掉 `done`，结果页可达 | 3/3 后出现“回放你的选择” |
+| 8 | 重置后旧会话快照复活 | `lastSession` 未持久化，重置只清 `SESSION_KEY` | 新增 `LAST_SESSION_KEY` + 快照读写；结束写、重置/导入/回滚/新会话清 | reload 后仍有“继续刚才那一轮 · 剩 10 张” |
+| 9 | 今日页“继续学习”覆盖进行中队列 | 主按钮总是 `data-action="start"` | 有 active session 时改 `data-nav="cards"`，文案“继续学习 · 剩 N 项” | `idx=1, reviewed=1` 点击后保持 |
+| 10 | 到期卡不按最早到期排序 | `dueList()` 按卡片顺序 | 改 due 升序 | `-4 天` 卡排在 `-1 天` 卡前 |
+| 11 | 回顾筛选 0 条时双空态矛盾 | 全部空/筛选空/legacy 空混用 | 用 `allRows` 与 `rows` 分离三种空态 | 3 条全 good 筛选后只显示筛选空态 |
+| 12 | 筛选后“再练一遍这些卡”仍练全部 | `practiceReview()` 直接用当天全部行 | 先按筛选条件过滤，再按 card id 去重 | 1 行筛选后会话 `1 / 1` |
+| 13 | 检查点可写空记录 | `saveCheckpoint()` 无显式 read 时仍写 day | 只接受显式 read 或同日最近测试，否则 toast 并返回 null | D6 旧测试点 D7 不新增 checkpoint |
+| 14 | 统计页录音库写 5 / 实际 30 | `clipAll().length` 取的是缓存条数 | 新增 `clipTotal`，展示最近 30，文案写总数 | 201 条时 30 行、文案 201 |
+| 15 | 回顾摘要“先回想”与答案预览冲突 | v0.18 口径是答案预览 | 保留预览，desc 改“点开看完整答案；答错的卡会标出来” | UI 文案与 `docs/03` 一致 |
+| 16 | 录音跨页串任务 | `render()` 换页不重置录音 | 上一页不同且正在录音/有流/有 URL 时 `resetRecording()` | 代码审查 |
+| 17 | 进行中的 `check` 切走重置计时 | 非 check 页强制 `checkItemStart=0` | 只 `stopCheckClock()`，返回保留已用时间 | 代码审查 |
+| 18 | 口述“重录一次”第一次只清空 | `resetRecording()` 与 `startRecording()` 分两次点击 | `oral-record` 先清旧口述再立即 `startRecording('oral-100')` | 代码审查 |
+| 19 | `startRecording()` 异步竞态 | `getUserMedia` resolve 后不校验路由/代次 | resolve 后校验 `recGen` 与路由，变化则停流放弃 | 代码审查 |
+| 20 | `playUrl()` 播放失败不清 `currentAudio` | `play().catch` 只 toast | 仍是当前 audio 时置 null 并 `onEnd()` | 代码审查 |
+| 21 | `pageHead()` XSS | `eyebrow/title/desc` 直接拼接 | 全部 `esc()`；`right` 仅静态调用 | 代码审查 |
+| 22 | 非法路由抛 `URIError` | `decodeURIComponent` 未捕获 | `try/catch`，非法 param 变 null | `#/letters/%` 不再抛异常 |
+| 23 | 二级页返回目标不一致 | `appBack()` 只按 route 名回列表 | `phonology/<param>`、`phrases/<param>` 回列表；`dialogue` 按 param 回 landing | `#/phonology/liaison` 返回 `#/phonology` |
+| 24 | D28 两个结营入口 | 主快捷区 + details 同时渲染 | `moreCount` 在 D28 后减 1，details 不再渲染结营 | `[data-nav="final"]` 数量 1 |
+| 25 | 今日/完成页项数按 60 截断 | 文案写 60，实际到期可能更多 | 显示 `min(dueTotal,60)`，超过 60 附“共 N”；`startSession` 取前 60 | 代码审查 |
+| 26 | 自制卡占课程周预算 | `allowedNew` 把自制卡算进 `log.new` | 新增 `courseNewList/customNewList`；自制卡只作额外新卡 | 代码审查 |
+| 27 | `quiz/sound` 文案称覆盖 40 字母 | 实际 20 题抽样 | 改“20 题抽样，每题 1 个目标字母” | 页面 meta/footer 一致 |
+| 28 | 场景听力泄露韩文 | `buildQuiz('listen')` 把 `zh` 当提示 | `zh:''`，只留“这句话是什么意思？” | 页面无韩文原句 |
+| 29 | 回顾“有评分但无逐卡明细”空态混用 | 与筛选空态共用 `empty` | 仅 `allRows===0 && legacyCount>0` 显示 legacy 空态 | 回归通过 |
+| 30 | 局域网直传大 bundle 失败 | 单条 `send()` 超限、无超时/失败回调 | 12KB 分片 + `bufferedAmount` 退避；`lan2` 重组；`lanWait`/`lanWatch`/`onerror`；复制失败提示长按 | 代码审查 |
+| 31 | Android `recording` 表无口述 attempt | `saveProgress()` 只写 intro | 增加 `oral.attempts` 行；`speak` 无可写逐条数据 | 代码审查 |
+| 32 | 无按钮引用的死分支 | `card-cancel` / `lib-cancel` / `phonology-back` 残留 | 删除 | 代码审查 |
+| 33 | 无效 id / 字母 / 场景 / 规则 / 台账静默回列表 | 无空态提示 | `cards/letters/phrases/phonology/library` 分别提示并回列表 | 代码审查 + 路由扫描 |
+| 34 | 统计检查点只显示正确率 | `cp-foot` 只有 pct | 增加“自评 X”与 `.cp-rate` | 样式构建 |
+| 35 | 构建 6 条重复正面警告 | 同一正面跨 deck 是设计内 | `build.mjs` 增加 `DUP_PROMPT_OK` allowlist | 构建无重复警告 |
+
+**回归结果**：`node --check` 通过；`npm run build:web` 0.20.4 构建通过（315 卡 / 190 句 / 36 句型 / 878 条音频 / 缺失 0）；30 路由扫描 0 未捕获异常；合并、覆盖、checkpoint、录音库、筛选、分支对话、到期排序、last-session 专项脚本通过。
+
+**边界**：未做 Android 真机 WebView / TalkBack / 录音权限 / 系统语音识别、局域网双机、全部 315 卡逐卡、完整 20/30 题、全部 `cards/new` 表单实跑；无独立第二评审者。
+
+## 0.20.5 交互一致性审计（2026-12-05）
+
+| # | 问题 | 原因 | 修复 | 验证 |
+| --- | --- | --- | --- | --- |
+| 1 | 测验返回目标与“回到练习”不一致 | `appBack()` 对 `quiz` 固定回 `final`；结果页按 mode 回练习 | 抽出 `quizParent/quizBackLabel`；顶栏返回与结果页统一按模式回落 | 开始 `quiz/sound` 后顶栏返回落 `#/phonology` |
+| 2 | `cards/new`、`phrases/<scene>`、`grammar/<id>` 无顶栏圆返 | `topbar().sub` 只对 `letters` 参数特殊处理；卡片会话判断把 `cards/new` 误判为会话 | `sub` 改为“非底栏路由或任意 param”；卡片会话只在队列进行中成立 | 三页各 1 个 `.top-back`；点击分别回 `cards/phrases/grammar` |
+| 3 | 横向 chip 截断无提示 | 场景 16、规则 7、句型 36 超出 390 宽度 | 四处加“左右滑动看全部 N 项”提示 | 截图与 DOM 文本确认 |
+| 4 | 数字格可点发音但无视觉线索 | `.numcell` 只有数字/韩文 | 加 `♪` 伪元素、`aria-label`、页面说明“点一下就会发音” | `aria-label="播放 하나"`，截图确认 |
+| 5 | “本周新卡 0 / 79”像剩余额度 | 文案只写“新卡” | 今日与卡片页统一改“本周已学新卡 X / Y” | 两页文本确认 |
+| 6 | 中文显示开关像状态标签 | 单字“开/关”按钮 | 改轨道+滑块开关，补 `role=switch` / `aria-checked` / `aria-label` | 设置页截图与属性确认 |
+| 7 | 未录音仍可点 1–5 自评且会保存 | `rate` 分支无前置校验 | 能录音的环境未录音时提示并不落库；不支持录音时明确允许自评 | 点击后 `state.speak.ratings` 仍为空，提示出现 |
+| 8 | 无效卡片文案把所有 id 称“自制卡” | 空态写死“自制卡” | 改“没有找到这张卡片” | 文案审查 |
+
+**回归结果**：`node --check` 通过；`npm run check` 878 音频 / 0 缺失；`npm run build:web` 0.20.5 通过；30 路由 390×844 无横向溢出、0 个 <40px 可见按钮。
+
+**边界**：同 0.20.4；无独立第二评审者。

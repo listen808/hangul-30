@@ -13,6 +13,7 @@
   var MS = 86400000
   var KEY = 'hangul30.state.v1'
   var SESSION_KEY = 'hangul30.session.v2'
+  var LAST_SESSION_KEY = 'hangul30.last-session.v2'
   var pendingImportMode = 'replace'
   var DECK = {
     'hangul.letters': '字母',
@@ -310,6 +311,46 @@
         reviewed: session.reviewed,
         results: (session.results || []).slice(-40)
       }))
+    } catch (e) {}
+  }
+  function saveLastSessionSnapshot() {
+    try {
+      if (!lastSession || !lastSession.queue) { localStorage.removeItem(LAST_SESSION_KEY); return }
+      localStorage.setItem(LAST_SESSION_KEY, JSON.stringify({
+        date: lastSession.date,
+        queue: lastSession.queue.map(function (c) { return c.id }),
+        idx: lastSession.idx,
+        reviewed: lastSession.reviewed,
+        results: (lastSession.results || []).slice(-40)
+      }))
+    } catch (e) {}
+  }
+  function clearLastSession() {
+    lastSession = null
+    try { localStorage.removeItem(LAST_SESSION_KEY) } catch (e) {}
+  }
+  function loadLastSessionSnapshot() {
+    try {
+      var raw = localStorage.getItem(LAST_SESSION_KEY)
+      if (!raw) return
+      var s = JSON.parse(raw)
+      if (!s || s.date !== dateKey() || !Array.isArray(s.queue) || s.idx >= s.queue.length) {
+        localStorage.removeItem(LAST_SESSION_KEY)
+        return
+      }
+      var byId = {}
+      allCards().forEach(function (c) { byId[c.id] = c })
+      var queue = s.queue.map(function (id) { return byId[id] }).filter(Boolean)
+      if (!queue.length) { localStorage.removeItem(LAST_SESSION_KEY); return }
+      var idx = Math.max(0, Number(s.idx) || 0)
+      if (idx >= queue.length) idx = queue.length - 1
+      lastSession = {
+        date: dateKey(),
+        queue: queue,
+        idx: idx,
+        reviewed: Number(s.reviewed) || 0,
+        results: Array.isArray(s.results) ? s.results : []
+      }
     } catch (e) {}
   }
   function loadSessionSnapshot() {
@@ -626,6 +667,13 @@
       if (!s || !s.due) return false
       var due = s.due instanceof Date ? s.due.getTime() : new Date(s.due).getTime()
       return isFinite(due) && due <= now
+    }).sort(function (a, b) {
+      function dueOf(c) {
+        var s = state.seen[c.id]
+        var due = s && s.due
+        return due instanceof Date ? due.getTime() : new Date(due).getTime()
+      }
+      return dueOf(a) - dueOf(b)
     })
   }
 
@@ -635,6 +683,12 @@
         var ca = a.deck === 'custom' ? 0 : 1, cb = b.deck === 'custom' ? 0 : 1
         return ca - cb || a.day - b.day
       })
+  }
+  function courseNewList(day) {
+    return newList(day).filter(function (c) { return c.deck !== 'custom' })
+  }
+  function customNewList(day) {
+    return newList(day).filter(function (c) { return c.deck === 'custom' })
   }
 
   function todayReviewCount() {
@@ -681,11 +735,13 @@
 
   function saveCheckpoint(day, read) {
     if (CP_DAYS.indexOf(day) < 0) return null
+    var chosen = read || (state.check.last && state.check.last.day === day ? state.check.last : null)
+    if (!chosen) { toast('今天还没有拼读自测，先做一次自测'); return null }
     var rate = rateSummary()
     var cp = {
       day: day,
       at: new Date().toISOString(),
-      read: read || (state.check.last && state.check.last.day === day ? state.check.last : null),
+      read: chosen,
       rateAvg: rate.avg,
       rated: rate.rated,
       speakCount: state.speak.count,
@@ -763,12 +819,12 @@
     return a
   }
 
-  function bumpLog(again, isNew) {
+  function bumpLog(again, isNew, isCustom) {
     var k = dateKey()
     if (!state.log[k]) state.log[k] = { n: 0, again: 0, new: 0 }
     state.log[k].n++
     if (again) state.log[k].again++
-    if (isNew) state.log[k].new = (state.log[k].new || 0) + 1
+    if (isNew && !isCustom) state.log[k].new = (state.log[k].new || 0) + 1
   }
 
   function reviewEventsFor(date) {
@@ -812,6 +868,9 @@
   }
 
   function reviewRowsFor(date) { return rowsFromEvents(reviewEventsFor(date)) }
+  function isWrongReviewRow(r) {
+    return Number(r.ratings.again) > 0 || Number((state.seen[r.card.id] || {}).lapses) >= 2
+  }
 
   function sessionRecapRows() {
     var results = (session && session.results) || []
@@ -853,9 +912,7 @@
     var isToday = date === dateKey()
     var allRows = reviewRowsFor(date)
     var wrongOnly = !!state.ui.reviewWrong
-    var rows = wrongOnly ? allRows.filter(function (r) {
-      return Number(r.ratings.again) > 0 || Number((state.seen[r.card.id] || {}).lapses) >= 2
-    }) : allRows
+    var rows = wrongOnly ? allRows.filter(isWrongReviewRow) : allRows
     var events = reviewEventsFor(date)
     var groups = {}
     rows.forEach(function (row) {
@@ -889,13 +946,20 @@
     var resumeLeft = isToday && lastSession && lastSession.date === date
       ? Math.max(0, lastSession.queue.length - lastSession.idx)
       : 0
-    var fallback = !rows.length && state.log && state.log[date] && state.log[date].n
+    var legacyCount = state.log && state.log[date] ? Number(state.log[date].n) || 0 : 0
+    var fallback = !allRows.length && legacyCount
       ? '<div class="soft" style="margin-top:14px;padding:14px">' +
-          '<h3>这天有 ' + Number(state.log[date].n) + ' 次评分，但没有逐卡明细</h3>' +
+          '<h3>这天有 ' + legacyCount + ' 次评分，但没有逐卡明细</h3>' +
           '<p class="small muted" style="margin-top:6px">逐卡回顾从 0.18.0 开始记录。之前的记录只保留每天总数，无法还原具体卡片。</p>' +
         '</div>'
       : ''
-    var empty = !rows.length
+    var filterEmpty = wrongOnly && allRows.length && !rows.length
+      ? '<div class="soft empty" style="margin-top:14px"><div class="big">◌</div>' +
+          '<h2 style="margin-top:8px">这天没有忘记/错题卡</h2>' +
+          '<p class="muted small" style="margin:8px 0 16px">这天有 ' + allRows.length + ' 张逐卡记录，但都不符合当前筛选。关掉筛选可以看全部。</p>' +
+          '<button class="btn ghost" data-action="review-filter">看全部记录</button></div>'
+      : ''
+    var empty = !allRows.length && !legacyCount
       ? '<div class="soft empty" style="margin-top:14px"><div class="big">◌</div>' +
           '<h2 style="margin-top:8px">' + (isToday ? '今天还没有学习记录' : '这天没有逐卡记录') + '</h2>' +
           '<p class="muted small" style="margin:8px 0 16px">' + (isToday ? '完成一轮 SRS 后，这里会按卡片列出你刚学的内容，点开就能看答案、听发音。' : '可以回到今天继续学习，或选择其他日期。') + '</p>' +
@@ -906,12 +970,13 @@
         back: '今日',
         eyebrow: 'Review · D' + day,
         title: isToday ? '今日回顾' : '学习回顾',
-        desc: rows.length ? '点开任意一张，先回想再看答案；答错的卡会标出来。' : '这里按天保存最近 30 天的逐卡记录。',
+        desc: rows.length ? '点开任意一张看完整答案；答错的卡会标出来。'
+          : allRows.length ? '当前筛选没有符合条件的卡，可以关掉筛选看全部。' : '这里按天保存最近 30 天的逐卡记录。',
         right: '<span class="chip">' + esc(date) + '</span>'
       }) +
       '<div class="review-daybar" aria-label="选择回顾日期">' + days.map(function (x) { return dateChip(x.k, x.label, x.k) }).join('') + '</div>' +
       '<div class="row wrap" style="margin:8px 0 0">' +
-        '<button type="button" class="chip' + (wrongOnly ? ' on' : '') + '" data-action="review-filter">' + (wrongOnly ? '✓ 只看忘记/错题' : '只看忘记/错题') + '</button>' +
+        '<button type="button" class="chip' + (wrongOnly ? ' on' : '') + '" data-action="review-filter" aria-pressed="' + (wrongOnly ? 'true' : 'false') + '">' + (wrongOnly ? '✓ 只看忘记/错题' : '只看忘记/错题') + '</button>' +
         '<span class="tiny muted">D28 错题本：忘记过，或累计遗忘 ≥2 次的卡</span>' +
       '</div>' +
       '<p class="tiny muted" style="margin:4px 0 0">左右滑动日期条，可以看更早的记录。</p>' +
@@ -928,7 +993,7 @@
             '<span class="qbadge q-easy">简单 ' + qCount.easy + '</span>' +
           '</div>'
         : '') +
-      groupHtml + fallback + empty +
+      groupHtml + fallback + filterEmpty + empty +
       (rows.length
         ? '<div class="actions review-actions">' +
           (resumeLeft ? '<button class="btn primary" data-action="review-resume">继续刚才那一轮 · 剩 ' + resumeLeft + ' 张</button>' : '') +
@@ -941,15 +1006,23 @@
 
   function practiceReview(date) {
     var rows = reviewRowsFor(date)
+    if (state.ui.reviewWrong) rows = rows.filter(isWrongReviewRow)
     if (!rows.length) { toast('这天没有可复习的卡片'); return }
-    lastSession = null
-    session = { queue: rows.map(function (r) { return r.card }), idx: 0, flipped: false, reviewed: 0, results: [] }
+    var once = {}
+    var queue = rows.map(function (r) { return r.card }).filter(function (c) {
+      if (!c || once[c.id]) return false
+      once[c.id] = true
+      return true
+    })
+    clearLastSession()
+    session = { queue: queue, idx: 0, flipped: false, reviewed: 0, results: [] }
+    saveSessionSnapshot()
     navigate('cards')
   }
 
   function resumeLastSession() {
     if (!lastSession || lastSession.idx >= lastSession.queue.length) {
-      lastSession = null
+      clearLastSession()
       toast('刚才那一轮已经结束')
       render()
       return
@@ -961,7 +1034,8 @@
       reviewed: lastSession.reviewed,
       results: lastSession.results.slice()
     }
-    lastSession = null
+    clearLastSession()
+    saveSessionSnapshot()
     navigate('cards')
   }
 
@@ -1085,7 +1159,7 @@
     a.onended = function () { if (currentAudio === a) currentAudio = null; if (onEnd) onEnd() }
     a.onerror = function () { if (currentAudio === a) currentAudio = null; if (onEnd) onEnd() }
     var p = a.play()
-    if (p && p.catch) p.catch(function () { if (onEnd) onEnd() })
+    if (p && p.catch) p.catch(function () { if (currentAudio === a) currentAudio = null; if (onEnd) onEnd() })
   }
 
   /* ---------- 录音 ---------- */
@@ -1103,6 +1177,7 @@
 
   /* 录音库：IndexedDB，仅本机 */
   var clipCache = []
+  var clipTotal = 0
   var clipDbPromise = null
   function clipDb() {
     if (!('indexedDB' in window)) return Promise.reject(new Error('no-indexeddb'))
@@ -1148,7 +1223,11 @@
     return clipAll().then(function (list) { return list.slice(0, limit || 30) })
   }
   function refreshClips() {
-    return clipList(30).then(function (list) { clipCache = list; return list }).catch(function () { return clipCache })
+    return clipAll().then(function (all) {
+      clipTotal = all.length
+      clipCache = all.slice(0, 30)
+      return clipCache
+    }).catch(function () { return clipCache })
   }
   function playClip(id) {
     clipGet(id).then(function (c) {
@@ -1212,11 +1291,17 @@
     if (!recSupported()) { toast('这个环境不能录音，请用 Edge 或安卓 App'); return }
     stopSpeech()
     resetRecording()
+    var startGen = recGen
+    var startRoute = route().name + '/' + (route().param || '')
     try {
       recStream = await navigator.mediaDevices.getUserMedia({ audio: true })
     } catch (e) {
       var name = e && e.name
       toast(name === 'NotAllowedError' ? '麦克风被拒绝，请在系统设置里允许' : name === 'NotFoundError' ? '没有检测到麦克风' : '打不开麦克风：' + (e.message || name))
+      return
+    }
+    if (startGen !== recGen || startRoute !== route().name + '/' + (route().param || '')) {
+      stopRecStream()
       return
     }
     recChunks = []
@@ -1359,6 +1444,9 @@
         reviewed: session.reviewed,
         results: session.results.slice()
       }
+      saveLastSessionSnapshot()
+    } else {
+      clearLastSession()
     }
     session = null
     try { localStorage.removeItem(SESSION_KEY) } catch (e) {}
@@ -1406,7 +1494,7 @@
     if (r.name === 'quiz' && quizRun && !quizRun.done) {
       if (!window.confirm('退出这次测验？已答的题不会保存。')) return
       quizRun = null
-      navigate('final')
+      navigate(quizParent(r.param))
       return
     }
     if (r.name === 'oral' && (recording || recUrl)) {
@@ -1421,9 +1509,12 @@
       navigate('dialogue')
       return
     }
-    if (r.name === 'dialogue') { navigate(dialogueRun ? 'dialogue' : 'today'); return }
+    if (r.name === 'dialogue') { navigate(r.param ? 'dialogue' : 'today'); return }
     if (r.name === 'final') { navigate('today'); return }
-    if (r.name === 'quiz' || r.name === 'oral') { navigate('final'); return }
+    if (r.name === 'quiz') { navigate(quizParent(r.param)); return }
+    if (r.name === 'oral') { navigate('final'); return }
+    if (r.name === 'phonology' && r.param) { navigate('phonology'); return }
+    if (r.name === 'phrases' && r.param) { navigate('phrases'); return }
     if (r.name === 'grammar' && r.param) { navigate('grammar'); return }
     if (r.name === 'library' && r.param) { navigate('library'); return }
     if (r.name === 'letters' && r.param) { navigate('letters'); return }
@@ -1433,7 +1524,11 @@
   function route() {
     var raw = location.hash.replace(/^#\/?/, '')
     var parts = raw.split('/')
-    return { name: parts[0] || 'today', param: parts[1] ? decodeURIComponent(parts[1]) : null }
+    var param = null
+    if (parts[1]) {
+      try { param = decodeURIComponent(parts[1]) } catch (e) { param = null }
+    }
+    return { name: parts[0] || 'today', param: param }
   }
 
   /* ---------- D7 拼读自测 ---------- */
@@ -1648,9 +1743,8 @@
   function topbar(r) {
     var learned = learnCount()
     var pct = Math.round(learned / totalCards() * 100)
-    var cardSession = !!r && r.name === 'cards' && (r.param || (session && session.queue && session.idx >= session.queue.length))
-    var sub = !!r && !cardSession && (!NAV.some(function (n) { return n[0] === r.name }) ||
-      (r.name === 'letters' && r.param))
+    var cardSession = !!r && r.name === 'cards' && session && session.queue && session.idx < session.queue.length
+    var sub = !!r && !cardSession && (!NAV.some(function (n) { return n[0] === r.name }) || !!r.param)
     return '<header class="topbar' + (sub ? ' has-back' : '') + '"><div class="topbar-inner">' +
       (sub ? '<button type="button" class="top-back" data-action="app-back" aria-label="返回"><span aria-hidden="true">←</span></button>' : '') +
       '<div class="brand"><span class="mark">한글 30</span><span class="sub">30 DAYS</span></div>' +
@@ -1682,11 +1776,11 @@
     return '<header class="page-head">' +
       (o.back ? '<button type="button" class="back-link" data-action="app-back"><span aria-hidden="true">←</span>' + esc(o.back) + '</button>' : '') +
       '<div class="page-head-copy">' +
-        '<div class="eyebrow">' + o.eyebrow + '</div>' +
-        '<div class="page-head-title"><h1>' + o.title + '</h1>' +
+        '<div class="eyebrow">' + esc(o.eyebrow) + '</div>' +
+        '<div class="page-head-title"><h1>' + esc(o.title) + '</h1>' +
           (o.right ? '<div class="page-head-side">' + o.right + '</div>' : '') +
         '</div>' +
-        (o.desc ? '<p class="lede">' + o.desc + '</p>' : '') +
+        (o.desc ? '<p class="lede">' + esc(o.desc) + '</p>' : '') +
       '</div></header>'
   }
 
@@ -1695,8 +1789,11 @@
     var day = dayIndex()
     var p = PLAN[day - 1]
     var learned = learnCount()
-    var due = dueList().length
-    var fresh = newList(day).length
+    var dueTotal = dueList().length
+    var due = Math.min(dueTotal, 60)
+    var courseFresh = courseNewList(day)
+    var customFresh = customNewList(day)
+    var fresh = courseFresh.length + customFresh.length
     var limit = allowedNew(day)
     var week = weekOfDay(day)
     var weekUsed = weekNewCount(week)
@@ -1704,9 +1801,13 @@
     var todayLog = state.log[dateKey()] || {}
     var todayDone = Number(todayLog.n) || 0
     var todayNew = Number(todayLog.new) || 0
-    var cappedFresh = Math.min(fresh, limit)
+    var cappedFresh = Math.min(courseFresh.length, limit) + customFresh.length
     var todo = due + cappedFresh
-    var startLabel = todo ? (todayDone ? '继续学习 · ' + todo + ' 项' : '开始今日学习') : '今日任务已完成'
+    var activeSession = !!(session && session.queue && session.idx < session.queue.length)
+    var activeLeft = activeSession ? Math.max(0, session.queue.length - session.idx) : 0
+    var startLabel = activeSession ? '继续学习 · ' + activeLeft + ' 项'
+      : todo ? (todayDone ? '继续学习 · ' + todo + ' 项' : '开始今日学习') : '今日任务已完成'
+    var moreCount = 14 - (day >= 28 ? 1 : 0)
     var hour = new Date().getHours()
     var hello = hour < 6 ? '深夜好' : hour < 11 ? '早上好' : hour < 14 ? '中午好' : hour < 19 ? '下午好' : '晚上好'
 
@@ -1726,14 +1827,15 @@
           '<span class="weektag">W' + p.week + ' · ' + esc(C.plan.weeks[p.week - 1].zh) + '</span></div>' +
         '<h1>' + esc(p.title) + '</h1>' +
         '<div class="goal">' + esc(C.plan.weeks[p.week - 1].goal) + '</div>' +
-        '<div class="example-chips" style="margin-top:10px"><span class="chip">本周新卡 ' + weekUsed + ' / ' + WEEK_BUDGET[week - 1] + '</span></div>' +
+        '<div class="example-chips" style="margin-top:10px"><span class="chip">本周已学新卡 ' + weekUsed + ' / ' + WEEK_BUDGET[week - 1] + '</span></div>' +
         '<div class="statgrid">' +
-          '<div class="stat"><div class="n">' + cappedFresh + '</div><div class="k">待学新卡' + (fresh > limit ? ' · 共 ' + fresh : '') + '</div></div>' +
-          '<div class="stat"><div class="n">' + due + '</div><div class="k">到期复习</div></div>' +
+          '<div class="stat"><div class="n">' + cappedFresh + '</div><div class="k">待学新卡' + (courseFresh.length > limit ? ' · 共 ' + fresh : '') + '</div></div>' +
+          '<div class="stat"><div class="n">' + due + '</div><div class="k">到期复习' + (dueTotal > 60 ? ' · 共 ' + dueTotal : '') + '</div></div>' +
           '<div class="stat"><div class="n">' + streak + '</div><div class="k">连续天数</div></div>' +
         '</div>' +
         '<div class="actions">' +
-          (todo ? '<button class="btn primary" data-action="start">' + startLabel + '</button>'
+          (activeSession ? '<button class="btn primary" data-nav="cards">' + startLabel + '</button>'
+            : todo ? '<button class="btn primary" data-action="start">' + startLabel + '</button>'
             : '<div class="done-note">✓ 今日任务已完成</div>') +
           '<button class="btn ghost" data-action="go-phrases">练场景句</button>' +
         '</div>' +
@@ -1756,19 +1858,19 @@
         (day >= 28 ? '<button class="quick" data-nav="final"><div class="t">◎ D30 结营</div><div class="d">六项综合 · 100 词口述</div></button>' : '') +
       '</div>' +
       '<details class="more-tools">' +
-        '<summary>更多专项练习<span class="count">14 项</span></summary>' +
+        '<summary>更多专项练习<span class="count">' + moreCount + ' 项</span></summary>' +
         '<div class="quickgrid">' +
           '<button class="quick" data-nav="letters"><div class="t">가 字母表</div><div class="d">40 音 + 口型 + 例词</div></button>' +
           '<button class="quick" data-nav="spell"><div class="t">가+ㅏ 拼块</div><div class="d">三选择拼块 · 软键盘 · 盲拼</div></button>' +
           '<button class="quick" data-nav="grammar"><div class="t">✎ 36 句型</div><div class="d">5 例句 + 108 槽 · 全量配对</div></button>' +
           '<button class="quick" data-nav="phonology"><div class="t">≋ 音变规则</div><div class="d">7 规则 · 32 例 · 15 组对立</div></button>' +
           '<button class="quick" data-nav="numbers"><div class="t">数字/时间</div><div class="d">两套数词 · 量词 · 报时间价格</div></button>' +
-          '<button class="quick" data-nav="quiz/sound"><div class="t">40 音基线</div><div class="d">20 题覆盖 40 个目标字母</div></button>' +
+          '<button class="quick" data-nav="quiz/sound"><div class="t">40 音基线</div><div class="d">20 题抽样 · 从 40 音里抽</div></button>' +
           '<button class="quick" data-nav="quiz/vocab"><div class="t">词汇抽测</div><div class="d">200 词 · 韩→中 20 题</div></button>' +
           '<button class="quick" data-nav="quiz/passive"><div class="t">只读词认义</div><div class="d">200 个只读词 · 不进 SRS</div></button>' +
           '<button class="quick" data-nav="quiz/listen"><div class="t">场景听力</div><div class="d">190 句 · 听音选义 20 题</div></button>' +
           '<button class="quick" data-nav="quiz/pairs"><div class="t">最小对立</div><div class="d">15 组 · 听音选词</div></button>' +
-          '<button class="quick" data-nav="final"><div class="t">◎ 结营测试</div><div class="d">六项综合 + 100 词口述</div></button>' +
+          (day < 28 ? '<button class="quick" data-nav="final"><div class="t">◎ 结营测试</div><div class="d">六项综合 + 100 词口述</div></button>' : '') +
           '<button class="quick" data-nav="dialogue"><div class="t">☷ 分支对话</div><div class="d">酒店/医院/银行/求助 · 选回应</div></button>' +
           '<button class="quick" data-nav="intro"><div class="t">◉ 1 分钟自介</div><div class="d">60 秒 · 录音 · 自评</div></button>' +
           '<button class="quick" data-nav="library"><div class="t">▤ 学习台账</div><div class="d">来源链接 · 卡片草稿</div></button>' +
@@ -1783,14 +1885,16 @@
     var day = dayIndex()
     var due = dueList().slice(0, 60)
     var allowed = allowedNew(day)
-    var fresh = newList(day).slice(0, allowed)
+    var course = courseNewList(day).slice(0, allowed)
+    var custom = customNewList(day)
+    var fresh = custom.concat(course)
     if (!due.length && !fresh.length) {
-      if (newList(day).length) toast('本周新卡已到 ' + WEEK_BUDGET[weekOfDay(day) - 1] + ' 张上限，先复习到期卡')
+      if (courseNewList(day).length) toast('本周新卡已到 ' + WEEK_BUDGET[weekOfDay(day) - 1] + ' 张上限，先复习到期卡')
       else toast('今天没有待学卡片，去场景页练口语吧')
       return
     }
     session = { queue: due.concat(fresh), idx: 0, flipped: false, reviewed: 0, results: [] }
-    lastSession = null
+    clearLastSession()
     saveSessionSnapshot()
     navigate('cards')
   }
@@ -1882,13 +1986,15 @@
     }
     if (!session) {
       var day = dayIndex()
-      var due = dueList().length
+      var dueTotal = dueList().length
+      var due = Math.min(dueTotal, 60)
       var fresh = newList(day).length
       var limit = allowedNew(day)
+      var invalidParam = param && param !== 'new' && !(state.customCards || []).some(function (c) { return c.id === param })
       var week = weekOfDay(day)
       var learned = learnCount()
       var own = state.customCards || []
-      var todo = Math.min(due, 60) + Math.min(fresh, limit)
+      var todo = due + Math.min(fresh, limit)
       var ownRows = own.map(function (c) {
         var seen = state.seen[c.id]
         return '<div class="lib-card">' +
@@ -1904,11 +2010,12 @@
         pageHead({
           eyebrow: 'SRS · 第 ' + day + ' 天',
           title: '今日卡片',
-          desc: '已学 ' + learned + ' / ' + totalCards() + '；本周新卡 ' + weekNewCount(week) + ' / ' + WEEK_BUDGET[week - 1] + '。'
+          desc: '已学 ' + learned + ' / ' + totalCards() + '；本周已学新卡 ' + weekNewCount(week) + ' / ' + WEEK_BUDGET[week - 1] + '。'
         }) +
+        (invalidParam ? '<p class="tiny muted" style="margin:0 0 10px">没有找到这张卡片，已显示卡片列表。</p>' : '') +
         '<section class="soft empty">' +
           '<div class="big">▤</div>' +
-          '<h2 style="margin-top:8px">' + due + ' 张到期 · ' + Math.min(fresh, limit) + ' 张新卡</h2>' +
+          '<h2 style="margin-top:8px">' + due + ' 张到期' + (dueTotal > due ? '（共 ' + dueTotal + '）' : '') + ' · ' + Math.min(fresh, limit) + ' 张新卡</h2>' +
           '<p class="muted small" style="margin:8px 0 18px">本轮先排最多 60 张到期，再排最多 ' + limit + ' 张新卡；每天新卡上限 ' + state.settings.newLimit + ' 张，可在进度页调整。</p>' +
           (todo ?
             '<button class="btn primary" data-action="start">开始这一轮</button>' +
@@ -1932,8 +2039,9 @@
       var recapNew = recapRows.filter(function (r) { return r.new }).length
       var recapAgain = recapRows.filter(function (r) { return r.q === 'again' }).length
       var recapList = recapRows.slice(0, 6).map(reviewItemHTML).join('')
-      var nextDue = dueList().length
-      var nextFresh = Math.min(newList(dayIndex()).length, allowedNew(dayIndex()))
+      var nextDue = Math.min(dueList().length, 60)
+      var nextDay = dayIndex()
+      var nextFresh = Math.min(courseNewList(nextDay).length, allowedNew(nextDay)) + customNewList(nextDay).length
       var nextCount = nextDue + nextFresh
       return '<div class="page">' +
         pageHead({
@@ -2013,7 +2121,7 @@
       s.due = Date.now() + Math.max(0.0069, s.interval) * MS
       state.seen[c.id] = s
     }
-    bumpLog(q === 'again', wasNew)
+    bumpLog(q === 'again', wasNew, !!c.custom)
     recordReview(c, q, wasNew)
     if (!session.results) session.results = []
     session.results.push({ id: c.id, q: q, wasNew: wasNew, at: new Date().toISOString() })
@@ -2225,8 +2333,11 @@
         '<span class="l">' + esc(l.id) + '</span><span class="r">' + esc(l.romanization || '') + '</span></button>'
     }).join('')
 
+    var invalid = selected && !sel
     var detail = ''
-    if (sel) {
+    if (invalid) {
+      detail = '<section class="soft empty-state"><h2>没有这个字母</h2><p class="muted">链接里的字母不在 40 音表里，已显示全部。</p><button class="btn small" data-nav="letters">看全部字母</button></section>'
+    } else if (sel) {
       detail = '<section class="soft letter-detail" id="letterDetail" aria-labelledby="letterDetailTitle">' +
         '<h2 class="sr-only" id="letterDetailTitle">发音与例词</h2>' +
         '<div class="between"><div class="big korean">' + esc(sel.id) + '</div>' +
@@ -2254,10 +2365,10 @@
         title: sel ? '字母 ' + sel.id : '字母表',
         desc: sel ? '听 A/B，读例词，再看口型、代表音与笔顺；返回可换下一个字母。' : '先认形状，再记代表音；点开一个字母看例词。发音优先用离线音频，缺的用系统韩语语音。'
       }) +
-      (sel ? detail :
+      (sel || invalid ? detail :
         ('<div class="segmented">' +
-          '<button class="' + (tab === 'consonant' ? 'on' : '') + '" data-action="letter-tab" data-kind="consonant">辅音 19</button>' +
-          '<button class="' + (tab === 'vowel' ? 'on' : '') + '" data-action="letter-tab" data-kind="vowel">元音 21</button>' +
+          '<button type="button" class="' + (tab === 'consonant' ? 'on' : '') + '" data-action="letter-tab" data-kind="consonant" aria-pressed="' + (tab === 'consonant' ? 'true' : 'false') + '">辅音 19</button>' +
+          '<button type="button" class="' + (tab === 'vowel' ? 'on' : '') + '" data-action="letter-tab" data-kind="vowel" aria-pressed="' + (tab === 'vowel' ? 'true' : 'false') + '">元音 21</button>' +
         '</div>' +
         '<div class="letter-grid">' + grid + '</div>')) +
       '</div>'
@@ -2583,6 +2694,7 @@
         '<button class="btn ghost small" data-action="grammar-quiz-start" data-all="1">全量 36 题</button></div>' +
       '</section>' +
       '<div class="scenechips pattern-strip">' + list + '</div>' +
+      '<p class="tiny muted" style="margin:6px 0 0">左右滑动看全部 ' + patterns.length + ' 个句型</p>' +
       '<section class="soft" style="margin-top:14px;padding:16px">' +
         '<div class="between"><div>' +
           '<div class="eyebrow">D' + p.day + ' · ' + esc(p.function) + '</div>' +
@@ -2749,6 +2861,7 @@
     }
 
     var rules = C.phonology.rules
+    var ruleInvalid = selected && !rules.some(function (x) { return x.id === selected })
     var rule = rules.filter(function (x) { return x.id === selected })[0] || rules[0]
     var last = state.phonology.last
     var lastListen = state.phonology.listenLast
@@ -2779,13 +2892,15 @@
 
     return '<div class="page">' +
       pageHead({
-        back: '今日',
+        back: selected ? '规则页' : '今日',
         eyebrow: 'Phonology · 7 rules',
         title: '音变规则',
         desc: '先看「写法 → 实际发音」，再按规则读。7 条规则共 32 例；每题都能点 ♪ 听实际读音。',
         right: '<span class="chip">32 例</span>'
       }) +
       '<div class="scenechips">' + chips + '</div>' +
+      '<p class="tiny muted" style="margin:6px 0 0">左右滑动看全部 ' + rules.length + ' 条规则</p>' +
+      (ruleInvalid ? '<p class="tiny muted" style="margin:6px 0 0">没有这条规则，已显示第一条。</p>' : '') +
       '<section class="soft" style="margin-top:14px;padding:16px">' +
         '<div class="between"><h2>' + esc(rule.name) + '</h2><span class="chip">' + esc(rule.trigger) + '</span></div>' +
         '<div class="formula">' + esc(rule.formula) + '</div>' +
@@ -2953,6 +3068,7 @@
       if (edit) return libraryFormView(edit, false)
     }
     var drafts = state.library.drafts || []
+    var invalidLib = param && param !== 'new' && !refs.some(function (r) { return r.id === param })
     var rows = refs.map(function (r) {
       var learned = learnedOf(r)
       var draft = drafts.filter(function (d) { return d.refId === r.id })[0]
@@ -2989,6 +3105,7 @@
         desc: '记录从 EZ韩语_朴老师、Candy 老师或其他来源学到的一个点：链接 + 3 条收获 + 标签。只存链接和笔记，不缓存视频。',
         right: '<span class="chip">' + refs.length + ' 条</span>'
       }) +
+      (invalidLib ? '<p class="tiny muted" style="margin:0 0 10px">没有找到这条台账，已显示列表。</p>' : '') +
       '<button class="btn primary" style="width:100%" data-action="lib-new">＋ 新增一条台账</button>' +
       (refs.length ? '<div class="lib-list">' + rows + '</div>' : '<div class="soft empty" style="margin-top:14px"><div class="big">▤</div><h2 style="margin-top:6px">还没有台账</h2><p class="muted small" style="margin:8px 0 0">第一次可以记下今天看的一集：标题、链接、3 条收获。</p></div>') +
       (drafts.length ? '<section class="soft" style="margin-top:16px;padding:16px"><div class="between"><h2>卡片草稿</h2><span class="tiny muted">' + drafts.length + ' 条 · 不自动进 SRS</span></div>' + draftRows + '</section>' : '') +
@@ -3062,6 +3179,7 @@
   /* ---------- 场景 ---------- */
   function phrasesView(selected) {
     var scenes = C.phrases.scenes
+    var sceneInvalid = selected && !scenes.some(function (s) { return s.id === selected })
     var scene = scenes.filter(function (s) { return s.id === selected })[0] || scenes[0]
     var showZh = state.settings.showZh
     var role = state.ui.phraseRole || 'off'
@@ -3087,17 +3205,20 @@
 
     var roleBtns = ['off', 'A', 'B'].map(function (r) {
       var label = r === 'off' ? '自由看' : '演 ' + r
-      return '<button class="chip' + (role === r ? ' on' : '') + '" data-action="phrase-role" data-role="' + r + '">' + label + '</button>'
+      return '<button type="button" class="chip' + (role === r ? ' on' : '') + '" data-action="phrase-role" data-role="' + r + '" aria-pressed="' + (role === r ? 'true' : 'false') + '">' + label + '</button>'
     }).join('')
 
     return '<div class="page">' +
       pageHead({
+        back: selected ? '全部场景' : '',
         eyebrow: 'Phrases · ' + phraseCount,
         title: '场景句',
         desc: '按场景听、跟读、分角色练。A/B 按句子顺序交替，点 ♪ 可逐句播放。',
         right: '<button class="btn small ghost" data-action="toggle-zh">' + (showZh ? '隐藏中文' : '显示中文') + '</button>'
       }) +
       '<div class="scenechips">' + chips + '</div>' +
+      '<p class="tiny muted" style="margin:6px 0 0">左右滑动看全部 ' + C.phrases.scenes.length + ' 个场景</p>' +
+      (sceneInvalid ? '<p class="tiny muted" style="margin:6px 0 0">没有这个场景，已显示第一个场景。</p>' : '') +
       '<div class="between" style="margin-top:14px"><span class="chip">' + esc(scene.zh) + ' · ' + scene.items.length + ' 句</span>' +
         '<button class="btn small" data-action="play-scene" data-scene="' + esc(scene.id) + '">▶ 连播</button></div>' +
       '<div class="between" style="margin-top:12px"><span class="tiny muted">角色练习：你只演一边</span><span class="row">' + roleBtns + '</span></div>' +
@@ -3141,6 +3262,12 @@
       }).join('') + '</div>'
     }
 
+    var ratingHint = recReady
+      ? '1 很卡 · 3 能跟上 · 5 接近原声。自评只记录，不进 SRS。'
+      : canRec
+        ? '先录一遍，再点 1–5 自评；未录音时分数不会保存。'
+        : '当前环境不支持录音；可以直接 1–5 自评，只记录，不进 SRS。'
+
     return '<div class="page">' +
       pageHead({
         eyebrow: 'Speak · 输出训练',
@@ -3148,6 +3275,7 @@
         desc: '先听原声，再录一遍，AB 对比。自评只做记录，不进 SRS 调度。'
       }) +
       '<div class="scenechips">' + chips + '</div>' +
+      '<p class="tiny muted" style="margin:6px 0 0">左右滑动看全部 ' + scenes.length + ' 个场景</p>' +
       '<section class="soft speakcard" style="margin-top:14px">' +
         '<div class="between"><span class="chip">' + esc(scene.zh) + ' · ' + (idx + 1) + '/' + scene.items.length + ' · D' + scene.day + '</span>' +
           '<span class="tiny">' + (recReady ? '● 已录' : '○ 未录') + '</span></div>' +
@@ -3160,18 +3288,18 @@
           '<button class="btn ghost" data-action="ab" data-text="' + esc(item.kr) + '"' + (recReady ? '' : ' disabled') + '>原声 → 我的</button>' +
         '</div>' +
         '<div id="recStatus" class="recstatus">' + esc(status) + '</div>' +
+        '<div class="tiny muted" style="margin-top:2px">' + ratingHint + '</div>' +
         '<div class="ratings">' +
           SPEAK_DIMS.map(function (d) {
             return '<div class="rating-row"><span title="' + esc(d.hint) + '">' + d.label + '</span>' + scoreButtons(d.k) + '</div>'
           }).join('') +
-          '<div class="tiny" style="margin-top:6px">1 很卡 · 3 能跟上 · 5 接近原声。自评只记录，不进 SRS。</div>' +
         '</div>' +
       '</section>' +
       '<section class="soft shadowbox" style="margin-top:12px;padding:16px">' +
         '<div class="between"><div><h2>影子跟读</h2><div class="tiny muted">原声不停，滞后 1–2 词复述</div></div>' +
           '<div class="row">' +
-            '<button class="chip' + (state.settings.shadowRate === 0.8 ? ' on' : '') + '" data-action="shadow-rate" data-rate="0.8">0.8x</button>' +
-            '<button class="chip' + (state.settings.shadowRate === 1 ? ' on' : '') + '" data-action="shadow-rate" data-rate="1">1.0x</button>' +
+            '<button type="button" class="chip' + (state.settings.shadowRate === 0.8 ? ' on' : '') + '" data-action="shadow-rate" data-rate="0.8" aria-pressed="' + (state.settings.shadowRate === 0.8 ? 'true' : 'false') + '">0.8x</button>' +
+            '<button type="button" class="chip' + (state.settings.shadowRate === 1 ? ' on' : '') + '" data-action="shadow-rate" data-rate="1" aria-pressed="' + (state.settings.shadowRate === 1 ? 'true' : 'false') + '">1.0x</button>' +
           '</div></div>' +
         '<p class="small muted" style="margin:8px 0 0">从当前句开始，连续播到本场景最后一句；不逐句暂停。先跟上节奏，再回头抠发音。</p>' +
         '<div class="btnrow" style="margin-top:10px">' +
@@ -3205,7 +3333,7 @@
       : window.H30Speech ? '这个安装包没有可用的识别服务' : '这台设备不可用'
     var pctRaw = learned / totalCards() * 100
     var pct = pctRaw > 0 && pctRaw < 10 ? pctRaw.toFixed(1) : Math.round(pctRaw)
-    var clipRows = clipCache.slice(0, 5).map(function (c) {
+    var clipRows = clipCache.slice(0, 30).map(function (c) {
       return '<div class="clip-row">' +
         '<div><div class="k korean">' + esc(c.kr || c.task) + '</div>' +
           '<div class="tiny">' + esc(String(c.createdAt).slice(0, 10)) + ' · ' + Number(c.duration || 0).toFixed(1) + ' 秒</div></div>' +
@@ -3222,6 +3350,7 @@
     var cpChart = cpRows.map(function (x) {
       var cp = x.cp
       var val = cp && cp.read ? cp.read.accuracy : null
+      var rateTxt = cp && cp.rated ? '自评 ' + cp.rateAvg : ''
       var action = !cp && dayIndex() === x.day
         ? '<button class="btn small ghost cp-record" data-action="checkpoint" data-day="' + x.day + '">记录</button>'
         : '<span class="cp-state">' + (cp ? '已记录' : '待测') + '</span>'
@@ -3229,7 +3358,7 @@
         '<span class="cp-day">D' + x.day + '</span>' +
         '<strong>' + (val != null ? val + '%' : '—') + '</strong>' +
         '<div class="cp-meter"><i style="width:' + (val || 0) + '%"></i></div>' +
-        '<div class="cp-foot">' + action + '</div>' +
+        '<div class="cp-foot">' + action + (rateTxt ? '<span class="cp-rate">' + esc(rateTxt) + '</span>' : '') + '</div>' +
       '</div>'
     }).join('')
 
@@ -3253,11 +3382,11 @@
       '<section class="soft" style="margin-top:14px;padding:16px">' +
         '<h2>设置</h2>' +
         '<div class="setting"><span>每天新卡上限</span>' +
-          '<select id="newLimit">' + [6, 8, 10, 12, 14, 16, 18].map(function (n) {
+          '<select id="newLimit" aria-label="每天新卡上限">' + [6, 8, 10, 12, 14, 16, 18].map(function (n) {
             return '<option value="' + n + '"' + (state.settings.newLimit === n ? ' selected' : '') + '>' + n + ' 张</option>'
           }).join('') + '</select></div>' +
         '<div class="setting"><span>场景页显示中文</span>' +
-          '<button class="btn small" data-action="toggle-zh">' + (state.settings.showZh ? '开' : '关') + '</button></div>' +
+          '<button type="button" class="btn small toggle-switch" data-action="toggle-zh" role="switch" aria-checked="' + (state.settings.showZh ? 'true' : 'false') + '" aria-label="场景页显示中文，当前' + (state.settings.showZh ? '已开启' : '已关闭') + '"><span class="switch-track" aria-hidden="true"><i></i></span><span>' + (state.settings.showZh ? '已开启' : '已关闭') + '</span></button></div>' +
         '<div class="setting"><span>开始日期</span><span class="muted small">' + esc(started) + ' · 第 ' + dayIndex() + ' 天</span></div>' +
         '<div class="setting"><span>语音</span><span class="muted small">' + tts + '</span></div>' +
         (window.H30Speech ? '<div class="setting"><span>安装包</span><span class="muted small">' + (asrEngine === 'vosk' ? '完整版 · 含 Vosk 离线模型' : '轻量版 · 不含 Vosk 模型') + '</span></div>' : '') +
@@ -3283,7 +3412,7 @@
         '<div class="setting"><span>1 分钟自介</span><span class="muted small">' + (state.intro.attempts.length ? '已录 ' + state.intro.attempts.length + ' 次 · 最近 ' + Number(state.intro.attempts[state.intro.attempts.length - 1].duration || 0).toFixed(1) + ' 秒' : '还没录') + '</span></div>' +
         '<div class="setting"><span>学习台账</span><span class="muted small">' + state.library.refs.length + ' 条 · ' + state.library.drafts.length + ' 条卡片草稿</span></div>' +
         '<div class="setting"><span>自制卡片</span><span class="muted small">' + customCardCount() + ' 张 · 已并入 SRS</span></div>' +
-        '<div class="setting"><span>录音库</span><span class="muted small">' + clipCache.length + ' 条 · 仅本机</span></div>' +
+        '<div class="setting"><span>录音库</span><span class="muted small">' + clipTotal + ' 条 · 仅本机</span></div>' +
         '<div class="setting"><span>数据层</span><span class="muted small">' + (function () {
           if (desktopDbError) return 'SQLite 初始化失败 · ' + esc(desktopDbError)
           var db = dbCounts()
@@ -3295,7 +3424,7 @@
       '</section>' +
       '<section class="soft" style="margin-top:14px;padding:16px">' +
         '<h2>录音库</h2>' +
-        '<p class="muted small" style="margin:4px 0 10px">只存在这台设备的 IndexedDB，展示最近 30 条；不上传。普通 JSON 不含录音，.h30 备份会一起打包。</p>' +
+        '<p class="muted small" style="margin:4px 0 10px">只存在这台设备的 IndexedDB，共 ' + clipTotal + ' 条，展示最近 ' + Math.min(30, clipTotal) + ' 条；不上传。普通 JSON 不含录音，.h30 备份会一起打包最新 200 条。</p>' +
         (clipRows ? '<div class="clip-list">' + clipRows + '</div>' : '<p class="muted small">还没有保存的录音，去「跟读」录一句。</p>') +
         (clipCache.length ? '<button class="btn ghost small" data-action="clear-clips" style="margin-top:10px;color:var(--accent)">清空录音库</button>' : '') +
       '</section>' +
@@ -3375,10 +3504,15 @@
     if (!window.confirm('用 ' + String(pre.at).slice(0, 19).replace('T', ' ') + ' 的导入前进度覆盖当前进度？')) return
     state = normalize(pre.progress)
     session = null
+    clearLastSession()
     checkRun = null
     grammarPick = null
+    grammarQuiz = null
     phonoQuiz = null
     spellQuiz = null
+    quizRun = null
+    dialogueRun = null
+    try { localStorage.removeItem(SESSION_KEY) } catch (e) {}
     save()
     toast('已恢复导入前进度')
     render(true)
@@ -3386,7 +3520,7 @@
 
   function buildBundle() {
     return clipAll().then(function (all) {
-      var kept = all.slice(-200)
+      var kept = all.slice(0, 200)
       return Promise.all(kept.map(function (c) {
         return blobToBase64(c.blob).then(function (data) {
           return {
@@ -3399,12 +3533,13 @@
           format: 'hangul30.h30',
           version: 2,
           schemaVersion: 2,
-          app: '0.20.3',
+          app: '0.20.4',
           exportedAt: new Date().toISOString(),
           checksum: bundleChecksum(state, recordings),
           progress: state,
           recordings: recordings,
-          note: 'schemaVersion=2，录音最多 200 条；导入支持覆盖或合并。'
+          recordingsTotal: all.length,
+          note: 'schemaVersion=2，录音最多 200 条（保留最新）；导入支持覆盖或合并。'
         }
       })
     })
@@ -3443,12 +3578,30 @@
   function exportBundle() {
     toast('正在打包录音…')
     buildBundle().then(function (bundle) {
-      deliverBlob(new Blob([JSON.stringify(bundle)], { type: 'application/json' }), 'hangul30-backup-' + dateKey() + '.h30', 'application/json', '已导出 ' + bundle.recordings.length + ' 条录音：选择保存位置')
+      var extra = Number(bundle.recordingsTotal || 0) > bundle.recordings.length
+        ? '（共 ' + bundle.recordingsTotal + ' 条，备份最新 ' + bundle.recordings.length + ' 条）' : ''
+      deliverBlob(new Blob([JSON.stringify(bundle)], { type: 'application/json' }), 'hangul30-backup-' + dateKey() + '.h30', 'application/json', '已导出 ' + bundle.recordings.length + ' 条录音' + extra + '：选择保存位置')
     }).catch(function (e) {
       toast('打包失败：' + (e && e.message ? e.message : '未知错误'))
     })
   }
 
+  function mergeReviewLog(a, b) {
+    var out = {}
+    ;[a, b].forEach(function (src) {
+      if (!src || typeof src !== 'object' || Array.isArray(src)) return
+      Object.keys(src).forEach(function (date) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Array.isArray(src[date])) return
+        if (!out[date]) out[date] = []
+        src[date].forEach(function (e) {
+          if (!e || typeof e !== 'object' || !e.id || !e.at) return
+          var dup = out[date].some(function (x) { return x.id === e.id && x.at === e.at })
+          if (!dup) out[date].push({ id: e.id, at: e.at, q: e.q, new: e.new ? 1 : 0 })
+        })
+      })
+    })
+    return out
+  }
   function mergeProgress(base, incoming) {
     var out = JSON.parse(JSON.stringify(base))
     out.startDate = [out.startDate, incoming.startDate].filter(Boolean).sort()[0] || out.startDate
@@ -3472,14 +3625,7 @@
       }
     })
     out.log = log
-    var rl = (out.reviewLog || []).concat(incoming.reviewLog || [])
-    var rlSeen = {}
-    out.reviewLog = rl.filter(function (r) {
-      var key = String(r.at || '') + '|' + String(r.id || '')
-      if (rlSeen[key]) return false
-      rlSeen[key] = true
-      return true
-    }).sort(function (a, b) { return String(a.at || '').localeCompare(String(b.at || '')) }).slice(-600)
+    out.reviewLog = mergeReviewLog(out.reviewLog, incoming.reviewLog)
     var g = out.grammar || {}
     var gi = incoming.grammar || {}
     g.practiced = Object.assign({}, gi.practiced || {}, g.practiced || {})
@@ -3545,6 +3691,18 @@
     out.final = out.final || { runs: [], last: null }
     out.final.runs = (out.final.runs || []).concat((incoming.final && incoming.final.runs) || []).slice(-6)
     out.final.last = out.final.runs[out.final.runs.length - 1] || out.final.last || null
+    out.check = out.check || { runs: [], last: null }
+    var inCheck = incoming.check || {}
+    out.check.runs = (out.check.runs || []).concat(inCheck.runs || []).filter(function (r, i, arr) {
+      return arr.findIndex(function (x) { return x && r && x.at === r.at && x.total === r.total && x.accuracy === r.accuracy }) === i
+    }).slice(-20)
+    if (inCheck.last && (!out.check.last || String(inCheck.last.at || '') > String(out.check.last.at || ''))) out.check.last = inCheck.last
+    out.spell = out.spell || { cho: 'ㄱ', jung: 'ㅏ', jong: '', out: '', runs: [], last: null }
+    var inSpell = incoming.spell || {}
+    out.spell.runs = (out.spell.runs || []).concat(inSpell.runs || []).filter(function (r, i, arr) {
+      return arr.findIndex(function (x) { return x && r && x.at === r.at && x.total === r.total && x.accuracy === r.accuracy }) === i
+    }).slice(-20)
+    if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(out.spell.last.at || ''))) out.spell.last = inSpell.last
     return normalize(out)
   }
 
@@ -3569,20 +3727,28 @@
       })
     }
     savePreImport()
-    state = mode === 'merge' && bundle ? mergeProgress(state, payload) : normalize(payload)
+    state = mode === 'merge' ? mergeProgress(state, payload) : normalize(payload)
     session = null
+    clearLastSession()
+    if (recording || recStream || recUrl) resetRecording()
     checkRun = null
     grammarPick = null
+    grammarQuiz = null
     phonoQuiz = null
     spellQuiz = null
     quizRun = null
+    dialogueRun = null
     try { localStorage.removeItem(SESSION_KEY) } catch (e) {}
     save()
-    if (bundle && clips.length) {
-      clipPutMany(clips).then(function () {
+    if (bundle) {
+      var chain = mode === 'merge' ? Promise.resolve() : clipClear()
+      chain.then(function () {
+        return clips.length ? clipPutMany(clips) : null
+      }).then(function () {
         return refreshClips()
       }).then(function () {
-        toast('已' + (mode === 'merge' ? '合并' : '从') + sourceLabel + '导入进度与 ' + clips.length + ' 条录音')
+        toast('已' + (mode === 'merge' ? '合并' : '从') + sourceLabel + '导入进度' +
+          (clips.length ? '与 ' + clips.length + ' 条录音' : (mode === 'merge' ? '' : '，旧录音已清空')))
         render()
       }).catch(function () {
         toast('进度已导入，录音恢复失败')
@@ -3629,10 +3795,53 @@
   }
   function lanReset() {
     if (lan) {
+      if (lan.timer) { clearTimeout(lan.timer); lan.timer = null }
       try { if (lan.dc) lan.dc.close() } catch (e) {}
       try { if (lan.pc) lan.pc.close() } catch (e2) {}
     }
     lan = null
+  }
+  function lanClearTimer() {
+    if (lan && lan.timer) { clearTimeout(lan.timer); lan.timer = null }
+  }
+  function lanWait(ms, msg) {
+    if (!lan) return
+    lanClearTimer()
+    lan.timer = setTimeout(function () {
+      if (!lan || lan.phase === 'done' || lan.phase === 'error') return
+      lan.phase = 'error'
+      lanStatus(msg)
+      render()
+    }, ms)
+  }
+  function lanWatch(pc) {
+    pc.onconnectionstatechange = function () {
+      if (!lan || lan.phase === 'done' || lan.phase === 'error') return
+      if (pc.connectionState === 'failed') {
+        lanClearTimer()
+        lan.phase = 'error'
+        lanStatus('连接失败：两台设备可能不在同一 Wi-Fi，或网络拦截了直连')
+        render()
+      }
+    }
+  }
+  function lanSendText(dc, text) {
+    var chunk = 12000
+    if (text.length <= chunk) { dc.send(text); return Promise.resolve() }
+    var total = Math.ceil(text.length / chunk)
+    return new Promise(function (resolve, reject) {
+      var i = 0
+      function next() {
+        if (i >= total) { resolve(); return }
+        var part = text.slice(i * chunk, (i + 1) * chunk)
+        try {
+          dc.send(JSON.stringify({ format: 'hangul30.lan2', i: i, n: total, data: part }))
+        } catch (e) { reject(e); return }
+        i++
+        setTimeout(next, dc.bufferedAmount > 262144 ? 50 : 0)
+      }
+      next()
+    })
   }
   function lanEncode(desc) {
     var payload = JSON.stringify({ format: 'hangul30.lan1', sdp: desc.sdp })
@@ -3673,25 +3882,40 @@
     try {
       var pc = lanPeer()
       lan = { role: 'offer', phase: 'offer', pc: pc, dc: null, code: '', status: '正在生成邀请码…' }
+      lanWatch(pc)
       render()
       var dc = pc.createDataChannel('h30')
       lan.dc = dc
       dc.onopen = function () {
+        if (!lan || lan.pc !== pc) return
+        lanClearTimer()
         lan.phase = 'offer-sent'
         lanStatus('已连接，正在打包并发送…')
         buildBundle().then(function (bundle) {
-          dc.send(JSON.stringify(bundle))
-          lanStatus('已发送 ' + bundle.recordings.length + ' 条录音；对方写入后即可关闭')
-          var el = document.getElementById('lanStatus')
-          if (el) el.dataset.tone = 'ok'
-          render()
+          return lanSendText(dc, JSON.stringify(bundle)).then(function () {
+            lanStatus('已发送 ' + bundle.recordings.length + ' 条录音；对方写入后即可关闭')
+            var el = document.getElementById('lanStatus')
+            if (el) el.dataset.tone = 'ok'
+            render()
+          })
         }).catch(function (e) {
-          lanStatus('打包失败：' + (e && e.message ? e.message : '未知错误'))
+          lanStatus('发送失败：' + (e && e.message ? e.message : '未知错误'))
+          var el2 = document.getElementById('lanStatus')
+          if (el2) el2.dataset.tone = 'bad'
+          render()
         })
       }
       dc.onclose = function () {
+        lanClearTimer()
         if (lan) lan.phase = 'done'
         lanStatus('连接已关闭')
+      }
+      dc.onerror = function () {
+        if (lan && lan.phase !== 'done') {
+          lan.phase = 'error'
+          lanStatus('连接出错：请重新生成邀请码再试')
+          render()
+        }
       }
       pc.createOffer().then(function (offer) { return pc.setLocalDescription(offer) })
         .then(function () { return lanGather(pc) })
@@ -3716,16 +3940,36 @@
     try {
       var pc = lanPeer()
       lan = { role: 'answer', phase: 'answer', pc: pc, dc: null, code: '', status: '正在生成应答码…' }
+      lanWatch(pc)
       render()
       pc.ondatachannel = function (ev) {
         var dc = ev.channel
         lan.dc = dc
-        dc.onopen = function () { lanStatus('已连接，等待对方发送…') }
+        dc.onopen = function () {
+          if (!lan || lan.pc !== pc) return
+          lanClearTimer()
+          lanStatus('已连接，等待对方发送…')
+          lanWait(25000, '等待对方发送超时：请确认发起方仍在本页，且两台设备在同一 Wi-Fi')
+        }
         dc.onmessage = function (msg) {
+          if (!lan || lan.pc !== pc) return
           try {
-            var obj = JSON.parse(String(msg.data))
+            var text = String(msg.data)
+            var packet = JSON.parse(text)
+            if (packet && packet.format === 'hangul30.lan2') {
+              if (!lan.rx || lan.rx.n !== Number(packet.n)) lan.rx = { n: Number(packet.n), parts: [], got: 0 }
+              var idx = Number(packet.i)
+              if (idx >= 0 && idx < lan.rx.n && !lan.rx.parts[idx]) {
+                lan.rx.parts[idx] = String(packet.data || '')
+                lan.rx.got++
+              }
+              if (lan.rx.got < lan.rx.n) { lanStatus('正在接收 ' + lan.rx.got + '/' + lan.rx.n + ' 段…'); return }
+              text = lan.rx.parts.join('')
+              packet = JSON.parse(text)
+            }
+            lanClearTimer()
             lan.phase = 'done'
-            applyBundle(obj, '局域网')
+            applyBundle(packet, '局域网')
             lanStatus('已接收并导入，可以关闭了')
             var el = document.getElementById('lanStatus')
             if (el) el.dataset.tone = 'ok'
@@ -3759,9 +4003,11 @@
     try { answerSdp = lanDecode(lanReadCode()) } catch (e) { toast('应答码无效，请完整粘贴'); return }
     lan.phase = 'offer-connect'
     lanStatus('正在建立连接…')
+    lanWait(15000, '连接超时：两台设备可能不在同一 Wi-Fi，或网络拦截了直连')
     lan.pc.setRemoteDescription({ type: 'answer', sdp: answerSdp })
       .then(function () { lan.phase = 'offer-connecting'; render() })
       .catch(function (e) {
+        lanClearTimer()
         lan.phase = 'offer-code'
         lanStatus('连接失败：' + (e && e.message ? e.message : '未知错误'))
         var el = document.getElementById('lanStatus')
@@ -3778,7 +4024,10 @@
       box.value = text
       box.focus()
       box.select()
-      try { document.execCommand('copy'); toast('已复制') } catch (e) { toast('请长按文本框复制') }
+      try {
+        var ok = document.execCommand('copy')
+        toast(ok ? '已复制' : '请长按文本框复制')
+      } catch (e) { toast('请长按文本框复制') }
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(function () { toast('已复制') }).catch(fallback)
@@ -3868,13 +4117,23 @@
   var quizRun = null
   var quizAutoKey = ''
   var QUIZ_META = {
-    sound: { title: '40 音基线', eyebrow: 'Sound baseline', desc: '听一个字母，从同一组里选出正确字母；覆盖 40 个目标字母，另加一组复测。', total: 20 },
+    sound: { title: '40 音基线', eyebrow: 'Sound baseline', desc: '听一个字母，从同一组里选出正确字母；20 题抽样，每题 1 个目标字母。', total: 20 },
     pairs: { title: '最小对立', eyebrow: 'Minimal pairs', desc: '听一个词，从两个最小对立词里选出来；重点分辨松/紧/送气与元音。', total: 15 },
     vocab: { title: '词汇抽测', eyebrow: 'Vocab', desc: '韩语词 → 中文义，四选一；从主动词库随机抽题。', total: 20 },
     passive: { title: '只读词认义', eyebrow: 'Passive vocab', desc: '从只读词库随机抽题，只做认义抽测，不进 SRS。', total: 20 },
     listen: { title: '场景听力', eyebrow: 'Listening', desc: '听场景句，选正确中文意思；从场景句库随机抽题。', total: 20 },
     finals: { title: '30 个收音词', eyebrow: 'Final sounds', desc: '听词，判断收音属于 7 类中的哪一类；覆盖全部代表音。', total: 30 }
   }
+  var QUIZ_PARENT = {
+    sound: ['phonology', '音变规则'],
+    pairs: ['phonology', '音变规则'],
+    finals: ['phonology', '音变规则'],
+    vocab: ['cards', '今日卡片'],
+    passive: ['cards', '今日卡片'],
+    listen: ['phrases', '场景句']
+  }
+  function quizParent(mode) { return (QUIZ_PARENT[mode] || ['today', '今日'])[0] }
+  function quizBackLabel(mode) { return (QUIZ_PARENT[mode] || ['today', '今日'])[1] }
 
   var SOUND_GROUPS = [
     ['ㄱ', 'ㄲ'], ['ㄴ', 'ㄹ'], ['ㅁ', 'ㅂ'], ['ㅃ', 'ㅍ'], ['ㅅ', 'ㅆ'], ['ㅇ', 'ㅎ'],
@@ -3927,7 +4186,7 @@
         var pool = phrases.filter(function (x) { return x.zh !== it.zh }).map(function (x) { return x.zh })
         return {
           id: 'lis-' + (i + 1), target: it.kr, prompt: '这句话是什么意思？',
-          options: optionsFrom(it.zh, pool, 3), answer: it.zh, audio: it.kr, zh: it.kr
+          options: optionsFrom(it.zh, pool, 3), answer: it.zh, audio: it.kr, zh: ''
         }
       })
     }
@@ -4001,7 +4260,7 @@
     if (!quizRun || quizRun.mode !== mode) {
       return '<div class="page">' +
         pageHead({
-          back: '结营测试',
+          back: quizBackLabel(mode),
           eyebrow: meta.eyebrow,
           title: meta.title,
           desc: meta.desc,
@@ -4012,7 +4271,7 @@
           (last ? '<div class="example-chips"><span class="chip">上次 ' + esc(String(last.at).slice(0, 10)) + '</span></div>' : '') +
           '<div class="actions" style="margin-top:14px"><button class="btn primary" data-action="quiz-start" data-mode="' + mode + '">开始测验</button></div>' +
         '</section>' +
-        '<div class="footer-note">' + (mode === 'sound' ? '40 个目标字母每组至少出现一次；答错会列出正确字母。' : mode === 'pairs' ? '全部组都考；错题会列出两个词的释义。' : mode === 'vocab' ? '从主动词库随机抽题；不是只读词表。' : mode === 'listen' ? '音频来自场景 A 音轨，离线可听。' : '收音词来自本机内置的 30 词收音表。') + '</div>' +
+        '<div class="footer-note">' + (mode === 'sound' ? '20 题抽样，每题 1 个目标字母；答错会列出正确字母。' : mode === 'pairs' ? '全部组都考；错题会列出两个词的释义。' : mode === 'vocab' ? '从主动词库随机抽题；不是只读词表。' : mode === 'listen' ? '音频来自场景 A 音轨，离线可听。' : '收音词来自本机内置的 30 词收音表。') + '</div>' +
         '</div>'
     }
     if (quizRun.done && quizRun.result) {
@@ -4021,17 +4280,17 @@
         return '<div class="phono-error"><span class="k korean">' + esc(e.target) + '</span><span>应选 <b>' + esc(e.answer) + '</b> · 你选 ' + esc(e.choice) + '</span></div>'
       }).join('')
       return '<div class="page">' +
-        pageHead({ back: '结营测试', eyebrow: meta.eyebrow, title: r.accuracy + '% 正确', desc: r.total + ' 题中 ' + r.correct + ' 题正确。' }) +
+        pageHead({ back: quizBackLabel(mode), eyebrow: meta.eyebrow, title: r.accuracy + '% 正确', desc: r.total + ' 题中 ' + r.correct + ' 题正确。' }) +
         '<section class="soft"><h2>错题</h2>' + (errors || '<p class="small muted">全对，没有错题。</p>') + '</section>' +
         '<div class="actions"><button class="btn primary" data-action="quiz-start" data-mode="' + mode + '">再测一次</button>' +
-        '<button class="btn ghost" data-nav="' + (mode === 'sound' || mode === 'pairs' || mode === 'finals' ? 'phonology' : mode === 'vocab' || mode === 'passive' ? 'cards' : 'phrases') + '">回到练习</button></div>' +
+        '<button class="btn ghost" data-nav="' + quizParent(mode) + '">回到练习</button></div>' +
         '</div>'
     }
     var q = quizRun.items[quizRun.idx]
     var pct = Math.round(quizRun.idx / quizRun.items.length * 100)
     var hadAudio = mode === 'sound' || mode === 'pairs' || mode === 'listen' || mode === 'finals'
     return '<div class="page">' +
-      pageHead({ back: '结营测试', eyebrow: meta.eyebrow, title: meta.title, desc: hadAudio ? '先听再选；没听清可以重复点圆钮。' : '看韩语选中文；选完立即判分。' }) +
+      pageHead({ back: quizBackLabel(mode), eyebrow: meta.eyebrow, title: meta.title, desc: hadAudio ? '先听再选；没听清可以重复点圆钮。' : '看韩语选中文；选完立即判分。' }) +
       '<div class="sessionbar"><span>' + (quizRun.idx + 1) + ' / ' + quizRun.items.length + '</span><div class="bar"><i style="width:' + pct + '%"></i></div><span>' + pct + '%</span></div>' +
       '<section class="card flash">' +
         '<div class="front">' +
@@ -4118,11 +4377,11 @@
     var n = NUMBERS || {}
     function grid(rows, label) {
       return '<div class="numgrid">' + (rows || []).map(function (x) {
-        return '<button class="numcell" data-say="' + esc(x.kr) + '"><b>' + esc(x.kr) + '</b><span>' + esc(label ? label(x) : (x.zh || (x.n != null ? x.n : ''))) + '</span></button>'
+        return '<button class="numcell" data-say="' + esc(x.kr) + '" aria-label="播放 ' + esc(x.kr) + '"><b>' + esc(x.kr) + '</b><span>' + esc(label ? label(x) : (x.zh || (x.n != null ? x.n : ''))) + '</span></button>'
       }).join('') + '</div>'
     }
     return '<div class="page">' +
-      pageHead({ back: '今日', eyebrow: 'Numbers · Time · Counters', title: '数字与时间', desc: '固有数词 1–10、汉字数词 1–10、整十、大数、量词、时间词和 10 个例句。' }) +
+      pageHead({ back: '今日', eyebrow: 'Numbers · Time · Counters', title: '数字与时间', desc: '固有数词 1–10、汉字数词 1–10、整十、大数、量词、时间词和 10 个例句。数字格点一下就会发音。' }) +
       '<section class="soft"><h2>固有数词 <span class="tiny muted">1–10 · 量词/年龄/小时</span></h2>' + grid(n.native, function (x) { return String(x.n) }) + '</section>' +
       '<section class="soft" style="margin-top:12px"><h2>汉字数词 <span class="tiny muted">1–10 · 钱/日期/分钟</span></h2>' + grid(n.sino, function (x) { return String(x.n) }) + '</section>' +
       '<section class="soft" style="margin-top:12px"><h2>整十</h2>' + grid(n.tens, function (x) { return String(x.n) }) + '</section>' +
@@ -4233,7 +4492,7 @@
         '<div class="footer-note">对话文本按 4 个场景编写，覆盖酒店、医院、银行、求助；音频用 TTS，离线可用。</div>' +
         '</div>'
     }
-    if (!dialogueRun || dialogueRun.scene !== sceneId || dialogueRun.done) {
+    if (!dialogueRun || dialogueRun.scene !== sceneId) {
       var best = state.dialogue.best[sceneId]
       return '<div class="page">' +
         pageHead({ back: '分支对话', eyebrow: 'Dialogue · ' + d.steps.length + ' turns', title: d.title, desc: '先听 A 的话，再选你的回应。', right: '<span class="chip">' + (best ? '最佳 ' + best + '/' + d.steps.length : '未完成') + '</span>' }) +
@@ -4273,20 +4532,24 @@
   }
 
   function answerDialogue(i) {
-    if (!dialogueRun || dialogueRun.done || dialogueRun.feedback) return
+    if (!dialogueRun || dialogueRun.done || (dialogueRun.feedback && dialogueRun.feedback.ok)) return
     var d = DIALOGUES[dialogueRun.scene]
     var step = d.steps[dialogueRun.idx]
     var o = step.options[i]
     if (!o) return
+    var row = null
+    for (var li = dialogueRun.log.length - 1; li >= 0; li--) {
+      if (dialogueRun.log[li].a === step.a) { row = dialogueRun.log[li]; break }
+    }
     if (o.ok) {
       dialogueRun.score++
       dialogueRun.feedback = { ok: true }
-      dialogueRun.log.push({ a: step.a, choice: o.kr, wrong: 0 })
+      if (row) row.choice = o.kr
+      else dialogueRun.log.push({ a: step.a, choice: o.kr, wrong: 0 })
     } else {
       dialogueRun.wrong++
       dialogueRun.feedback = { ok: false }
-      var last = dialogueRun.log[dialogueRun.log.length - 1]
-      if (last && last.a === step.a) last.wrong++
+      if (row) { row.choice = o.kr; row.wrong++ }
       else dialogueRun.log.push({ a: step.a, choice: o.kr, wrong: 1 })
     }
     render()
@@ -4311,9 +4574,10 @@
     var r = route()
     var y = window.scrollY
     var samePage = lastRender.name === r.name && lastRender.param === (r.param || null)
-    if (r.name !== 'speak' && r.name !== 'intro' && r.name !== 'oral' && (recording || recStream || recUrl)) resetRecording()
+    if (lastRender.name && lastRender.name !== r.name && (recording || recStream || recUrl)) resetRecording()
+    else if (r.name !== 'speak' && r.name !== 'intro' && r.name !== 'oral' && (recording || recStream || recUrl)) resetRecording()
     if (r.name !== 'speak' && r.name !== 'intro' && r.name !== 'oral') stopSpeech()
-    if (r.name !== 'check') { stopCheckClock(); checkItemStart = 0 }
+    if (r.name !== 'check') stopCheckClock()
     var view = r.name === 'letters' ? lettersView(r.param)
       : r.name === 'spell' ? spellView()
       : r.name === 'cards' ? cardsView(r.param)
@@ -4398,7 +4662,6 @@
     if (action === 'lan-cancel') { lanReset(); toast('已取消直传'); render(); return }
     if (action === 'card-new') { session = null; navigate('cards', 'new'); return }
     if (action === 'card-edit') { session = null; navigate('cards', t.dataset.id); return }
-    if (action === 'card-cancel') { navigate('cards'); return }
     if (action === 'card-save') { saveCardForm(); return }
     if (action === 'card-del') { deleteCustomCard(t.dataset.id); return }
     if (action === 'card-exit') {
@@ -4451,8 +4714,10 @@
     if (action === 'dialogue-next') { nextDialogue(); return }
     if (action === 'oral-record') {
       if (recording) stopRecording()
-      else if (recUrl && recMeta && recMeta.kind === 'oral') { resetRecording(); render() }
-      else startRecording('oral-100', { kind: 'oral', label: '100 词口述' })
+      else {
+        if (recUrl && recMeta && recMeta.kind === 'oral') resetRecording()
+        startRecording('oral-100', { kind: 'oral', label: '100 词口述' })
+      }
       return
     }
     if (action === 'oral-rate') {
@@ -4532,7 +4797,6 @@
     if (action === 'stop-audio') { stopSpeech(); toast('已停止播放'); return }
     if (action === 'lib-new') { navigate('library', 'new'); return }
     if (action === 'lib-edit') { navigate('library', t.dataset.id); return }
-    if (action === 'lib-cancel') { navigate('library'); return }
     if (action === 'lib-save') { saveLibForm(); return }
     if (action === 'lib-del') { deleteLib(t.dataset.id); return }
     if (action === 'lib-draft') { makeLibDraft(t.dataset.id); return }
@@ -4543,7 +4807,6 @@
     }
     if (action === 'start-phonology') { startPhonoQuiz(t.dataset.mode); return }
     if (action === 'phono-answer') { phonoAnswer(t.dataset.choice); return }
-    if (action === 'phonology-back') { phonoQuiz = null; render(); return }
     if (action === 'intro-record') {
       if (recording) stopRecording()
       else startRecording('intro-' + dateKey() + '-' + Date.now(), { kind: 'intro', label: 'D' + dayIndex() + ' 自介', kr: '1 分钟自介', scene: 'intro' })
@@ -4556,7 +4819,8 @@
     }
     if (action === 'checkpoint') {
       if (!state.check.last) { toast('先做一次拼读自测，再记录检查点'); return }
-      saveCheckpoint(Number(t.dataset.day))
+      var cpSaved = saveCheckpoint(Number(t.dataset.day))
+      if (!cpSaved) return
       toast('已记录 D' + t.dataset.day + ' 检查点')
       render(); return
     }
@@ -4604,6 +4868,10 @@
     }
     if (action === 'rate') {
       var task = t.dataset.task
+      if (recSupported() && !(recUrl && recTask === task) && !state.speak.ratings[task]) {
+        toast('先录一遍，再给这次跟读打分')
+        return
+      }
       if (!state.speak.ratings[task]) state.speak.ratings[task] = {}
       state.speak.ratings[task][t.dataset.dim] = Number(t.dataset.score) || 0
       state.speak.lastAt = new Date().toISOString()
@@ -4629,12 +4897,19 @@
       if (window.confirm('清空全部学习记录与录音，从今天重新开始 30 天？此操作不可撤销。')) {
         state = defaultState()
         session = null
-        lastSession = null
+        clearLastSession()
+        if (recording || recStream || recUrl) resetRecording()
         checkRun = null
         grammarPick = null
+        grammarQuiz = null
         phonoQuiz = null
+        spellQuiz = null
+        quizRun = null
+        dialogueRun = null
+        try { localStorage.removeItem(SESSION_KEY) } catch (e) {}
         introDeadline = 0
         clipCache = []
+        clipTotal = 0
         clipClear().catch(function () {})
         save()
         toast('已重新开始')
@@ -4680,6 +4955,7 @@
 
   if (!location.hash) location.hash = '#/today'
   loadSessionSnapshot()
+  loadLastSessionSnapshot()
   refreshClips().then(function () {
     if (route().name === 'stats') render()
   }).catch(function () {})

@@ -234,6 +234,26 @@ public class H30Db {
                     }
                 }
 
+                JSONObject oral = p.optJSONObject("oral");
+                JSONArray oralAttempts = oral != null ? oral.optJSONArray("attempts") : null;
+                if (oralAttempts != null) {
+                    for (int i = 0; i < oralAttempts.length(); i++) {
+                        JSONObject a = oralAttempts.optJSONObject(i);
+                        if (a == null) continue;
+                        ContentValues v = new ContentValues();
+                        v.put("id", optString(a, "id"));
+                        v.put("task", optString(a, "task"));
+                        v.put("path", "");
+                        v.put("duration", a.optDouble("duration", 0));
+                        v.putNull("score_fluency");
+                        v.putNull("score_linking");
+                        v.putNull("score_intonation");
+                        v.putNull("score_accuracy");
+                        v.put("created_at", optString(a, "at"));
+                        db.insertWithOnConflict("recording", null, v, SQLiteDatabase.CONFLICT_REPLACE);
+                    }
+                }
+
                 db.setTransactionSuccessful();
                 return "ok";
             } finally {

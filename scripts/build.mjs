@@ -370,13 +370,17 @@ for (const c of cardsFile?.cards ?? []) cards.push(c)
 
 const cardIds = new Set()
 const cardPrompts = new Map()
+// 同一正面跨 deck 是设计内：收音卡问“收音类别”，词汇卡问“中文义”。
+const DUP_PROMPT_OK = new Set(['f-m', 'v-0008', 'f-l', 'v-0042', 'f-p', 'v-0043', 'f-n', 'v-0052', 'f-k', 'v-0053', 'f-ng', 'v-0092'])
 for (const c of cards) {
   if (cardIds.has(c.id)) err(`卡片 id 重复：${c.id}`)
   cardIds.add(c.id)
   if (!Number.isInteger(c.day) || c.day < 1 || c.day > 30) err(`卡片 ${c.id}: day 非法（${c.day}）`)
   if (/[a-zA-Z]/.test(c.prompt ?? '')) err(`卡片 ${c.id}: prompt 含拉丁字母`)
   if (cardPrompts.has(c.prompt)) {
-    warn(`同一正面出现两次：${c.prompt}（${cardPrompts.get(c.prompt)} / ${c.id}），确认是否要合并`)
+    if (!DUP_PROMPT_OK.has(c.id) && !DUP_PROMPT_OK.has(cardPrompts.get(c.prompt))) {
+      warn(`同一正面出现两次：${c.prompt}（${cardPrompts.get(c.prompt)} / ${c.id}），确认是否要合并`)
+    }
   } else {
     cardPrompts.set(c.prompt, c.id)
   }
