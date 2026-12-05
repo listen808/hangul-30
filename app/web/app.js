@@ -1648,8 +1648,8 @@
   function topbar(r) {
     var learned = learnCount()
     var pct = Math.round(learned / totalCards() * 100)
-    var sub = !!r && (!NAV.some(function (n) { return n[0] === r.name }) ||
-      (r.name === 'cards' && (r.param || (session && session.queue && session.idx >= session.queue.length))) ||
+    var cardSession = !!r && r.name === 'cards' && (r.param || (session && session.queue && session.idx >= session.queue.length))
+    var sub = !!r && !cardSession && (!NAV.some(function (n) { return n[0] === r.name }) ||
       (r.name === 'letters' && r.param))
     return '<header class="topbar' + (sub ? ' has-back' : '') + '"><div class="topbar-inner">' +
       (sub ? '<button type="button" class="top-back" data-action="app-back" aria-label="返回"><span aria-hidden="true">←</span></button>' : '') +
@@ -3399,7 +3399,7 @@
           format: 'hangul30.h30',
           version: 2,
           schemaVersion: 2,
-          app: '0.20.2',
+          app: '0.20.3',
           exportedAt: new Date().toISOString(),
           checksum: bundleChecksum(state, recordings),
           progress: state,

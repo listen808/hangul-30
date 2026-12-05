@@ -71,6 +71,8 @@ a { color: inherit; }
 }
 
 .topbar.has-back .topbar-inner { padding-left: 64px; }
+/* 顶栏已有返回键时，隐藏页内重复的返回链接（卡片会话的“结束”除外） */
+.topbar.has-back ~ .shell .back-link:not(.session-exit) { display: none; }
 
 .top-back {
   position: absolute;

@@ -378,3 +378,13 @@ M6 若换 SQLite，可改为 zip：`progress.json` + `recordings/` + `manifest.j
 - **Windows 安装包**：`dist/Hangul30-0.20.2-windows-setup.exe` 9,474,653 bytes，SHA256 `32EF54A894C8AC622ABE6B0E7D4CD796D9509CB54C19A54BD1FD6BD59D67A85B`；静默安装到临时目录 exit=0，872 MP3、`index.html` 1,522,145 bytes；卸载后目录清空。
 - **Windows 便携 ZIP**：`dist/Hangul30-0.20.2-windows-portable.zip` 7,876,629 bytes，SHA256 `4037E2A6FB5D309F2ABA2C71CC1833E6A22D60E4ED6ECD5F8739ECF063E07E5B`，878 项 / 872 MP3 / 无 profile，`index.html` 哈希与源构建一致。
 - **验证边界**：四包均做静态构建与包内核对；两版 APK 未真机安装，Android WebView 与 TalkBack 未实跑。40 字母真人录音与 15 组最小对立真人音仍缺。
+
+## 二十四、0.20.3 顶栏返回键修复与四包（2026-12-05）
+
+- **问题**：二级页顶栏为返回键预留 64px，但页内返回链接可见时圆返被隐藏，左上角变成空白；字母详情页最明显。
+- **修复**：顶栏圆返始终可见；页内重复的 `.back-link` 收起；卡片会话保留「← 结束」且不预留顶栏空位。
+- **Web 内核**：`app/web/index.html` 1,522,362 bytes，SHA256 `1AD717965EC868BA84A3CA096DF453BED4D8CEEF7690406484643A4800437AB4`。
+- **完整版 APK**：`dist/Hangul30-0.20.3-android-with-vosk.apk` 138,821,562 bytes，SHA256 `4D505C5811DEF07947BAB8A4D44C43462F2CF89F7D5BCFEA8D9027E33AE7341C`，`versionCode 29` / `0.20.3`，872 MP3、4 `libvosk.so`。
+- **轻量版 APK**：`dist/Hangul30-0.20.3-android-lite.apk` 16,559,546 bytes，SHA256 `9B7FA39E713DB97429B2B1E764B65875215EFD656A9AFB783443646BA70E2C5A`，`versionCode 29` / `0.20.3-novosk`，872 MP3、0 Vosk 条目。
+- **Windows 安装包**：`dist/Hangul30-0.20.3-windows-setup.exe` 9,474,838 bytes，SHA256 `FF6F4F683AFE0B755CCE257FCEE71071EF0273D3F74085A2F780B3F9A5CF7FFE`；静默安装 exit=0，872 MP3，`index.html` 哈希与源构建一致；卸载后目录清空。
+- **Windows 便携 ZIP**：`dist/Hangul30-0.20.3-windows-portable.zip` 7,877,039 bytes，SHA256 `49E1068183BC288BF8E1BA9EEF1F35E7BF81A47F1D702A64F529CF29C95223E0`，878 项 / 872 MP3 / 无 profile。
