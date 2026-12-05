@@ -367,3 +367,14 @@ M6 若换 SQLite，可改为 zip：`progress.json` + `recordings/` + `manifest.j
 - **Windows 安装包**：`dist/Hangul30-0.20.1-windows-setup.exe` 9,474,318 bytes，SHA256 `D29175985A9BCEB0A7930A5CA2C3535254D8801525F8E703691FFA84DE4DD4D9`；静默安装到临时目录 exit=0，872 MP3、`index.html` 1,516,346 bytes。
 - **Windows 便携 ZIP**：`dist/Hangul30-0.20.1-windows-portable.zip` 7,875,983 bytes，SHA256 `1AFA00099BDBEDDFF190BE06B0F41B8A047CDB81D2B19EE4484990477EB98C4F`，878 项 / 872 MP3 / 无 profile。
 - **验证**：`npm run check` 通过（878 音频、缺失 0）；浏览器点击 `가` 实测播放 `audio/letter-examples/ex-001.mp3`；113 个例词在 `audioMap` 中无缺失。APK 仍只做静态构建与包内核对，未真机安装。
+
+## 二十三、0.20.2 oil-ui 全量修复与四包（2026-12-05）
+
+- **范围**：390×844 30 路由、360×800 14 高密度页、320×700 13 窄屏页；全部 0 页面级横向溢出、0 Runtime exception、0 个 <44dp 可点目标。
+- **修复**：触控与对比度达标；字母详情独立详情态；卡片不再泄露内部 ID；拼块去重；统计检查点合并为 4 tile；口述页取消 240px 内层滚动；收音测验 7 选项 2 列；数字页 4 列；今日标题不再拆词；顶栏无返回时不再预留 60px。
+- **Web 内核**：`app/web/index.html` 1,522,145 bytes；`data/content.bundle.json` 367,546 bytes；315 卡 / 190 句 / 36 句型 / 872 个唯一 MP3 / 878 条音频统计，缺失 0。
+- **完整版 APK**：`dist/Hangul30-0.20.2-android-with-vosk.apk` 138,821,262 bytes，SHA256 `55A43BA61B4616789E720CF2E10B18E77127A4AF2E6DB519FEC9319D23622CD8`，`versionCode 28` / `0.20.2`，`com.hangul30.app`，872 MP3、4 `libvosk.so`，`assets/public/index.html` 1,522,145 bytes。
+- **轻量版 APK**：`dist/Hangul30-0.20.2-android-lite.apk` 16,559,246 bytes，SHA256 `AC2AA34E23C71C637FE0BFEACF04E19C7FF11490497F02064A5DFD60D04D7268`，`versionCode 28` / `0.20.2-novosk`，`com.hangul30.app.novosk`，872 MP3、0 Vosk 条目。
+- **Windows 安装包**：`dist/Hangul30-0.20.2-windows-setup.exe` 9,474,653 bytes，SHA256 `32EF54A894C8AC622ABE6B0E7D4CD796D9509CB54C19A54BD1FD6BD59D67A85B`；静默安装到临时目录 exit=0，872 MP3、`index.html` 1,522,145 bytes；卸载后目录清空。
+- **Windows 便携 ZIP**：`dist/Hangul30-0.20.2-windows-portable.zip` 7,876,629 bytes，SHA256 `4037E2A6FB5D309F2ABA2C71CC1833E6A22D60E4ED6ECD5F8739ECF063E07E5B`，878 项 / 872 MP3 / 无 profile，`index.html` 哈希与源构建一致。
+- **验证边界**：四包均做静态构建与包内核对；两版 APK 未真机安装，Android WebView 与 TalkBack 未实跑。40 字母真人录音与 15 组最小对立真人音仍缺。
