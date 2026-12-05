@@ -5,13 +5,13 @@ weeks:
     goal: 40 音 + 7 类收音 + 7 条音变 + 15 组对立
   - id: 2
     zh: 存弹药
-    goal: 96 词 + 60 句 + 数字时间
+    goal: 115 词 + 80 句 + 数字时间
   - id: 3
     zh: 连成句
-    goal: 36 句型 + 68 词
+    goal: 48 句型 + 109 词
   - id: 4
     zh: 开口实战
-    goal: 自介、点餐、问路、酒店、医院、银行、求助
+    goal: 自介、点餐、问路、酒店、医院、银行、求助、机场、退换
 days:
   - day: 1
     week: 1
@@ -57,88 +57,88 @@ days:
     review: W1 欠账
   - day: 8
     week: 2
-    title: 自介与问候 16 词
+    title: 自介与问候 + 职业
     input: 저 / 나 / 우리 / 이름 / 사람 / 중국 / 한국 …
     output: 30 秒自介（姓名、国籍）
     review: W1 最弱 5 音
   - day: 9
     week: 2
-    title: 数字双系统 + 时间 17 词
+    title: 数字双系统 + 时间
     input: 하나–열 / 일–십 / 11–99 / 100·1000·10000；시/분/살/개/명/권
     output: 报时间、价格、年龄、电话
     review: D8 词 + 数字专项
   - day: 10
     week: 2
-    title: 日常动作 14 词
+    title: 日常动作
     input: 일어나다 / 먹다 / 가다 / 자다 / 아침 / 저녁 …
     output: 说自己的日程 8 句
     review: D9 数字与时间
   - day: 11
     week: 2
-    title: 饮食 17 词
+    title: 饮食
     input: 밥 / 물 / 김치 / 비빔밥 / 식당 / 맛있다 …
     output: 点一份餐（含这个/那个）
     review: D10 动词
   - day: 12
     week: 2
-    title: 位置与交通 17 词
+    title: 位置交通 + 打车
     input: 여기 / 저기 / 역 / 버스 / 지하철 / 기차 / 출구 …
     output: 问路 5 组问答
     review: D11 饮食词
   - day: 13
     week: 2
-    title: 买东西 + 电话 15 词
+    title: 买东西 + 衣服颜色
     input: 얼마 / 비싸다 / 카드 / 현금 / 영수증 / 색 …
     output: 便利店对话 + 一通电话
     review: D12 位置词
   - day: 14
     week: 2
-    title: 整合日：三场景对话
-    input: 无新词，复盘 6 个场景
+    title: 整合日：场景对话
+    input: 无新词，复盘 8 个场景
     output: 任选 3 个场景不看稿对话
-    review: 6 场景 60 句
+    review: 8 场景 80 句
   - day: 15
     week: 3
-    title: 语序 + 은/는 vs 이/가 + 6 句型
-    input: 主题/主语助词；아니다；와/과/하고
+    title: 语序 + 은/는 vs 이/가 + 8 句型
+    input: 主题/主语助词；아니다；와/과/하고；-(으)시-；보다
     output: 10 句「我 + 宾语 + 动词」
     review: W2 词抽测
   - day: 16
     week: 3
-    title: 을/를 + 이에요/예요 + 6 句型
-    input: 宾语助词；判断句；도
+    title: 을/를 + 이에요/예요 + 8 句型
+    input: 宾语助词；判断句；도；-(으)ㄴ/는；만
     output: 10 句「这是 X / 我是 Y」
     review: D15 助词
   - day: 17
     week: 3
-    title: -아요/어요 + 疑问 + 6 句型
-    input: 해요体；-세요 / -아/어 주세요；의/(으)로
+    title: -아요/어요 + 情绪程度 + 8 句型
+    input: 해요体；-세요 / -아/어 주세요；의/(으)로；-(으)러；-아/어 보다
     output: 10 句陈述 + 10 句疑问
     review: D16 判断句
   - day: 18
     week: 3
-    title: 过去 -았/었어요 + 6 句型
-    input: 过去；있/없；-고 싶다；-(으)면；한테/에게
+    title: 过去 -았/었어요 + 天气 + 8 句型
+    input: 过去；있/없；-고 싶다；-(으)면；한테/에게；-(으)려고；부터/까지
     output: 10 句「昨天我做了什么」
     review: D17 现在时
   - day: 19
     week: 3
-    title: 否定 안 / -지 않다 + 6 句型
-    input: 短否定 vs 长否定；能不能；-(으)ㄹ까요；-아/어도 돼요；-아/어야 해요
+    title: 否定 안 / -지 않다 + 身体 + 8 句型
+    input: 短否定 vs 长否定；能不能；-(으)ㄹ까요；-아/어도 돼요；-아/어야 해요；처럼；-(으)ㄹ게요
     output: 10 句「我不…」+ 5 句「有/没有」
     review: D18 过去时
   - day: 20
     week: 3
-    title: 连接 + 未来/进行 + 6 句型
-    input: -고 / -아서 / -지만；-(으)ㄹ 거예요；-고 있어요
+    title: 连接 + 未来/进行 + 8 句型
+    input: -고 / -아서 / -지만；-(으)ㄹ 거예요；-고 있어요；-(으)ㄹ래요?；-네요
     output: 10 句「我想…因为…」
     review: D19 否定
   - day: 21
     week: 3
     title: 整合日：写十句日记
-    input: 无新卡，36 句型全量过
+    input: 无新卡，48 句型全量过
     output: 写 10 句日记（今天做了什么）
-    review: 36 句型全量
+    review: 48 句型全量
   - day: 22
     week: 4
     title: 自介脚本 v1（6 句）+ 酒店词
@@ -165,14 +165,14 @@ days:
     review: D24 点餐
   - day: 26
     week: 4
-    title: 银行/邮局 + 录 1 分钟自介 v1
-    input: 换钱 / 汇款 / 寄件；自介 6 句
+    title: 银行/邮局/机场 + 录 1 分钟自介 v1
+    input: 换钱 / 汇款 / 寄件 / 机场值机；自介 6 句
     output: 听回放，写 3 条改进
     review: 36 句型抽测
   - day: 27
     week: 4
-    title: 求助/遗失 + 一次真实对话
-    input: 丢钱包/护照 / 警察 / 大使馆；只用已学场景
+    title: 求助/遗失 + 退换 + 一次真实对话
+    input: 丢钱包/护照 / 警察 / 大使馆 / 退换；只用已学场景
     output: 话术卡 + 复盘 3 句
     review: 场景句
   - day: 28

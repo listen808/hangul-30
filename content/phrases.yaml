@@ -634,3 +634,139 @@ scenes:
       - id: p-emer-10
         kr: 천천히 다시 말해 주세요.
         zh: 请慢慢再说一遍。
+  - id: taxi
+    zh: 打车与下车
+    day: 12
+    items:
+      - id: p-taxi-01
+        kr: 택시를 타고 가요.
+        zh: 打车去。
+      - id: p-taxi-02
+        kr: 어디까지 가세요?
+        zh: 您到哪里？
+      - id: p-taxi-03
+        kr: 서울역까지 가 주세요.
+        zh: 请去首尔站。
+      - id: p-taxi-04
+        kr: 요금이 얼마예요?
+        zh: 车费多少钱？
+      - id: p-taxi-05
+        kr: 여기서 세워 주세요.
+        zh: 请在这里停。
+      - id: p-taxi-06
+        kr: 카드로 계산할 수 있어요?
+        zh: 可以刷卡吗？
+      - id: p-taxi-07
+        kr: 영수증을 주세요.
+        zh: 请给我收据。
+      - id: p-taxi-08
+        kr: 길이 막혀요.
+        zh: 堵车。
+      - id: p-taxi-09
+        kr: 여기에서 내려 주세요.
+        zh: 请让我在这里下车。
+      - id: p-taxi-10
+        kr: 십 분쯤 걸려요.
+        zh: 大约十分钟。
+  - id: cafe
+    zh: 咖啡店点单
+    day: 13
+    items:
+      - id: p-cafe-01
+        kr: 커피 한 잔 주세요.
+        zh: 请给我一杯咖啡。
+      - id: p-cafe-02
+        kr: 따뜻한 거로 주세요.
+        zh: 请给我热的。
+      - id: p-cafe-03
+        kr: 얼음은 빼 주세요.
+        zh: 请去掉冰。
+      - id: p-cafe-04
+        kr: 디카페인 있어요?
+        zh: 有低因咖啡吗？
+      - id: p-cafe-05
+        kr: 케이크도 주세요.
+        zh: 也请给我蛋糕。
+      - id: p-cafe-06
+        kr: 여기서 먹을게요.
+        zh: 我在这里吃。
+      - id: p-cafe-07
+        kr: 포장해 주세요.
+        zh: 请打包。
+      - id: p-cafe-08
+        kr: 와이파이 비밀번호가 뭐예요?
+        zh: Wi-Fi 密码是什么？
+      - id: p-cafe-09
+        kr: 카드로 결제할게요.
+        zh: 我刷卡。
+      - id: p-cafe-10
+        kr: 잠깐 앉아도 돼요?
+        zh: 可以坐一会儿吗？
+  - id: airport
+    zh: 机场值机与到达
+    day: 26
+    items:
+      - id: p-air-01
+        kr: 체크인 카운터가 어디예요?
+        zh: 值机柜台在哪里？
+      - id: p-air-02
+        kr: 중국행 비행기는 어디서 타요?
+        zh: 飞中国的飞机在哪里登机？
+      - id: p-air-03
+        kr: 여권과 표를 보여 주세요.
+        zh: 请出示护照和机票。
+      - id: p-air-04
+        kr: 창가 자리로 주세요.
+        zh: 请给我靠窗座位。
+      - id: p-air-05
+        kr: 짐을 부치고 싶어요.
+        zh: 我想托运行李。
+      - id: p-air-06
+        kr: 몇 번 게이트예요?
+        zh: 几号登机口？
+      - id: p-air-07
+        kr: 비행기가 연착됐어요.
+        zh: 飞机延误了。
+      - id: p-air-08
+        kr: 입국장이 어디에 있어요?
+        zh: 入境大厅在哪里？
+      - id: p-air-09
+        kr: 환전소가 있어요?
+        zh: 有兑换处吗？
+      - id: p-air-10
+        kr: 공항버스는 어디에서 타요?
+        zh: 机场巴士在哪里坐？
+  - id: return
+    zh: 退换与投诉
+    day: 27
+    items:
+      - id: p-return-01
+        kr: 이거 다른 사이즈로 바꿔 주세요.
+        zh: 请给我换另一个尺码。
+      - id: p-return-02
+        kr: 이 옷을 환불하고 싶어요.
+        zh: 我想退这件衣服。
+      - id: p-return-03
+        kr: 영수증이 필요해요.
+        zh: 需要收据。
+      - id: p-return-04
+        kr: 색이 마음에 안 들어요.
+        zh: 颜色不满意。
+      - id: p-return-05
+        kr: 이게 깨졌어요.
+        zh: 这个碎了。
+      - id: p-return-06
+        kr: 환불이 안 돼요?
+        zh: 不能退款吗？
+      - id: p-return-07
+        kr: 교환할 수 있어요?
+        zh: 可以换吗？
+      - id: p-return-08
+        kr: 다시 포장해 주세요.
+        zh: 请重新包装。
+      - id: p-return-09
+        kr: 사장님을 불러 주세요.
+        zh: 请叫老板。
+      - id: p-return-10
+        kr: 환불은 카드로 받을게요.
+        zh: 退款我退到卡里。

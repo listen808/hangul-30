@@ -1400,3 +1400,423 @@ words:
     day: 27
     example_kr: 다시 말해 주세요.
     example_zh: 请再说一遍。
+  - id: v-0201
+    kr: 선생님
+    zh: 老师
+    pos: n
+    day: 8
+    example_kr: 선생님은 한국 사람이에요.
+    example_zh: 老师是韩国人。
+  - id: v-0202
+    kr: 의사
+    zh: 医生
+    pos: n
+    day: 8
+    example_kr: 의사가 친절해요.
+    example_zh: 医生很亲切。
+  - id: v-0203
+    kr: 간호사
+    zh: 护士
+    pos: n
+    day: 8
+    example_kr: 간호사에게 물어보세요.
+    example_zh: 请问护士。
+  - id: v-0204
+    kr: 지하철역
+    zh: 地铁站
+    pos: n
+    day: 12
+    example_kr: 지하철역이 가까워요.
+    example_zh: 地铁站很近。
+  - id: v-0205
+    kr: 공원
+    zh: 公园
+    pos: n
+    day: 12
+    example_kr: 공원에서 산책해요.
+    example_zh: 在公园散步。
+  - id: v-0206
+    kr: 도서관
+    zh: 图书馆
+    pos: n
+    day: 12
+    example_kr: 도서관에 가요.
+    example_zh: 去图书馆。
+  - id: v-0207
+    kr: 편의점
+    zh: 便利店
+    pos: n
+    day: 12
+    example_kr: 편의점에서 물을 사요.
+    example_zh: 在便利店买水。
+  - id: v-0208
+    kr: 약국
+    zh: 药店
+    pos: n
+    day: 12
+    example_kr: 약국이 어디에 있어요?
+    example_zh: 药店在哪里？
+  - id: v-0209
+    kr: 옷
+    zh: 衣服
+    pos: n
+    day: 13
+    example_kr: 옷이 예뻐요.
+    example_zh: 衣服很漂亮。
+  - id: v-0210
+    kr: 셔츠
+    zh: 衬衫
+    pos: n
+    day: 13
+    example_kr: 흰 셔츠를 사요.
+    example_zh: 买白衬衫。
+  - id: v-0211
+    kr: 바지
+    zh: 裤子
+    pos: n
+    day: 13
+    example_kr: 이 바지가 커요.
+    example_zh: 这条裤子很大。
+  - id: v-0212
+    kr: 치마
+    zh: 裙子
+    pos: n
+    day: 13
+    example_kr: 치마를 입어요.
+    example_zh: 穿裙子。
+  - id: v-0213
+    kr: 신발
+    zh: 鞋子
+    pos: n
+    day: 13
+    example_kr: 신발이 편해요.
+    example_zh: 鞋子很舒服。
+  - id: v-0214
+    kr: 모자
+    zh: 帽子
+    pos: n
+    day: 13
+    example_kr: 모자를 써요.
+    example_zh: 戴帽子。
+  - id: v-0215
+    kr: 빨간색
+    zh: 红色
+    pos: n
+    day: 13
+    example_kr: 빨간색으로 주세요.
+    example_zh: 请给我红色。
+  - id: v-0216
+    kr: 파란색
+    zh: 蓝色
+    pos: n
+    day: 13
+    example_kr: 파란색이 좋아요.
+    example_zh: 蓝色好。
+  - id: v-0217
+    kr: 노란색
+    zh: 黄色
+    pos: n
+    day: 13
+    example_kr: 노란색은 없어요.
+    example_zh: 没有黄色。
+  - id: v-0218
+    kr: 검은색
+    zh: 黑色
+    pos: n
+    day: 13
+    example_kr: 검은색 가방을 봐요.
+    example_zh: 看黑色包。
+  - id: v-0219
+    kr: 흰색
+    zh: 白色
+    pos: n
+    day: 13
+    example_kr: 흰색 셔츠가 있어요?
+    example_zh: 有白衬衫吗？
+  - id: v-0220
+    kr: 할머니
+    zh: 奶奶
+    pos: n
+    day: 15
+    example_kr: 할머니가 집에 계세요.
+    example_zh: 奶奶在家。
+  - id: v-0221
+    kr: 할아버지
+    zh: 爷爷
+    pos: n
+    day: 15
+    example_kr: 할아버지와 같이 살아요.
+    example_zh: 和爷爷一起住。
+  - id: v-0222
+    kr: 부모님
+    zh: 父母
+    pos: n
+    day: 15
+    example_kr: 부모님은 중국에 계세요.
+    example_zh: 父母在中国。
+  - id: v-0223
+    kr: 형
+    zh: 哥哥（男生称呼）
+    pos: n
+    day: 15
+    example_kr: 형이 회사에 가요.
+    example_zh: 哥哥去公司。
+  - id: v-0224
+    kr: 오빠
+    zh: 哥哥（女生称呼）
+    pos: n
+    day: 15
+    example_kr: 오빠가 커요.
+    example_zh: 哥哥个子高。
+  - id: v-0225
+    kr: 언니
+    zh: 姐姐（女生称呼）
+    pos: n
+    day: 15
+    example_kr: 언니는 의사예요.
+    example_zh: 姐姐是医生。
+  - id: v-0226
+    kr: 누나
+    zh: 姐姐（男生称呼）
+    pos: n
+    day: 15
+    example_kr: 누나가 노래를 해요.
+    example_zh: 姐姐唱歌。
+  - id: v-0227
+    kr: 아들
+    zh: 儿子
+    pos: n
+    day: 15
+    example_kr: 아들이 학교에 가요.
+    example_zh: 儿子去学校。
+  - id: v-0228
+    kr: 딸
+    zh: 女儿
+    pos: n
+    day: 15
+    example_kr: 딸이 예뻐요.
+    example_zh: 女儿漂亮。
+  - id: v-0229
+    kr: 기쁘다
+    zh: 高兴
+    pos: adj
+    day: 17
+    example_kr: 오늘 기뻐요.
+    example_zh: 今天很高兴。
+  - id: v-0230
+    kr: 슬프다
+    zh: 悲伤
+    pos: adj
+    day: 17
+    example_kr: 영화가 슬퍼요.
+    example_zh: 电影很悲伤。
+  - id: v-0231
+    kr: 화나다
+    zh: 生气
+    pos: v
+    day: 17
+    example_kr: 친구가 화나요.
+    example_zh: 朋友生气了。
+  - id: v-0232
+    kr: 조금
+    zh: 一点、稍微
+    pos: adv
+    day: 17
+    example_kr: 조금 매워요.
+    example_zh: 有点辣。
+  - id: v-0233
+    kr: 많이
+    zh: 很多、经常
+    pos: adv
+    day: 17
+    example_kr: 많이 먹어요.
+    example_zh: 吃很多。
+  - id: v-0234
+    kr: 아주
+    zh: 非常
+    pos: adv
+    day: 17
+    example_kr: 아주 좋아요.
+    example_zh: 非常好。
+  - id: v-0235
+    kr: 잘
+    zh: 好、擅长
+    pos: adv
+    day: 17
+    example_kr: 한국어를 잘해요.
+    example_zh: 韩语说得好。
+  - id: v-0236
+    kr: 빨리
+    zh: 快、赶快
+    pos: adv
+    day: 17
+    example_kr: 빨리 와 주세요.
+    example_zh: 请快来。
+  - id: v-0237
+    kr: 같이
+    zh: 一起
+    pos: adv
+    day: 17
+    example_kr: 같이 가요.
+    example_zh: 一起去。
+  - id: v-0238
+    kr: 혼자
+    zh: 独自
+    pos: adv
+    day: 17
+    example_kr: 혼자 공부해요.
+    example_zh: 一个人学习。
+  - id: v-0239
+    kr: 비
+    zh: 雨
+    pos: n
+    day: 18
+    example_kr: 비가 와요.
+    example_zh: 下雨。
+  - id: v-0240
+    kr: 눈
+    zh: 雪
+    pos: n
+    day: 18
+    example_kr: 눈이 와요.
+    example_zh: 下雪。
+  - id: v-0241
+    kr: 바람
+    zh: 风
+    pos: n
+    day: 18
+    example_kr: 바람이 세요.
+    example_zh: 风很大。
+  - id: v-0242
+    kr: 구름
+    zh: 云
+    pos: n
+    day: 18
+    example_kr: 구름이 많아요.
+    example_zh: 云很多。
+  - id: v-0243
+    kr: 해
+    zh: 太阳
+    pos: n
+    day: 18
+    example_kr: 해가 좋아요.
+    example_zh: 阳光好。
+  - id: v-0244
+    kr: 맑다
+    zh: 晴朗
+    pos: adj
+    day: 18
+    example_kr: 날씨가 맑아요.
+    example_zh: 天气晴朗。
+  - id: v-0245
+    kr: 흐리다
+    zh: 阴
+    pos: adj
+    day: 18
+    example_kr: 하늘이 흐려요.
+    example_zh: 天阴。
+  - id: v-0246
+    kr: 따뜻하다
+    zh: 温暖
+    pos: adj
+    day: 18
+    example_kr: 오늘 따뜻해요.
+    example_zh: 今天暖和。
+  - id: v-0247
+    kr: 시원하다
+    zh: 凉爽
+    pos: adj
+    day: 18
+    example_kr: 바람이 시원해요.
+    example_zh: 风很凉爽。
+  - id: v-0248
+    kr: 계절
+    zh: 季节
+    pos: n
+    day: 18
+    example_kr: 어느 계절을 좋아해요?
+    example_zh: 喜欢哪个季节？
+  - id: v-0249
+    kr: 몸
+    zh: 身体
+    pos: n
+    day: 19
+    example_kr: 몸이 안 좋아요.
+    example_zh: 身体不舒服。
+  - id: v-0250
+    kr: 머리
+    zh: 头
+    pos: n
+    day: 19
+    example_kr: 머리가 아파요.
+    example_zh: 头疼。
+  - id: v-0251
+    kr: 코
+    zh: 鼻子
+    pos: n
+    day: 19
+    example_kr: 코가 아파요.
+    example_zh: 鼻子疼。
+  - id: v-0252
+    kr: 입
+    zh: 嘴
+    pos: n
+    day: 19
+    example_kr: 입이 아파요.
+    example_zh: 嘴疼。
+  - id: v-0253
+    kr: 귀
+    zh: 耳朵
+    pos: n
+    day: 19
+    example_kr: 귀가 아파요.
+    example_zh: 耳朵疼。
+  - id: v-0254
+    kr: 목
+    zh: 脖子、喉咙
+    pos: n
+    day: 19
+    example_kr: 목이 아파요.
+    example_zh: 喉咙疼。
+  - id: v-0255
+    kr: 배
+    zh: 肚子
+    pos: n
+    day: 19
+    example_kr: 배가 아파요.
+    example_zh: 肚子疼。
+  - id: v-0256
+    kr: 손
+    zh: 手
+    pos: n
+    day: 19
+    example_kr: 손이 아파요.
+    example_zh: 手疼。
+  - id: v-0257
+    kr: 발
+    zh: 脚
+    pos: n
+    day: 19
+    example_kr: 발이 아파요.
+    example_zh: 脚疼。
+  - id: v-0258
+    kr: 다리
+    zh: 腿
+    pos: n
+    day: 19
+    example_kr: 다리가 아파요.
+    example_zh: 腿疼。
+  - id: v-0259
+    kr: 치아
+    zh: 牙齿
+    pos: n
+    day: 19
+    example_kr: 치아가 아파요.
+    example_zh: 牙疼。
+  - id: v-0260
+    kr: 어깨
+    zh: 肩膀
+    pos: n
+    day: 19
+    example_kr: 어깨가 아파요.
+    example_zh: 肩膀疼。

@@ -378,3 +378,11 @@
 - 四包：`dist/Hangul30-0.20.5-*`，APK `versionCode 31`，Windows `0.20.5`；四包内嵌 `index.html` 均为 1,537,352 bytes / SHA256 `7583F69C...`；Windows 静默安装 exit=0，872 MP3。
 - 回归：30 路由无横向溢出；0 个 <40px 可见按钮；`cards/new` / `phrases/greeting` / `grammar/g-01` 顶栏返回通过；`quiz/sound` 顶栏返回落 `phonology`；未录音点评分不落库。
 - 未完成：Android 真机 WebView / TalkBack / 录音权限 / 系统语音识别、局域网双机、全部 315 卡逐卡、完整 20/30 题、全部 `cards/new` 表单实跑；无独立第二评审者。
+## 0.23.0 内容覆盖执行状态（2026-12-06）
+
+- 范围：主动词 200→260，句型 36→48，场景 16→20、190→230 句；新增 `taxi/cafe/airport/return`；D15–D20 每天 8 句型；计划同步 W2/W3/W4 目标与 D8/D12/D13/D14/D21/D26/D27 文案。
+- 内容管线：44 个主动/被动词冲突通过原位替换只读词解决，不放宽校验；新增词、句型、场景 A/B 音轨全部生成并写入音频映射。
+- 构建：`npm run check` 通过（387 卡 / 1015 条音频 / 缺失 0）；`npm run build:web` 通过；`npm run test:srs` 改为读内容包卡量后通过（387 卡 / 1644 次评分）。
+- 四包：APK `versionCode 36` / `0.23.0`，Windows 安装包 `0.23.0`；两版 APK 各 1012 MP3，完整版 4 个 `libvosk.so`、轻量版 0 个；Windows 静默安装 exit=0，卸载 exit=0。
+- 回归：390×844 与 320×568 各 30 路由，0 横向溢出、0 无 handler、0 个 <44px 可见控件、0 Runtime exception；新增内容链路与 48 句型全量测验实测通过。
+- 未完成：Android 真机安装；真人字母音与最小对立音；局域网双机；无独立第二评审者。

@@ -74,40 +74,40 @@ words:
     zh: 每天
     pos: adv
   - id: ps-019
-    kr: 부모님
-    zh: 父母
+    kr: 부부
+    zh: 夫妻
     pos: n
   - id: ps-020
-    kr: 할아버지
-    zh: 爷爷
+    kr: 친척
+    zh: 亲戚
     pos: n
   - id: ps-021
-    kr: 할머니
-    zh: 奶奶
+    kr: 조카
+    zh: 侄子/侄女
     pos: n
   - id: ps-022
-    kr: 형
-    zh: 哥哥（男称）
+    kr: 사촌
+    zh: 表亲
     pos: n
   - id: ps-023
-    kr: 오빠
-    zh: 哥哥（女称）
+    kr: 남편
+    zh: 丈夫
     pos: n
   - id: ps-024
-    kr: 누나
-    zh: 姐姐（男称）
+    kr: 아내
+    zh: 妻子
     pos: n
   - id: ps-025
-    kr: 언니
-    zh: 姐姐（女称）
+    kr: 무릎
+    zh: 膝盖
     pos: n
   - id: ps-026
-    kr: 아들
-    zh: 儿子
+    kr: 팔
+    zh: 胳膊
     pos: n
   - id: ps-027
-    kr: 딸
-    zh: 女儿
+    kr: 등
+    zh: 背
     pos: n
   - id: ps-028
     kr: 아이
@@ -138,48 +138,48 @@ words:
     zh: 邻居
     pos: n
   - id: ps-035
-    kr: 몸
-    zh: 身体
+    kr: 가슴
+    zh: 胸
     pos: n
   - id: ps-036
-    kr: 머리
-    zh: 头
+    kr: 혈액
+    zh: 血液
     pos: n
   - id: ps-037
-    kr: 눈
-    zh: 眼睛/雪
+    kr: 체온
+    zh: 体温
     pos: n
   - id: ps-038
-    kr: 코
-    zh: 鼻子
+    kr: 증상
+    zh: 症状
     pos: n
   - id: ps-039
-    kr: 입
-    zh: 嘴
+    kr: 기침
+    zh: 咳嗽
     pos: n
   - id: ps-040
-    kr: 귀
-    zh: 耳朵
+    kr: 콧물
+    zh: 鼻涕
     pos: n
   - id: ps-041
-    kr: 손
-    zh: 手
+    kr: 설사
+    zh: 腹泻
     pos: n
   - id: ps-042
-    kr: 발
-    zh: 脚
+    kr: 알레르기
+    zh: 过敏
     pos: n
   - id: ps-043
-    kr: 배
-    zh: 肚子/梨
+    kr: 처방
+    zh: 处方
     pos: n
   - id: ps-044
-    kr: 다리
-    zh: 腿/桥
+    kr: 진료
+    zh: 就诊
     pos: n
   - id: ps-045
-    kr: 목
-    zh: 脖子/喉咙
+    kr: 보험
+    zh: 保险
     pos: n
   - id: ps-046
     kr: 열
@@ -194,16 +194,16 @@ words:
     zh: 病
     pos: n
   - id: ps-049
-    kr: 의사
-    zh: 医生
+    kr: 응급실
+    zh: 急诊室
     pos: n
   - id: ps-050
-    kr: 간호사
-    zh: 护士
+    kr: 코트
+    zh: 大衣
     pos: n
   - id: ps-051
-    kr: 약국
-    zh: 药店
+    kr: 원피스
+    zh: 连衣裙
     pos: n
   - id: ps-052
     kr: 주사
@@ -282,12 +282,12 @@ words:
     zh: 椅子
     pos: n
   - id: ps-071
-    kr: 옷
-    zh: 衣服
+    kr: 재킷
+    zh: 夹克
     pos: n
   - id: ps-072
-    kr: 신발
-    zh: 鞋
+    kr: 목도리
+    zh: 围巾
     pos: n
   - id: ps-073
     kr: 열쇠
@@ -310,16 +310,16 @@ words:
     zh: 街道/距离
     pos: n
   - id: ps-078
-    kr: 공원
-    zh: 公园
+    kr: 벨트
+    zh: 腰带
     pos: n
   - id: ps-079
     kr: 우체국
     zh: 邮局
     pos: n
   - id: ps-080
-    kr: 편의점
-    zh: 便利店
+    kr: 안개
+    zh: 雾
     pos: n
   - id: ps-081
     kr: 자전거
@@ -334,8 +334,8 @@ words:
     zh: 教室
     pos: n
   - id: ps-084
-    kr: 선생님
-    zh: 老师
+    kr: 폭우
+    zh: 暴雨
     pos: n
   - id: ps-085
     kr: 사무실
@@ -370,8 +370,8 @@ words:
     zh: 天空
     pos: n
   - id: ps-093
-    kr: 해
-    zh: 太阳
+    kr: 폭설
+    zh: 暴雪
     pos: n
   - id: ps-094
     kr: 달
@@ -382,16 +382,16 @@ words:
     zh: 星星
     pos: n
   - id: ps-096
-    kr: 비
-    zh: 雨
+    kr: 태풍
+    zh: 台风
     pos: n
   - id: ps-097
-    kr: 바람
-    zh: 风
+    kr: 무지개
+    zh: 彩虹
     pos: n
   - id: ps-098
-    kr: 구름
-    zh: 云
+    kr: 일기예보
+    zh: 天气预报
     pos: n
   - id: ps-099
     kr: 봄
@@ -578,21 +578,21 @@ words:
     zh: 无聊
     pos: adj
   - id: ps-145
-    kr: 따뜻하다
-    zh: 温暖
-    pos: adj
+    kr: 먼저
+    zh: 先
+    pos: adv
   - id: ps-146
-    kr: 시원하다
-    zh: 凉爽
-    pos: adj
+    kr: 나중에
+    zh: 之后
+    pos: adv
   - id: ps-147
-    kr: 맑다
-    zh: 晴朗
-    pos: adj
+    kr: 아직
+    zh: 还、尚未
+    pos: adv
   - id: ps-148
-    kr: 흐리다
-    zh: 阴
-    pos: adj
+    kr: 이미
+    zh: 已经
+    pos: adv
   - id: ps-149
     kr: 배고프다
     zh: 饿
@@ -606,13 +606,13 @@ words:
     zh: 幸福
     pos: adj
   - id: ps-152
-    kr: 슬프다
-    zh: 悲伤
-    pos: adj
+    kr: 정말
+    zh: 真的
+    pos: adv
   - id: ps-153
-    kr: 기쁘다
-    zh: 高兴
-    pos: adj
+    kr: 꼭
+    zh: 一定
+    pos: adv
   - id: ps-154
     kr: 조용하다
     zh: 安静
@@ -650,33 +650,33 @@ words:
     zh: 帅/酷
     pos: adj
   - id: ps-163
-    kr: 아주
-    zh: 非常
+    kr: 그냥
+    zh: 就、只是
     pos: adv
   - id: ps-164
     kr: 매우
     zh: 很
     pos: adv
   - id: ps-165
-    kr: 조금
-    zh: 一点
+    kr: 너무
+    zh: 太
     pos: adv
   - id: ps-166
-    kr: 많이
-    zh: 很多
-    pos: adv
+    kr: 요리사
+    zh: 厨师
+    pos: n
   - id: ps-167
-    kr: 잘
-    zh: 好/擅长
-    pos: adv
+    kr: 경찰
+    zh: 警察
+    pos: n
   - id: ps-168
     kr: 못
     zh: 不能
     pos: adv
   - id: ps-169
-    kr: 빨리
-    zh: 快
-    pos: adv
+    kr: 소방관
+    zh: 消防员
+    pos: n
   - id: ps-170
     kr: 늦게
     zh: 晚
@@ -694,8 +694,8 @@ words:
     zh: 眼镜
     pos: n
   - id: ps-174
-    kr: 모자
-    zh: 帽子
+    kr: 승무원
+    zh: 乘务员
     pos: n
   - id: ps-175
     kr: 양말

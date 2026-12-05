@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// FSRS 30 天模拟：315 张卡，每天按到期队列复习一次。
+// FSRS 30 天模拟：从内容构建产物读取卡量，每天按到期队列复习一次。
 // 用于验证 M3 的三件事：同卡同日不重复到期、Good 间隔不回退、评分次数可复现。
+import { readFileSync } from 'node:fs'
 import { fsrs, createEmptyCard, Rating } from 'ts-fsrs'
 
 const engine = fsrs({
@@ -13,7 +14,9 @@ const engine = fsrs({
 })
 
 const DAYS = 30
-const COUNT = 315
+const bundle = JSON.parse(readFileSync(new URL('../data/content.bundle.json', import.meta.url), 'utf8'))
+const COUNT = bundle.cards.length
+if (!Number.isInteger(COUNT) || COUNT < 1) throw new Error('content.bundle.json 没有可用卡片')
 const ratings = [Rating.Again, Rating.Hard, Rating.Good, Rating.Easy]
 const cards = Array.from({ length: COUNT }, (_, i) => ({
   id: i,

@@ -19,12 +19,12 @@ const BUDGET = {
   finalSounds: 7,
   finalWords: 30,
   minimalPairs: 15,
-  grammar: 36,
-  vocab: 200,
-  phrases: 190,
-  scenes: 16,
+  grammar: 48,
+  vocab: 260,
+  phrases: 230,
+  scenes: 20,
   passive: 200,
-  cards: 315
+  cards: 387
 }
 
 const FINAL_OK = new Set(['k', 'n', 't', 'l', 'm', 'p', 'ng'])
@@ -169,7 +169,7 @@ else {
   }
   for (let d = 15; d <= 20; d++) {
     const n = patterns.filter((p) => p.day === d).length
-    if (n !== 6) err(`D${d} 句型 ${n} 条，应为 6 条`)
+    if (n !== 8) err(`D${d} 句型 ${n} 条，应为 8 条`)
   }
 }
 
@@ -194,8 +194,8 @@ else {
     if (typeof w.day !== 'number' || w.day < 8 || w.day > 29) err(`${w.id}: day 应在 8–29`)
   }
   const byDay = (from, to) => words.filter((w) => w.day >= from && w.day <= to).length
-  if (byDay(8, 14) !== 96) err(`W2 词量 ${byDay(8, 14)}，应为 96`)
-  if (byDay(15, 21) !== 68) err(`W3 词量 ${byDay(15, 21)}，应为 68`)
+  if (byDay(8, 14) !== 115) err(`W2 词量 ${byDay(8, 14)}，应为 115`)
+  if (byDay(15, 21) !== 109) err(`W3 词量 ${byDay(15, 21)}，应为 109`)
   if (byDay(22, 29) !== 36) err(`W4 词量 ${byDay(22, 29)}，应为 36`)
   for (let d = 8; d <= 29; d++) {
     if (d === 14 || d === 21) continue // 整合日：0 新词，按设计允许
@@ -371,7 +371,7 @@ for (const c of cardsFile?.cards ?? []) cards.push(c)
 const cardIds = new Set()
 const cardPrompts = new Map()
 // 同一正面跨 deck 是设计内：收音卡问“收音类别”，词汇卡问“中文义”。
-const DUP_PROMPT_OK = new Set(['f-m', 'v-0008', 'f-l', 'v-0042', 'f-p', 'v-0043', 'f-n', 'v-0052', 'f-k', 'v-0053', 'f-ng', 'v-0092'])
+const DUP_PROMPT_OK = new Set(['f-m', 'v-0008', 'f-l', 'v-0042', 'f-p', 'v-0043', 'f-n', 'v-0052', 'f-k', 'v-0053', 'f-ng', 'v-0092', 'v-0209', 'v-0237'])
 for (const c of cards) {
   if (cardIds.has(c.id)) err(`卡片 id 重复：${c.id}`)
   cardIds.add(c.id)
@@ -520,8 +520,8 @@ const bundle = {
 
 const report = [
   `字母 ${bundle.stats.letters}/40  音变规则 ${bundle.stats.rules}/7  例词 ${rules.reduce((n, r) => n + (r.examples?.length ?? 0), 0)}/32  最小对立 ${pairsOut.length}/15`,
-  `句型 ${bundle.stats.patterns}/36  主动词 ${bundle.stats.words}/200  只读词 ${bundle.stats.passive}/200  句 ${bundle.stats.phrases}/190  场景 ${scenes.length}/16`,
-  `计划 ${bundle.stats.planDays}/30  卡片 ${bundle.stats.cards}/315  音频 ${bundle.stats.audio} 条（卡 ${bundle.stats.cardAudio} + 句 ${bundle.stats.phraseAudio} + 收音 ${bundle.stats.finalAudio} + 收音词 ${bundle.stats.finalWordAudio} + 对立 ${bundle.stats.pairAudio} + 例词 ${bundle.stats.exampleAudio} + 字母B音 ${bundle.stats.letterAudioB} + 句B音 ${bundle.stats.phraseAudioB}；缺失 ${missingAudio + missingExampleAudio}）`
+  `句型 ${bundle.stats.patterns}/48  主动词 ${bundle.stats.words}/260  只读词 ${bundle.stats.passive}/200  句 ${bundle.stats.phrases}/230  场景 ${scenes.length}/20`,
+  `计划 ${bundle.stats.planDays}/30  卡片 ${bundle.stats.cards}/387  音频 ${bundle.stats.audio} 条（卡 ${bundle.stats.cardAudio} + 句 ${bundle.stats.phraseAudio} + 收音 ${bundle.stats.finalAudio} + 收音词 ${bundle.stats.finalWordAudio} + 对立 ${bundle.stats.pairAudio} + 例词 ${bundle.stats.exampleAudio} + 字母B音 ${bundle.stats.letterAudioB} + 句B音 ${bundle.stats.phraseAudioB}；缺失 ${missingAudio + missingExampleAudio}）`
 ]
 console.log('— 构建报告 —')
 report.forEach((l) => console.log(l))

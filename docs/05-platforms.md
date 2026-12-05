@@ -431,3 +431,37 @@ M6 若换 SQLite，可改为 zip：`progress.json` + `recordings/` + `manifest.j
 - **Windows 便携 ZIP**：`dist/Hangul30-0.20.7-windows-portable.zip` 7,884,195 bytes，SHA256 `F8EAB1F0AF090CC1D6881CA2FFE8B99BE1A3BE5FD000C4E0B1D3132DFB4E8BA6`，878 项 / 872 MP3 / 无 profile，`index.html` 同 SHA。
 - **验证**：`npm run check` 通过；`npm run test:srs` 通过（315 卡 / 30 天 / 1338 次评分）；`node --check app/web/app.js` 通过；30 路由 390×844 无横向溢出、0 异常；320 今日页三段计划 66px 可点、无横向溢出；今日→字母表 / 卡片 / 40 音基线返回均落 `#/today`；音变页→`quiz/pairs` 返回落 `#/phonology`。
 - **验证边界**：两版 APK 未真机安装；Android WebView / TalkBack / 录音权限 / 系统语音识别未实跑；局域网双机传输未实测；本轮无独立第二评审者，按 oil-ui 注明「未独立评审」。
+
+## 二十九、0.21.0 unslop 视觉重做与四包（2026-12-06）
+
+- **范围**：30 路由从偏模板的 neo-brutalist 表面改为暖纸写字练习册；暖纸底、黑墨、朱红只标记当前进度和主行动，淡写字格作为签名。去掉全大写英文 eyebrow、800+ 字重堆叠和文本音符。
+- **视觉要点**：卡片改 1px 暖灰 hairline、按钮圆角 10、主按钮墨色；hero 改成打开的一页；今日三段计划合并成任务清单；快捷卡首张拉通整行；统计页 2×2 数字；设置行只留底部线；底栏改 quiet surface；`♪` 换成线性播放图标。
+- **Web 内核**：`app/web/index.html` 1,562,631 bytes，SHA256 `3770634C551B98DE7EDC4637945650E02E832BD4839A69A037F14BF1C1FA5B3A`；`data/content.bundle.json` 367,546 bytes；315 卡 / 190 句 / 36 句型 / 872 个唯一 MP3 / 878 条音频统计，缺失 0。
+- **完整版 APK**：`dist/Hangul30-0.21.0-android-with-vosk.apk` 139,502,811 bytes，SHA256 `589871463AB15487DB7B5C797B91A10BE64C70EF5D68A923A582A44BED67E78E`，`versionCode 34` / `0.21.0`，872 MP3、4 `libvosk.so`。
+- **轻量版 APK**：`dist/Hangul30-0.21.0-android-lite.apk` 17,241,019 bytes，SHA256 `D0CFA4176EE2F6FE84074ADB1657FAB299B1C72363488C2258971F94851640AB`，`versionCode 34` / `0.21.0-novosk`，872 MP3、0 Vosk。
+- **Windows 安装包**：`dist/Hangul30-0.21.0-windows-setup.exe` 9,481,574 bytes，SHA256 `460D310835266056ADBE0F14B4F568181A521D197F301BDABEA2F69E4433B1AE`；静默安装 exit=0，872 MP3，卸载后目录清空。
+- **Windows 便携 ZIP**：`dist/Hangul30-0.21.0-windows-portable.zip` 7,890,336 bytes，SHA256 `886915ABC229AB1F1369F1E1FB3264435F107F3D4720EE41F7A476AA2194A0AB`，878 项 / 872 MP3 / 无 profile。
+- **验证边界**：四包未做 Android 真机安装；视觉方向未独立第二评审。
+
+## 三十、0.22.0 交互路径与落点恢复（2026-12-06）
+
+- **问题**：返回只记目标页名，`hashchange` 固定 `render(true)`，返回必跳页顶；整体重写 DOM 会丢 `details` 展开与横向滚动；`navReturn` 是全局字符串，跨层后容易返回错误来源；保存表单后的程序化跳转还会把刚离开的表单压进“上一步”。
+- **修复**：新增按 hash 保存的页面记忆（滚动、`details` 展开、横向条位置），返回分帧恢复到准确落点；新增显式用户导航栈，`appBack` 回到真实来源而不是硬编码 `today`；保存/删除后返回列表自动清理栈顶，避免“返回又回到表单”；表单未保存时返回先确认；卡片会话中途返回改为保存续学快照后真正返回上一页，不再强制跳回顾页；跟读当前句索引做上下界收敛；返回加 180ms 短位移过渡，遵循 `prefers-reduced-motion`。
+- **Web 内核**：`app/web/index.html` 1,568,067 bytes，SHA256 `F4673BC86CC7418F24EFAC570C5DF824AD5F5E2BE7198C4F8DD03BB7BF623A9D`；`data/content.bundle.json` 367,546 bytes；315 卡 / 190 句 / 36 句型 / 872 个唯一 MP3 / 878 条音频统计，缺失 0。
+- **完整版 APK**：`dist/Hangul30-0.22.0-android-with-vosk.apk` 138,848,278 bytes，SHA256 `D95845628E217F63556C486EC3C25B8D60FA1CC0AE31DE32EFEED17726A18542`，`versionCode 35` / `0.22.0`，872 MP3、4 `libvosk.so`，`assets/public/index.html` 同 SHA。
+- **轻量版 APK**：`dist/Hangul30-0.22.0-android-lite.apk` 16,586,490 bytes，SHA256 `E2BFFE88653448AC2F192DFCBDE66D72FCB3A774F5B0E06CC51F1264CD821DA0`，`versionCode 35` / `0.22.0-novosk`，872 MP3、0 Vosk，`assets/public/index.html` 同 SHA。
+- **Windows 安装包**：`dist/Hangul30-0.22.0-windows-setup.exe` 9,482,862 bytes，SHA256 `734B861552E8A617636C89F0240F7FB494A3D872A2AA093F3D1103BDC1A45AF2`；静默安装 exit=0，872 MP3，`index.html` 同 SHA；卸载 exit=0，目录清空。
+- **Windows 便携 ZIP**：`dist/Hangul30-0.22.0-windows-portable.zip` 7,892,177 bytes，SHA256 `3604BA4DE7BEBFF47F24ADA71612F20F61C240CEFECCAC3B8A88C587364A7892`，878 项 / 872 MP3 / 无 profile，`index.html` 同 SHA。
+- **验证**：`npm run check` 通过；`npm run test:srs` 通过（315 卡 / 30 天 / 1338 次评分）；30 路由 390×844 复跑 0 横向溢出、0 个 <44px 可见控件、0 无 handler 按钮、0 Runtime exception；320×568 沿用 0.21.0 视觉基线与返回路径回归；今日（滚动 681px + 更多展开）→卡片→返回今日仍为 681px 且展开保持；场景句 545px→详情→返回 545px；今日→卡片→系统返回 681px；今日→36 句型→quiz→返回 36 句型；保存自制卡→卡片→返回今日 500px。四包已做静态与包内核对；两版 APK 仍未真机安装，Android WebView / TalkBack / 录音权限 / 系统语音识别未实跑。
+
+
+## 三十一、0.23.0 内容扩展与四包重打（2026-12-06）
+
+- **内容**：主动词 200→260、句型 36→48、场景 16→20、句 190→230；387 卡 / 1012 个 MP3 文件（958 个唯一音频哈希） / 1015 条音频统计，缺失 0。新增 `taxi/cafe/airport/return`，D15–D20 每天 8 句型。
+- **Web 内核**：`app/web/index.html` 1,612,975 bytes，SHA256 `EBF1D2000DBCF0300A8EA1E7BA7FC6503E63A1C086BD3EACC6FDB606A3916D49`；`data/content.bundle.json` 437,052 bytes，SHA256 `2C0D4C67DB4E29CB1E20B0C46CF26D12CBA2DBDA334915BEFA4AD9511890CB8F`。
+- **完整版 APK**：`dist/Hangul30-0.23.0-android-with-vosk.apk` 140,828,918 bytes，SHA256 `EF24D0F8C6F066DBDC95675769C17DBF7A6AEA5C7FE407A72CAB385CEA5330C7`，`versionCode 36` / `0.23.0`，1012 MP3、4 个 `libvosk.so`，`assets/public/index.html` 1,612,975 bytes / SHA256 `EBF1D200...`。
+- **轻量版 APK**：`dist/Hangul30-0.23.0-android-lite.apk` 18,567,130 bytes，SHA256 `C707A2623F48D41661A9BE955DFA30330A8FD164E2F0D9A131F1C16DC1490AFB`，`versionCode 36` / `0.23.0-novosk`，1012 MP3、0 Vosk，`assets/public/index.html` 同 SHA。
+- **Windows 安装包**：`dist/Hangul30-0.23.0-windows-setup.exe` 10,687,480 bytes，SHA256 `B76C35391477319E4E7E92B8D705DD96759EC27FC7258F14C6C1B1DE72817F3F`；静默安装到临时目录 exit=0，1012 MP3、`index.html` 1,612,975 bytes / SHA256 `EBF1D200...`；卸载 exit=0，目录清空。
+- **Windows 便携 ZIP**：`dist/Hangul30-0.23.0-windows-portable.zip` 9,207,054 bytes，SHA256 `774F3F12EFD775706F9C6A9D65E55C94D73B680D4A94D80EF8CC8AA3B9EA0919`，1012 MP3 / 无 profile，`index.html` 同 SHA。
+- **验证**：`npm run check` 通过；`npm run test:srs` 通过（改为读内容包，387 卡 / 30 天 / 1644 次评分）；390×844 与 320×568 各 30 路由：0 无 handler、0 个 <44px 可见控件、0 横向溢出、0 Runtime exception；`#/grammar` 显示 48 句型，`#/quiz/vocab` 显示 1/20，`#/phrases/return` 10 句含 A/B 音轨。
+- **验证边界**：两版 APK 未真机安装；Android WebView / TalkBack / 录音权限 / 系统语音识别未实跑；真人字母音与最小对立音仍缺；本轮无独立第二评审者，按 oil-ui 注明「未独立评审」。
