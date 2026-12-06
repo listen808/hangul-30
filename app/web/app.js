@@ -1316,10 +1316,11 @@
     if (typeof state !== 'undefined' && state && route && route().name === 'stats') render()
   }
 
-  window.H30TtsDone = function () {
-    var cb = nativeTtsPending
+  window.H30TtsDone = function (id) {
+    var p = nativeTtsPending
+    if (p && id && p.id !== id) return
     nativeTtsPending = null
-    if (cb) cb()
+    if (p && p.cb) p.cb()
   }
 
   function pickVoice() {
@@ -1426,7 +1427,7 @@
       var id = ''
       try { id = String(tts.speak(String(text).replace(/[“”"]/g, ''), Number(rate) || 0.9)) } catch (e) {}
       if (id && id.charAt(0) !== '!') {
-        nativeTtsPending = onEnd
+        nativeTtsPending = { id: id, cb: onEnd }
       } else {
         nativeTtsPending = null
         setTimeout(onEnd, 80)
@@ -2149,7 +2150,12 @@
     asrProbe = { text: '', error: '', listening: true, note: '正在启动识别…', at: new Date().toISOString() }
     render()
     var status = speechStart('ko-KR')
-    if (status === 'permission') { asrProbe = null; toast('已请求麦克风权限，允许后再点一次'); render(); return }
+    if (status === 'permission') {
+      asrProbe.note = '等待麦克风授权…请在系统弹窗中选「允许」'
+      toast('请在系统弹窗中允许麦克风，授权后会自动开始')
+      render()
+      return
+    }
     if (status === 'unavailable') { asrProbe = null; toast('系统没有韩语识别服务'); render(); return }
     if (status === 'busy') { asrProbe = null; toast('还在识别上一句'); render(); return }
     if (status === 'started' && window.H30SpeechStatus) window.H30SpeechStatus('system')
@@ -2183,8 +2189,9 @@
     render()
     var status = speechStart('ko-KR')
     if (status === 'permission') {
-      checkAsr = null
-      toast('已请求麦克风权限，允许后再点一次')
+      checkAsr = { pending: true, text: '', error: '', note: '等待麦克风授权…请在系统弹窗中选「允许」' }
+      armCheckAsrTimeout(30000)
+      toast('请在系统弹窗中允许麦克风，授权后会自动开始')
       render()
       return
     }
@@ -4712,7 +4719,7 @@
       '<section class="soft" style="margin-top:14px;padding:16px">' +
         '<h2>备份与恢复</h2>' +
         '<p class="muted small" style="margin:4px 0 6px">' + esc(backupText()) + (backupDue() ? ' · <b style="color:var(--accent)">建议现在导出</b>' : '') + '</p>' +
-        '<p class="muted small" style="margin:4px 0 12px">进度存在本机（安卓同时镜像到 SQLite 七表），录音存在 IndexedDB。换机或重装前导出 <b>.h30</b>，进度与录音一起带走；只备份进度可用 JSON。安卓会打开系统分享，选「保存到文件」。</p>' +
+        '<p class="muted small" style="margin:4px 0 12px">进度存在本机（安卓同时镜像到 SQLite 七表），录音存在 IndexedDB。换机或重装前导出 <b>.h30</b>，进度与录音一起带走；只备份进度可用 JSON。安卓会打开系统「保存到文件」，选好位置并写入后才算完成。</p>' +
         '<div class="btnrow">' +
           '<button class="btn" data-action="export-bundle">导出 .h30</button>' +
           '<button class="btn ghost" data-action="export">仅导出 JSON</button>' +
@@ -4834,19 +4841,34 @@
     a.click()
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove() }, 15000)
   }
+  var nativeBackupPending = null
+  window.H30BackupDone = function (ok) {
+    var cb = nativeBackupPending
+    nativeBackupPending = null
+    if (cb) cb(!!ok)
+  }
   function deliverBlob(blob, name, mime, nativeMsg, onDone) {
     var native = window.H30Native
     if (native && typeof native.saveBackup === 'function') {
       blobToBase64(blob).then(function (data) {
+        nativeBackupPending = function (ok) {
+          if (ok) {
+            toast(nativeMsg || '备份已保存')
+            if (onDone) onDone()
+          } else {
+            toast('已取消导出，备份提醒保留')
+          }
+        }
         try {
           native.saveBackup(name, data, mime || 'application/octet-stream')
-          toast(nativeMsg || '已打开系统分享：选「保存到文件」')
         } catch (e) {
+          nativeBackupPending = null
           downloadBlob(blob, name)
           toast('已开始下载')
+          if (onDone) onDone()
         }
-        if (onDone) onDone()
       }).catch(function () {
+        nativeBackupPending = null
         downloadBlob(blob, name)
         toast('已开始下载')
         if (onDone) onDone()
@@ -4858,7 +4880,7 @@
     if (onDone) onDone()
   }
   function exportState() {
-    deliverBlob(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }), 'hangul30-progress-' + dateKey() + '.json', 'application/json', '进度已导出：选择保存位置', function () {
+    deliverBlob(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }), 'hangul30-progress-' + dateKey() + '.json', 'application/json', '进度已导出', function () {
       markBackup()
       render()
     })
@@ -4868,7 +4890,7 @@
     buildBundle().then(function (bundle) {
       var extra = Number(bundle.recordingsTotal || 0) > bundle.recordings.length
         ? '（共 ' + bundle.recordingsTotal + ' 条，备份最新 ' + bundle.recordings.length + ' 条）' : ''
-      deliverBlob(new Blob([JSON.stringify(bundle)], { type: 'application/json' }), 'hangul30-backup-' + dateKey() + '.h30', 'application/json', '已导出 ' + bundle.recordings.length + ' 条录音' + extra + '：选择保存位置', function () {
+      deliverBlob(new Blob([JSON.stringify(bundle)], { type: 'application/json' }), 'hangul30-backup-' + dateKey() + '.h30', 'application/json', '已导出 ' + bundle.recordings.length + ' 条录音' + extra, function () {
         markBackup()
         render()
       })
@@ -6537,6 +6559,53 @@
     runDbSelfTest()
     if (route().name === 'stats') render()
   }, 500)
+  /* 0.23.6 键盘态只隐藏固定底栏，不让它跟着视口上下跑 */
+  ;(function watchKeyboardDock() {
+    var vv = window.visualViewport
+    if (!vv) return
+    var baseH = vv.height
+    var isOpen = false
+    var blurTimer = 0
+    function isEditable(el) {
+      if (!el) return false
+      var tag = String(el.tagName || '').toUpperCase()
+      return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || !!el.isContentEditable
+    }
+    function setOpen(open) {
+      if (isOpen === open) return
+      isOpen = open
+      document.body.classList.toggle('kb-open', open)
+    }
+    function sync() {
+      if (isOpen && vv.height >= baseH - 40) setOpen(false)
+      else if (isEditable(document.activeElement) && vv.height < baseH - 80) setOpen(true)
+      else if (!isEditable(document.activeElement) && vv.height >= baseH - 40) setOpen(false)
+      if (!isOpen && !isEditable(document.activeElement)) baseH = vv.height
+    }
+    document.addEventListener('focusin', function (e) {
+      if (!isEditable(e.target)) return
+      clearTimeout(blurTimer)
+      if (!isOpen) baseH = vv.height
+      setTimeout(sync, 280)
+    }, true)
+    document.addEventListener('focusout', function (e) {
+      if (!isEditable(e.target)) return
+      clearTimeout(blurTimer)
+      blurTimer = setTimeout(function () {
+        if (!isEditable(document.activeElement)) {
+          setOpen(false)
+          baseH = vv.height
+        }
+      }, 260)
+    }, true)
+    vv.addEventListener('resize', sync)
+    vv.addEventListener('scroll', sync)
+    window.addEventListener('orientationchange', function () {
+      setOpen(false)
+      baseH = vv.height
+    }, true)
+  })()
+
   initDesktopDb().then(function () {
     if (route().name === 'stats') render()
   }).catch(function () {})

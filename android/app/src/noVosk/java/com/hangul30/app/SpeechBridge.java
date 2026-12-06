@@ -30,6 +30,8 @@ public class SpeechBridge {
     private final WebView webView;
     private SpeechRecognizer recognizer;
     private boolean busy;
+    private boolean awaitingPermission;
+    private String pendingLang = "ko-KR";
 
     public SpeechBridge(Activity activity, WebView webView) {
         this.activity = activity;
@@ -57,21 +59,48 @@ public class SpeechBridge {
     public String start(String lang) {
         if (!SpeechRecognizer.isRecognitionAvailable(activity)) return "unavailable";
         if (busy) return "busy";
+        pendingLang = lang == null || lang.isEmpty() ? "ko-KR" : lang;
         if (ContextCompat.checkSelfPermission(activity, Manifest.permission.RECORD_AUDIO)
                 != PackageManager.PERMISSION_GRANTED) {
+            awaitingPermission = true;
             activity.runOnUiThread(() ->
                     ActivityCompat.requestPermissions(activity, new String[]{Manifest.permission.RECORD_AUDIO}, REQ_AUDIO));
             return "permission";
         }
-        activity.runOnUiThread(() -> startInternal(lang == null || lang.isEmpty() ? "ko-KR" : lang));
+        awaitingPermission = false;
+        activity.runOnUiThread(() -> startInternal(pendingLang));
         return "ok";
+    }
+
+    public void onPermissionResult(int requestCode, int[] grantResults) {
+        if (requestCode != REQ_AUDIO) return;
+        boolean granted = grantResults != null && grantResults.length > 0
+                && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+        awaitingPermission = false;
+        if (!granted) {
+            emit(false, "", null, "麦克风权限未开启");
+            return;
+        }
+        activity.runOnUiThread(() -> startInternal(pendingLang));
     }
 
     @JavascriptInterface
     public void stop() {
+        awaitingPermission = false;
         activity.runOnUiThread(() -> {
             if (recognizer != null) {
                 try { recognizer.stopListening(); } catch (Exception ignored) {}
+            }
+            busy = false;
+        });
+    }
+
+    public void shutdown() {
+        stop();
+        activity.runOnUiThread(() -> {
+            if (recognizer != null) {
+                try { recognizer.destroy(); } catch (Exception ignored) {}
+                recognizer = null;
             }
         });
     }

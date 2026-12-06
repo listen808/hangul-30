@@ -541,3 +541,18 @@ M6 若换 SQLite，可改为 zip：`progress.json` + `recordings/` + `manifest.j
   - Windows 便携 ZIP：9,214,777 / `cf995ce013e23b50b44e8fefaf066504b5a591e717092df54b8d7b551695316c`
 - **验证边界**：播放条在 headless 短音频中立即隐藏，真机长音频已可见；ZIP 1,014 项 `testzip()` 通过；Android 两包 zipalign `Verification successful`。详见 `docs/17-p1-p2-enhancements-0.23.5.md`。
 
+## 三十七、0.23.6 原生修复与交互打磨（2026-12-07）
+
+- **底栏**：根因是 ≥720px 的 `position: sticky` 参与文档流，短页面停在内容末尾。改为 `position: fixed`；桌面为居中浮动 dock（`min(760px, calc(100% - 40px))`、`bottom: 14px`），移动端全宽贴底。1100×760 下 today/search/start 统一 `top 676 / bottom 746`；390 下 `top 775 / bottom 844`；320 下 `top 651 / bottom 720`。
+- **抖动细节**：底栏背景改回不透明 `var(--paper)`；tab 按下取消 `translateY(1px)`；去掉底栏与播放条的 `backdrop-filter`；播放条与 dock 间距移动 7px、桌面 8px。
+- **键盘**：`watchKeyboardDock()` 在键盘弹起时加 `kb-open`，隐藏 dock / 播放条 / toast；真机聚焦搜索框后 dock 消失，收起后原样回到 `top 855.5`。
+- **Android 原生**：状态栏 / 导航栏深色图标 + 纸色底，`onWindowFocusChanged` 重施；Manifest `adjustResize` 与预测式返回；启动主题补 `postSplashScreenTheme`、`forceDarkAllowed=false`；备份改 `ACTION_CREATE_DOCUMENT` 回调；TTS `currentId` 与 `stop()` 回调；ASR 权限集中并自动续跑；生命周期释放桥与识别器。
+- **真机验证**：OnePlus `PLQ110` / Android 17，完整版覆盖安装 `Success`；状态栏深色、键盘隐藏 / 恢复、备份取消 / 保存、TTS stop 回调均通过；语音判分进入识别加载态，无需二次点击。
+- **Web 内核**：1,712,059 bytes / SHA256 `999E006C27470EAC0E5F31C610F369A6A166039713E4B305498A01B1A9EE1ABE`。
+- **四包哈希**（大小 byte / SHA256）：
+  - 完整版 APK：144,943,371 / `7F55190423DE9383E46AB219BF85B071CF5A2857224DABF4338E79F190D78E11`
+  - 轻量版 APK：19,337,993 / `FBBC75691EC10E3850EA5AF30DD47A1B964D23DAAC0B5314C2D5ABAADBB50994`
+  - Windows 安装包：10,702,822 / `0CA42FB45DE6434D0C730997EEA05EF86E8533317FF2F7EF6400916DD8A661CB`
+  - Windows 便携 ZIP：9,215,559 / `7A43925BBDFE9594D8E46A3F1A27CA80A7F9B248CB813897A4228C6F0C06A474`
+- **验证边界**：Windows 壳仍是 Edge `--app` + `file://`；未实测权限拒绝分支与真人韩语 20 词；release 仍用 debug 签名。详见 `docs/18-native-and-interaction-0.23.6.md`。
+

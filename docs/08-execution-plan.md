@@ -433,3 +433,14 @@
 - 回归：390×844 25 条路由（含四个 drill/start/search）`errs/rej/missing/overflow` 全空；320×720 新增页面无横向溢出；真机字母描红/口型、听写反馈、播放条、上手、搜索 4 条均截图通过。
 - 未完成/边界：逐字笔顺动画（无路径数据）、语音波形/基频、完整 WCAG/axe；系统通知/后台提醒仍未接原生桥。详见 `docs/17-p1-p2-enhancements-0.23.5.md`。
 
+## 0.23.6 原生修复与交互打磨执行状态（2026-12-07）
+
+- 底栏：定位根因为 ≥720px `position: sticky` 随文档流停在内容末尾；改为 fixed，桌面浮动 dock。1100×760 today/search/start 均 `top 676 / bottom 746`；390 均 `top 775 / bottom 844`；320 均 `top 651 / bottom 720`。
+- 抖动细节：底栏改不透明纸色；tab 按下不做 `translateY`；移除底栏/播放条 blur；播放条与 dock 间距 7px（移动）/ 8px（桌面）。
+- 键盘：`kb-open` 隐藏固定栏，真机 427×941 聚焦搜索框 dock 消失，收起后回到 `top 855.5`。
+- 原生：状态栏深色图标与纸色底；Manifest `adjustResize`、预测式返回；启动主题 `postSplashScreenTheme` / 关闭强制深色；备份 `ACTION_CREATE_DOCUMENT`；TTS stop 回传 ID；ASR 权限自动续跑；`onDestroy` 释放桥。
+- 构建：`npm run build:web` 通过（387 卡 / 230 句 / 1015 条音频 / 缺失 0）；Web 内核 1,712,059 bytes / SHA256 `999E006C27470EAC0E5F31C610F369A6A166039713E4B305498A01B1A9EE1ABE`。
+- 四包：完整 APK 144,943,371 bytes、轻量 APK 19,337,993 bytes、setup 10,702,822 bytes、ZIP 9,215,559 bytes；完整版真机覆盖安装 `Success`；两包 zipalign 通过；ZIP 1,014 项（1,012 MP3）逐项读取通过；`SHA256SUMS-0.23.6.txt` 已生成。
+- 验证：真机状态栏、键盘、备份取消/保存、TTS stop 回调通过；语音判分进入识别加载态，无需二次点击；桌面 1100/390/320 关键路由无溢出。
+- 未完成/边界：权限拒绝分支与真人韩语 20 词未实测；Windows 壳未重做；系统通知/后台提醒未接；release 仍为 debug 签名。详见 `docs/18-native-and-interaction-0.23.6.md`。
+

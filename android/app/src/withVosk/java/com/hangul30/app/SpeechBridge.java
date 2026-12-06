@@ -32,6 +32,8 @@ public class SpeechBridge {
     private SpeechRecognizer recognizer;
     private boolean busy;
     private boolean fallbackTried;
+    private boolean awaitingPermission;
+    private String pendingLang = "ko-KR";
 
     public SpeechBridge(Activity activity, WebView webView) {
         this.activity = activity;
@@ -54,6 +56,20 @@ public class SpeechBridge {
 
     @JavascriptInterface
     public String start(String lang) {
+        if (busy) return "busy";
+        pendingLang = lang == null || lang.isEmpty() ? "ko-KR" : lang;
+        if (ContextCompat.checkSelfPermission(activity, Manifest.permission.RECORD_AUDIO)
+                != PackageManager.PERMISSION_GRANTED) {
+            awaitingPermission = true;
+            activity.runOnUiThread(() ->
+                    ActivityCompat.requestPermissions(activity, new String[]{Manifest.permission.RECORD_AUDIO}, REQ_AUDIO));
+            return "permission";
+        }
+        awaitingPermission = false;
+        return startNow(pendingLang);
+    }
+
+    private String startNow(String lang) {
         if (!SpeechRecognizer.isRecognitionAvailable(activity)) {
             if (vosk.available()) {
                 fallbackTried = true;
@@ -61,24 +77,42 @@ public class SpeechBridge {
             }
             return "unavailable";
         }
-        if (busy) return "busy";
-        if (ContextCompat.checkSelfPermission(activity, Manifest.permission.RECORD_AUDIO)
-                != PackageManager.PERMISSION_GRANTED) {
-            activity.runOnUiThread(() ->
-                    ActivityCompat.requestPermissions(activity, new String[]{Manifest.permission.RECORD_AUDIO}, REQ_AUDIO));
-            return "permission";
-        }
         fallbackTried = false;
-        activity.runOnUiThread(() -> startInternal(lang == null || lang.isEmpty() ? "ko-KR" : lang));
+        final String safeLang = lang == null || lang.isEmpty() ? "ko-KR" : lang;
+        activity.runOnUiThread(() -> startInternal(safeLang));
         return "ok";
+    }
+
+    public void onPermissionResult(int requestCode, int[] grantResults) {
+        if (requestCode != REQ_AUDIO) return;
+        boolean granted = grantResults != null && grantResults.length > 0
+                && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+        awaitingPermission = false;
+        if (!granted) {
+            emit(false, "", null, "麦克风权限未开启");
+            return;
+        }
+        activity.runOnUiThread(() -> startNow(pendingLang));
     }
 
     @JavascriptInterface
     public void stop() {
+        awaitingPermission = false;
         vosk.stop();
         activity.runOnUiThread(() -> {
             if (recognizer != null) {
                 try { recognizer.stopListening(); } catch (Exception ignored) {}
+            }
+            busy = false;
+        });
+    }
+
+    public void shutdown() {
+        stop();
+        activity.runOnUiThread(() -> {
+            if (recognizer != null) {
+                try { recognizer.destroy(); } catch (Exception ignored) {}
+                recognizer = null;
             }
         });
     }

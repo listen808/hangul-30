@@ -22,6 +22,7 @@ public class TtsBridge implements TextToSpeech.OnInitListener {
     private volatile TextToSpeech tts;
     private volatile boolean ready;
     private volatile boolean korean;
+    private volatile String currentId;
 
     public TtsBridge(Activity activity, WebView webView) {
         this.activity = activity;
@@ -93,6 +94,7 @@ public class TtsBridge implements TextToSpeech.OnInitListener {
         String clean = text == null ? "" : text.replace("“", "").replace("”", "").replace("\"", "").trim();
         if (clean.isEmpty()) return "!empty";
         String utteranceId = "h30-" + seq.incrementAndGet();
+        currentId = utteranceId;
         final float safeRate = Math.max(0.6f, Math.min(1.4f, rate));
         activity.runOnUiThread(() -> {
             try {
@@ -108,13 +110,26 @@ public class TtsBridge implements TextToSpeech.OnInitListener {
 
     @JavascriptInterface
     public void stop() {
+        String id = currentId;
+        currentId = null;
         TextToSpeech engine = tts;
         if (engine != null) {
             try { engine.stop(); } catch (Throwable ignored) {}
         }
+        if (id != null) finish(id);
+    }
+
+    public void shutdown() {
+        stop();
+        TextToSpeech engine = tts;
+        tts = null;
+        if (engine != null) {
+            try { engine.shutdown(); } catch (Throwable ignored) {}
+        }
     }
 
     private void finish(String utteranceId) {
+        if (utteranceId != null && utteranceId.equals(currentId)) currentId = null;
         try {
             webView.post(() -> webView.evaluateJavascript(
                     "window.H30TtsDone&&window.H30TtsDone('" + utteranceId + "')", null));
@@ -122,6 +137,7 @@ public class TtsBridge implements TextToSpeech.OnInitListener {
     }
 
     private void finishSoon(String utteranceId) {
+        if (utteranceId != null && utteranceId.equals(currentId)) currentId = null;
         try {
             webView.postDelayed(() -> webView.evaluateJavascript(
                     "window.H30TtsDone&&window.H30TtsDone('" + utteranceId + "')", null), 120);
