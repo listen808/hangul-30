@@ -5141,6 +5141,14 @@
     if (e.key === '4') grade('easy')
   })
 
+  // Android 硬件返回：交给 Web 层判断，根页返回 false 让原生退出。
+  window.h30HandleBack = function () {
+    var r = route()
+    if (r.name === 'today' && !navStack.length) return false
+    appBack()
+    return true
+  }
+
   window.addEventListener('popstate', function () { navBack = true })
   window.addEventListener('hashchange', function () { render() })
   window.addEventListener('scroll', updateTopBack, { passive: true })

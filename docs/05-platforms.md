@@ -465,3 +465,22 @@ M6 若换 SQLite，可改为 zip：`progress.json` + `recordings/` + `manifest.j
 - **Windows 便携 ZIP**：`dist/Hangul30-0.23.0-windows-portable.zip` 9,207,054 bytes，SHA256 `774F3F12EFD775706F9C6A9D65E55C94D73B680D4A94D80EF8CC8AA3B9EA0919`，1012 MP3 / 无 profile，`index.html` 同 SHA。
 - **验证**：`npm run check` 通过；`npm run test:srs` 通过（改为读内容包，387 卡 / 30 天 / 1644 次评分）；390×844 与 320×568 各 30 路由：0 无 handler、0 个 <44px 可见控件、0 横向溢出、0 Runtime exception；`#/grammar` 显示 48 句型，`#/quiz/vocab` 显示 1/20，`#/phrases/return` 10 句含 A/B 音轨。
 - **验证边界**：两版 APK 未真机安装；Android WebView / TalkBack / 录音权限 / 系统语音识别未实跑；真人字母音与最小对立音仍缺；本轮无独立第二评审者，按 oil-ui 注明「未独立评审」。
+
+## 三十二、0.23.1 真机返回修复与 Android 对话框统一（2026-12-06）
+
+- **真机**：OnePlus `PLQ110`，Android 17，物理分辨率 1272×2800，density 560 / override 476；轻量版包名 `com.hangul30.app.novosk`。
+- **系统返回修复**：`MainActivity` 在 Android 13+ 用 `OnBackInvokedDispatcher.registerOnBackInvokedCallback` 接管预测式返回，旧版本保留 `onBackPressed`，统一调用 `handleBack()`；`handleBack()` 通过 `evaluateJavascript` 询问 Web 层 `window.h30HandleBack()`，返回 false 时才 `finish()`。
+- **Web 返回入口**：`app.js` 新增 `window.h30HandleBack()`：根 `today` 且 `navStack` 为空时返回 false，其余路由调用既有 `appBack()` 并返回 true。保留卡片会话 `stashSession()`、未保存表单确认、录音确认、测验退出确认与二级页返回语义。
+- **中文对话框**：新增 `H30WebChromeClient`，覆盖 `onJsAlert` / `onJsConfirm` / `onJsPrompt`，按钮统一为“取消 / 确定 / 知道了”，替换 Capacitor 默认的英文按钮。
+- **安装**：`adb install -r dist/Hangul30-0.23.1-android-lite.apk` 返回 `Success`，`versionCode 37` / `versionName 0.23.1-novosk`，覆盖安装保留原有学习数据。
+- **真机通过**：今日页（21/387、D3、待学 8）、字母表、`ㄱ` 详情、卡片翻面与评分、场景 230 句与隐藏中文/演 A 演 B、语法 48 句型与 20 题测验、进度页、跟读录音 19.8 秒与回放、自评四维。
+- **返回路径**：字母详情按系统返回 → 字母表；字母表 → 今日；今日根页 → 退出应用；语法测验按返回 → 中文“取消 / 确定”确认框；不再从二级页直接退到桌面。
+- **音频证据**：字母 A 女、卡片发音、场景句、40 音测验、自己的录音回放均出现 `AudioPlaybackConfiguration ... state:started`，UID 10273 与包名一致。
+- **真机触控审计**：427 CSS 宽下跑 21 条主路由，`innerWidth=427`、`scrollWidth=427`，0 横向溢出、0 个小于 43.5 CSS px 的可见按钮。
+- **四包**：
+  - 完整版 APK：`dist/Hangul30-0.23.1-android-with-vosk.apk` 140,829,190 bytes，SHA256 `baee95a273c499a6d9cd611bb3d43537c170d24cea89eba5985d51b405e1acea`，`versionCode 37` / `0.23.1`，1012 MP3、4 个 `libvosk.so`。
+  - 轻量版 APK：`dist/Hangul30-0.23.1-android-lite.apk` 18,583,221 bytes，SHA256 `8706f64ca37f4993bf74eed2bdc1c5b91346b5b34b15ee03a4fbe602df713831`，`versionCode 37` / `0.23.1-novosk`，1012 MP3、0 Vosk。
+  - Windows 安装包：`dist/Hangul30-0.23.1-windows-setup.exe` 10,687,680 bytes，SHA256 `3cd414757710783dfae8ba9891db44373f8fbffe9d024e2392539b41dc945804`；静默安装 exit=0，1012 MP3，`index.html` 1,613,228 bytes / SHA256 `5B9466A3...`；卸载 exit=0，目录清空。
+  - Windows 便携 ZIP：`dist/Hangul30-0.23.1-windows-portable.zip` 9,207,177 bytes，SHA256 `5e5d14dd2e595c02b91b8d41a4cebe297499708e6bc66809bfa697fcac2b8537`，1012 MP3。
+- **校验清单**：`dist/SHA256SUMS-0.23.1.txt`。
+- **验证边界**：完整版 APK 未装真机；TalkBack、系统语音识别、跨真机局域网直传仍未实跑；真人字母音与最小对立音仍缺。
