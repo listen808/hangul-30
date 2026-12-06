@@ -444,3 +444,13 @@
 - 验证：真机状态栏、键盘、备份取消/保存、TTS stop 回调通过；语音判分进入识别加载态，无需二次点击；桌面 1100/390/320 关键路由无溢出。
 - 未完成/边界：权限拒绝分支与真人韩语 20 词未实测；Windows 壳未重做；系统通知/后台提醒未接；release 仍为 debug 签名。详见 `docs/18-native-and-interaction-0.23.6.md`。
 
+## 0.23.7 切页跟随、底栏稳定与自绘下拉执行状态（2026-12-07）
+
+- 底栏下沉：转场横向溢出导致 390×844 `innerHeight` 临时 875；`html, body` 写入 `overflow-x: hidden; overflow-x: clip;` 后，9 帧采样 dock bottom 稳定 844；1100×760 稳定 746，真机 427×941 稳定 941。
+- 场景跟随：`revealActiveSceneChip()` 在 render 后把激活 chip 居中；390 下 `scrollLeft=1925`，真机 427 下 `1891.4`，第 18 个场景可见。
+- 自绘下拉：替换 5 个原生 `select`，保留 hidden input / change 逻辑；面板按顶栏、底栏、`visualViewport` 自适应上下翻转与高度，支持点击外部 / Esc / 页面滚动 / resize 关闭，面板内部滚动不关闭；打开时选中项自动滚入视野。
+- 构建：`npm run build:web` 通过（387 卡 / 230 句 / 1,015 条音频 / 缺失 0）；Web 内核 1,720,125 bytes / SHA256 `9959FE8114A51C00030AF0C2D838E1BBBE8E8DD2AE9BE6A7B7CB2EA1CCD5252C`。
+- 四包：完整 APK 144,924,708 bytes、轻量 APK 19,345,340 bytes、setup 10,704,358 bytes、ZIP 9,217,724 bytes；完整版真机覆盖安装 `Success`（versionCode 43）；两包 zipalign 与 apksigner 通过；ZIP 1,014 项（1,012 MP3）逐项读取通过；`SHA256SUMS-0.23.7.txt` 已生成。
+- 验证：桌面 390 与真机 427 各扫 25 条路由，0 error、0 横向溢出、每页 dock 贴底、`select=0`；320×720 picker 无横向溢出；场景横条与设置/台账 picker 均截图确认。
+- 未完成/边界：只逐项复现场景 chip 的点击不跟随；Windows 壳未重做；系统通知/后台提醒未接；release 仍为 debug 签名。详见 `docs/19-interaction-followups-0.23.7.md`。
+

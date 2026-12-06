@@ -556,3 +556,16 @@ M6 若换 SQLite，可改为 zip：`progress.json` + `recordings/` + `manifest.j
   - Windows 便携 ZIP：9,215,559 / `7A43925BBDFE9594D8E46A3F1A27CA80A7F9B248CB813897A4228C6F0C06A474`
 - **验证边界**：Windows 壳仍是 Edge `--app` + `file://`；未实测权限拒绝分支与真人韩语 20 词；release 仍用 debug 签名。详见 `docs/18-native-and-interaction-0.23.6.md`。
 
+## 三十八、0.23.7 切页跟随与自绘下拉（2026-12-07）
+
+- **底栏下沉**：根因是 `.shell` 转场横向位移动画造成临时横向溢出，390×844 下 `innerHeight` 在 300ms 内从 844 变成 875，固定底栏跟着掉出屏幕。`html, body` 增加 `overflow-x: hidden; overflow-x: clip;` 双写后，转场 9 帧 `innerHeight` 与 dock bottom 稳定 844；桌面 1100×760 稳定 746，真机 427×941 稳定 941。
+- **场景跟随**：新增 `revealActiveSceneChip()`，点击右侧场景后把 `.scenechips .chip.on` 水平居中；390 下第 18 个场景 `scrollLeft=1925`，真机 427 下 `1891.4`，激活项均可见。
+- **自绘下拉**：替换台账 `libPlatform` / `libTag` 与设置 `newLimit` / `dailyGoal` / `reviewCap` 共 5 个原生 `select`；保留 hidden input 与 change 事件。面板按顶栏、底栏和 `visualViewport` 自动上下翻转并限制高度，选中项自动滚入视野；点击外部、Esc、页面滚动、resize 关闭，面板内部滚动不关闭。
+- **回归**：桌面 390×844 与真机 427×941 各扫 25 条主路由，0 error、0 横向溢出、每页 dock 贴底、`select=0`；320×720 picker 向上展开且无横向溢出。
+- **Web 内核**：1,720,125 bytes / SHA256 `9959FE8114A51C00030AF0C2D838E1BBBE8E8DD2AE9BE6A7B7CB2EA1CCD5252C`。
+- **四包哈希**（大小 byte / SHA256）：
+  - 完整版 APK：144,924,708 / `fd0a1b7655204da8d3d29d196e90b82b709dbd9e1fc31dc0693c64510ba57cd8`
+  - 轻量版 APK：19,345,340 / `9c7400963e1f77398c8316397711fa34c933c0ff249a35ea30abf1ec905f3bb2`
+  - Windows 安装包：10,704,358 / `4e71a02894a22cea9ed70145018f8c33526fa0441ca73683f53068f41a7f8324`
+  - Windows 便携 ZIP：9,217,724 / `e0bee30a63b328e4d58e68ad929128d61db8042fe40659b60d164a7c060f35c1`
+- **验证边界**：只逐项复现场景 chip 的「点击不跟随」；Windows 壳仍为 Edge `--app` + `file://`；release 仍用 debug 签名。详见 `docs/19-interaction-followups-0.23.7.md`。

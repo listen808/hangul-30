@@ -2328,6 +2328,19 @@
       '</div></nav>'
   }
 
+  /* 点右侧场景后，激活 chip 要跟着出现在可视区，而不是横条回到最左 */
+  function revealActiveSceneChip() {
+    var box = document.querySelector('.scenechips')
+    if (!box) return
+    var chip = box.querySelector('.chip.on')
+    if (!chip) return
+    var br = box.getBoundingClientRect()
+    var cr = chip.getBoundingClientRect()
+    if (cr.left >= br.left + 6 && cr.right <= br.right - 6) return
+    var target = box.scrollLeft + (cr.left - br.left) - (br.width - cr.width) / 2
+    try { box.scrollTo({ left: Math.max(0, target), behavior: 'auto' }) } catch (e) { box.scrollLeft = Math.max(0, target) }
+  }
+
   function pageHead(o) {
     o = o || {}
     return '<header class="page-head">' +
@@ -2339,6 +2352,79 @@
         '</div>' +
         (o.desc ? '<p class="lede">' + esc(o.desc) + '</p>' : '') +
       '</div></header>'
+  }
+
+  /* 0.23.7 自绘下拉：触发器 + 纸色面板，替代系统 select 弹窗 */
+  function picker(id, aria, items, value) {
+    var current = items.filter(function (x) { return String(x.value) === String(value) })[0] || items[0]
+    return '<div class="picker" data-picker>' +
+      '<button type="button" class="picker-btn" data-action="picker-toggle" aria-haspopup="listbox" aria-expanded="false" aria-label="' + esc(aria) + '">' +
+        '<span class="picker-value">' + esc(current.label) + '</span><span class="picker-caret" aria-hidden="true">⌄</span>' +
+      '</button>' +
+      '<input type="hidden" id="' + esc(id) + '" value="' + esc(current.value) + '">' +
+      '<div class="picker-panel" role="listbox" aria-label="' + esc(aria) + '" hidden>' +
+        items.map(function (x) {
+          var on = String(x.value) === String(current.value)
+          return '<button type="button" class="picker-option' + (on ? ' on' : '') + '" role="option" data-action="picker-choose" data-picker-value="' + esc(x.value) + '" aria-selected="' + (on ? 'true' : 'false') + '">' + esc(x.label) + '</button>'
+        }).join('') +
+      '</div></div>'
+  }
+
+  function closePickers(except) {
+    var list = document.querySelectorAll('.picker.open')
+    for (var i = 0; i < list.length; i++) {
+      var p = list[i]
+      if (p === except) continue
+      p.classList.remove('open', 'up')
+      var btn = p.querySelector('.picker-btn')
+      var panel = p.querySelector('.picker-panel')
+      if (btn) btn.setAttribute('aria-expanded', 'false')
+      if (panel) { panel.hidden = true; panel.style.maxHeight = '' }
+    }
+  }
+
+  function placePicker(p) {
+    var btn = p.querySelector('.picker-btn')
+    var panel = p.querySelector('.picker-panel')
+    if (!btn || !panel) return
+    p.classList.remove('up')
+    panel.style.maxHeight = 'none'
+    var natural = panel.scrollHeight
+    var br = btn.getBoundingClientRect()
+    var topbar = document.querySelector('.topbar')
+    var topLimit = (topbar ? topbar.getBoundingClientRect().bottom : 0) + 6
+    var dock = document.querySelector('.tabbar')
+    var vh = (window.visualViewport && visualViewport.height) || innerHeight
+    var bottomLimit = vh - 6
+    if (dock && getComputedStyle(dock).visibility !== 'hidden') bottomLimit = dock.getBoundingClientRect().top - 6
+    var roomDown = Math.max(0, bottomLimit - br.bottom - 6)
+    var roomUp = Math.max(0, br.top - topLimit - 6)
+    var up = roomDown < natural && roomUp > roomDown
+    var room = up ? roomUp : roomDown
+    panel.style.maxHeight = Math.max(120, Math.min(natural, room)) + 'px'
+    if (up) p.classList.add('up')
+    var on = panel.querySelector('.picker-option.on')
+    if (on) panel.scrollTop = Math.max(0, on.offsetTop - (panel.clientHeight - on.offsetHeight) / 2)
+  }
+
+  function setPickerValue(id, value) {
+    var input = document.getElementById(id)
+    if (!input) return false
+    var p = input.closest('.picker')
+    if (!p) return false
+    var matched = null
+    var options = p.querySelectorAll('.picker-option')
+    for (var i = 0; i < options.length; i++) {
+      var on = options[i].dataset.pickerValue === String(value)
+      options[i].classList.toggle('on', on)
+      options[i].setAttribute('aria-selected', on ? 'true' : 'false')
+      if (on) matched = options[i]
+    }
+    if (!matched) return false
+    input.value = String(value)
+    var label = p.querySelector('.picker-value')
+    if (label) label.textContent = matched.textContent
+    return true
   }
 
   function planDoneFor(key) {
@@ -3775,8 +3861,8 @@
         '<label class="field"><span>标题</span><input id="libTitle" value="' + esc(r.title || '') + '" placeholder="例如：Candy 第 3 讲 收音" maxlength="80"></label>' +
         '<label class="field"><span>链接</span><input id="libUrl" value="' + esc(r.url || '') + '" placeholder="https://..." inputmode="url"></label>' +
         '<div class="field-row">' +
-          '<label class="field"><span>平台</span><select id="libPlatform">' + opts(LIB_PLATFORMS, r.platform, 'id', 'zh') + '</select></label>' +
-          '<label class="field"><span>标签</span><select id="libTag">' + opts(LIB_TAGS, r.tag) + '</select></label>' +
+          '<div class="field"><span>平台</span>' + picker('libPlatform', '平台', LIB_PLATFORMS.map(function (x) { return { value: x.id, label: x.zh } }), r.platform || 'other') + '</div>' +
+          '<div class="field"><span>标签</span>' + picker('libTag', '标签', LIB_TAGS.map(function (x) { return { value: x, label: x } }), r.tag || '发音') + '</div>' +
         '</div>' +
         '<div class="field-row">' +
           '<label class="field"><span>博主</span><input id="libCreator" value="' + esc(r.creator || '') + '" placeholder="朴老师 / Candy"></label>' +
@@ -4657,17 +4743,17 @@
       '<section class="soft" style="margin-top:14px;padding:16px">' +
         '<h2>设置</h2>' +
         '<div class="setting"><span>每天新卡上限</span>' +
-          '<select id="newLimit" aria-label="每天新卡上限">' + [6, 8, 10, 12, 14, 16, 18].map(function (n) {
-            return '<option value="' + n + '"' + (state.settings.newLimit === n ? ' selected' : '') + '>' + n + ' 张</option>'
-          }).join('') + '</select></div>' +
+          picker('newLimit', '每天新卡上限', [6, 8, 10, 12, 14, 16, 18].map(function (n) {
+            return { value: n, label: n + ' 张' }
+          }), state.settings.newLimit) + '</div>' +
         '<div class="setting"><span>每日目标</span>' +
-          '<select id="dailyGoal" aria-label="每日目标复习张数">' + [10, 15, 20, 30].map(function (n) {
-            return '<option value="' + n + '"' + (state.settings.dailyGoal === n ? ' selected' : '') + '>' + n + ' 张</option>'
-          }).join('') + '</select></div>' +
+          picker('dailyGoal', '每日目标复习张数', [10, 15, 20, 30].map(function (n) {
+            return { value: n, label: n + ' 张' }
+          }), state.settings.dailyGoal) + '</div>' +
         '<div class="setting"><span>每日复习上限 <span class="tiny muted">超出顺延</span></span>' +
-          '<select id="reviewCap" aria-label="每日复习上限">' + [40, 60, 90, 120].map(function (n) {
-            return '<option value="' + n + '"' + (reviewCap() === n ? ' selected' : '') + '>' + n + ' 张</option>'
-          }).join('') + '</select></div>' +
+          picker('reviewCap', '每日复习上限', [40, 60, 90, 120].map(function (n) {
+            return { value: n, label: n + ' 张' }
+          }), reviewCap()) + '</div>' +
         '<div class="setting"><span>本地提醒 <span class="tiny muted">打开应用时提示</span></span>' +
           '<button type="button" class="btn small toggle-switch" data-action="toggle-reminder" role="switch" aria-checked="' + (state.settings.reminderOn ? 'true' : 'false') + '" aria-label="本地提醒，当前' + (state.settings.reminderOn ? '已开启' : '已关闭') + '"><span class="switch-track" aria-hidden="true"><i></i></span><span>' + (state.settings.reminderOn ? '已开启' : '已关闭') + '</span></button></div>' +
         '<div class="setting"><span>连续保护</span><span class="muted small">' +
@@ -6032,7 +6118,7 @@
       }
       si.focus()
     }, 0)
-    requestAnimationFrame(updateTopBack)
+    requestAnimationFrame(function () { revealActiveSceneChip(); updateTopBack() })
     if (r.name === 'phonology' && phonoQuiz && !phonoQuiz.done && (phonoQuiz.mode === 'listen' || phonoQuiz.mode === 'final')) {
       var qkey = String(phonoQuiz.idx)
       if (phonoAutoKey !== qkey) {
@@ -6069,6 +6155,7 @@
 
   /* ---------- 事件 ---------- */
   app.addEventListener('click', function (e) {
+    if (!e.target.closest('.picker')) closePickers()
     var t = e.target.closest('[data-nav],[data-action],[data-grade],[data-say],[data-letter-audio]')
     if (!t) return
 
@@ -6097,6 +6184,29 @@
     }
 
     var action = t.dataset.action
+    if (action === 'picker-toggle') {
+      var pick = t.closest('.picker')
+      if (!pick) return
+      var opening = !pick.classList.contains('open')
+      closePickers(pick)
+      pick.classList.toggle('open', opening)
+      var pp = pick.querySelector('.picker-panel')
+      if (pp) pp.hidden = !opening
+      t.setAttribute('aria-expanded', opening ? 'true' : 'false')
+      if (opening) placePicker(pick)
+      return
+    }
+    if (action === 'picker-choose') {
+      var pick2 = t.closest('.picker')
+      if (!pick2) return
+      var hidden = pick2.querySelector('input[type="hidden"]')
+      if (!hidden) return
+      if (setPickerValue(hidden.id, t.dataset.pickerValue)) {
+        closePickers()
+        hidden.dispatchEvent(new Event('change', { bubbles: true }))
+      }
+      return
+    }
     if (action === 'search-open') {
       if (t.dataset.name) navUser(t.dataset.name, t.dataset.param || null, 'search')
       return
@@ -6462,14 +6572,24 @@
     }
     if (e.target.id === 'libUrl') {
       var host = hostOf(e.target.value)
-      var sel = document.getElementById('libPlatform')
-      if (sel && /bilibili\.com$/i.test(host)) sel.value = 'bilibili'
-      if (sel && /douyin\.com$/i.test(host)) sel.value = 'douyin'
+      if (/bilibili\.com$/i.test(host)) setPickerValue('libPlatform', 'bilibili')
+      if (/douyin\.com$/i.test(host)) setPickerValue('libPlatform', 'douyin')
     }
     if (e.target.id === 'importFile' && e.target.files && e.target.files[0]) {
       importState(e.target.files[0], pendingImportMode)
       e.target.value = ''
     }
+  })
+
+  window.addEventListener('scroll', function (e) {
+    if (e.target && e.target.closest && e.target.closest('.picker-panel')) return
+    if (document.querySelector('.picker.open')) closePickers()
+  }, { capture: true, passive: true })
+  window.addEventListener('resize', function () {
+    if (document.querySelector('.picker.open')) closePickers()
+  })
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('.picker')) closePickers()
   })
 
   document.addEventListener('keydown', function (e) {
@@ -6479,6 +6599,11 @@
       return
     }
     if (e.key === 'Escape') {
+      if (document.querySelector('.picker.open')) {
+        closePickers()
+        e.preventDefault()
+        return
+      }
       var er = route()
       if (er.name !== 'today' || navStack.length) { e.preventDefault(); appBack() }
       return
