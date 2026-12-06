@@ -1640,6 +1640,7 @@ span.chip {
 .cp-tile:first-child { padding-left: 0; border-left: 0; }
 .cp-tile .cp-day { font-size: 11px; font-weight: 500; letter-spacing: .02em; }
 .cp-tile strong { font-size: 22px; font-weight: 600; }
+.cp-tile strong.cp-empty { padding: 5px 0 3px; color: var(--muted); font-size: 14px; font-weight: 600; letter-spacing: .06em; }
 .cp-tile .cp-meter { height: 2px; background: var(--paper-3); }
 
 .pattern-cell { border-radius: 8px; }
@@ -1730,12 +1731,220 @@ summary:focus-visible,
   .review-cta b { font-size: 12px; }
 }
 
-/* 0.22.0 返回：只给返回动作一层短位移，避免整页硬切 */
-@keyframes h30-page-back {
-  from { opacity: .72; transform: translateX(10px); }
+/* 0.22.0 / 0.23.3 页面来路：前进从右，返回从左，平级 tab 只淡入 */
+@keyframes h30-page-in {
+  from { opacity: .84; transform: translateX(14px); }
   to { opacity: 1; transform: translateX(0); }
 }
-.shell.page-back { animation: h30-page-back 180ms cubic-bezier(.2, .7, .2, 1); }
+@keyframes h30-page-back {
+  from { opacity: .84; transform: translateX(-12px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes h30-page-tab {
+  from { opacity: .72; }
+  to { opacity: 1; }
+}
+@keyframes h30-page-first {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.shell.page-in { animation: h30-page-in 300ms cubic-bezier(.22, 1, .36, 1); }
+.shell.page-back { animation: h30-page-back 240ms cubic-bezier(.22, 1, .36, 1); }
+.shell.page-tab { animation: h30-page-tab 180ms cubic-bezier(.22, 1, .36, 1); }
+.shell.page-first { animation: h30-page-first 340ms cubic-bezier(.22, 1, .36, 1); }
 @media (prefers-reduced-motion: reduce) {
-  .shell.page-back { animation: none; }
+  .shell.page-in,
+  .shell.page-back,
+  .shell.page-tab,
+  .shell.page-first { animation: none; }
+}
+
+/* ---------- 0.23.3 细部：按下有回应，状态有来路 ---------- */
+:root {
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --press: 90ms;
+}
+
+body { overscroll-behavior-y: none; }
+
+button,
+[data-say],
+[data-letter-audio] { touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+
+.page-head h1 { text-wrap: balance; word-break: keep-all; }
+.top-progress .bar { min-width: 44px; }
+
+/* 按下：先陷下去，再回原位；只动 1px，不用整块缩小 */
+.btn,
+.icon-btn,
+.chip,
+.score,
+.phrase .play,
+.quick,
+.block,
+.letter-cell,
+.final-tile,
+.more-tools summary,
+.tab {
+  transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), color 160ms var(--ease-out), transform var(--press) var(--ease-out);
+}
+
+.btn:active,
+.icon-btn:active,
+.score:active,
+.phrase .play:active,
+.final-tile:active,
+.letter-cell:active,
+.top-back:active { transform: translateY(1px) scale(.985); }
+
+.btn.primary:active { background: #35312a; border-color: #35312a; }
+.btn.ghost:active,
+.icon-btn:active,
+.phrase .play:active,
+.top-back:active { background: var(--paper-3); }
+.chip:active { background: var(--paper-3); }
+.chip.on:active { background: #2d2a24; }
+.score:active { background: var(--paper-3); }
+.score.on:active { background: var(--ink); }
+.quick:active,
+.block:active,
+.more-tools summary:active { background: var(--paper-2); }
+.letter-cell:active { background: var(--paper-3); }
+
+.btn:disabled:active,
+.quick:disabled:active,
+.score:disabled:active { transform: none; }
+
+.quick:disabled { opacity: .45; cursor: not-allowed; }
+
+.tab:active .g { transform: translateY(1px); }
+.tab.on:active .g { transform: none; }
+
+/* 正在播放：按钮留一块红笔底，结束即退 */
+[data-say].is-speaking,
+[data-letter-audio].is-speaking {
+  background: var(--paper-3);
+  border-color: var(--accent);
+  color: var(--accent);
+  animation: h30-speaking 220ms var(--ease-out);
+}
+[data-say].is-speaking .icon,
+[data-letter-audio].is-speaking .icon { stroke: var(--accent); }
+[data-say].is-speaking .icon-inline { color: var(--accent); }
+@keyframes h30-speaking {
+  from { box-shadow: 0 0 0 0 rgba(178, 58, 42, .22); }
+  to { box-shadow: 0 0 0 5px rgba(178, 58, 42, 0); }
+}
+
+/* SRS 卡：新卡轻落，翻面轻抬，只在卡片页播放 */
+.card.flash.srs { animation: h30-card-in 220ms var(--ease-out); }
+.card.flash.srs.is-flipped { animation: h30-card-reveal 180ms var(--ease-out); }
+@keyframes h30-card-in {
+  from { opacity: .7; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes h30-card-reveal {
+  from { opacity: .86; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* 判分：把对错留在选项上，不让人再点一次空气 */
+.quiz-options .btn.is-dim:disabled,
+.btn.small.is-dim:disabled { opacity: .34; }
+.quiz-options .btn.is-correct:disabled,
+.btn.small.is-correct:disabled {
+  opacity: 1;
+  background: #edf5ef;
+  border-color: #a9c9b4;
+  color: var(--green);
+}
+.quiz-options .btn.is-wrong:disabled,
+.btn.small.is-wrong:disabled {
+  opacity: 1;
+  background: #fbefeb;
+  border-color: #d8a99d;
+  color: var(--danger);
+}
+
+.practice-box.feedback { animation: h30-feedback-in 180ms var(--ease-out); }
+.practice-box.feedback.ok { background: #f1f7f2; border-color: #c6dccd; }
+.practice-box.feedback.bad { background: #fbf0ec; border-color: #e5c3b9; }
+.practice-box.feedback.ok b { color: var(--green); }
+.practice-box.feedback.bad b { color: var(--danger); }
+@keyframes h30-feedback-in {
+  from { opacity: .6; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.phono-error.feedback-choice {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  animation: h30-feedback-in 180ms var(--ease-out);
+}
+.phono-error.feedback-choice.ok { background: #f1f7f2; border-color: #c6dccd; }
+.phono-error.feedback-choice.bad { background: #fbf0ec; border-color: #e5c3b9; }
+
+/* ASR 等待不再是两行小字：一个静态状态点，起手只响一次 */
+.asrwait {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+}
+.asrwait .asr-dot {
+  position: relative;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-top: 7px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.asrwait b { display: block; font-size: 13px; font-weight: 600; color: var(--ink); }
+.asrwait p { margin: 2px 0 0; font-size: 12px; line-height: 1.5; color: var(--muted); }
+.asrwait.is-listening { border-color: var(--line-strong); background: var(--paper-2); }
+.asrwait.is-listening .asr-dot { background: var(--accent); }
+.asrwait.is-listening .asr-dot::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  animation: h30-asr-once 720ms var(--ease-out) 1;
+}
+.asrwait.is-heard .asr-dot { background: var(--green); }
+.asrwait.is-heard b { color: var(--green); }
+.asrwait.is-miss .asr-dot { background: var(--danger); }
+.asrwait.is-miss b { color: var(--danger); }
+@keyframes h30-asr-once {
+  from { opacity: .8; transform: scale(.8); }
+  to { opacity: 0; transform: scale(1.5); }
+}
+
+/* 收音机式的循环呼吸改成静态红点，计时和文案负责说明还在等 */
+.asrline .pulse { animation: none; opacity: 1; background: var(--accent); }
+.intro-clock.late { animation: none; color: var(--danger); font-weight: 600; }
+
+.toast { border-radius: 10px; pointer-events: none; }
+
+@media (max-width: 370px) {
+  .brand .mark { font-size: 18px; }
+  .topbar-inner { gap: 10px; }
+  .rating-row { gap: 6px; font-size: 12px; }
+  .scorebar { gap: 0; }
+  .score { width: 40px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card.flash.srs,
+  .card.flash.srs.is-flipped,
+  .practice-box.feedback,
+  .phono-error.feedback-choice,
+  .asrwait.is-listening .asr-dot::after,
+  [data-say].is-speaking,
+  [data-letter-audio].is-speaking { animation: none; }
 }

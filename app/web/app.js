@@ -1190,6 +1190,7 @@
       try { currentAudio.pause() } catch (e) {}
       currentAudio = null
     }
+    Array.prototype.forEach.call(document.querySelectorAll('.is-speaking'), function (el) { el.classList.remove('is-speaking') })
   }
   function speakTTS(text) {
     if (synth) { synth.speak(utter(text)); return }
@@ -1257,7 +1258,7 @@
     })
   }
 
-  function speak(text, voice) {
+  function speak(text, voice, onDone) {
     stopSpeech()
     var token = speechToken
     var src = voice === 'B' && C.audioBMap ? C.audioBMap[text] : null
@@ -1268,13 +1269,15 @@
       toast(ts === 'loading'
         ? '系统韩语语音正在初始化，请稍后再试'
         : nativeTts() ? '没有离线音频，系统韩语语音也未安装' : '这条暂无离线音频，系统也没有韩语语音包')
-      return
+      if (onDone) setTimeout(onDone, 0)
+      return false
     }
-    playOne(text, function () {}, token, 0, src)
+    playOne(text, function () { if (onDone) onDone() }, token, 0, src)
+    return true
   }
 
-  function speakLetter(letter, voice) {
-    speak(letter, voice)
+  function speakLetter(letter, voice, onDone) {
+    return speak(letter, voice, onDone)
   }
 
   function playSequence(texts, rate, gap) {
@@ -1600,6 +1603,12 @@
     return location.hash || '#/today'
   }
 
+  // 进度从 0 起步时也给一条可见的红笔起点，避免“1/388 却像没开始”
+  function fillWidth(pct) {
+    var n = Math.max(0, Math.min(100, Number(pct) || 0))
+    return n > 0 ? 'max(3px, ' + n + '%)' : '0'
+  }
+
   function capturePageMemory() {
     var mem = { y: window.scrollY, details: [], strips: [] }
     var details = document.querySelectorAll('details')
@@ -1663,7 +1672,13 @@
         var top = navStack[navStack.length - 1]
         if (top.name === name && (top.param || null) === (param || null)) navStack.pop()
       }
-      location.hash = hash
+      // pushState 不触发 popstate；只有系统/浏览器返回才走 popstate
+      try {
+        history.pushState({ h30: hash }, '', hash)
+        render()
+      } catch (e) {
+        location.hash = hash
+      }
     }
   }
 
@@ -2054,13 +2069,14 @@
   /* ---------- 顶栏 / 底栏 ---------- */
   function topbar(r) {
     var learned = learnCount()
-    var pct = Math.round(learned / totalCards() * 100)
+    // 用未取整的比例给进度条：1/387 取整后是 0%，但红笔起点仍应可见
+    var pct = learned / totalCards() * 100
     var cardSession = !!r && r.name === 'cards' && session && session.queue && session.idx < session.queue.length
-    var sub = !!r && !cardSession && (!NAV.some(function (n) { return n[0] === r.name }) || !!r.param || (!!navReturn && r.name !== 'today'))
+    var sub = !!r && !cardSession && (!NAV.some(function (n) { return n[0] === r.name }) || !!r.param)
     return '<header class="topbar' + (sub ? ' has-back' : '') + '"><div class="topbar-inner">' +
       (sub ? '<button type="button" class="top-back" data-action="app-back" aria-label="返回"><span aria-hidden="true">←</span></button>' : '') +
       '<div class="brand"><span class="mark">한글 30</span><span class="sub">30 DAYS</span></div>' +
-      '<div class="top-progress" role="progressbar" aria-label="学习进度" aria-valuemin="0" aria-valuemax="' + totalCards() + '" aria-valuenow="' + learned + '"><div class="bar"><i style="width:' + pct + '%"></i></div><span>' + learned + '/' + totalCards() + '</span></div>' +
+      '<div class="top-progress" role="progressbar" aria-label="学习进度" aria-valuemin="0" aria-valuemax="' + totalCards() + '" aria-valuenow="' + learned + '" aria-valuetext="' + learned + ' / ' + totalCards() + ' 张"><div class="bar"><i style="width:' + fillWidth(pct) + '"></i></div><span>' + learned + '/' + totalCards() + '</span></div>' +
       '</div></header>'
   }
 
@@ -2394,9 +2410,9 @@
       '<h1 class="sr-only">卡片学习 · 第 ' + (session.idx + 1) + ' / ' + session.queue.length + ' 张</h1>' +
       '<div class="sessionbar"><button type="button" class="back-link session-exit" data-action="card-exit"><span aria-hidden="true">←</span>结束</button>' +
         '<span>' + (session.idx + 1) + ' / ' + session.queue.length + '</span>' +
-        '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+        '<div class="bar"><i style="width:' + fillWidth(pct) + '"></i></div>' +
         '<span>D' + c.day + '</span></div>' +
-      '<section class="card flash">' +
+      '<section class="card flash srs' + (session.flipped ? ' is-flipped' : '') + '">' +
         '<div class="meta"><span class="chip">' + deckName(c) + '</span></div>' +
         (session.flipped ? cardBack(c) : cardFront(c)) +
         (session.flipped
@@ -2620,7 +2636,7 @@
         desc: '先读出声，再判断；不要看中文。超时仍可判对，只计入「慢」。'
       }) +
       '<div class="sessionbar"><span>' + (checkRun.idx + 1) + ' / ' + checkRun.items.length + '</span>' +
-        '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+        '<div class="bar"><i style="width:' + fillWidth(pct) + '"></i></div>' +
         '<span>D7 拼读</span></div>' +
       '<section class="card flash">' +
         '<div class="meta"><span class="chip">看字读出声</span><span class="check-clock" id="checkClock">3.0 秒</span></div>' +
@@ -2633,9 +2649,10 @@
           '<button class="btn ghost" data-action="check-bad" style="color:var(--accent)">读错了</button>' +
         '</div>' +
         (asrReady ? '<button class="btn ghost small" style="width:100%;margin-top:10px" data-action="check-asr">语音判分</button>' : '') +
-        (checkAsr ? '<div class="soft" style="margin-top:10px;padding:10px">' +
-          '<div class="tiny muted">' + (checkAsr.pending ? (checkAsr.note || '正在识别…最多约 18 秒；没有结果也可以直接自判') : checkAsr.text ? '识别为「' + esc(checkAsr.text) + '」，不是目标词' : '没听清：' + esc(checkAsr.error || '')) + '</div>' +
-          '<p class="small muted" style="margin:6px 0 0">识别可能有误差；确认自己读对就点上面的「读对了」，否则点「读错了」。</p>' +
+        (checkAsr ? '<div class="asrwait ' + (checkAsr.pending ? 'is-listening' : checkAsr.text ? 'is-heard' : 'is-miss') + '" style="margin-top:10px" aria-live="polite">' +
+          '<span class="asr-dot" aria-hidden="true"></span>' +
+          '<div><b>' + (checkAsr.pending ? '正在识别' : checkAsr.text ? '识别为「' + esc(checkAsr.text) + '」' : '没听清：' + esc(checkAsr.error || '')) + '</b>' +
+          '<p>' + (checkAsr.pending ? (checkAsr.note || '最多约 18 秒；没有结果也可以直接自判') : '识别可能有误差；确认自己读对就点上面的「读对了」，否则点「读错了」') + '</p></div>' +
         '</div>' : '') +
       '</section>' +
       '<div class="kbdhint">超过 3 秒仍可判对，只计入「慢」；点按钮后立即进入下一词。</div>' +
@@ -2649,7 +2666,7 @@
     var sel = selected ? C.letters.filter(function (l) { return l.id === selected })[0] : null
 
     var grid = list.map(function (l) {
-      return '<button class="letter-cell' + (sel && sel.id === l.id ? ' on' : '') + '" data-action="letter" data-letter="' + esc(l.id) + '">' +
+      return '<button class="letter-cell' + (sel && sel.id === l.id ? ' on' : '') + '" data-action="letter" data-letter="' + esc(l.id) + '" aria-pressed="' + (sel && sel.id === l.id ? 'true' : 'false') + '">' +
         '<span class="l">' + esc(l.id) + '</span><span class="r">' + esc(l.romanization || '') + '</span></button>'
     }).join('')
 
@@ -2814,7 +2831,7 @@
           '<button class="btn" data-say="' + esc(q.pronounced) + '">♪ 再听一遍</button>' +
           '<div class="formula korean" style="margin-top:12px;font-size:24px">' + (out ? esc(out) : '（还没拼）') + '</div>' +
           (fb
-            ? '<div class="phono-error" style="margin-top:10px"><span class="k korean">' + (fb.ok ? '✓ ' : '✗ ') + esc(fb.answer) + '</span><span>' + (fb.ok ? '拼对了' : '你拼的是 ' + esc(fb.typed)) + '</span></div>' +
+            ? '<div class="phono-error feedback-choice ' + (fb.ok ? 'ok' : 'bad') + '" style="margin-top:10px"><span class="k korean">' + (fb.ok ? '✓ ' : '✗ ') + esc(fb.answer) + '</span><span>' + (fb.ok ? '拼对了' : '你拼的是 ' + esc(fb.typed)) + '</span></div>' +
               '<button class="btn primary" style="margin-top:12px" data-action="spell-next">' + (spellQuiz.idx + 1 >= spellQuiz.items.length ? '看结果' : '下一题') + '</button>'
             : '<button class="btn primary" style="margin-top:12px" data-action="spell-submit">提交这一题</button>') +
           '<button class="btn ghost" style="margin-top:8px" data-action="spell-quiz-start">重新开始</button>'
@@ -2934,7 +2951,12 @@
     var q = grammarQuiz.items[grammarQuiz.idx]
     var fb = grammarQuiz.feedback
     var opts = q.options.map(function (o) {
-      var cls = 'btn small' + (fb ? (o === q.answer ? ' good' : (o === fb.choice ? ' ghost' : ' ghost')) : ' ghost')
+      var cls = 'btn small'
+      if (fb) {
+        if (o === q.answer) cls += ' is-correct'
+        else if (o === fb.choice) cls += ' is-wrong'
+        else cls += ' is-dim'
+      } else cls += ' ghost'
       return '<button class="' + cls + '" style="width:100%;text-align:left;margin-top:8px" data-action="grammar-quiz-answer" data-value="' + esc(o) + '"' +
         (fb ? ' disabled' : '') + '>' + esc(o) + '</button>'
     }).join('')
@@ -2946,14 +2968,14 @@
         desc: '每题只判一次；答完立刻看正确答案。'
       }) +
       '<div class="sessionbar"><span>' + (grammarQuiz.idx + 1) + ' / ' + grammarQuiz.items.length + '</span>' +
-        '<div class="bar"><i style="width:' + Math.round(grammarQuiz.idx / grammarQuiz.items.length * 100) + '%"></i></div>' +
+        '<div class="bar"><i style="width:' + fillWidth(Math.round(grammarQuiz.idx / grammarQuiz.items.length * 100)) + '"></i></div>' +
         '<span>D' + dayIndex() + '</span></div>' +
       '<section class="card flash"><div class="meta"><span class="chip">看中文选韩语</span><span class="chip">' + esc(q.pattern) + '</span></div>' +
         '<div class="front"><div class="prompt" style="font-size:20px">' + esc(q.zh) + '</div>' +
         '<div class="hint">哪一句韩语的意思正确？</div></div>' +
         '<div style="margin-top:12px">' + opts + '</div>' +
-        (fb ? '<div class="soft" style="margin-top:12px;padding:12px">' +
-          '<div class="' + (fb.ok ? 'ok' : 'bad') + '">' + (fb.ok ? '回答正确' : '应选：' + esc(q.answer)) + '</div>' +
+        (fb ? '<div class="practice-box feedback ' + (fb.ok ? 'ok' : 'bad') + '" style="margin-top:12px;padding:12px">' +
+          '<div class="' + (fb.ok ? 'ok' : 'bad') + '"><b>' + (fb.ok ? '回答正确' : '应选：' + esc(q.answer)) + '</b></div>' +
           '<button class="btn primary small" style="margin-top:8px" data-action="grammar-quiz-next">下一题</button></div>' : '') +
       '</section>' +
       '</div>'
@@ -2982,7 +3004,7 @@
 
     var subs = (p.substitutions || []).map(function (w) {
       var key = p.id + ':' + w
-      return '<button class="chip' + (state.grammar.practiced[key] ? ' on' : '') + '" data-action="grammar-pick" data-pattern="' + esc(p.id) + '" data-word="' + esc(w) + '">' + esc(w) + '</button>'
+      return '<button class="chip' + (state.grammar.practiced[key] ? ' on' : '') + '" data-action="grammar-pick" data-pattern="' + esc(p.id) + '" data-word="' + esc(w) + '" aria-pressed="' + (state.grammar.practiced[key] ? 'true' : 'false') + '">' + esc(w) + '</button>'
     }).join('')
 
     var practice = picked
@@ -3153,7 +3175,7 @@
           desc: finalMode ? '判断尾音属于哪一类；选完立即进入下一题。' : listen ? '先听再看选项；没听清就点圆钮重播。' : '按音变规则判断，不靠背答案。'
         }) +
         '<div class="sessionbar"><span>' + (phonoQuiz.idx + 1) + ' / ' + phonoQuiz.items.length + '</span>' +
-          '<div class="bar"><i style="width:' + pct + '%"></i></div><span>' + esc(q.ruleName) + '</span></div>' +
+          '<div class="bar"><i style="width:' + fillWidth(pct) + '"></i></div><span>' + esc(q.ruleName) + '</span></div>' +
         '<section class="card flash">' +
           '<div class="meta"><span class="chip">' + (finalMode ? '词 → 选收音' : listen ? '听音 → 选写法' : '写法 → 实际发音') + '</span><span class="tiny muted">' + esc(q.ruleName) + '</span></div>' +
           (listen
@@ -3561,6 +3583,7 @@
     var item = scene.items[idx]
     var task = scene.id + '-' + pad(idx + 1)
     var rating = state.speak.ratings[task] || {}
+    var hasRating = SPEAK_DIMS.some(function (d) { return Number(rating[d.k]) > 0 })
     var recReady = !!(recUrl && recTask === task)
     var canRec = recSupported()
     var label = recording ? '■ 停止录音' : recReady ? '↺ 重录' : '● 开始录音'
@@ -3569,27 +3592,29 @@
       : recReady ? '已录 ' + recDuration.toFixed(1) + ' 秒，可以回放对比' : canRec ? '未录音' : '当前环境不支持录音'
 
     var chips = scenes.map(function (s) {
-      return '<button class="chip' + (s.id === scene.id ? ' on' : '') + '" data-action="speak-scene" data-scene="' + esc(s.id) + '">' +
+      return '<button class="chip' + (s.id === scene.id ? ' on' : '') + '" data-action="speak-scene" data-scene="' + esc(s.id) + '" aria-pressed="' + (s.id === scene.id ? 'true' : 'false') + '">' +
         esc(s.zh) + '<span class="tiny">D' + s.day + '</span></button>'
     }).join('')
 
     var list = scene.items.map(function (it, i) {
-      return '<button class="speak-item' + (i === idx ? ' on' : '') + '" data-action="speak-pick" data-idx="' + i + '">' +
+      return '<button class="speak-item' + (i === idx ? ' on' : '') + '" data-action="speak-pick" data-idx="' + i + '" aria-current="' + (i === idx ? 'true' : 'false') + '">' +
         '<span class="n">' + pad(i + 1) + '</span><span class="k korean">' + esc(it.kr) + '</span></button>'
     }).join('')
 
-    function scoreButtons(dim) {
+    function scoreButtons(dim, dimLabel) {
       var val = Number(rating[dim]) || 0
-      return '<div class="scorebar">' + [1, 2, 3, 4, 5].map(function (n) {
-        return '<button class="score' + (val === n ? ' on' : '') + '" data-action="rate" data-task="' + esc(task) + '" data-dim="' + dim + '" data-score="' + n + '" title="' + n + ' 分">' + n + '</button>'
+      return '<div class="scorebar" role="group" aria-label="' + esc(dimLabel) + ' 自评">' + [1, 2, 3, 4, 5].map(function (n) {
+        return '<button class="score' + (val === n ? ' on' : '') + '" data-action="rate" data-task="' + esc(task) + '" data-dim="' + dim + '" data-score="' + n + '" aria-label="' + esc(dimLabel) + ' ' + n + ' 分" aria-pressed="' + (val === n ? 'true' : 'false') + '">' + n + '</button>'
       }).join('') + '</div>'
     }
 
     var ratingHint = recReady
       ? '1 很卡 · 3 能跟上 · 5 接近原声。自评只记录，不进 SRS。'
-      : canRec
-        ? '先录一遍，再点 1–5 自评；未录音时分数不会保存。'
-        : '当前环境不支持录音；可以直接 1–5 自评，只记录，不进 SRS。'
+      : canRec && hasRating
+        ? '这是上次自评，已保留；重录后可更新。自评只记录，不进 SRS。'
+        : canRec
+          ? '先录一遍，再点 1–5 自评；未录音时分数不会保存。'
+          : '当前环境不支持录音；可以直接 1–5 自评，只记录，不进 SRS。'
 
     return '<div class="page">' +
       pageHead({
@@ -3601,7 +3626,7 @@
       '<p class="tiny muted" style="margin:6px 0 0">左右滑动看全部 ' + scenes.length + ' 个场景</p>' +
       '<section class="soft speakcard" style="margin-top:14px">' +
         '<div class="between"><span class="chip">' + esc(scene.zh) + ' · ' + (idx + 1) + '/' + scene.items.length + ' · D' + scene.day + '</span>' +
-          '<span class="tiny">' + (recReady ? '● 已录' : '○ 未录') + '</span></div>' +
+          '<span class="tiny">' + (recReady ? '● 已录' : hasRating ? '○ 本次未录' : '○ 未录') + '</span></div>' +
         '<div class="big korean" style="margin-top:14px">' + esc(item.kr) + '</div>' +
         '<div class="muted" style="margin-top:4px">' + esc(item.zh) + '</div>' +
         '<div class="speak-actions" style="margin-top:14px">' +
@@ -3614,7 +3639,7 @@
         '<div class="tiny muted" style="margin-top:2px">' + ratingHint + '</div>' +
         '<div class="ratings">' +
           SPEAK_DIMS.map(function (d) {
-            return '<div class="rating-row"><span title="' + esc(d.hint) + '">' + d.label + '</span>' + scoreButtons(d.k) + '</div>'
+            return '<div class="rating-row"><span title="' + esc(d.hint) + '">' + d.label + '</span>' + scoreButtons(d.k, d.label) + '</div>'
           }).join('') +
         '</div>' +
       '</section>' +
@@ -3676,11 +3701,13 @@
       var rateTxt = cp && cp.rated ? '自评 ' + cp.rateAvg : ''
       var action = !cp && dayIndex() === x.day
         ? '<button class="btn small ghost cp-record" data-action="checkpoint" data-day="' + x.day + '">记录</button>'
-        : '<span class="cp-state">' + (cp ? '已记录' : '待测') + '</span>'
-      return '<div class="cp-tile' + (val != null ? ' has' : '') + '">' +
+        : cp ? '<span class="cp-state">已记录</span>' : ''
+      var hasVal = val != null
+      var valText = hasVal ? val + '%' : cp ? '—' : '待测'
+      return '<div class="cp-tile' + (hasVal ? ' has' : '') + '">' +
         '<span class="cp-day">D' + x.day + '</span>' +
-        '<strong>' + (val != null ? val + '%' : '—') + '</strong>' +
-        '<div class="cp-meter"><i style="width:' + (val || 0) + '%"></i></div>' +
+        '<strong' + (hasVal ? '' : ' class="cp-empty"') + '>' + valText + '</strong>' +
+        (hasVal ? '<div class="cp-meter"><i style="width:' + val + '%"></i></div>' : '') +
         '<div class="cp-foot">' + action + (rateTxt ? '<span class="cp-rate">' + esc(rateTxt) + '</span>' : '') + '</div>' +
       '</div>'
     }).join('')
@@ -4611,20 +4638,27 @@
     }
     var q = quizRun.items[quizRun.idx]
     var pct = Math.round(quizRun.idx / quizRun.items.length * 100)
+    var fb = quizRun.feedback
     var hadAudio = mode === 'sound' || mode === 'pairs' || mode === 'listen' || mode === 'finals'
     return '<div class="page">' +
       pageHead({ back: quizBackLabel(mode), eyebrow: meta.eyebrow, title: meta.title, desc: hadAudio ? '先听再选；没听清可以重复点圆钮。' : '看韩语选中文；选完立即判分。' }) +
-      '<div class="sessionbar"><span>' + (quizRun.idx + 1) + ' / ' + quizRun.items.length + '</span><div class="bar"><i style="width:' + pct + '%"></i></div><span>' + pct + '%</span></div>' +
+      '<div class="sessionbar"><span>' + (quizRun.idx + 1) + ' / ' + quizRun.items.length + '</span><div class="bar"><i style="width:' + fillWidth(pct) + '"></i></div><span>' + pct + '%</span></div>' +
       '<section class="card flash">' +
         '<div class="front">' +
           (hadAudio ? '<button class="listenbtn" data-say="' + esc(q.audio || q.target) + '" aria-label="播放">♪</button>' : '<div class="prompt korean">' + esc(q.target) + '</div>') +
           '<div class="hint">' + esc(q.prompt) + (q.zh && mode !== 'sound' ? ' · ' + esc(q.zh) : '') + '</div>' +
         '</div>' +
         '<div class="quiz-options">' + q.options.map(function (p) {
-          return '<button class="btn ghost' + (mode === 'sound' || mode === 'pairs' ? ' korean' : '') + '" data-action="quiz-answer" data-choice="' + esc(p) + '">' + esc(p) + '</button>'
+          var cls = 'btn ghost' + (mode === 'sound' || mode === 'pairs' ? ' korean' : '')
+          if (fb) {
+            if (p === q.answer) cls += ' is-correct'
+            else if (p === fb.choice) cls += ' is-wrong'
+            else cls += ' is-dim'
+          }
+          return '<button class="' + cls + '" data-action="quiz-answer" data-choice="' + esc(p) + '"' + (fb ? ' disabled' : '') + '>' + esc(p) + '</button>'
         }).join('') + '</div>' +
-        (quizRun.feedback
-          ? '<div class="practice-box" style="margin-top:12px"><b>' + (quizRun.feedback.ok ? '✓ 正确' : '✗ 正确答案：' + esc(q.answer)) + '</b>' +
+        (fb
+          ? '<div class="practice-box feedback ' + (fb.ok ? 'ok' : 'bad') + '" style="margin-top:12px"><b>' + (fb.ok ? '✓ 正确' : '✗ 正确答案：' + esc(q.answer)) + '</b>' +
             '<button class="btn primary small" style="margin-left:10px" data-action="quiz-next">下一题</button></div>'
           : '') +
       '</section>' +
@@ -4840,9 +4874,9 @@
       '<section class="soft dialogue-a"><div class="tiny muted">A</div><div class="korean bigline">' + esc(step.a) + '</div><button class="listenbtn" data-say="' + esc(step.a) + '" aria-label="播放 A">♪</button></section>' +
       '<p class="small muted" style="margin:12px 0 6px">你要怎么回应？</p>' +
       '<div class="quickgrid one">' + step.options.map(function (o, i) {
-        return '<button class="quick" data-action="dialogue-answer" data-i="' + i + '"><div class="t korean">' + esc(o.kr) + '</div><div class="d">' + esc(o.zh) + '</div></button>'
+        return '<button class="quick" data-action="dialogue-answer" data-i="' + i + '"' + (dialogueRun.feedback && dialogueRun.feedback.ok ? ' disabled' : '') + '><div class="t korean">' + esc(o.kr) + '</div><div class="d">' + esc(o.zh) + '</div></button>'
       }).join('') + '</div>' +
-      (dialogueRun.feedback ? '<div class="practice-box" style="margin-top:12px"><b>' + (dialogueRun.feedback.ok ? '✓ 合适' : '✗ 这个回应不贴合场景，再选一次') + '</b>' + (dialogueRun.feedback.ok ? '<button class="btn primary small" style="margin-left:10px" data-action="dialogue-next">下一轮</button>' : '') + '</div>' : '') +
+      (dialogueRun.feedback ? '<div class="practice-box feedback ' + (dialogueRun.feedback.ok ? 'ok' : 'bad') + '" style="margin-top:12px"><b>' + (dialogueRun.feedback.ok ? '✓ 合适' : '✗ 这个回应不贴合场景，再选一次') + '</b>' + (dialogueRun.feedback.ok ? '<button class="btn primary small" style="margin-left:10px" data-action="dialogue-next">下一轮</button>' : '') + '</div>' : '') +
       '<div class="footer-note">一次选对计 1 分；错选会记录，但可以继续选到对为止。</div>' +
       '</div>'
   }
@@ -4902,6 +4936,13 @@
     navBack = false
     var y = window.scrollY
     var samePage = lastRender.name === r.name && lastRender.param === (r.param || null)
+    var motion = ''
+    if (!lastRender.name) motion = ' page-first'
+    else if (!samePage) {
+      if (back) motion = ' page-back'
+      else if (r.name !== lastRender.name && !r.param && !lastRender.param && NAV.some(function (n) { return n[0] === r.name }) && NAV.some(function (n) { return n[0] === lastRender.name })) motion = ' page-tab'
+      else motion = ' page-in'
+    }
     if (lastRender.name && lastRender.name !== r.name && (recording || recStream || recUrl)) resetRecording()
     else if (r.name !== 'speak' && r.name !== 'intro' && r.name !== 'oral' && (recording || recStream || recUrl)) resetRecording()
     if (r.name !== 'speak' && r.name !== 'intro' && r.name !== 'oral') stopSpeech()
@@ -4925,7 +4966,7 @@
       : r.name === 'dialogue' ? dialogueView(r.param)
       : todayView()
 
-    app.innerHTML = topbar(r) + '<main class="shell' + (back && lastRender.name && !samePage ? ' page-back' : '') + '">' + view.replace(/♪/g, icon('play', 'icon-inline')) + '</main>' + tabbar(r.name)
+    app.innerHTML = topbar(r) + '<main class="shell' + motion + '">' + view.replace(/♪/g, icon('play', 'icon-inline')) + '</main>' + tabbar(r.name)
     lastRender = { name: r.name, param: r.param || null, key: incomingKey }
     if (forceTop) window.scrollTo(0, 0)
     else if (!restorePageMemory(mem)) {
@@ -4977,6 +5018,7 @@
     if (!t) return
 
     if (t.dataset.nav) {
+      if (t.classList.contains('tab')) navReturn = null
       var backTo = t.dataset.return || ''
       if (!backTo) {
         var returnScope = t.closest('[data-return]')
@@ -4986,8 +5028,18 @@
       return
     }
     if (t.dataset.grade) { grade(t.dataset.grade); return }
-    if (t.dataset.say) { speak(t.dataset.say, t.dataset.voice); return }
-    if (t.dataset.letterAudio) { speakLetter(t.dataset.letterAudio, t.dataset.voice || 'A'); return }
+    if (t.dataset.say) {
+      var sayBtn = t
+      var speaking = speak(t.dataset.say, t.dataset.voice, function () { sayBtn.classList.remove('is-speaking') })
+      if (speaking) sayBtn.classList.add('is-speaking')
+      return
+    }
+    if (t.dataset.letterAudio) {
+      var letterBtn = t
+      var letterSpeaking = speakLetter(t.dataset.letterAudio, t.dataset.voice || 'A', function () { letterBtn.classList.remove('is-speaking') })
+      if (letterSpeaking) letterBtn.classList.add('is-speaking')
+      return
+    }
 
     var action = t.dataset.action
     if (action === 'app-back') { appBack(); return }
@@ -5208,8 +5260,8 @@
     }
     if (action === 'rate') {
       var task = t.dataset.task
-      if (recSupported() && !(recUrl && recTask === task) && !state.speak.ratings[task]) {
-        toast('先录一遍，再给这次跟读打分')
+      if (recSupported() && !(recUrl && recTask === task)) {
+        toast(state.speak.ratings[task] ? '重录后可更新这次自评' : '先录一遍，再给这次跟读打分')
         return
       }
       if (!state.speak.ratings[task]) state.speak.ratings[task] = {}
@@ -5302,7 +5354,9 @@
   window.addEventListener('scroll', updateTopBack, { passive: true })
   window.addEventListener('resize', updateTopBack)
 
-  if (!location.hash) location.hash = '#/today'
+  if (!location.hash) {
+    try { history.replaceState(null, '', '#/today') } catch (e) { location.hash = '#/today' }
+  }
   loadSessionSnapshot()
   loadLastSessionSnapshot()
   refreshClips().then(function () {

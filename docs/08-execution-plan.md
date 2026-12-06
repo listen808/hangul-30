@@ -403,3 +403,10 @@
 - 通过：静默 ASR 约 12 秒返回 `empty`；`recording` 4 行；`available=yes`、`H30TtsDone` 回调、AudioTrack `STREAM_MUSIC` 27,507 帧；16 KB 兼容弹窗消失；两版 APK 启动回归；Windows 安装包/便携包启动回归。
 - 四包：完整 APK 151,864,033 bytes、轻量 APK 19,248,900 bytes、setup 10,688,735 bytes、ZIP 9,208,672 bytes；`SHA256SUMS-0.23.2.txt` 已生成。
 - 未完成：真实韩语朗读识别准确率、TTS 听感主观确认、轻量版全路由、Windows 全路由；无独立第二评审者。详见 `docs/14-full-apk-test-0.23.2.md`。
+
+## 0.23.3 UI 打磨执行状态（2026-12-07）
+
+- 真机：OnePlus `PLQ110` / Android 17；完整版与轻量版 `versionCode 39` / `0.23.3` 均覆盖安装 `Success`，学习数据保留。
+- 通过：顶部 `1/388` 起笔可见；字母 tab 根页顶栏无返回，字母详情 `page-in` 且有返回，返回后 `page-back`；最小对立答对绿底、其余 34% 透明；SRS 翻面与自评按钮正常；跟读页“本次未录”与历史自评说明、未录点击自评 toast；两版 APK 启动，Windows 安装/卸载 exit=0。
+- 四包：完整 APK 144,164,878 bytes、轻量 APK 18,582,178 bytes、setup 10,690,798 bytes、ZIP 9,212,946 bytes；`SHA256SUMS-0.23.3.txt` 已生成。
+- 验证边界：转场未逐帧录屏；ASR 等待未用真人韩语实跑；轻量版与 Windows 未逐路由；Android 多一张本机自制卡；无独立第二评审者。详见 `docs/15-ui-polish-0.23.3.md`。

@@ -497,3 +497,17 @@ M6 若换 SQLite，可改为 zip：`progress.json` + `recordings/` + `manifest.j
   - Windows 便携 ZIP：9,208,672 / `7e5fcd4a3f50e2721d4ebc5fbfb348ce502e1f0b20a73f83a16d172127f89fca`
 - **Web 内核**：1,618,003 bytes / `d2ffcd7bcf54db42849bb2c45aefb3b1fcc0e0398d2e37ae0c47ee0604cdbc8d`。
 - **验证边界**：拼读未验证真实朗读准确率；TTS 未做听感主观确认；轻量版与 Windows 只做启动回归；无独立第二评审者。详见 `docs/14-full-apk-test-0.23.2.md`。
+
+## 三十四、0.23.3 UI 打磨与 16 KB 回归（2026-12-07）
+
+- **范围**：只打磨存量界面，没有新增功能或课程内容。暖纸/墨色/朱红批注、字体、圆角、触控目标与底栏均不变。
+- **状态连续性**：顶部 `1/387` 起笔可见；页面转场区分前进、返回、平级 tab；一级 NAV 页不再显示顶栏返回，子页才显示；SRS 卡片与判分选项有独立来路；跟读页历史自评改为“本次未录 / 重录后可更新”口径。
+- **动效**：按压统一为 160ms 色变 + 90ms 下沉 1px；播放态一次性外扩环；ASR 等待态三态；SRS 翻面 180ms；保留 `prefers-reduced-motion`，移除循环闪烁与循环脉冲。
+- **真机**：OnePlus `PLQ110` / Android 17；完整版与轻量版 `versionCode 39` 均覆盖安装 `Success`，数据保留。真机确认字母 tab 顶栏无返回、字母详情有返回、`page-in` / `page-back` 类名正确。
+- **四包哈希**（大小 byte / SHA256）：
+  - 完整版 APK：144,164,878 / `68d7fc86e1992fe253a49d67794ecf484a207e0f5b25b2910788863d56e5c693`
+  - 轻量版 APK：18,582,178 / `b02ac2f53aae7fff294bacf335ed3d71b7ad847e4c6e327dd2d353793a0b6cf7`
+  - Windows 安装包：10,690,798 / `b5052ce97013443ae36d9a7b4b297a28e90ab5ad7d2da5367e69f141ee58135a`
+  - Windows 便携 ZIP：9,212,946 / `8a252da53d48258c5958f4d309bb7e86e9d74b34fb56f6cb1822c3f591e0ee04`
+- **Web 内核**：1,628,226 bytes / `8E87DDFCC102DC4864DDC2A03E3F626D9AB39A561507A842FAFFEB8808A3411A`；Windows 静默安装 exit=0、1,012 MP3、卸载 exit=0、目录清空；便携 ZIP 1,018 项且 `testzip()` 通过。
+- **验证边界**：转场没有逐帧录屏；ASR 等待未用真人韩语实跑；轻量版与 Windows 未逐路由；Android `1/388` 比 Windows `1/387` 多一张本机自制卡。详见 `docs/15-ui-polish-0.23.3.md`。
