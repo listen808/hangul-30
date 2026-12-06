@@ -454,3 +454,14 @@
 - 验证：桌面 390 与真机 427 各扫 25 条路由，0 error、0 横向溢出、每页 dock 贴底、`select=0`；320×720 picker 无横向溢出；场景横条与设置/台账 picker 均截图确认。
 - 未完成/边界：只逐项复现场景 chip 的点击不跟随；Windows 壳未重做；系统通知/后台提醒未接；release 仍为 debug 签名。详见 `docs/19-interaction-followups-0.23.7.md`。
 
+## 0.23.8 语义口径修复执行状态（2026-12-07）
+
+- 每日上限：`dueServed` 落库已服务的到期卡；`dueForSession()` 按当天剩余额度截断，`reviewCap` 90/120 不再被 60 截断；`reviewLog` 事件新增 `due` 字段。
+- 目标与完成态：设置/今日页统一“每日评分目标 / 今日已评 X/Y 次”；有剩余到期显示“上限已到，剩余顺延”，无剩余未达目标显示“今日新卡与到期已清”，不再误写“今日任务已完成”。
+- 卡片页：新卡数与今日页、`startSession()` 队列一致；`todo=due+offeredFresh`；周报“本周评分 / 新学”“已学字母”“次评分”；SRS/FSRS 改“间隔复习”，“学习台账”改“学习素材”。
+- 设置布局：长副注改独立行并允许标题换行；390/320 设置页 `scrollWidth=clientWidth`，picker 不再被顶出。
+- 构建：`npm run check` 通过（387 卡 / 1,015 条音频 / 缺失 0）；`npm run test:srs` 通过（387 卡 / 30 天 / 1644 次评分）；Web 内核 1,724,418 bytes / SHA256 `D9C526D592784066729C295F3993BD4DD3F31BF2142C42E255CB5CF57BFDEDDE`。
+- 四包：完整 APK 144,928,565 bytes、轻量 APK 19,349,193 bytes、setup 10,705,180 bytes、ZIP 9,218,732 bytes；完整版真机覆盖安装 `Success`（versionCode 44 / 0.23.8）；ZIP 1,014 项（1,012 MP3），index 同 SHA；`SHA256SUMS-0.23.8.txt` 已生成。
+- 验证：桌面 390×844 与 320×720 各 21 路由 0 error、0 横向溢出；100 due / cap 40、cap 90、cap 满、无到期无新卡均按预期显示；真机启动上手页确认“次 / 张”与默认 15/14。
+- 未完成/边界：未做 Android 25 路由逐条复跑；未做 Windows 交互安装；`dueServed` 只回填带 `due` 字段的新版事件；release 仍为 debug 签名。详见 `docs/21-semantic-fixes-0.23.8.md`。
+

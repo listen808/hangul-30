@@ -18,7 +18,7 @@ days:
     title: 11 个字母：松音 5 + 基本元音 6
     input: ㄱ ㄴ ㄷ ㄹ ㅁ + ㅏ ㅓ ㅗ ㅜ ㅡ ㅣ
     output: 拼读 30 个无收音音节
-    review: 40 音基线 20 题
+    review: 40 音抽样 20 题
   - day: 2
     week: 1
     title: 9 个辅音：紧音 5 + 送气 4
@@ -190,6 +190,6 @@ days:
   - day: 30
     week: 4
     title: 结营测试
-    input: 40 音基线 + 音变 + 词汇 + 听力 + 句型 + 100 词口述
+    input: 40 音抽样 + 音变 + 词汇 + 听力 + 句型 + 100 词口述
     output: 1 分钟自介 + 综合报告
     review: 全部

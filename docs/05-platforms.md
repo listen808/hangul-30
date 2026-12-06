@@ -569,3 +569,20 @@ M6 若换 SQLite，可改为 zip：`progress.json` + `recordings/` + `manifest.j
   - Windows 安装包：10,704,358 / `4e71a02894a22cea9ed70145018f8c33526fa0441ca73683f53068f41a7f8324`
   - Windows 便携 ZIP：9,217,724 / `e0bee30a63b328e4d58e68ad929128d61db8042fe40659b60d164a7c060f35c1`
 - **验证边界**：只逐项复现场景 chip 的「点击不跟随」；Windows 壳仍为 Edge `--app` + `file://`；release 仍用 debug 签名。详见 `docs/19-interaction-followups-0.23.7.md`。
+
+## 三十九、0.23.8 语义口径修复（2026-12-07）
+
+- **每日上限**：`dueServed` 按日记录已服务的到期卡；`dueForSession()` 先排除已服务，再按 `reviewCap()` 剩余额度截断；`reviewCap` 的 90 / 120 不再被 60 截断。`reviewLog` 事件新增 `due` 字段。
+- **目标单位**：设置与今日页统一为“每日评分目标 / 今日已评 X/Y 次”；目标只统计评分次数，新学与复习都计入。
+- **完成态**：有剩余到期时显示“今日复习上限已到 · 剩余 X 张顺延明天”；目标是达成但还有剩余新卡时显示“今日新卡与到期已清 · 评分目标 X/Y”，不再误写“今日任务已完成”。
+- **卡片页**：新卡数与今日页、`startSession()` 队列一致；`todo = due + offeredFresh`；上限文案写明“顺延”。
+- **周报与术语**：“本周评分 / 新学”“已学字母”“次评分”；可见 SRS / FSRS 改为“间隔复习”；“学习台账”改为“学习素材”。`bumpLog()` 用 `new` 含全部新卡、`customNew` 单独累计，`weekNewCount()` 排除自制卡。
+- **设置页窄屏**：长副注改为独立 `setting-note` 行并允许标题换行；390 与 320 的设置页恢复 `scrollWidth=clientWidth`。
+- **验证**：`npm run check` 通过（387 卡 / 1,015 条音频 / 缺失 0）；`npm run test:srs` 通过（387 卡 / 30 天 / 1644 次评分）；桌面 390×844 与 320×720 各 21 路由 0 error、0 横向溢出；100 due / cap 40、cap 90、cap 满、无到期无新卡均按预期显示。
+- **Web 内核**：1,724,418 bytes / SHA256 `D9C526D592784066729C295F3993BD4DD3F31BF2142C42E255CB5CF57BFDEDDE`。
+- **四包哈希**（大小 byte / SHA256）：
+  - 完整版 APK：144,928,565 / `F907CC5CE22420CBA87629032B8AE97903C0BF1EFEA384D5225AFC39F069ADB9`
+  - 轻量版 APK：19,349,193 / `40585076896EEB2E14B7D648E765CCF40D1542DE04CBDD3240B4F9B16F51ED64`
+  - Windows 安装包：10,705,180 / `857B4D589232A102A05E3E07136F700C7FEB8DA16985FCAAFC91499312AA6645`
+  - Windows 便携 ZIP：9,218,732 / `935E335D7B63BB7703BCC487FBD3570B3AC1E317E5644C50645BFC53C9734EBB`
+- **验证边界**：未做 Android 25 路由逐条复跑；未做 Windows 交互安装；`dueServed` 只回填带 `due` 字段的新版事件；release 仍用 debug 签名。详见 `docs/21-semantic-fixes-0.23.8.md`。

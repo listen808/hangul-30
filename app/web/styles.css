@@ -2486,6 +2486,10 @@ body.kb-open .toast {
 .setting .picker-btn:active { background: transparent; }
 .setting .picker-caret { width: 12px; }
 .setting .picker-panel { left: auto; right: 0; width: max(120px, 100%); }
+/* 设置项名称允许换行，避免长说明把右侧 picker 推出屏幕 */
+.setting > span:first-child { flex: 1 1 auto; min-width: 0; white-space: normal; }
+.setting-label { display: flex; flex-direction: column; gap: 3px; line-height: 1.35; }
+.setting-note { color: var(--muted); font-size: 11px; font-weight: 400; line-height: 1.4; }
 @media (max-width: 370px) {
   .field-row > .field { min-width: 0; }
   .picker-btn { font-size: 13px; }
