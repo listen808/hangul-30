@@ -181,8 +181,13 @@
       seen: {},
       log: {},
       reviewLog: {},
-      settings: { newLimit: 14, showZh: true, shadowRate: 0.8 },
+      settings: { newLimit: 14, showZh: true, shadowRate: 0.8, dailyGoal: 15, reminderOn: true },
       ui: { letterTab: 'consonant', phraseRole: 'off', reviewWrong: false },
+      planDone: {},
+      aheadDate: null,
+      freezeDays: {},
+      lastFreezeAt: null,
+      mistakes: [],
       speak: { count: 0, scene: 'greeting', idx: 0, ratings: {}, lastAt: null },
       check: { runs: [], last: null },
       checkpoints: {},
@@ -210,8 +215,47 @@
       settings: {
         newLimit: Math.max(4, Math.min(30, Number(s.settings && s.settings.newLimit) || d.settings.newLimit)),
         showZh: s.settings && s.settings.showZh === false ? false : true,
-        shadowRate: Number(s.settings && s.settings.shadowRate) === 1 ? 1 : 0.8
+        shadowRate: Number(s.settings && s.settings.shadowRate) === 1 ? 1 : 0.8,
+        dailyGoal: [10, 15, 20, 30].indexOf(Number(s.settings && s.settings.dailyGoal)) >= 0 ? Number(s.settings.dailyGoal) : d.settings.dailyGoal,
+        reminderOn: s.settings && s.settings.reminderOn === false ? false : true
       },
+      planDone: (function () {
+        var out = {}, raw = s.planDone && typeof s.planDone === 'object' ? s.planDone : {}
+        Object.keys(raw).filter(function (k) { return /^\d{4}-\d{2}-\d{2}$/.test(k) }).sort().slice(-60).forEach(function (k) {
+          var arr = Array.isArray(raw[k]) ? raw[k] : []
+          out[k] = [!!arr[0], !!arr[1], !!arr[2]]
+        })
+        return out
+      })(),
+      aheadDate: typeof s.aheadDate === 'string' ? s.aheadDate : null,
+      freezeDays: (function () {
+        var out = {}, raw = s.freezeDays && typeof s.freezeDays === 'object' ? s.freezeDays : {}
+        Object.keys(raw).filter(function (k) { return /^\d{4}-\d{2}-\d{2}$/.test(k) && raw[k] }).sort().slice(-60).forEach(function (k) { out[k] = true })
+        return out
+      })(),
+      lastFreezeAt: typeof s.lastFreezeAt === 'string' ? s.lastFreezeAt : null,
+      mistakes: (function () {
+        var raw = Array.isArray(s.mistakes) ? s.mistakes : [], seen = {}, out = []
+        raw.forEach(function (m) {
+          if (!m || typeof m !== 'object' || !m.mode || !m.target) return
+          var key = String(m.mode) + '|' + String(m.target) + '|' + String(m.answer || '')
+          if (seen[key]) return
+          seen[key] = true
+          out.push({
+            key: key,
+            mode: String(m.mode).slice(0, 24),
+            target: String(m.target).slice(0, 120),
+            prompt: typeof m.prompt === 'string' ? m.prompt.slice(0, 220) : '',
+            answer: String(m.answer || '').slice(0, 160),
+            choice: String(m.choice || '').slice(0, 160),
+            zh: typeof m.zh === 'string' ? m.zh.slice(0, 220) : '',
+            audio: typeof m.audio === 'string' ? m.audio.slice(0, 160) : '',
+            at: typeof m.at === 'string' ? m.at : '',
+            count: Math.max(1, Number(m.count) || 1)
+          })
+        })
+        return out.slice(-80)
+      })(),
       ui: {
         letterTab: s.ui && s.ui.letterTab === 'vowel' ? 'vowel' : 'consonant',
         phraseRole: s.ui && ['A', 'B'].indexOf(s.ui.phraseRole) >= 0 ? s.ui.phraseRole : 'off',
@@ -742,6 +786,37 @@
     return Object.keys(state.seen).filter(function (id) { return ids[id] }).length
   }
 
+  function dueForecast(days) {
+    var out = []
+    var base = new Date()
+    base.setHours(0, 0, 0, 0)
+    for (var i = 0; i < days; i++) {
+      var d = new Date(base.getTime() + i * MS)
+      var key = dateKey(d)
+      var count = 0
+      if (i === 0) count = dueList().length
+      else {
+        allCards().forEach(function (c) {
+          var s = state.seen[c.id]
+          if (!s || !s.due) return
+          var due = new Date(s.due)
+          if (isFinite(due.getTime()) && dateKey(due) === key) count++
+        })
+      }
+      out.push({ key: key, date: d, count: count, label: i === 0 ? '今天' : 'D' + (i + 1) })
+    }
+    return out
+  }
+
+  function leechList() {
+    return allCards().filter(function (c) {
+      var s = state.seen[c.id]
+      return !!s && Number(s.lapses) >= 2
+    }).sort(function (a, b) {
+      return Number(state.seen[b.id].lapses) - Number(state.seen[a.id].lapses)
+    })
+  }
+
   function dueList() {
     var now = Date.now()
     return allCards().filter(function (c) {
@@ -757,6 +832,18 @@
       }
       return dueOf(a) - dueOf(b)
     })
+  }
+
+  function studyDay() {
+    var day = dayIndex()
+    if (state.aheadDate === dateKey() && day < 30) return day + 1
+    return day
+  }
+
+  function nextDayCards() {
+    var day = dayIndex()
+    if (day >= 30) return []
+    return allCards().filter(function (c) { return c.day === day + 1 && !state.seen[c.id] })
   }
 
   function newList(day) {
@@ -782,16 +869,50 @@
     return Object.keys(state.log).reduce(function (n, k) { return n + (state.log[k].n || 0) }, 0)
   }
 
+  function hasStudyDay(d) {
+    var k = dateKey(d)
+    return !!((state.log[k] && state.log[k].n) || state.freezeDays[k])
+  }
+
   function calcStreak() {
     var n = 0
     var d = new Date()
     d.setHours(0, 0, 0, 0)
-    if (!(state.log[dateKey(d)] && state.log[dateKey(d)].n)) d.setDate(d.getDate() - 1)
-    while (state.log[dateKey(d)] && state.log[dateKey(d)].n) {
+    if (!hasStudyDay(d)) d.setDate(d.getDate() - 1)
+    while (hasStudyDay(d)) {
       n++
       d.setDate(d.getDate() - 1)
     }
     return n
+  }
+
+  function yesterdayDate() {
+    var d = new Date()
+    d.setHours(0, 0, 0, 0)
+    d.setDate(d.getDate() - 1)
+    return d
+  }
+
+  function freezeAvailable() {
+    var y = yesterdayDate()
+    if (hasStudyDay(y)) return false
+    if (!state.lastFreezeAt) return true
+    var last = new Date(state.lastFreezeAt)
+    if (!isFinite(last.getTime())) return true
+    return (Date.now() - last.getTime()) >= 7 * MS
+  }
+
+  function freezeStreak() {
+    if (!freezeAvailable()) {
+      toast(state.lastFreezeAt ? '本周的连续保护已经用过' : '昨天已有学习记录，不需要保护')
+      return
+    }
+    var y = yesterdayDate()
+    state.freezeDays[dateKey(y)] = true
+    state.lastFreezeAt = new Date().toISOString()
+    save()
+    toast('已保护昨天，连续天数接上了')
+    render()
   }
 
   function rateSummary() {
@@ -2112,18 +2233,36 @@
       '</div></header>'
   }
 
+  function planDoneFor(key) {
+    var arr = state.planDone[key]
+    return arr && arr.length ? [!!arr[0], !!arr[1], !!arr[2]] : [false, false, false]
+  }
+
+  function togglePlanDone(i) {
+    var key = dateKey()
+    var arr = planDoneFor(key).slice()
+    arr[i] = !arr[i]
+    state.planDone[key] = arr
+    save()
+    render()
+  }
+
   /* ---------- 今日 ---------- */
   function todayView() {
     var day = dayIndex()
+    var study = studyDay()
+    var aheadOn = study !== day
     var p = PLAN[day - 1]
     var planLinks = PLAN_LINKS[p.day] || ['cards', 'speak', 'review']
+    var planDone = planDoneFor(dateKey())
+    var planCount = planDone.filter(Boolean).length
     var learned = learnCount()
     var dueTotal = dueList().length
     var due = Math.min(dueTotal, 60)
-    var courseFresh = courseNewList(day)
-    var customFresh = customNewList(day)
+    var courseFresh = courseNewList(study)
+    var customFresh = customNewList(study)
     var fresh = courseFresh.length + customFresh.length
-    var limit = allowedNew(day)
+    var limit = allowedNew(study)
     var week = weekOfDay(day)
     var weekUsed = weekNewCount(week)
     var streak = calcStreak()
@@ -2137,6 +2276,18 @@
     var startLabel = activeSession ? '继续学习 · ' + activeLeft + ' 项'
       : todo ? (todayDone ? '继续学习 · ' + todo + ' 项' : '开始今日学习') : '今日任务已完成'
     var moreCount = 14 - (day >= 28 ? 1 : 0)
+    var goal = state.settings.dailyGoal
+    var goalPct = goal ? Math.min(100, todayDone / goal * 100) : 0
+    var reminderOn = state.settings.reminderOn && todayDone < goal && new Date().getHours() >= 18
+    var dayCourse = courseNewList(day)
+    var dayLeft = Math.min(dayCourse.length, allowedNew(day)) + customNewList(day).length
+    var nextCards = nextDayCards()
+    var aheadReady = !aheadOn && day < 30 && nextCards.length && dayLeft === 0 && allowedNew(day + 1) > 0
+    var planRows = [
+      { k: '新内容 · 20 分钟', v: p.input, go: '去学', link: planLinks[0] },
+      { k: '开口产出 · 12 分钟', v: p.output, go: '去练', link: planLinks[1] },
+      { k: '复习重点 · 10 分钟', v: p.review, go: '去复习', link: planLinks[2] }
+    ]
 
     var dots = ''
     for (var d = 1; d <= 30; d++) {
@@ -2147,41 +2298,44 @@
     }
 
     return '<div class="page">' +
-      '<div class="between"><span class="eyebrow">第 ' + day + ' 天 · 今日计划</span>' +
-      '<span class="chip">' + esc(state.startDate) + ' 开始</span></div>' +
+      '<div class="between"><span class="eyebrow">第 ' + day + ' 天 · 今日计划' + (aheadOn ? ' · 已提前 D' + study : '') + '</span>' +
+      '<span class="chip">计划 ' + planCount + '/3</span></div>' +
       '<section class="hero">' +
         '<div class="dayline"><span class="num">' + day + '</span><span class="of">/ 30</span>' +
           '<span class="weektag">W' + p.week + ' · ' + esc(C.plan.weeks[p.week - 1].zh) + '</span></div>' +
         '<h1>' + esc(p.title) + '</h1>' +
         '<div class="goal">' + esc(C.plan.weeks[p.week - 1].goal) + '</div>' +
-        '<div class="example-chips" style="margin-top:10px"><span class="chip">本周已学新卡 ' + weekUsed + ' / ' + WEEK_BUDGET[week - 1] + '</span></div>' +
+        '<div class="example-chips" style="margin-top:10px"><span class="chip">本周已学新卡 ' + weekUsed + ' / ' + WEEK_BUDGET[week - 1] + '</span>' +
+          (aheadOn ? '<span class="chip">已提前解锁 D' + study + '</span>' : '') + '</div>' +
         '<div class="statgrid">' +
           '<div class="stat"><div class="n">' + cappedFresh + '</div><div class="k">待学新卡' + (courseFresh.length > limit ? ' · 共 ' + fresh : '') + '</div></div>' +
           '<div class="stat"><div class="n">' + due + '</div><div class="k">到期复习' + (dueTotal > 60 ? ' · 共 ' + dueTotal : '') + '</div></div>' +
           '<div class="stat"><div class="n">' + streak + '</div><div class="k">连续天数</div></div>' +
         '</div>' +
+        '<div class="goalline"><span>今日目标</span><div class="bar"><i style="width:' + fillWidth(goalPct) + '"></i></div><span class="goalnum">' + todayDone + '/' + goal + '</span></div>' +
         '<div class="actions">' +
           (activeSession ? '<button class="btn primary" data-nav="cards">' + startLabel + '</button>'
             : todo ? '<button class="btn primary" data-action="start">' + startLabel + '</button>'
             : '<div class="done-note">今日任务已完成</div>') +
           '<button class="btn ghost" data-action="go-phrases">练场景句</button>' +
+          (aheadReady ? '<button class="btn ghost" data-action="ahead-start">提前学 D' + (day + 1) + ' · ' + nextCards.length + ' 张</button>' : '') +
+          (aheadOn ? '<button class="btn ghost" data-action="ahead-reset">回到第 ' + day + ' 天</button>' : '') +
         '</div>' +
-        '<div class="today-meta"><span>今天已评 <b>' + todayDone + '</b> 次</span><span>新学 <b>' + todayNew + '</b> 张</span></div>' +
+        '<div class="today-meta"><span>今天已评 <b>' + todayDone + '</b> 次</span><span>新学 <b>' + todayNew + '</b> 张</span><span>连续保护 <b>' + (state.freezeDays[dateKey(yesterdayDate())] ? '已用' : '可用') + '</b></span></div>' +
+        (reminderOn ? '<button type="button" class="reminder-note" data-nav="practice"><span><b>今天还差 ' + Math.max(0, goal - todayDone) + ' 张</b><small>做 5 分钟就够，练习中心已备好短组。</small></span><span aria-hidden="true">→</span></button>' : '') +
         (todayDone ? '<button type="button" class="review-cta" data-nav="review"><span>今天学了什么？</span><b>看今日回顾 →</b></button>' : '') +
       '</section>' +
+      '<div class="between plan-head"><h2>今日三段计划</h2><span class="small muted">' + planCount + '/3 完成</span></div>' +
       '<div class="blocks" data-return="today">' +
-        '<button type="button" class="block plan" data-nav="' + planLinks[0] + '">' +
-          '<span class="plan-copy"><span class="k">新内容 · 20 分钟</span><span class="v">' + esc(p.input) + '</span></span>' +
-          '<span class="plan-go">去学<span aria-hidden="true">→</span></span>' +
-        '</button>' +
-        '<button type="button" class="block plan" data-nav="' + planLinks[1] + '">' +
-          '<span class="plan-copy"><span class="k">开口产出 · 12 分钟</span><span class="v">' + esc(p.output) + '</span></span>' +
-          '<span class="plan-go">去练<span aria-hidden="true">→</span></span>' +
-        '</button>' +
-        '<button type="button" class="block plan" data-nav="' + planLinks[2] + '">' +
-          '<span class="plan-copy"><span class="k">复习重点 · 10 分钟</span><span class="v">' + esc(p.review) + '</span></span>' +
-          '<span class="plan-go">去复习<span aria-hidden="true">→</span></span>' +
-        '</button>' +
+        planRows.map(function (row, i) {
+          return '<div class="block plan-row' + (planDone[i] ? ' is-done' : '') + '">' +
+            '<button type="button" class="plan-nav" data-nav="' + row.link + '">' +
+              '<span class="plan-copy"><span class="k">' + esc(row.k) + '</span><span class="v">' + esc(row.v) + '</span></span>' +
+              '<span class="plan-go">' + esc(row.go) + '<span aria-hidden="true">→</span></span>' +
+            '</button>' +
+            '<button type="button" class="plan-check" data-action="plan-toggle" data-plan="' + i + '" aria-pressed="' + (planDone[i] ? 'true' : 'false') + '" aria-label="标记第 ' + (i + 1) + ' 段计划完成">' + (planDone[i] ? '✓' : '') + '</button>' +
+          '</div>'
+        }).join('') +
       '</div>' +
       '<section class="weekstrip"><div class="between"><h2>30 天进度</h2><span class="small muted">已学 ' + learned + ' 张</span></div>' +
         '<div class="dots">' + dots + '</div></section>' +
@@ -2191,6 +2345,7 @@
         '<button class="quick" data-nav="speak"><div class="t">' + icon('speak') + '<span>跟读录音</span></div><div class="d">原声 / 我的，AB 对比</div></button>' +
         '<button class="quick" data-nav="check"><div class="t">' + icon('check') + '<span>拼读自测</span></div><div class="d">20 词 · 3 秒 · 最弱 5 音</div></button>' +
         '<button class="quick" data-nav="review"><div class="t">' + icon('review') + '<span>学习回顾</span></div><div class="d">逐卡答案 · 最近 30 天 · 错题筛选</div></button>' +
+        '<button class="quick" data-nav="practice"><div class="t">' + icon('review') + '<span>练习中心</span></div><div class="d">错题 · 薄弱卡 · 5/10/20 分钟</div></button>' +
         (day >= 28 ? '<button class="quick" data-nav="final"><div class="t">' + icon('final') + '<span>D30 结营</span></div><div class="d">六项综合 · 100 词口述</div></button>' : '') +
       '</div>' +
       '<details class="more-tools">' +
@@ -2218,7 +2373,7 @@
 
   /* ---------- 卡片 ---------- */
   function startSession() {
-    var day = dayIndex()
+    var day = studyDay()
     var due = dueList().slice(0, 60)
     var allowed = allowedNew(day)
     var course = courseNewList(day).slice(0, allowed)
@@ -2321,7 +2476,9 @@
       if (editCard) return cardFormView(editCard, false)
     }
     if (!session) {
-      var day = dayIndex()
+      var day = studyDay()
+      var actualDay = dayIndex()
+      var aheadOn = day !== actualDay
       var dueTotal = dueList().length
       var due = Math.min(dueTotal, 60)
       var fresh = newList(day).length
@@ -2344,7 +2501,7 @@
       }).join('')
       return '<div class="page">' +
         pageHead({
-          eyebrow: 'SRS · 第 ' + day + ' 天',
+          eyebrow: 'SRS · 第 ' + actualDay + ' 天' + (aheadOn ? ' · 提前 D' + day : ''),
           title: '今日卡片',
           desc: '已学 ' + learned + ' / ' + totalCards() + '；本周已学新卡 ' + weekNewCount(week) + ' / ' + WEEK_BUDGET[week - 1] + '。'
         }) +
@@ -2376,7 +2533,7 @@
       var recapAgain = recapRows.filter(function (r) { return r.q === 'again' }).length
       var recapList = recapRows.slice(0, 6).map(reviewItemHTML).join('')
       var nextDue = Math.min(dueList().length, 60)
-      var nextDay = dayIndex()
+      var nextDay = studyDay()
       var nextFresh = Math.min(courseNewList(nextDay).length, allowedNew(nextDay)) + customNewList(nextDay).length
       var nextCount = nextDue + nextFresh
       return '<div class="page">' +
@@ -2881,6 +3038,7 @@
     var q = grammarQuiz.items[grammarQuiz.idx]
     if (!q) return
     grammarQuiz.feedback = { choice: choice, ok: choice === q.answer }
+    if (choice !== q.answer) recordMistake('grammar', { id: q.id, target: q.pattern, prompt: q.zh, answer: q.answer, choice: choice, zh: q.zh }, choice)
     render()
   }
 
@@ -2976,6 +3134,7 @@
         '<div style="margin-top:12px">' + opts + '</div>' +
         (fb ? '<div class="practice-box feedback ' + (fb.ok ? 'ok' : 'bad') + '" style="margin-top:12px;padding:12px">' +
           '<div class="' + (fb.ok ? 'ok' : 'bad') + '"><b>' + (fb.ok ? '回答正确' : '应选：' + esc(q.answer)) + '</b></div>' +
+          (!fb.ok ? '<p class="tiny" style="margin:6px 0 0">这是「' + esc(q.pattern) + '」句型；中文「' + esc(q.zh) + '」对应的语序和助词别换。把整句跟读一遍再下一题。</p>' : '') +
           '<button class="btn primary small" style="margin-top:8px" data-action="grammar-quiz-next">下一题</button></div>' : '') +
       '</section>' +
       '</div>'
@@ -3123,11 +3282,18 @@
   function phonoAnswer(choice) {
     if (!phonoQuiz || phonoQuiz.done) return
     var q = phonoQuiz.items[phonoQuiz.idx]
+    var expected = phonoQuiz.mode === 'final' ? q.label : phonoQuiz.mode === 'listen' ? q.written : q.pronounced
+    var ok = choice === expected
+    if (!ok) {
+      recordMistake('phono-' + phonoQuiz.mode, {
+        id: q.written, target: q.written, prompt: q.zh, answer: expected, choice: choice, zh: q.zh, audio: q.pronounced || q.written
+      }, choice)
+    }
     phonoQuiz.marks.push({
       written: q.written, pronounced: q.pronounced, choice: choice,
       zh: q.zh, rule: q.ruleName,
-      expected: phonoQuiz.mode === 'final' ? q.label : phonoQuiz.mode === 'listen' ? q.written : q.pronounced,
-      ok: choice === (phonoQuiz.mode === 'listen' ? q.written : phonoQuiz.mode === 'final' ? q.label : q.pronounced)
+      expected: expected,
+      ok: ok
     })
     phonoQuiz.idx++
     if (phonoQuiz.idx >= phonoQuiz.items.length) finishPhonoQuiz()
@@ -3664,6 +3830,90 @@
       '</div>'
   }
 
+  /* ---------- 练习中心 ---------- */
+  function mistakeModeLabel(mode) {
+    if (mode === 'grammar') return '句意配对'
+    if (/^phono/.test(String(mode))) return '音变自测'
+    var meta = QUIZ_META[mode]
+    return meta ? meta.title : String(mode || '练习')
+  }
+
+  function startPracticeBurst(mins) {
+    var n = mins <= 5 ? 8 : mins <= 10 ? 16 : 32
+    var due = dueList()
+    var dueIds = {}
+    due.forEach(function (c) { dueIds[c.id] = true })
+    var queue = due.concat(leechList().filter(function (c) { return !dueIds[c.id] })).slice(0, n)
+    if (!queue.length) {
+      toast('没有到期或薄弱卡；先学一组新卡，或去练场景句')
+      return
+    }
+    session = { queue: queue, idx: 0, flipped: false, reviewed: 0, results: [] }
+    clearLastSession()
+    saveSessionSnapshot()
+    navUser('cards')
+  }
+
+  function practiceView() {
+    var dueTotal = dueList().length
+    var leeches = leechList()
+    var forecast = dueForecast(7)
+    var maxForecast = Math.max(1, Math.max.apply(null, forecast.map(function (x) { return x.count })))
+    var mistakes = (state.mistakes || []).slice(-10).reverse()
+    var forecastRows = forecast.map(function (x) {
+      return '<div class="load-col"><span class="load-bar"><i style="height:' + Math.round(Math.max(2, x.count / maxForecast * 56)) + 'px"></i></span>' +
+        '<b>' + x.count + '</b><small>' + x.label + '</small></div>'
+    }).join('')
+    var mistakeRows = mistakes.map(function (m) {
+      return '<div class="mistake-row">' +
+        '<div class="mistake-copy"><div class="k korean">' + esc(m.target) + '</div>' +
+          '<div class="small muted">' + esc(mistakeModeLabel(m.mode)) + ' · 你选 ' + esc(m.choice || '—') + ' · 正确 ' + esc(m.answer) + '</div>' +
+          (m.zh ? '<div class="tiny muted">' + esc(m.zh) + '</div>' : '') +
+        '</div>' +
+        '<span class="chip">' + (m.count > 1 ? '×' + m.count : '错') + '</span>' +
+        (m.audio ? '<button class="icon-btn" data-say="' + esc(m.audio) + '" aria-label="播放">♪</button>' : '') +
+      '</div>'
+    }).join('')
+    var leechRows = leeches.slice(0, 6).map(function (c) {
+      return '<div class="mistake-row"><div class="mistake-copy"><div class="k' + (c.deck === 'hangul.letters' ? ' korean' : '') + '">' + esc(c.prompt) + '</div>' +
+        '<div class="tiny muted">忘记 ' + Number(state.seen[c.id].lapses) + ' 次 · 下次 ' + esc(String(state.seen[c.id].due || '').slice(0, 10)) + '</div></div>' +
+        '<span class="chip">薄弱</span></div>'
+    }).join('')
+    return '<div class="page">' +
+      pageHead({
+        back: '今日',
+        eyebrow: 'Practice · 本机',
+        title: '练习中心',
+        desc: '只排到期和反复错的卡；到点就停，不把复习拖成负担。',
+        right: '<span class="chip">到期 ' + dueTotal + '</span>'
+      }) +
+      '<section class="soft practice-card">' +
+        '<div class="between"><h2>按时间组卷</h2><span class="small muted">每张约 40 秒</span></div>' +
+        '<div class="practice-actions">' +
+          '<button class="btn primary" data-action="practice-start" data-min="5">5 分钟<small>8 张</small></button>' +
+          '<button class="btn ghost" data-action="practice-start" data-min="10">10 分钟<small>16 张</small></button>' +
+          '<button class="btn ghost" data-action="practice-start" data-min="20">20 分钟<small>32 张</small></button>' +
+        '</div>' +
+        '<p class="tiny muted">优先到期卡，再补忘记 2 次以上的薄弱卡；不加入新卡。</p>' +
+      '</section>' +
+      '<section class="soft" style="margin-top:14px;padding:16px">' +
+        '<div class="between"><h2>未来 7 天复习负载</h2><span class="small muted">今天 ' + dueTotal + ' 张</span></div>' +
+        '<div class="load-chart">' + forecastRows + '</div>' +
+        '<p class="tiny muted">到期量突然抬高时，先做 5 分钟短组，不要一次清空。</p>' +
+      '</section>' +
+      '<section class="soft" style="margin-top:14px;padding:16px">' +
+        '<div class="between"><h2>薄弱卡</h2><span class="small muted">' + leeches.length + ' 张</span></div>' +
+        (leechRows || '<p class="muted small" style="margin:8px 0 0">还没有反复忘记的卡。</p>') +
+      '</section>' +
+      '<section class="soft" style="margin-top:14px;padding:16px">' +
+        '<div class="between"><h2>最近错题</h2><span class="small muted">' + (state.mistakes || []).length + ' 条</span></div>' +
+        (mistakeRows || '<p class="muted small" style="margin:8px 0 0">测验里的错题会自动收进这里。</p>') +
+        (state.mistakes && state.mistakes.length ? '<p class="tiny muted">只在本机保存；答对同一题不会自动删除，方便反复看。</p>' : '') +
+      '</section>' +
+      '<div class="footer-note">练习中心不替代新课：先完成今日三段计划，再用它补漏洞。</div>' +
+      '</div>'
+  }
+
   /* ---------- 进度 ---------- */
   function statsView() {
     var learned = learnCount()
@@ -3711,6 +3961,37 @@
         '<div class="cp-foot">' + action + (rateTxt ? '<span class="cp-rate">' + esc(rateTxt) + '</span>' : '') + '</div>' +
       '</div>'
     }).join('')
+    var heatBase = new Date()
+    heatBase.setHours(0, 0, 0, 0)
+    var heatItems = []
+    var weekReviews = 0
+    var weekNewTotal = 0
+    for (var hi = 6; hi >= 0; hi--) {
+      var hd = new Date(heatBase.getTime() - hi * MS)
+      var hk = dateKey(hd)
+      var hl = state.log[hk] || {}
+      var hn = Number(hl.n) || 0
+      var hnew = Number(hl.new) || 0
+      weekReviews += hn
+      weekNewTotal += hnew
+      var hcls = state.freezeDays[hk] ? 'frozen' : hn >= 18 ? 'h4' : hn >= 9 ? 'h3' : hn > 0 ? 'h2' : 'h1'
+      heatItems.push('<div class="heat-day"><span class="heat-box ' + hcls + '" title="' + hk + ' · ' + hn + ' 次复习 · ' + hnew + ' 张新卡">' +
+        (state.freezeDays[hk] ? '保' : hn ? hn : '·') + '</span><small>' + ['日', '一', '二', '三', '四', '五', '六'][hd.getDay()] + '</small></div>')
+    }
+    var allLetterCards = CARDS.filter(function (c) { return c.deck === 'hangul.letters' })
+    var letterLearned = allLetterCards.filter(function (c) { return state.seen[c.id] }).length
+    var weakLetterCards = allLetterCards.filter(function (c) {
+      var s = state.seen[c.id]
+      return s && Number(s.lapses) >= 2
+    }).slice(0, 6)
+    var weakLetterText = weakLetterCards.length
+      ? weakLetterCards.map(function (c) { return c.prompt }).join(' / ')
+      : '暂无反复忘记'
+    var weeklyForecast = dueForecast(7)
+    var weeklyMax = Math.max(1, Math.max.apply(null, weeklyForecast.map(function (x) { return x.count })))
+    var weeklyForecastRows = weeklyForecast.map(function (x) {
+      return '<div class="load-col"><span class="load-bar"><i style="height:' + Math.round(Math.max(2, x.count / weeklyMax * 46)) + 'px"></i></span><b>' + x.count + '</b><small>' + x.label + '</small></div>'
+    }).join('')
 
     return '<div class="page">' +
       pageHead({
@@ -3729,12 +4010,30 @@
         '<div class="cp-grid">' + cpChart + '</div>' +
         '<p class="tiny muted" style="margin-top:8px">拼读正确率来自 20 词自测；自评来自四维跟读。检查点当天完成拼读测试会自动记录，也可以手动记录最近一次测试。</p>' +
       '</section>' +
+      '<section class="soft weekly-report" style="margin-top:14px;padding:16px">' +
+        '<div class="between"><h2>学情周报</h2><span class="chip">最近 7 天</span></div>' +
+        '<div class="heat-grid">' + heatItems.join('') + '</div>' +
+        '<div class="report-row"><span>本周复习 / 新学</span><b>' + weekReviews + ' 次 · ' + weekNewTotal + ' 张</b></div>' +
+        '<div class="report-row"><span>字母掌握</span><b>' + letterLearned + ' / ' + allLetterCards.length + '</b><span class="tiny muted">薄弱：' + esc(weakLetterText) + '</span></div>' +
+        '<div class="report-row"><span>未来 7 天到期</span><b>' + weeklyForecast.reduce(function (n, x) { return n + x.count }, 0) + ' 张</b></div>' +
+        '<div class="load-chart compact">' + weeklyForecastRows + '</div>' +
+        '<p class="tiny muted">热力图显示最近 7 天复习次数；「保」是连续保护日。字母掌握只统计 40 音卡片。</p>' +
+      '</section>' +
       '<section class="soft" style="margin-top:14px;padding:16px">' +
         '<h2>设置</h2>' +
         '<div class="setting"><span>每天新卡上限</span>' +
           '<select id="newLimit" aria-label="每天新卡上限">' + [6, 8, 10, 12, 14, 16, 18].map(function (n) {
             return '<option value="' + n + '"' + (state.settings.newLimit === n ? ' selected' : '') + '>' + n + ' 张</option>'
           }).join('') + '</select></div>' +
+        '<div class="setting"><span>每日目标</span>' +
+          '<select id="dailyGoal" aria-label="每日目标复习张数">' + [10, 15, 20, 30].map(function (n) {
+            return '<option value="' + n + '"' + (state.settings.dailyGoal === n ? ' selected' : '') + '>' + n + ' 张</option>'
+          }).join('') + '</select></div>' +
+        '<div class="setting"><span>本地提醒 <span class="tiny muted">打开应用时提示</span></span>' +
+          '<button type="button" class="btn small toggle-switch" data-action="toggle-reminder" role="switch" aria-checked="' + (state.settings.reminderOn ? 'true' : 'false') + '" aria-label="本地提醒，当前' + (state.settings.reminderOn ? '已开启' : '已关闭') + '"><span class="switch-track" aria-hidden="true"><i></i></span><span>' + (state.settings.reminderOn ? '已开启' : '已关闭') + '</span></button></div>' +
+        '<div class="setting"><span>连续保护</span><span class="muted small">' +
+          (state.freezeDays[dateKey(yesterdayDate())] ? '昨天已保护' : hasStudyDay(yesterdayDate()) ? '昨天已有记录' : freezeAvailable() ? '可用 1 次' : '本周已用') +
+          (freezeAvailable() ? ' <button type="button" class="btn ghost small" data-action="freeze-streak">保护昨天</button>' : '') + '</span></div>' +
         '<div class="setting"><span>场景页显示中文</span>' +
           '<button type="button" class="btn small toggle-switch" data-action="toggle-zh" role="switch" aria-checked="' + (state.settings.showZh ? 'true' : 'false') + '" aria-label="场景页显示中文，当前' + (state.settings.showZh ? '已开启' : '已关闭') + '"><span class="switch-track" aria-hidden="true"><i></i></span><span>' + (state.settings.showZh ? '已开启' : '已关闭') + '</span></button></div>' +
         '<div class="setting"><span>开始日期</span><span class="muted small">' + esc(started) + ' · 第 ' + dayIndex() + ' 天</span></div>' +
@@ -4562,11 +4861,70 @@
     return []
   }
 
-  function startQuiz(mode) {
+  function recordMistake(mode, q, choice) {
+    if (!q || !q.target) return
+    var key = String(mode) + '|' + String(q.target) + '|' + String(q.answer || '')
+    var list = state.mistakes || []
+    var hit = null
+    list.forEach(function (m) { if (m.key === key) hit = m })
+    if (hit) {
+      hit.count = (Number(hit.count) || 1) + 1
+      hit.choice = String(choice || '')
+      hit.at = new Date().toISOString()
+    } else {
+      list.push({
+        key: key, mode: String(mode), target: String(q.target),
+        prompt: String(q.prompt || ''), answer: String(q.answer || ''),
+        choice: String(choice || ''), zh: String(q.zh || ''),
+        audio: String(q.audio || ''), at: new Date().toISOString(), count: 1
+      })
+    }
+    state.mistakes = list.slice(-80)
+    save()
+  }
+
+  function explainQuizError(mode, q, choice) {
+    if (mode === 'sound') {
+      var letter = (C.letters || []).filter(function (l) { return l.id === q.answer })[0]
+      if (letter) {
+        return '「' + q.answer + '」是' + (letter.kind === 'consonant' ? '辅音' : '元音') +
+          ' · ' + (CLASS_ZH[letter.class] || letter.class) + '，罗马字 ' + (letter.romanization || '—') +
+          '。' + (letter.articulation || '') + (choice ? ' 你选的「' + choice + '」属于另一组，先听两遍再选。' : '')
+      }
+    }
+    if (mode === 'pairs') {
+      var pair = (MINIMAL_PAIRS || []).filter(function (p) { return p.id === q.id })[0]
+      if (pair) {
+        return '这组最小对立：' + pair.a.kr + '（' + pair.a.zh + '） / ' + pair.b.kr + '（' + pair.b.zh + '）。' +
+          (pair.tip || '差别在松/紧/送气或元音开口；先把两个词各听一遍，再跟读。')
+      }
+    }
+    if (mode === 'vocab' || mode === 'passive') {
+      var word = ((mode === 'passive' ? PASSIVE : C.vocab.words) || []).filter(function (w) { return w.id === q.id })[0]
+      if (word) return '「' + word.kr + '」是 ' + word.zh + (word.pos ? '（' + posName(word.pos) + '）' : '') + '。' +
+        (word.example_kr ? '例句：' + word.example_kr + ' · ' + (word.example_zh || '') : '把词放回句子里再记一遍。')
+    }
+    if (mode === 'listen') {
+      var found = null
+      ;(C.phrases.scenes || []).some(function (s) {
+        return (s.items || []).some(function (it) { if (it.kr === q.target) { found = { scene: s, item: it }; return true } return false })
+      })
+      if (found) return '这句在「' + (found.scene.zh || found.scene.title || found.scene.id) + '」场景：' +
+        found.item.kr + ' = ' + found.item.zh + '。先不看中文听一遍，再跟读。'
+    }
+    if (mode === 'finals') {
+      var fw = (FINAL_WORDS || []).filter(function (f) { return f.kr === q.target })[0]
+      if (fw) return '「' + fw.kr + '」收音是 ' + fw.final + ' 类，意思是 ' + fw.zh + '。收音只记 7 类代表音，不要按字面逐个读。'
+    }
+    return '正确答案是「' + (q.answer || '') + '」；你选的是「' + (choice || '') + '」。先听一遍正确音频，再进入下一题。'
+  }
+
+  function startQuiz(mode, count) {
     var meta = QUIZ_META[mode]
     if (!meta) return
     var items = buildQuiz(mode)
     if (!items.length) { toast('这个测验还没有内容'); return }
+    if (count) items = items.slice(0, Math.max(1, Number(count) || 2))
     quizRun = { mode: mode, items: items, idx: 0, marks: [], done: false, result: null, feedback: null }
     quizAutoKey = ''
     navigate('quiz', mode)
@@ -4576,7 +4934,9 @@
     if (!quizRun || quizRun.done || quizRun.feedback) return
     var q = quizRun.items[quizRun.idx]
     if (!q) return
-    quizRun.feedback = { choice: choice, ok: choice === q.answer }
+    var ok = choice === q.answer
+    quizRun.feedback = { choice: choice, ok: ok }
+    if (!ok) recordMistake(quizRun.mode, q, choice)
     render()
   }
 
@@ -4639,6 +4999,7 @@
     var q = quizRun.items[quizRun.idx]
     var pct = Math.round(quizRun.idx / quizRun.items.length * 100)
     var fb = quizRun.feedback
+    var explain = fb && !fb.ok ? explainQuizError(mode, q, fb.choice) : ''
     var hadAudio = mode === 'sound' || mode === 'pairs' || mode === 'listen' || mode === 'finals'
     return '<div class="page">' +
       pageHead({ back: quizBackLabel(mode), eyebrow: meta.eyebrow, title: meta.title, desc: hadAudio ? '先听再选；没听清可以重复点圆钮。' : '看韩语选中文；选完立即判分。' }) +
@@ -4658,8 +5019,13 @@
           return '<button class="' + cls + '" data-action="quiz-answer" data-choice="' + esc(p) + '"' + (fb ? ' disabled' : '') + '>' + esc(p) + '</button>'
         }).join('') + '</div>' +
         (fb
-          ? '<div class="practice-box feedback ' + (fb.ok ? 'ok' : 'bad') + '" style="margin-top:12px"><b>' + (fb.ok ? '✓ 正确' : '✗ 正确答案：' + esc(q.answer)) + '</b>' +
-            '<button class="btn primary small" style="margin-left:10px" data-action="quiz-next">下一题</button></div>'
+          ? '<div class="practice-box feedback ' + (fb.ok ? 'ok' : 'bad') + '" style="margin-top:12px">' +
+            '<div class="feedback-copy"><b>' + (fb.ok ? '✓ 正确' : '✗ 正确答案：' + esc(q.answer)) + '</b>' +
+              (explain ? '<p>' + esc(explain) + '</p>' : '') + '</div>' +
+            '<div class="row wrap" style="margin-top:8px">' +
+              '<button class="btn primary small" data-action="quiz-next">下一题</button>' +
+              (!fb.ok ? '<button class="btn ghost small" data-action="quiz-retry" data-mode="' + esc(mode) + '">再练 2 题</button>' : '') +
+            '</div></div>'
           : '') +
       '</section>' +
       '</div>'
@@ -4959,6 +5325,7 @@
       : r.name === 'library' ? libraryView(r.param)
       : r.name === 'stats' ? statsView()
       : r.name === 'review' ? reviewView(r.param)
+      : r.name === 'practice' ? practiceView()
       : r.name === 'numbers' ? numbersView()
       : r.name === 'quiz' ? quizView(r.param)
       : r.name === 'final' ? finalView()
@@ -5044,6 +5411,27 @@
     var action = t.dataset.action
     if (action === 'app-back') { appBack(); return }
     if (action === 'start') { startSession(); return }
+    if (action === 'plan-toggle') { togglePlanDone(Number(t.dataset.plan)); return }
+    if (action === 'ahead-start') {
+      if (dayIndex() >= 30) { toast('已经是第 30 天'); return }
+      state.aheadDate = dateKey()
+      save()
+      toast('已解锁第 ' + (dayIndex() + 1) + ' 天新卡；只提前一天')
+      startSession()
+      return
+    }
+    if (action === 'ahead-reset') {
+      state.aheadDate = null
+      save()
+      render()
+      return
+    }
+    if (action === 'practice-start') { startPracticeBurst(Number(t.dataset.min) || 5); return }
+    if (action === 'freeze-streak') { freezeStreak(); return }
+    if (action === 'toggle-reminder') {
+      state.settings.reminderOn = !state.settings.reminderOn
+      save(); render(); return
+    }
     if (action === 'restore-preimport') { restorePreImport(); return }
     if (action === 'lan-offer') { lanMakeOffer(); return }
     if (action === 'lan-accept') { lanAccept(); return }
@@ -5099,6 +5487,7 @@
     if (action === 'quiz-start') { startQuiz(t.dataset.mode); return }
     if (action === 'quiz-answer') { quizAnswer(t.dataset.choice); return }
     if (action === 'quiz-next') { quizNext(); return }
+    if (action === 'quiz-retry') { startQuiz(t.dataset.mode, 2); return }
     if (action === 'dialogue-start') { startDialogue(t.dataset.scene); return }
     if (action === 'dialogue-answer') { answerDialogue(Number(t.dataset.i)); return }
     if (action === 'dialogue-next') { nextDialogue(); return }
@@ -5313,6 +5702,10 @@
   app.addEventListener('change', function (e) {
     if (e.target.id === 'newLimit') {
       state.settings.newLimit = Math.max(4, Math.min(30, Number(e.target.value) || 14))
+      save(); render()
+    }
+    if (e.target.id === 'dailyGoal') {
+      state.settings.dailyGoal = [10, 15, 20, 30].indexOf(Number(e.target.value)) >= 0 ? Number(e.target.value) : 15
       save(); render()
     }
     if (e.target.id === 'libUrl') {
