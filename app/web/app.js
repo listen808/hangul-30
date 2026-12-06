@@ -178,16 +178,20 @@
   function defaultState() {
     return {
       startDate: dateKey(),
+      onboardedAt: null,
+      lastBackupAt: null,
+      lastBackupPrompt: null,
       seen: {},
       log: {},
       reviewLog: {},
-      settings: { newLimit: 14, showZh: true, shadowRate: 0.8, dailyGoal: 15, reminderOn: true },
+      settings: { newLimit: 14, showZh: true, shadowRate: 0.8, dailyGoal: 15, reminderOn: true, reviewCap: 60, playerRate: 1, playerLoop: false },
       ui: { letterTab: 'consonant', phraseRole: 'off', reviewWrong: false },
       planDone: {},
       aheadDate: null,
       freezeDays: {},
       lastFreezeAt: null,
       mistakes: [],
+      drills: { runs: [], last: {} },
       speak: { count: 0, scene: 'greeting', idx: 0, ratings: {}, lastAt: null },
       check: { runs: [], last: null },
       checkpoints: {},
@@ -209,6 +213,10 @@
     s = s && typeof s === 'object' ? s : {}
     return {
       startDate: typeof s.startDate === 'string' ? s.startDate : d.startDate,
+      onboardedAt: typeof s.onboardedAt === 'string' && s.onboardedAt ? s.onboardedAt
+        : (s.seen && typeof s.seen === 'object' && Object.keys(s.seen).length ? 'legacy' : null),
+      lastBackupAt: typeof s.lastBackupAt === 'string' ? s.lastBackupAt : null,
+      lastBackupPrompt: typeof s.lastBackupPrompt === 'string' ? s.lastBackupPrompt : null,
       seen: s.seen && typeof s.seen === 'object' ? s.seen : {},
       log: s.log && typeof s.log === 'object' ? s.log : {},
       reviewLog: normalizeReviewLog(s.reviewLog),
@@ -217,7 +225,10 @@
         showZh: s.settings && s.settings.showZh === false ? false : true,
         shadowRate: Number(s.settings && s.settings.shadowRate) === 1 ? 1 : 0.8,
         dailyGoal: [10, 15, 20, 30].indexOf(Number(s.settings && s.settings.dailyGoal)) >= 0 ? Number(s.settings.dailyGoal) : d.settings.dailyGoal,
-        reminderOn: s.settings && s.settings.reminderOn === false ? false : true
+        reminderOn: s.settings && s.settings.reminderOn === false ? false : true,
+        reviewCap: [40, 60, 90, 120].indexOf(Number(s.settings && s.settings.reviewCap)) >= 0 ? Number(s.settings.reviewCap) : d.settings.reviewCap,
+        playerRate: [0.75, 1, 1.25].indexOf(Number(s.settings && s.settings.playerRate)) >= 0 ? Number(s.settings.playerRate) : d.settings.playerRate,
+        playerLoop: !!(s.settings && s.settings.playerLoop)
       },
       planDone: (function () {
         var out = {}, raw = s.planDone && typeof s.planDone === 'object' ? s.planDone : {}
@@ -354,6 +365,10 @@
           createdAt: typeof c.createdAt === 'string' ? c.createdAt : ''
         }
       }),
+      drills: {
+        runs: s.drills && Array.isArray(s.drills.runs) ? s.drills.runs.slice(-20) : [],
+        last: s.drills && s.drills.last && typeof s.drills.last === 'object' ? s.drills.last : {}
+      },
       recordings: (Array.isArray(s.recordings) ? s.recordings : []).filter(function (c) {
         return c && typeof c === 'object' && typeof c.id === 'string'
       }).slice(-200).map(function (c) {
@@ -397,6 +412,7 @@
   var grammarQuiz = null
   var spellQuiz = null
   var phonoQuiz = null
+  var drillRun = null
   var phonoAutoKey = ''
   var introDeadline = 0
   var lan = null
@@ -834,6 +850,16 @@
     })
   }
 
+  function reviewCap() {
+    return [40, 60, 90, 120].indexOf(Number(state.settings.reviewCap)) >= 0 ? Number(state.settings.reviewCap) : 60
+  }
+  function dueForSession() {
+    return dueList().slice(0, Math.min(60, reviewCap()))
+  }
+  function dueOverCap() {
+    return Math.max(0, dueList().length - Math.min(60, reviewCap()))
+  }
+
   function studyDay() {
     var day = dayIndex()
     if (state.aheadDate === dateKey() && day < 30) return day + 1
@@ -872,6 +898,25 @@
   function hasStudyDay(d) {
     var k = dateKey(d)
     return !!((state.log[k] && state.log[k].n) || state.freezeDays[k])
+  }
+  function backupAgeDays() {
+    if (!state.lastBackupAt) return null
+    var t = new Date(state.lastBackupAt).getTime()
+    return isFinite(t) ? Math.max(0, Math.floor((Date.now() - t) / MS)) : null
+  }
+  function backupDue() {
+    var age = backupAgeDays()
+    if (age == null) return learnCount() >= 5
+    return age >= 7
+  }
+  function markBackup() {
+    state.lastBackupAt = new Date().toISOString()
+    save()
+  }
+  function backupText() {
+    var age = backupAgeDays()
+    if (age == null) return '还没有导出过备份'
+    return age === 0 ? '今天已备份' : '上次备份 ' + age + ' 天前'
   }
 
   function calcStreak() {
@@ -1299,6 +1344,50 @@
   }
 
   var currentAudio = null
+  var playerLabel = ''
+  function playerBarHTML() {
+    return '<div id="playerBar" class="playerbar" hidden aria-live="polite">' +
+      '<span class="pb-dot" aria-hidden="true"></span>' +
+      '<span id="pbLabel" class="pb-label">播放</span>' +
+      '<button type="button" class="pb-btn" data-action="player-rate" aria-label="切换播放速度">1.0x</button>' +
+      '<button type="button" class="pb-btn" data-action="player-loop" aria-label="循环播放">↻</button>' +
+      '<button type="button" class="pb-btn" data-action="player-stop" aria-label="停止播放">■</button>' +
+      '</div>'
+  }
+  function updatePlayerBar() {
+    var bar = document.getElementById('playerBar')
+    if (!bar) return
+    bar.hidden = !currentAudio
+    if (!currentAudio) return
+    var lab = document.getElementById('pbLabel')
+    if (lab) lab.textContent = playerLabel || '播放'
+    var rateBtn = bar.querySelector('[data-action="player-rate"]')
+    if (rateBtn) {
+      var pr = Number(state.settings.playerRate) || 1
+      rateBtn.textContent = (pr === 1 ? '1.0' : String(pr)) + 'x'
+    }
+    var loopBtn = bar.querySelector('[data-action="player-loop"]')
+    if (loopBtn) loopBtn.classList.toggle('on', !!state.settings.playerLoop)
+  }
+  function startPlayer(label, a, explicitRate) {
+    playerLabel = String(label || '播放')
+    if (a) {
+      if (!explicitRate) {
+        try { a.playbackRate = Number(state.settings.playerRate) || 1 } catch (e) {}
+      }
+      a.loop = !!state.settings.playerLoop
+    }
+    updatePlayerBar()
+  }
+  function hidePlayer() {
+    playerLabel = ''
+    var bar = document.getElementById('playerBar')
+    if (bar) bar.hidden = true
+  }
+  function stopPlayer() {
+    stopSpeech()
+    hidePlayer()
+  }
   function stopSpeech() {
     speechToken++
     if (synth) synth.cancel()
@@ -1311,6 +1400,7 @@
       try { currentAudio.pause() } catch (e) {}
       currentAudio = null
     }
+    hidePlayer()
     Array.prototype.forEach.call(document.querySelectorAll('.is-speaking'), function (el) { el.classList.remove('is-speaking') })
   }
   function speakTTS(text) {
@@ -1358,22 +1448,23 @@
     function finish() {
       if (settled) return
       settled = true
-      if (currentAudio === a) currentAudio = null
+      if (currentAudio === a) { currentAudio = null; hidePlayer() }
       onEnd()
     }
     a.onended = finish
     a.onerror = function () {
       if (settled) return
       settled = true
-      if (currentAudio === a) currentAudio = null
+      if (currentAudio === a) { currentAudio = null; hidePlayer() }
       if (token === speechToken) speakTTSWithEnd(text, onEnd, rate)
       else onEnd()
     }
     var p = a.play()
+    startPlayer(text, a, rate)
     if (p && p.catch) p.catch(function () {
       if (settled) return
       settled = true
-      if (currentAudio === a) currentAudio = null
+      if (currentAudio === a) { currentAudio = null; hidePlayer() }
       if (token === speechToken) speakTTSWithEnd(text, onEnd, rate)
       else onEnd()
     })
@@ -1415,14 +1506,24 @@
     next(0)
   }
 
-  function playUrl(url, onEnd) {
+  function playUrl(url, onEnd, label) {
     if (!window.Audio) { if (onEnd) onEnd(); return }
     var a = new Audio(url)
     currentAudio = a
-    a.onended = function () { if (currentAudio === a) currentAudio = null; if (onEnd) onEnd() }
-    a.onerror = function () { if (currentAudio === a) currentAudio = null; if (onEnd) onEnd() }
+    a.onended = function () {
+      if (currentAudio === a) { currentAudio = null; hidePlayer() }
+      if (onEnd) onEnd()
+    }
+    a.onerror = function () {
+      if (currentAudio === a) { currentAudio = null; hidePlayer() }
+      if (onEnd) onEnd()
+    }
     var p = a.play()
-    if (p && p.catch) p.catch(function () { if (currentAudio === a) currentAudio = null; if (onEnd) onEnd() })
+    startPlayer(label || '录音回放', a)
+    if (p && p.catch) p.catch(function () {
+      if (currentAudio === a) { currentAudio = null; hidePlayer() }
+      if (onEnd) onEnd()
+    })
   }
 
   /* ---------- 录音 ---------- */
@@ -1512,7 +1613,7 @@
       if (!c || !c.blob) { toast('这条录音已不存在'); return }
       stopSpeech()
       var url = URL.createObjectURL(c.blob)
-      playUrl(url, function () { URL.revokeObjectURL(url) })
+      playUrl(url, function () { URL.revokeObjectURL(url) }, '我的录音')
     })
   }
   function deleteClip(id) {
@@ -2323,6 +2424,7 @@
         '</div>' +
         '<div class="today-meta"><span>今天已评 <b>' + todayDone + '</b> 次</span><span>新学 <b>' + todayNew + '</b> 张</span><span>连续保护 <b>' + (state.freezeDays[dateKey(yesterdayDate())] ? '已用' : '可用') + '</b></span></div>' +
         (reminderOn ? '<button type="button" class="reminder-note" data-nav="practice"><span><b>今天还差 ' + Math.max(0, goal - todayDone) + ' 张</b><small>做 5 分钟就够，练习中心已备好短组。</small></span><span aria-hidden="true">→</span></button>' : '') +
+        (backupDue() ? '<button type="button" class="backup-note" data-action="export-bundle"><span><b>' + backupText() + '</b><small>换机或重装前，导出 .h30 把进度和录音一起带走。</small></span><span aria-hidden="true">导出 →</span></button>' : '') +
         (todayDone ? '<button type="button" class="review-cta" data-nav="review"><span>今天学了什么？</span><b>看今日回顾 →</b></button>' : '') +
       '</section>' +
       '<div class="between plan-head"><h2>今日三段计划</h2><span class="small muted">' + planCount + '/3 完成</span></div>' +
@@ -2352,6 +2454,8 @@
         '<summary>更多专项练习<span class="count">' + moreCount + ' 项</span></summary>' +
         '<div class="quickgrid" data-return="today">' +
           '<button class="quick" data-nav="letters"><div class="t">' + icon('letters') + '<span>字母表</span></div><div class="d">40 音 + 口型 + 例词</div></button>' +
+          '<button class="quick" data-nav="search"><div class="t">' + icon('review') + '<span>搜索本机</span></div><div class="d">字母 · 场景 · 句型 · 词汇</div></button>' +
+          '<button class="quick" data-nav="start"><div class="t">' + icon('intro') + '<span>3 分钟上手</span></div><div class="d">目标 · 三件事 · 开始</div></button>' +
           '<button class="quick" data-nav="spell"><div class="t">' + icon('spell') + '<span>拼块与盲拼</span></div><div class="d">三选择拼块 · 软键盘 · 盲拼</div></button>' +
           '<button class="quick" data-nav="grammar"><div class="t">' + icon('grammar') + '<span>' + PATTERN_COUNT + ' 句型</span></div><div class="d">5 例句 + ' + (PATTERN_COUNT * 3) + ' 槽 · 全量配对</div></button>' +
           '<button class="quick" data-nav="phonology"><div class="t">' + icon('phonology') + '<span>音变规则</span></div><div class="d">7 规则 · 32 例 · 15 组对立</div></button>' +
@@ -2367,14 +2471,15 @@
           '<button class="quick" data-nav="library"><div class="t">' + icon('library') + '<span>学习台账</span></div><div class="d">来源链接 · 卡片草稿</div></button>' +
         '</div>' +
       '</details>' +
-      '<div class="footer-note">单词卡用 FSRS 6 调度：目标留存 90%，忘记 / 模糊 / 记住三档，最长间隔 60 天。旧版固定间隔记录会在首次评分时自动迁移。</div>' +
+      '<div class="footer-note">单词卡用 FSRS 6 调度：目标留存 90%，忘记 / 模糊 / 记住三档，最长间隔 60 天。旧版固定间隔记录会在首次评分时自动迁移。' +
+        '<br>键盘：空格翻面 · 1–4 评分 · Ctrl/⌘K 搜索 · Esc 返回。</div>' +
       '</div>'
   }
 
   /* ---------- 卡片 ---------- */
   function startSession() {
     var day = studyDay()
-    var due = dueList().slice(0, 60)
+    var due = dueForSession()
     var allowed = allowedNew(day)
     var course = courseNewList(day).slice(0, allowed)
     var custom = customNewList(day)
@@ -2384,6 +2489,7 @@
       else toast('今天没有待学卡片，去场景页练口语吧')
       return
     }
+    if (dueOverCap()) toast('今天到期 ' + dueList().length + ' 张，按上限先排 ' + due.length + ' 张，其余顺延')
     session = { queue: due.concat(fresh), idx: 0, flipped: false, reviewed: 0, results: [] }
     clearLastSession()
     saveSessionSnapshot()
@@ -2480,7 +2586,8 @@
       var actualDay = dayIndex()
       var aheadOn = day !== actualDay
       var dueTotal = dueList().length
-      var due = Math.min(dueTotal, 60)
+      var due = dueForSession().length
+      var dueLeft = dueOverCap()
       var fresh = newList(day).length
       var limit = allowedNew(day)
       var invalidParam = param && param !== 'new' && !(state.customCards || []).some(function (c) { return c.id === param })
@@ -2508,8 +2615,8 @@
         (invalidParam ? '<p class="tiny muted" style="margin:0 0 10px">没有找到这张卡片，已显示卡片列表。</p>' : '') +
         '<section class="soft empty">' +
           '<div class="empty-icon">' + icon('cards') + '</div>' +
-          '<h2 style="margin-top:8px">' + due + ' 张到期' + (dueTotal > due ? '（共 ' + dueTotal + '）' : '') + ' · ' + Math.min(fresh, limit) + ' 张新卡</h2>' +
-          '<p class="muted small" style="margin:8px 0 18px">本轮先排最多 60 张到期，再排最多 ' + limit + ' 张新卡；每天新卡上限 ' + state.settings.newLimit + ' 张，可在进度页调整。</p>' +
+          '<h2 style="margin-top:8px">' + due + ' 张到期' + (dueLeft ? '（共 ' + dueTotal + '，顺延 ' + dueLeft + '）' : '') + ' · ' + Math.min(fresh, limit) + ' 张新卡</h2>' +
+          '<p class="muted small" style="margin:8px 0 18px">本轮先排最多 ' + Math.min(60, reviewCap()) + ' 张到期，再排最多 ' + limit + ' 张新卡；每日复习上限 ' + reviewCap() + ' 张，可在进度页调整。</p>' +
           (todo ?
             '<button class="btn primary" data-action="start">开始这一轮</button>' +
             '<div style="margin-top:10px"><button class="btn ghost small" data-action="card-new">＋ 自制卡片</button></div>'
@@ -2817,6 +2924,103 @@
   }
 
   /* ---------- 字母 ---------- */
+  function mouthClass(letter) {
+    var id = letter.id
+    if (letter.kind === 'consonant') {
+      if ('ㅁㅂㅍㅃ'.indexOf(id) >= 0) return 'bilabial'
+      if ('ㄴㄷㅌㄸㄹ'.indexOf(id) >= 0) return 'alveolar'
+      if ('ㅅㅆㅈㅊㅉ'.indexOf(id) >= 0) return 'palatal'
+      if ('ㄱㅋㄲㅇㅎ'.indexOf(id) >= 0) return 'velar'
+    }
+    if ('ㅗㅛㅜㅠㅡ'.indexOf(id) >= 0) return 'round'
+    if ('ㅏㅑㅓㅕㅐㅔㅒㅖㅣ'.indexOf(id) >= 0) return 'spread'
+    return 'open'
+  }
+  function mouthLabel(kind) {
+    return ({
+      bilabial: '双唇闭合再放开，气流从口腔出',
+      alveolar: '舌尖抵上齿龈，舌位靠前',
+      palatal: '舌面前部抬起，接近硬腭',
+      velar: '舌根抬起，靠近软腭',
+      round: '双唇收圆，口腔开度小',
+      spread: '嘴角向两边展开，舌位靠前',
+      open: '口腔自然打开，舌位低'
+    })[kind] || '口腔自然打开'
+  }
+  function mouthSVG(letter) {
+    var kind = mouthClass(letter)
+    return '<div class="mouth-stage m-' + kind + '" aria-hidden="true">' +
+      '<svg viewBox="0 0 180 120" class="mouth-svg">' +
+        '<path class="mouth-face" d="M10 28 C30 8, 76 8, 96 26 L118 52 C128 66, 124 94, 108 104 C86 118, 42 114, 22 94 C10 82, 8 52, 10 28 Z"/>' +
+        '<path class="mouth-lip mouth-lip-top" d="M66 48 C78 40, 94 40, 108 48"/>' +
+        '<path class="mouth-lip mouth-lip-bottom" d="M66 64 C80 74, 94 74, 108 64"/>' +
+        '<path class="mouth-tongue" d="M54 82 C68 68, 94 68, 112 80 C102 92, 74 96, 54 82"/>' +
+        '<circle class="mouth-air" cx="34" cy="58" r="3"/>' +
+      '</svg></div>' +
+      '<p class="tiny muted mouth-tip">' + esc(mouthLabel(kind)) + '</p>'
+  }
+
+  var tracePad = null
+  var traceCtx = null
+  var traceDrawing = false
+  var traceLast = null
+  function setupLetterTrace(letter) {
+    tracePad = document.getElementById('tracePad')
+    var canvas = document.getElementById('traceCanvas')
+    if (!tracePad || !canvas) return
+    traceCtx = canvas.getContext('2d')
+    var dpr = Math.min(2, window.devicePixelRatio || 1)
+    function fit() {
+      var r = tracePad.getBoundingClientRect()
+      canvas.width = Math.max(1, Math.round(r.width * dpr))
+      canvas.height = Math.max(1, Math.round(r.height * dpr))
+      traceCtx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      traceCtx.lineCap = 'round'
+      traceCtx.lineJoin = 'round'
+      traceCtx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#8f2f25'
+      traceCtx.lineWidth = 7
+      traceCtx.globalAlpha = 0.78
+      tracePad.dataset.letter = letter
+    }
+    fit()
+    function point(e) {
+      var r = canvas.getBoundingClientRect()
+      return { x: e.clientX - r.left, y: e.clientY - r.top }
+    }
+    canvas.onpointerdown = function (e) {
+      e.preventDefault()
+      traceDrawing = true
+      traceLast = point(e)
+      try { canvas.setPointerCapture(e.pointerId) } catch (err) {}
+      traceCtx.beginPath()
+      traceCtx.moveTo(traceLast.x, traceLast.y)
+      traceCtx.lineTo(traceLast.x + 0.1, traceLast.y + 0.1)
+      traceCtx.stroke()
+    }
+    canvas.onpointermove = function (e) {
+      if (!traceDrawing) return
+      e.preventDefault()
+      var p = point(e)
+      traceCtx.beginPath()
+      traceCtx.moveTo(traceLast.x, traceLast.y)
+      traceCtx.lineTo(p.x, p.y)
+      traceCtx.stroke()
+      traceLast = p
+    }
+    canvas.onpointerup = function () { traceDrawing = false; traceLast = null }
+    canvas.onpointercancel = function () { traceDrawing = false; traceLast = null }
+    canvas.ondblclick = function () { clearLetterTrace() }
+    window.__h30Trace = {
+      clear: function () {
+        traceCtx.clearRect(0, 0, canvas.width / dpr, canvas.height / dpr)
+      },
+      resize: fit
+    }
+  }
+  function clearLetterTrace() {
+    if (window.__h30Trace) window.__h30Trace.clear()
+  }
+
   function lettersView(selected) {
     var tab = state.ui.letterTab
     var list = C.letters.filter(function (l) { return tab === 'consonant' ? l.kind === 'consonant' : l.kind === 'vowel' })
@@ -2845,10 +3049,22 @@
           (sel.final_sound ? '<span class="chip">代表音 ' + esc(sel.final_sound) + '</span>' : '') +
           '<span class="chip">' + esc(sel.stroke_count) + ' 画</span></div>' +
         '<div class="formula" style="margin-top:10px"><b>口型 / 舌位：</b>' + esc(sel.articulation || '待补') + '</div>' +
+        '<div class="mouth-card">' +
+          '<div class="between"><h3>侧面口型</h3><span class="tiny muted">线条示意 · 不是解剖图</span></div>' +
+          mouthSVG(sel) +
+        '</div>' +
+        '<div class="trace-card">' +
+          '<div class="between"><h3>描红</h3><button type="button" class="btn ghost small" data-action="trace-clear">清空</button></div>' +
+          '<div class="trace-pad" id="tracePad" data-letter="' + esc(sel.id) + '">' +
+            '<span class="trace-ghost korean" aria-hidden="true">' + esc(sel.id) + '</span>' +
+            '<canvas id="traceCanvas" aria-label="描红画布，在浅色字形上描一遍"></canvas>' +
+          '</div>' +
+          '<div class="trace-foot"><span>沿浅色字形描一遍 · 不保存</span><button type="button" class="btn ghost small" data-action="trace-guide">隐藏外框</button></div>' +
+        '</div>' +
         '<div class="example-chips">' + (sel.examples || []).map(function (w) {
           return '<button class="chip" data-say="' + esc(w) + '">' + esc(w) + ' ♪</button>'
         }).join('') + '</div>' +
-        '<div class="footer-note">A/B 为两条' + (sel.audio_source === 'tts' ? '离线合成音轨，音色不同、读音相同；真人录音尚未替换。' : '真人录音，读法相同、音色不同。') + '笔顺数字为教学常用值，做笔顺动画前会逐字复核。</div>' +
+        '<div class="footer-note">A/B 为两条' + (sel.audio_source === 'tts' ? '离线合成音轨，音色不同、读音相同；真人录音尚未替换。' : '真人录音，读法相同、音色不同。') + '笔顺数字为教学常用值；当前提供字形描红与口型示意，逐笔路径待逐字复核后加入。</div>' +
         '</section>'
     }
 
@@ -3740,6 +3956,64 @@
   }
 
   /* ---------- 跟读 ---------- */
+  var nativeDurCache = {}
+  function audioDuration(src) {
+    if (!src) return Promise.resolve(0)
+    if (nativeDurCache[src] != null) return Promise.resolve(nativeDurCache[src])
+    return new Promise(function (resolve) {
+      var a = new Audio(src)
+      var done = false
+      function finish(v) {
+        if (done) return
+        done = true
+        nativeDurCache[src] = Number(v) || 0
+        resolve(nativeDurCache[src])
+      }
+      a.onloadedmetadata = function () { finish(a.duration) }
+      a.onerror = function () { finish(0) }
+      setTimeout(function () { finish(a.duration || 0) }, 2200)
+      try { a.load() } catch (e) { finish(0) }
+    })
+  }
+  function paintVoiceCompare() {
+    var box = document.getElementById('voiceCompare')
+    if (!box) return
+    var text = box.dataset.text || ''
+    var mine = Number(box.dataset.mine) || 0
+    var src = C.audioMap && C.audioMap[text]
+    var nb = document.getElementById('vcNativeBar')
+    var mb = document.getElementById('vcMineBar')
+    var nd = document.getElementById('vcNativeDur')
+    var md = document.getElementById('vcMineDur')
+    var note = document.getElementById('vcNote')
+    if (!src) {
+      if (note) note.textContent = '这句没有离线原声音轨，暂时无法比较时长；可直接用「听原声」跟读。'
+      return
+    }
+    if (nd) nd.textContent = '…'
+    audioDuration(src).then(function (native) {
+      if (!document.getElementById('voiceCompare')) return
+      if (!native) {
+        if (note) note.textContent = '原声音轨读取失败，暂时无法比较时长。'
+        return
+      }
+      if (nd) nd.textContent = native.toFixed(1) + 's'
+      if (md) md.textContent = mine ? mine.toFixed(1) + 's' : '—'
+      var max = Math.max(native, mine, 0.5)
+      if (nb) nb.style.width = Math.max(6, Math.round(native / max * 100)) + '%'
+      if (mb) mb.style.width = (mine ? Math.max(6, Math.round(mine / max * 100)) : 0) + '%'
+      if (!mine) {
+        if (note) note.textContent = '先录一遍，才能比较节奏。'
+        return
+      }
+      var diff = mine - native
+      var close = Math.max(0, Math.round(100 - Math.abs(diff) / native * 100))
+      var tip = Math.abs(diff) <= 0.25 ? '节奏接近，继续保持句尾长度。'
+        : diff > 0 ? '你比原声慢 ' + diff.toFixed(1) + ' 秒；先跟住节奏，再抠每个音。'
+        : '你比原声快 ' + Math.abs(diff).toFixed(1) + ' 秒；注意不要吞句尾。'
+      if (note) note.textContent = '节奏接近度 ' + close + '% · ' + tip
+    })
+  }
   function speakView() {
     var scenes = C.phrases.scenes
     var scene = scenes.filter(function (s) { return s.id === state.speak.scene })[0] || scenes[0]
@@ -3808,6 +4082,13 @@
             return '<div class="rating-row"><span title="' + esc(d.hint) + '">' + d.label + '</span>' + scoreButtons(d.k, d.label) + '</div>'
           }).join('') +
         '</div>' +
+        '<div id="voiceCompare" class="voice-compare" data-text="' + esc(item.kr) + '" data-mine="' + (recReady ? recDuration.toFixed(2) : '0') + '">' +
+          '<div class="between"><h2>原声 / 我的</h2><span class="tiny muted">按录音时长比较节奏</span></div>' +
+          '<div class="vc-row"><span>原声</span><div class="vc-track"><i id="vcNativeBar"></i></div><b id="vcNativeDur">—</b></div>' +
+          '<div class="vc-row"><span>我的</span><div class="vc-track mine"><i id="vcMineBar"></i></div><b id="vcMineDur">' + (recReady ? recDuration.toFixed(1) + 's' : '—') + '</b></div>' +
+          '<p id="vcNote" class="tiny muted">' + (recReady ? '正在读取原声时长…' : '先录一遍，才能比较节奏。') + '</p>' +
+          '<button type="button" class="btn ghost small" data-action="voice-measure" style="margin-top:4px">重新测量</button>' +
+        '</div>' +
       '</section>' +
       '<section class="soft shadowbox" style="margin-top:12px;padding:16px">' +
         '<div class="between"><div><h2>影子跟读</h2><div class="tiny muted">原声不停，滞后 1–2 词复述</div></div>' +
@@ -3831,16 +4112,254 @@
   }
 
   /* ---------- 练习中心 ---------- */
+  var DRILL_META = {
+    dictation: { title: '听写', desc: '听实际读音，写出韩语；可以看提示或直接听答案。', count: 6 },
+    cloze: { title: '句子填空', desc: '从场景句里挖掉一个词，选出正确的那一个。', count: 6 },
+    order: { title: '语序排序', desc: '把打散的词按正确语序排成一句话。', count: 6 },
+    'listen-letter': { title: '听音选字', desc: '只听字母音，从四个字形里选。', count: 8 }
+  }
+  function phrasePool() {
+    var out = []
+    ;(C.phrases.scenes || []).forEach(function (s) {
+      (s.items || []).forEach(function (it) {
+        if (it && it.kr && it.zh) out.push({ scene: s.id, kr: it.kr, zh: it.zh, day: s.day })
+      })
+    })
+    return out
+  }
+  function normalizeKr(s) {
+    return String(s || '').replace(/\s+/g, '').replace(/[.,!?~“”"'’]/g, '')
+  }
+  function buildDrill(mode) {
+    if (mode === 'dictation') {
+      return shuffle(SPELL_WORDS).slice(0, DRILL_META[mode].count).map(function (w, i) {
+        return { id: 'dic-' + i, target: w.kr, answer: w.kr, audio: w.pronounced || w.kr, zh: w.zh, pronounced: w.pronounced || w.kr }
+      })
+    }
+    if (mode === 'cloze') {
+      var pool = phrasePool().filter(function (p) {
+        var t = p.kr.split(/\s+/).filter(Boolean)
+        return t.length >= 3 && t.length <= 8
+      })
+      return shuffle(pool).slice(0, DRILL_META[mode].count).map(function (p, i) {
+        var tokens = p.kr.split(/\s+/).filter(Boolean)
+        var blank = 1 + Math.floor(Math.random() * (tokens.length - 1))
+        var answer = tokens[blank]
+        var others = tokens.filter(function (t) { return t !== answer })
+        var options = shuffle([answer].concat(shuffle(others).slice(0, 3)))
+        return {
+          id: 'clz-' + i, target: p.kr, answer: answer, audio: p.kr, zh: p.zh,
+          before: tokens.slice(0, blank).join(' '), after: tokens.slice(blank + 1).join(' '),
+          options: options
+        }
+      })
+    }
+    if (mode === 'order') {
+      var opool = phrasePool().filter(function (p) {
+        var t = p.kr.split(/\s+/).filter(Boolean)
+        return t.length >= 3 && t.length <= 7
+      })
+      return shuffle(opool).slice(0, DRILL_META[mode].count).map(function (p, i) {
+        var tokens = p.kr.split(/\s+/).filter(Boolean)
+        return {
+          id: 'ord-' + i, target: p.kr, answer: p.kr, audio: p.kr, zh: p.zh,
+          tokens: tokens, bank: shuffle(tokens.map(function (t, j) { return { t: t, i: j } }))
+        }
+      })
+    }
+    if (mode === 'listen-letter') {
+      var letters = C.letters.filter(function (l) { return C.audioMap && C.audioMap[l.id] })
+      return shuffle(letters).slice(0, DRILL_META[mode].count).map(function (l, i) {
+        var same = letters.filter(function (x) { return x.kind === l.kind && x.id !== l.id })
+        var opts = shuffle([l.id].concat(shuffle(same).slice(0, 3).map(function (x) { return x.id })))
+        return {
+          id: 'ltr-' + i, target: l.id, answer: l.id, audio: l.id,
+          zh: (l.kind === 'consonant' ? '辅音' : '元音') + ' · ' + (l.romanization || ''),
+          options: opts
+        }
+      })
+    }
+    return []
+  }
+  function startDrill(mode, count) {
+    if (!DRILL_META[mode]) { toast('没有这个题型'); return }
+    drillRun = { mode: mode, items: buildDrill(mode).slice(0, count || DRILL_META[mode].count), idx: 0, feedback: null, picked: [], marks: [], done: false }
+    drillAutoKey = ''
+    navUser('drill', mode)
+  }
+  function currentDrill() {
+    return drillRun && drillRun.items[drillRun.idx] ? drillRun.items[drillRun.idx] : null
+  }
+  function drillFeedback(ok, choice) {
+    if (!drillRun || drillRun.feedback) return
+    var q = currentDrill()
+    if (!q) return
+    if (!ok) recordMistake('drill-' + drillRun.mode, q, choice)
+    drillRun.feedback = { ok: !!ok, choice: String(choice || '') }
+    save()
+    render()
+  }
+  function drillSubmitDictation() {
+    var q = currentDrill()
+    if (!q || !drillRun || drillRun.feedback) return
+    var el = document.getElementById('dictationInput')
+    var typed = el ? el.value : ''
+    if (!String(typed || '').trim()) { toast('先写一个答案，或点「再听一遍」'); return }
+    drillFeedback(normalizeKr(typed) === normalizeKr(q.answer), typed)
+  }
+  function drillPickChoice(choice) {
+    var q = currentDrill()
+    if (!q || !drillRun || drillRun.feedback) return
+    drillFeedback(String(choice) === String(q.answer), choice)
+  }
+  function drillPickToken(i) {
+    if (!drillRun || drillRun.feedback) return
+    var q = currentDrill()
+    if (!q || !q.bank) return
+    var n = Number(i)
+    if (drillRun.picked.indexOf(n) >= 0) return
+    drillRun.picked.push(n)
+    render()
+  }
+  function drillUndoToken() {
+    if (!drillRun || drillRun.feedback) return
+    drillRun.picked.pop()
+    render()
+  }
+  function drillSubmitOrder() {
+    var q = currentDrill()
+    if (!q || !drillRun || drillRun.feedback) return
+    if (!drillRun.picked.length) { toast('先点词块排序'); return }
+    var made = drillRun.picked.map(function (i) { return q.bank[i] ? q.bank[i].t : '' }).join(' ')
+    drillFeedback(normalizeKr(made) === normalizeKr(q.answer), made)
+  }
+  function drillNext() {
+    if (!drillRun || !drillRun.feedback) return
+    var q = currentDrill()
+    drillRun.marks.push({ target: q.target, ok: drillRun.feedback.ok, choice: drillRun.feedback.choice, answer: q.answer })
+    drillRun.feedback = null
+    drillRun.picked = []
+    drillRun.idx++
+    if (drillRun.idx >= drillRun.items.length) {
+      var correct = drillRun.marks.filter(function (m) { return m.ok }).length
+      var result = {
+        at: new Date().toISOString(),
+        mode: drillRun.mode,
+        total: drillRun.marks.length,
+        correct: correct,
+        accuracy: drillRun.marks.length ? Math.round(correct / drillRun.marks.length * 100) : 0,
+        marks: drillRun.marks.slice()
+      }
+      drillRun.result = result
+      drillRun.done = true
+      state.drills.runs = (state.drills.runs || []).concat([result]).slice(-20)
+      state.drills.last[drillRun.mode] = result
+      save()
+    } else {
+      drillAutoKey = ''
+    }
+    render()
+  }
+  function drillView(mode) {
+    var meta = DRILL_META[mode]
+    if (!meta) {
+      return '<div class="page">' + pageHead({ back: '练习中心', eyebrow: 'Drill', title: '没有这个题型', desc: '从练习中心选一个题型。' }) +
+        '<section class="soft empty-state"><p class="muted">这个题型不存在。</p><button class="btn" data-nav="practice">回练习中心</button></section></div>'
+    }
+    if (!drillRun || drillRun.mode !== mode) {
+      var last = state.drills.last && state.drills.last[mode]
+      return '<div class="page">' +
+        pageHead({ back: '练习中心', eyebrow: 'Drill · ' + meta.title, title: meta.title, desc: meta.desc }) +
+        '<section class="soft practice-card">' +
+          '<h2>' + esc(meta.title) + '</h2>' +
+          '<p class="muted small" style="margin:8px 0 14px">' + esc(meta.desc) + ' 每组 ' + meta.count + ' 题，不计入 SRS。</p>' +
+          '<button class="btn primary" style="width:100%" data-action="drill-start" data-mode="' + mode + '">开始 ' + meta.count + ' 题</button>' +
+        '</section>' +
+        (last ? '<section class="soft" style="margin-top:14px;padding:16px"><div class="between"><h2>上次结果</h2><span class="chip">' + last.accuracy + '%</span></div>' +
+          '<p class="muted small">' + last.correct + ' / ' + last.total + ' · ' + String(last.at).slice(0, 10) + '</p></section>' : '') +
+        '<div class="footer-note">题型只练本机内容；错题会进练习中心的「最近错题」。</div></div>'
+    }
+    if (drillRun.done) {
+      var res = drillRun.result || {}
+      var wrong = (res.marks || []).filter(function (m) { return !m.ok }).slice(0, 4)
+      return '<div class="page">' +
+        pageHead({ back: '练习中心', eyebrow: 'Drill · ' + meta.title, title: '这组完成', desc: meta.title + ' 结果只在本机。' }) +
+        '<section class="soft practice-card"><div class="result-head"><div class="big">' + (res.accuracy || 0) + '%</div><div><b>' + (res.correct || 0) + ' / ' + (res.total || 0) + '</b><p class="tiny muted">正确率</p></div></div>' +
+        (wrong.length ? '<div class="mistake-list">' + wrong.map(function (m) {
+          return '<div class="mistake-row"><div class="mistake-copy"><div class="k korean">' + esc(m.answer) + '</div><div class="tiny muted">你答 ' + esc(m.choice || '—') + '</div></div><span class="chip">错</span></div>'
+        }).join('') + '</div>' : '<p class="muted small">全对，继续保持。</p>') +
+        '<div class="btnrow" style="margin-top:14px"><button class="btn primary" data-action="drill-start" data-mode="' + mode + '">再练一组</button><button class="btn ghost" data-action="drill-menu" data-mode="' + mode + '">换题型</button></div></section></div>'
+    }
+    var q = currentDrill()
+    var pct = Math.round(drillRun.idx / drillRun.items.length * 100)
+    var prompt = ''
+    if (q) {
+      if (mode === 'dictation') {
+        prompt = '<div class="drill-listen"><button class="btn primary" data-say="' + esc(q.audio) + '">▶ 听读音</button>' +
+          '<span class="tiny muted">听实际读法，写韩语</span></div>' +
+          '<label class="sr-only" for="dictationInput">听写答案</label>' +
+          '<input id="dictationInput" class="drill-input korean" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="在这里写韩语">' +
+          '<div class="drill-hint">提示：' + esc(String(q.pronounced || '') === String(q.answer) ? '和写法相同' : '实际读法 ' + q.pronounced) + '</div>' +
+          '<button class="btn primary" style="width:100%;margin-top:10px" data-action="drill-dictation-submit">提交</button>'
+      } else if (mode === 'cloze') {
+        prompt = '<div class="drill-sentence korean">' + esc(q.before) + ' <span class="blank">____</span> ' + esc(q.after) + '</div>' +
+          '<div class="drill-options">' + q.options.map(function (o) {
+            return '<button class="btn ghost korean" data-action="drill-choice" data-choice="' + esc(o) + '">' + esc(o) + '</button>'
+          }).join('') + '</div>' +
+          '<div class="drill-hint">原句：' + esc(q.zh) + '</div>'
+      } else if (mode === 'order') {
+        var bank = q.bank.map(function (b, i) {
+          var used = drillRun.picked.indexOf(i) >= 0
+          return '<button class="chip' + (used ? ' is-used' : '') + '" data-action="drill-token" data-index="' + i + '"' + (used ? ' disabled' : '') + '>' + esc(b.t) + '</button>'
+        }).join('')
+        var picked = drillRun.picked.map(function (i) { return q.bank[i] ? q.bank[i].t : '' }).join(' ')
+        prompt = '<div class="drill-order-line korean">' + (picked ? esc(picked) : '<span class="muted">按顺序点下面的词块</span>') + '</div>' +
+          '<div class="drill-bank">' + bank + '</div>' +
+          '<div class="btnrow" style="margin-top:8px"><button class="btn ghost small" data-action="drill-undo">← 退一个</button>' +
+          '<button class="btn primary small" data-action="drill-order-submit">提交语序</button></div>' +
+          '<div class="drill-hint">中文：' + esc(q.zh) + '</div>'
+      } else if (mode === 'listen-letter') {
+        prompt = '<div class="drill-listen"><button class="btn primary" data-say="' + esc(q.audio) + '">▶ 听字母音</button><span class="tiny muted">只听声音，选字形</span></div>' +
+          '<div class="drill-letter-options">' + q.options.map(function (o) {
+            return '<button class="btn ghost korean drill-letter" data-action="drill-choice" data-choice="' + esc(o) + '">' + esc(o) + '</button>'
+          }).join('') + '</div>'
+      }
+    }
+    var fb = drillRun.feedback
+    var fbHtml = ''
+    if (fb) {
+      var explain = mode === 'dictation' ? '正确写法：' + esc(q.answer) + (q.pronounced && q.pronounced !== q.answer ? ' · 实际读 ' + esc(q.pronounced) : '') + (q.zh ? ' · ' + esc(q.zh) : '')
+        : mode === 'cloze' ? '完整句：' + esc(q.before) + ' ' + esc(q.answer) + ' ' + esc(q.after) + ' · ' + esc(q.zh)
+        : mode === 'order' ? '正确语序：' + esc(q.answer) + ' · ' + esc(q.zh)
+        : '正确字母：' + esc(q.answer) + ' · ' + esc(q.zh)
+      fbHtml = '<div class="quizfb ' + (fb.ok ? 'ok' : 'bad') + '" style="margin-top:12px"><b>' + (fb.ok ? '答对了' : '再看一眼') + '</b>' +
+        '<p>' + explain + '</p>' +
+        (fb.ok ? '' : '<button class="btn small ghost" data-action="drill-retry" data-mode="' + mode + '">再练 2 题</button>') +
+        '<button class="btn primary small" style="margin-top:8px;width:100%" data-action="drill-next">' + (drillRun.idx + 1 >= drillRun.items.length ? '看结果' : '下一题') + '</button></div>'
+    }
+    return '<div class="page">' +
+      pageHead({ back: '练习中心', eyebrow: 'Drill · ' + meta.title, title: meta.title, desc: meta.desc }) +
+      '<div class="sessionbar"><span>' + (drillRun.idx + 1) + ' / ' + drillRun.items.length + '</span><div class="bar"><i style="width:' + pct + '%"></i></div><span>' + esc(meta.title) + '</span></div>' +
+      '<section class="card flash drill-card">' +
+        '<div class="meta"><span class="chip">' + esc(meta.title) + '</span><span class="chip">不计 SRS</span></div>' +
+        prompt + fbHtml +
+      '</section></div>'
+  }
+
   function mistakeModeLabel(mode) {
     if (mode === 'grammar') return '句意配对'
     if (/^phono/.test(String(mode))) return '音变自测'
+    if (/^drill-/.test(String(mode))) {
+      var dm = DRILL_META[String(mode).replace('drill-', '')]
+      return dm ? dm.title : '专项练习'
+    }
     var meta = QUIZ_META[mode]
     return meta ? meta.title : String(mode || '练习')
   }
 
   function startPracticeBurst(mins) {
     var n = mins <= 5 ? 8 : mins <= 10 ? 16 : 32
-    var due = dueList()
+    var due = dueForSession()
     var dueIds = {}
     due.forEach(function (c) { dueIds[c.id] = true })
     var queue = due.concat(leechList().filter(function (c) { return !dueIds[c.id] })).slice(0, n)
@@ -3848,6 +4367,7 @@
       toast('没有到期或薄弱卡；先学一组新卡，或去练场景句')
       return
     }
+    if (dueOverCap()) toast('到期超过每日上限，今天先做 ' + queue.length + ' 张，其余顺延')
     session = { queue: queue, idx: 0, flipped: false, reviewed: 0, results: [] }
     clearLastSession()
     saveSessionSnapshot()
@@ -3856,6 +4376,8 @@
 
   function practiceView() {
     var dueTotal = dueList().length
+    var cap = reviewCap()
+    var carry = dueOverCap()
     var leeches = leechList()
     var forecast = dueForecast(7)
     var maxForecast = Math.max(1, Math.max.apply(null, forecast.map(function (x) { return x.count })))
@@ -3885,7 +4407,7 @@
         eyebrow: 'Practice · 本机',
         title: '练习中心',
         desc: '只排到期和反复错的卡；到点就停，不把复习拖成负担。',
-        right: '<span class="chip">到期 ' + dueTotal + '</span>'
+        right: '<span class="chip">到期 ' + dueTotal + ' · 上限 ' + cap + '</span>'
       }) +
       '<section class="soft practice-card">' +
         '<div class="between"><h2>按时间组卷</h2><span class="small muted">每张约 40 秒</span></div>' +
@@ -3894,7 +4416,18 @@
           '<button class="btn ghost" data-action="practice-start" data-min="10">10 分钟<small>16 张</small></button>' +
           '<button class="btn ghost" data-action="practice-start" data-min="20">20 分钟<small>32 张</small></button>' +
         '</div>' +
-        '<p class="tiny muted">优先到期卡，再补忘记 2 次以上的薄弱卡；不加入新卡。</p>' +
+        '<p class="tiny muted">优先到期卡，再补忘记 2 次以上的薄弱卡；不加入新卡。' +
+          (carry ? '今天到期 ' + dueTotal + ' 张，超过上限 ' + cap + ' 张，已顺延 ' + carry + ' 张。' : '') + '</p>' +
+      '</section>' +
+      '<section class="soft" style="margin-top:14px;padding:16px">' +
+        '<div class="between"><h2>专项题型</h2><span class="small muted">不计 SRS</span></div>' +
+        '<div class="drill-grid">' +
+          Object.keys(DRILL_META).map(function (k) {
+            var d = DRILL_META[k]
+            return '<button class="btn ghost" data-action="drill-start" data-mode="' + k + '">' + esc(d.title) + '<small>' + d.count + ' 题</small></button>'
+          }).join('') +
+        '</div>' +
+        '<p class="tiny muted">听写、填空、排序、听音选字；每组约 2–4 分钟，错题自动收进下方。</p>' +
       '</section>' +
       '<section class="soft" style="margin-top:14px;padding:16px">' +
         '<div class="between"><h2>未来 7 天复习负载</h2><span class="small muted">今天 ' + dueTotal + ' 张</span></div>' +
@@ -3912,6 +4445,101 @@
       '</section>' +
       '<div class="footer-note">练习中心不替代新课：先完成今日三段计划，再用它补漏洞。</div>' +
       '</div>'
+  }
+
+  /* ---------- 本机检索 ---------- */
+  function searchIndex() {
+    var out = [];
+    (C.letters || []).forEach(function (l) {
+      out.push({ kind: 'letter', name: 'letters', param: l.id, title: l.id, sub: (l.kind === 'consonant' ? '辅音' : '元音') + ' · ' + (l.romanization || '') + ' · ' + (l.articulation || ''), say: l.id });
+    });
+    (C.phrases.scenes || []).forEach(function (s) {
+      (s.items || []).forEach(function (it) {
+        out.push({ kind: 'phrase', name: 'phrases', param: s.id, title: it.kr, sub: s.zh + ' · ' + it.zh, say: it.kr });
+      });
+    });
+    ((C.grammar && C.grammar.patterns) || []).forEach(function (p) {
+      out.push({ kind: 'grammar', name: 'grammar', param: p.id, title: p.pattern, sub: 'D' + p.day + ' · ' + p.zh + ' · ' + (p.formula || ''), say: '' });
+      (p.examples || []).slice(0, 2).forEach(function (ex) {
+        out.push({ kind: 'grammar', name: 'grammar', param: p.id, title: ex.kr, sub: p.zh + ' · ' + ex.zh, say: ex.kr });
+      });
+    });
+    ((C.vocab && C.vocab.words) || []).forEach(function (w) {
+      out.push({ kind: 'vocab', name: '', param: '', title: w.kr, sub: w.zh, say: w.kr });
+    });
+    (state.library.refs || []).forEach(function (r) {
+      out.push({ kind: 'library', name: 'library', param: r.id, title: r.title || r.url, sub: (r.creator || '') + ' · ' + (r.tag || ''), say: '' });
+    });
+    return out
+  }
+  function searchRows(q) {
+    var query = String(q || '').trim().toLowerCase()
+    if (!query) return ''
+    var hits = searchIndex().filter(function (x) {
+      return (x.title + ' ' + x.sub).toLowerCase().indexOf(query) >= 0
+    }).slice(0, 40)
+    if (!hits.length) return '<p class="muted small" style="margin-top:14px">没有找到「' + esc(q) + '」。试试字母、韩语词或中文意思。</p>'
+    return '<div class="search-list">' + hits.map(function (x) {
+      var main = x.name
+        ? '<button class="search-row" data-action="search-open" data-name="' + esc(x.name) + '" data-param="' + esc(x.param) + '"><span class="search-kind">' + esc({ letter: '字母', phrase: '场景', grammar: '句型', library: '台账', vocab: '词汇' }[x.kind] || '内容') + '</span><b class="' + (/[ㄱ-ㅎㅏ-ㅣ가-힣]/.test(x.title) ? 'korean' : '') + '">' + esc(x.title) + '</b><small>' + esc(x.sub) + '</small></button>'
+        : '<div class="search-row is-static"><span class="search-kind">词汇</span><b class="korean">' + esc(x.title) + '</b><small>' + esc(x.sub) + '</small></div>'
+      return main + (x.say ? '<button class="icon-btn search-say" data-say="' + esc(x.say) + '" aria-label="播放">♪</button>' : '')
+    }).join('') + '</div>'
+  }
+  function searchView() {
+    return '<div class="page">' +
+      pageHead({ back: '今日', eyebrow: 'Search · 本机', title: '搜索', desc: '搜字母、场景句、句型、词汇和学习台账；只查这台设备里的内容。' }) +
+      '<label class="sr-only" for="searchInput">搜索本机内容</label>' +
+      '<input id="searchInput" class="drill-input search-input" type="search" autocomplete="off" placeholder="输入 ㄱ、안녕、或者「是……」">' +
+      '<div id="searchResults" class="search-results" role="status" aria-live="polite"><p class="tiny muted">输入关键词开始；中文和韩语都能搜。</p></div>' +
+      '</div>'
+  }
+
+  /* ---------- 3 分钟上手 ---------- */
+  var onboardStep = 0
+  function startView() {
+    var step = Math.max(0, Math.min(2, onboardStep))
+    var body = ''
+    if (step === 0) {
+      body = '<section class="soft onboard-card"><div class="onboard-num">01 / 03</div><h2>每天练多少？</h2>' +
+        '<p class="muted small">先选一个能坚持的量；之后可在进度页改。默认每天 15 张复习、14 张新卡。</p>' +
+        '<div class="onboard-goals">' + [10, 15, 20, 30].map(function (n) {
+          return '<button type="button" class="btn ' + (state.settings.dailyGoal === n ? 'primary' : 'ghost') + '" data-action="onboard-goal" data-goal="' + n + '">' + n + ' 张<small>' + (n <= 10 ? '轻量' : n <= 15 ? '日常' : n <= 20 ? '加强' : '冲刺') + '</small></button>'
+        }).join('') + '</div>' +
+        '<p class="tiny muted">目标只统计当天评分次数，不追 XP，也不做排行榜。</p></div>'
+    } else if (step === 1) {
+      body = '<section class="soft onboard-card"><div class="onboard-num">02 / 03</div><h2>3 分钟能做完的三件事</h2>' +
+        '<div class="onboard-list">' +
+          '<button class="onboard-row" data-nav="letters" data-return="start"><b>① 认 5 个字母</b><span>看形状、听 A/B、描一遍</span><span aria-hidden="true">→</span></button>' +
+          '<button class="onboard-row" data-nav="phrases" data-return="start"><b>② 听 3 句场景</b><span>先听整句，再看中文</span><span aria-hidden="true">→</span></button>' +
+          '<button class="onboard-row" data-nav="speak" data-return="start"><b>③ 录一句跟读</b><span>原声 → 我的，听节奏差</span><span aria-hidden="true">→</span></button>' +
+        '</div>' +
+        '<p class="tiny muted">三件事不强制按顺序；先做一件也算开始。</p></div>'
+    } else {
+      body = '<section class="soft onboard-card"><div class="onboard-num">03 / 03</div><h2>从今天这一轮开始</h2>' +
+        '<p class="muted small">你会先看到到期复习，再看到今日新卡。忘记的卡会按 FSRS 排回来；答错会自动收进错题。</p>' +
+        '<div class="onboard-summary"><span>每日目标</span><b>' + state.settings.dailyGoal + ' 张</b><span>新卡上限</span><b>' + state.settings.newLimit + ' 张</b><span>复习上限</span><b>' + reviewCap() + ' 张</b></div>' +
+        '<button class="btn primary" style="width:100%;margin-top:14px" data-action="onboard-finish">开始第 1 天</button>' +
+        '<p class="tiny muted">进度只在本机；换机前记得导出 .h30。</p></div>'
+    }
+    return '<div class="page">' +
+      pageHead({ back: '今日', eyebrow: 'Onboarding · 3 分钟', title: '先跑通一遍', desc: '不铺设定，不选难度；三分钟知道每天怎么用。' }) +
+      '<div class="onboard-progress"><i style="width:' + ((step + 1) / 3 * 100) + '%"></i></div>' +
+      body +
+      '<div class="btnrow" style="margin-top:14px">' +
+        (step > 0 ? '<button class="btn ghost" data-action="onboard-back">← 上一步</button>' : '<button class="btn ghost" data-action="onboard-skip">先跳过</button>') +
+        (step < 2 ? '<button class="btn primary" data-action="onboard-next">下一步</button>' : '') +
+      '</div>' +
+      '<p class="tiny muted" style="text-align:center;margin-top:10px">后续都能在「进度」里调整；没有账号、没有云同步。</p>' +
+      '</div>'
+  }
+  function finishOnboarding(skip) {
+    state.onboardedAt = new Date().toISOString()
+    if (!state.startDate) state.startDate = dateKey()
+    save()
+    onboardStep = 0
+    toast(skip ? '已跳过上手，之后可随时回看' : '上手完成，开始第 1 天')
+    navUser('today')
   }
 
   /* ---------- 进度 ---------- */
@@ -4029,6 +4657,10 @@
           '<select id="dailyGoal" aria-label="每日目标复习张数">' + [10, 15, 20, 30].map(function (n) {
             return '<option value="' + n + '"' + (state.settings.dailyGoal === n ? ' selected' : '') + '>' + n + ' 张</option>'
           }).join('') + '</select></div>' +
+        '<div class="setting"><span>每日复习上限 <span class="tiny muted">超出顺延</span></span>' +
+          '<select id="reviewCap" aria-label="每日复习上限">' + [40, 60, 90, 120].map(function (n) {
+            return '<option value="' + n + '"' + (reviewCap() === n ? ' selected' : '') + '>' + n + ' 张</option>'
+          }).join('') + '</select></div>' +
         '<div class="setting"><span>本地提醒 <span class="tiny muted">打开应用时提示</span></span>' +
           '<button type="button" class="btn small toggle-switch" data-action="toggle-reminder" role="switch" aria-checked="' + (state.settings.reminderOn ? 'true' : 'false') + '" aria-label="本地提醒，当前' + (state.settings.reminderOn ? '已开启' : '已关闭') + '"><span class="switch-track" aria-hidden="true"><i></i></span><span>' + (state.settings.reminderOn ? '已开启' : '已关闭') + '</span></button></div>' +
         '<div class="setting"><span>连续保护</span><span class="muted small">' +
@@ -4042,7 +4674,7 @@
         '<div class="setting"><span>语音识别</span><span class="muted small">' + esc(asrText) + (asrReady ? ' · <button type="button" class="btn ghost small" data-action="asr-test"' + (asrProbe && asrProbe.listening ? ' disabled' : '') + '>' + (asrProbe && asrProbe.listening ? '识别中…' : '测试') + '</button>' : '') + '</span></div>' +
         (asrProbe ? '<div class="asrline" aria-live="polite">' + (asrProbe.listening ? '<span class="pulse"></span>' : '') +
           '<span id="asrNote">' + esc(asrProbe.listening ? (asrProbe.note || '正在听…请说一句韩语') : (asrProbe.text ? '识别为「' + asrProbe.text + '」' : '没听清：' + (asrProbe.error || ''))) + '</span></div>' : '') +
-        '<div class="setting"><span>到期复习</span><span class="muted small">' + due + ' 张</span></div>' +
+        '<div class="setting"><span>到期复习</span><span class="muted small">' + due + ' 张 · 本轮最多 ' + Math.min(60, reviewCap()) + (dueOverCap() ? ' · 顺延 ' + dueOverCap() : '') + '</span></div>' +
         '<div class="setting"><span>跟读录音</span><span class="muted small">' + state.speak.count + ' 次' + (state.speak.lastAt ? ' · 最近 ' + esc(state.speak.lastAt.slice(0, 10)) : '') + '</span></div>' +
         '<div class="setting"><span>跟读自评</span><span class="muted small">均分 ' + rateAvg + ' · 已评 ' + rate.rated + '/' + rate.total + ' 句</span></div>' +
         '<div class="setting"><span>句型替换</span><span class="muted small">已练 ' + grammarDone + '/' + (C.grammar.patterns.length * 3) + ' 槽位</span></div>' +
@@ -4079,6 +4711,7 @@
       '</section>' +
       '<section class="soft" style="margin-top:14px;padding:16px">' +
         '<h2>备份与恢复</h2>' +
+        '<p class="muted small" style="margin:4px 0 6px">' + esc(backupText()) + (backupDue() ? ' · <b style="color:var(--accent)">建议现在导出</b>' : '') + '</p>' +
         '<p class="muted small" style="margin:4px 0 12px">进度存在本机（安卓同时镜像到 SQLite 七表），录音存在 IndexedDB。换机或重装前导出 <b>.h30</b>，进度与录音一起带走；只备份进度可用 JSON。安卓会打开系统分享，选「保存到文件」。</p>' +
         '<div class="btnrow">' +
           '<button class="btn" data-action="export-bundle">导出 .h30</button>' +
@@ -4201,7 +4834,7 @@
     a.click()
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove() }, 15000)
   }
-  function deliverBlob(blob, name, mime, nativeMsg) {
+  function deliverBlob(blob, name, mime, nativeMsg, onDone) {
     var native = window.H30Native
     if (native && typeof native.saveBackup === 'function') {
       blobToBase64(blob).then(function (data) {
@@ -4212,24 +4845,33 @@
           downloadBlob(blob, name)
           toast('已开始下载')
         }
+        if (onDone) onDone()
       }).catch(function () {
         downloadBlob(blob, name)
         toast('已开始下载')
+        if (onDone) onDone()
       })
       return
     }
     downloadBlob(blob, name)
     toast('已开始下载')
+    if (onDone) onDone()
   }
   function exportState() {
-    deliverBlob(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }), 'hangul30-progress-' + dateKey() + '.json', 'application/json', '进度已导出：选择保存位置')
+    deliverBlob(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }), 'hangul30-progress-' + dateKey() + '.json', 'application/json', '进度已导出：选择保存位置', function () {
+      markBackup()
+      render()
+    })
   }
   function exportBundle() {
     toast('正在打包录音…')
     buildBundle().then(function (bundle) {
       var extra = Number(bundle.recordingsTotal || 0) > bundle.recordings.length
         ? '（共 ' + bundle.recordingsTotal + ' 条，备份最新 ' + bundle.recordings.length + ' 条）' : ''
-      deliverBlob(new Blob([JSON.stringify(bundle)], { type: 'application/json' }), 'hangul30-backup-' + dateKey() + '.h30', 'application/json', '已导出 ' + bundle.recordings.length + ' 条录音' + extra + '：选择保存位置')
+      deliverBlob(new Blob([JSON.stringify(bundle)], { type: 'application/json' }), 'hangul30-backup-' + dateKey() + '.h30', 'application/json', '已导出 ' + bundle.recordings.length + ' 条录音' + extra + '：选择保存位置', function () {
+        markBackup()
+        render()
+      })
     }).catch(function (e) {
       toast('打包失败：' + (e && e.message ? e.message : '未知错误'))
     })
@@ -4765,6 +5407,7 @@
   /* ---------- 通用测验：40 音 / 最小对立 / 词汇 / 听力 / 收音词 ---------- */
   var quizRun = null
   var quizAutoKey = ''
+  var drillAutoKey = ''
   var QUIZ_META = {
     sound: { title: '40 音基线', eyebrow: 'Sound baseline', desc: '听一个字母，从同一组里选出正确字母；20 题抽样，每题 1 个目标字母。', total: 20 },
     pairs: { title: '最小对立', eyebrow: 'Minimal pairs', desc: '听一个词，从两个最小对立词里选出来；重点分辨松/紧/送气与元音。', total: 15 },
@@ -5326,6 +5969,9 @@
       : r.name === 'stats' ? statsView()
       : r.name === 'review' ? reviewView(r.param)
       : r.name === 'practice' ? practiceView()
+      : r.name === 'drill' ? drillView(r.param)
+      : r.name === 'start' ? startView()
+      : r.name === 'search' ? searchView()
       : r.name === 'numbers' ? numbersView()
       : r.name === 'quiz' ? quizView(r.param)
       : r.name === 'final' ? finalView()
@@ -5333,7 +5979,8 @@
       : r.name === 'dialogue' ? dialogueView(r.param)
       : todayView()
 
-    app.innerHTML = topbar(r) + '<main class="shell' + motion + '">' + view.replace(/♪/g, icon('play', 'icon-inline')) + '</main>' + tabbar(r.name)
+    app.innerHTML = topbar(r) + '<main class="shell' + motion + '">' + view.replace(/♪/g, icon('play', 'icon-inline')) + '</main>' + tabbar(r.name) + playerBarHTML()
+    if (currentAudio) setTimeout(updatePlayerBar, 0)
     lastRender = { name: r.name, param: r.param || null, key: incomingKey }
     if (forceTop) window.scrollTo(0, 0)
     else if (!restorePageMemory(mem)) {
@@ -5352,6 +5999,17 @@
       }
     }
     if (r.name === 'check' && checkRun && !checkRun.done) startCheckClock()
+    if (r.name === 'letters' && r.param) setTimeout(function () { setupLetterTrace(r.param) }, 0)
+    if (r.name === 'speak') setTimeout(paintVoiceCompare, 0)
+    if (r.name === 'search') setTimeout(function () {
+      var si = document.getElementById('searchInput')
+      if (!si) return
+      si.oninput = function () {
+        var box = document.getElementById('searchResults')
+        if (box) box.innerHTML = searchRows(si.value)
+      }
+      si.focus()
+    }, 0)
     requestAnimationFrame(updateTopBack)
     if (r.name === 'phonology' && phonoQuiz && !phonoQuiz.done && (phonoQuiz.mode === 'listen' || phonoQuiz.mode === 'final')) {
       var qkey = String(phonoQuiz.idx)
@@ -5375,6 +6033,14 @@
         quizAutoKey = zkey
         var zq = quizRun.items[quizRun.idx]
         if (zq) speak(zq.audio || zq.target)
+      }
+    }
+    if (r.name === 'drill' && drillRun && !drillRun.done && !drillRun.feedback && (drillRun.mode === 'dictation' || drillRun.mode === 'listen-letter')) {
+      var dkey2 = drillRun.mode + ':' + drillRun.idx
+      if (drillAutoKey !== dkey2) {
+        drillAutoKey = dkey2
+        var dq = drillRun.items[drillRun.idx]
+        if (dq) speak(dq.audio || dq.target)
       }
     }
   }
@@ -5409,7 +6075,29 @@
     }
 
     var action = t.dataset.action
+    if (action === 'search-open') {
+      if (t.dataset.name) navUser(t.dataset.name, t.dataset.param || null, 'search')
+      return
+    }
+    if (action === 'onboard-goal') {
+      var og = Number(t.dataset.goal)
+      if ([10, 15, 20, 30].indexOf(og) >= 0) state.settings.dailyGoal = og
+      save(); render(); return
+    }
+    if (action === 'onboard-next') { onboardStep = Math.min(2, onboardStep + 1); render(); return }
+    if (action === 'onboard-back') { onboardStep = Math.max(0, onboardStep - 1); render(); return }
+    if (action === 'onboard-finish') { finishOnboarding(false); return }
+    if (action === 'onboard-skip') { finishOnboarding(true); return }
     if (action === 'app-back') { appBack(); return }
+    if (action === 'trace-clear') { clearLetterTrace(); return }
+    if (action === 'trace-guide') {
+      var tp = document.getElementById('tracePad')
+      if (tp) {
+        tp.classList.toggle('hide-ghost')
+        t.textContent = tp.classList.contains('hide-ghost') ? '显示外框' : '隐藏外框'
+      }
+      return
+    }
     if (action === 'start') { startSession(); return }
     if (action === 'plan-toggle') { togglePlanDone(Number(t.dataset.plan)); return }
     if (action === 'ahead-start') {
@@ -5427,6 +6115,20 @@
       return
     }
     if (action === 'practice-start') { startPracticeBurst(Number(t.dataset.min) || 5); return }
+    if (action === 'drill-start') { startDrill(t.dataset.mode, Number(t.dataset.count) || 0); return }
+    if (action === 'drill-menu') { drillRun = null; navUser('practice'); return }
+    if (action === 'drill-dictation-submit') { drillSubmitDictation(); return }
+    if (action === 'drill-choice') { drillPickChoice(t.dataset.choice); return }
+    if (action === 'drill-token') { drillPickToken(Number(t.dataset.index)); return }
+    if (action === 'drill-undo') { drillUndoToken(); return }
+    if (action === 'drill-order-submit') { drillSubmitOrder(); return }
+    if (action === 'drill-next') { drillNext(); return }
+    if (action === 'drill-retry') {
+      var dmode = t.dataset.mode
+      drillRun = null
+      startDrill(dmode, 2)
+      return
+    }
     if (action === 'freeze-streak') { freezeStreak(); return }
     if (action === 'toggle-reminder') {
       state.settings.reminderOn = !state.settings.reminderOn
@@ -5574,6 +6276,22 @@
       return
     }
     if (action === 'stop-audio') { stopSpeech(); toast('已停止播放'); return }
+    if (action === 'player-stop') { stopPlayer(); return }
+    if (action === 'player-rate') {
+      var rates = [0.75, 1, 1.25]
+      var ri = rates.indexOf(Number(state.settings.playerRate))
+      state.settings.playerRate = rates[(ri + 1) % rates.length]
+      if (currentAudio) {
+        try { currentAudio.playbackRate = state.settings.playerRate } catch (e) {}
+      }
+      save(); updatePlayerBar(); return
+    }
+    if (action === 'player-loop') {
+      state.settings.playerLoop = !state.settings.playerLoop
+      if (currentAudio) currentAudio.loop = state.settings.playerLoop
+      save(); updatePlayerBar(); return
+    }
+    if (action === 'voice-measure') { paintVoiceCompare(); return }
     if (action === 'lib-new') { navUser('library', 'new'); return }
     if (action === 'lib-edit') { navUser('library', t.dataset.id); return }
     if (action === 'lib-save') { saveLibForm(); return }
@@ -5686,6 +6404,7 @@
         phonoQuiz = null
         spellQuiz = null
         quizRun = null
+        drillRun = null
         dialogueRun = null
         try { localStorage.removeItem(SESSION_KEY) } catch (e) {}
         introDeadline = 0
@@ -5699,6 +6418,13 @@
     }
   })
 
+  app.addEventListener('input', function (e) {
+    if (e.target.id === 'searchInput') {
+      var box = document.getElementById('searchResults')
+      if (box) box.innerHTML = searchRows(e.target.value)
+    }
+  })
+
   app.addEventListener('change', function (e) {
     if (e.target.id === 'newLimit') {
       state.settings.newLimit = Math.max(4, Math.min(30, Number(e.target.value) || 14))
@@ -5706,6 +6432,10 @@
     }
     if (e.target.id === 'dailyGoal') {
       state.settings.dailyGoal = [10, 15, 20, 30].indexOf(Number(e.target.value)) >= 0 ? Number(e.target.value) : 15
+      save(); render()
+    }
+    if (e.target.id === 'reviewCap') {
+      state.settings.reviewCap = [40, 60, 90, 120].indexOf(Number(e.target.value)) >= 0 ? Number(e.target.value) : 60
       save(); render()
     }
     if (e.target.id === 'libUrl') {
@@ -5721,6 +6451,49 @@
   })
 
   document.addEventListener('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) {
+      e.preventDefault()
+      navUser('search')
+      return
+    }
+    if (e.key === 'Escape') {
+      var er = route()
+      if (er.name !== 'today' || navStack.length) { e.preventDefault(); appBack() }
+      return
+    }
+    var er2 = route()
+    if (er2.name === 'drill' && drillRun && !drillRun.done) {
+      if (e.target && e.target.tagName === 'INPUT') {
+        if (e.key === 'Enter') { e.preventDefault(); drillSubmitDictation() }
+        return
+      }
+      if (e.key === 'Enter') {
+        e.preventDefault()
+        if (drillRun.mode === 'order') drillSubmitOrder()
+        else if (drillRun.mode === 'dictation') drillSubmitDictation()
+        return
+      }
+      if (/^[1-4]$/.test(e.key)) {
+        var dch = document.querySelectorAll('[data-action="drill-choice"]')[Number(e.key) - 1]
+        if (dch) dch.click()
+      }
+      return
+    }
+    if (er2.name === 'quiz' && quizRun && !quizRun.done && /^[1-4]$/.test(e.key)) {
+      var qch = document.querySelectorAll('[data-action="quiz-answer"]')[Number(e.key) - 1]
+      if (qch) qch.click()
+      return
+    }
+    if (er2.name === 'grammar' && grammarQuiz && !grammarQuiz.done && /^[1-4]$/.test(e.key)) {
+      var gch = document.querySelectorAll('[data-action="grammar-quiz-answer"]')[Number(e.key) - 1]
+      if (gch) gch.click()
+      return
+    }
+    if (er2.name === 'phonology' && phonoQuiz && !phonoQuiz.done && /^[1-4]$/.test(e.key)) {
+      var pch = document.querySelectorAll('[data-action="phono-answer"]')[Number(e.key) - 1]
+      if (pch) pch.click()
+      return
+    }
     if (route().name !== 'cards' || !session || session.idx >= session.queue.length) return
     if (e.code === 'Space') {
       e.preventDefault()
@@ -5756,6 +6529,9 @@
     if (route().name === 'stats') render()
   }).catch(function () {})
   render()
+  if (!state.onboardedAt && route().name === 'today' && !Object.keys(state.seen).length) {
+    navigate('start', null, null, false)
+  }
   setTimeout(function () {
     restoreFromDbIfNeeded()
     runDbSelfTest()

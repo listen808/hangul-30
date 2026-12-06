@@ -526,3 +526,18 @@ M6 若换 SQLite，可改为 zip：`progress.json` + `recordings/` + `manifest.j
   - Windows 便携 ZIP：9,201,433 / `a764855735b9838d3bbe5d8dfdb624115e433a9dcf520cad944ea4cc504a253a`
 - **真机/安装**：完整版与轻量版覆盖安装 `Success`，完整版今日页/练习中心/进度页截图通过；Windows 静默安装 exit=0，`index.html` 与 1,012 MP3 就位。
 - **验证边界**：系统通知/后台提醒未接原生桥；Android 与 Windows 包未逐路由回归；P1/P2 未开始。详见 `docs/16-p0-enhancements-0.23.4.md`。
+
+## 三十六、0.23.5 P1/P2 十项增强（2026-12-07）
+
+- **范围**：接 0.23.4 后完成剩余 P1 7–12 与 P2 13–16：字母描红/侧面口型、四类专项题型、语音时长对比、复习上限、全局播放条、3 分钟上手、本机检索、键盘焦点、备份提醒。品牌与课程内容不变。
+- **练习**：`#/drill/dictation|cloze|order|listen-letter` 四题型；跟读页原声/我的时长条；复习上限 40/60/90/120 默认 60；全局底栏倍速/循环/停止。
+- **上手与检索**：`#/start` 三步；`#/search` 覆盖 40 音/230 句/48 句型/260 词/台账，`Ctrl+K` 打开；结果局部刷新不丢焦点。
+- **数据与边界**：字母页有描红外框与侧面线条示意，**没有逐字笔顺路径**，未伪造笔顺动画；语音对比只比时长/节奏，不做波形或基频；未做完整 WCAG/axe。
+- **Web 内核**：1,708,674 bytes / SHA256 `33275F16B69FFA02905F3C54369B4222D5A3B570060A9E3B74B074E9FD5FE568`。
+- **四包哈希**（大小 byte / SHA256）：
+  - 完整版 APK：144,914,510 / `cc48699398aad09d00da5f6ad8ab30be6ef186e0e23ceabba438af6902148099`
+  - 轻量版 APK：19,331,810 / `087164bdd325294c82f7ce9800ad4590f64edb1ffe98c21500576a3090fa5330`
+  - Windows 安装包：10,702,156 / `92ae11d1686d248d5ca4f345709b160e4f4db2726a6cb10827aac4ea6a8bca3b`
+  - Windows 便携 ZIP：9,214,777 / `cf995ce013e23b50b44e8fefaf066504b5a591e717092df54b8d7b551695316c`
+- **验证边界**：播放条在 headless 短音频中立即隐藏，真机长音频已可见；ZIP 1,014 项 `testzip()` 通过；Android 两包 zipalign `Verification successful`。详见 `docs/17-p1-p2-enhancements-0.23.5.md`。
+

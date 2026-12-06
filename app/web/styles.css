@@ -2164,3 +2164,261 @@ button,
   .practice-actions { gap: 6px; }
   .practice-actions .btn { min-height: 60px; font-size: 12px; }
 }
+
+/* ---------- 0.23.5 P1：口型与描红 ---------- */
+.mouth-card, .trace-card {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-2);
+  background: rgba(255, 253, 246, 0.55);
+}
+.mouth-card h3, .trace-card h3 { font-size: 14px; margin: 0; letter-spacing: 0.02em; }
+.mouth-stage {
+  margin: 8px auto 0;
+  max-width: 260px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(235, 226, 204, 0.32), rgba(255, 253, 246, 0.1));
+  overflow: hidden;
+}
+.mouth-svg { display: block; width: 100%; height: auto; }
+.mouth-face { fill: none; stroke: rgba(62, 55, 46, 0.22); stroke-width: 1.2; }
+.mouth-lip { fill: none; stroke: var(--ink); stroke-width: 2.2; transition: transform 380ms ease; }
+.mouth-lip-top { transform-origin: 50% 50%; }
+.mouth-lip-bottom { transform-origin: 50% 50%; }
+.mouth-tongue { fill: rgba(143, 47, 37, 0.09); stroke: var(--accent); stroke-width: 1.4; transition: transform 380ms ease; transform-origin: 70% 70%; }
+.mouth-air { fill: var(--accent); opacity: 0.3; animation: mouthAir 1.8s ease-in-out infinite; }
+.m-bilabial .mouth-lip-bottom { transform: translateY(-2px); }
+.m-bilabial .mouth-tongue { transform: translateY(-3px); }
+.m-alveolar .mouth-tongue { transform: translate(3px, -6px) rotate(-8deg); }
+.m-palatal .mouth-tongue { transform: translate(2px, -2px) rotate(-14deg); }
+.m-velar .mouth-tongue { transform: translate(-3px, 2px) rotate(12deg); }
+.m-round .mouth-lip-top { transform: translateY(3px) scaleX(0.86); }
+.m-round .mouth-lip-bottom { transform: translateY(-2px) scaleX(0.86); }
+.m-spread .mouth-lip-top { transform: scaleX(1.12); }
+.m-spread .mouth-lip-bottom { transform: translateY(2px) scaleX(1.12); }
+.m-spread .mouth-tongue { transform: translateY(-2px) scaleX(1.05); }
+.m-open .mouth-lip-bottom { transform: translateY(4px); }
+.mouth-tip { text-align: center; margin: 6px 2px 0; }
+.trace-pad {
+  position: relative;
+  width: 100%;
+  height: 176px;
+  margin-top: 8px;
+  border: 1px dashed rgba(143, 47, 37, 0.24);
+  border-radius: 12px;
+  background:
+    linear-gradient(rgba(143, 47, 37, 0.08) 1px, transparent 1px) 0 0 / 100% 44px,
+    linear-gradient(90deg, rgba(143, 47, 37, 0.08) 1px, transparent 1px) 0 0 / 44px 100%,
+    rgba(255, 253, 246, 0.7);
+  overflow: hidden;
+  touch-action: none;
+}
+.trace-ghost {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: rgba(62, 55, 46, 0.2);
+  font-size: 120px;
+  line-height: 1;
+  user-select: none;
+  pointer-events: none;
+  transition: opacity 180ms ease;
+}
+.trace-pad.hide-ghost .trace-ghost { opacity: 0; }
+#traceCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: none;
+}
+.trace-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; font-size: 11px; color: var(--muted); }
+.trace-foot .btn { min-height: 36px; }
+
+@keyframes mouthAir {
+  0%, 100% { transform: translateX(0); opacity: 0.18; }
+  50% { transform: translateX(18px); opacity: 0.45; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mouth-air { animation: none; }
+  .mouth-lip, .mouth-tongue { transition: none; }
+}
+
+/* ---------- 0.23.5 P1：专项题型 ---------- */
+.drill-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.drill-grid .btn { min-height: 58px; flex-direction: column; gap: 2px; }
+.drill-grid .btn small { font-size: 10px; color: var(--muted); }
+.drill-card { padding: 16px; }
+.drill-listen { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.drill-input {
+  width: 100%;
+  min-height: 52px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 22px;
+  padding: 8px 12px;
+  outline: none;
+}
+.drill-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(143, 47, 37, 0.1); }
+.drill-hint { margin-top: 8px; font-size: 12px; color: var(--muted); }
+.drill-sentence { font-size: 26px; line-height: 1.6; margin: 6px 0 14px; }
+.drill-sentence .blank { color: var(--accent); letter-spacing: 0.08em; }
+.drill-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.drill-options .btn { min-height: 46px; font-size: 17px; }
+.drill-order-line { min-height: 54px; padding: 10px 12px; border-bottom: 1px solid var(--line); font-size: 20px; line-height: 1.5; }
+.drill-bank { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+.drill-bank .chip { min-height: 40px; font-size: 16px; }
+.drill-bank .chip.is-used { opacity: 0.28; text-decoration: line-through; }
+.drill-letter-options { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 6px; }
+.drill-letter { min-height: 64px; font-size: 28px; padding-left: 0; padding-right: 0; }
+.result-head { display: flex; align-items: center; gap: 14px; }
+.result-head .big { margin: 0; font-size: 36px; color: var(--accent); }
+.mistake-list { margin-top: 10px; }
+@media (max-width: 360px) {
+  .drill-grid { gap: 6px; }
+  .drill-grid .btn { min-height: 54px; font-size: 12px; }
+  .drill-letter-options { gap: 5px; }
+  .drill-letter { font-size: 24px; min-height: 58px; }
+}
+
+/* ---------- 0.23.5 P1：播放器与语音对比 ---------- */
+.voice-compare {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.voice-compare h2 { font-size: 14px; margin: 0; }
+.vc-row { display: grid; grid-template-columns: 42px minmax(0, 1fr) 44px; gap: 8px; align-items: center; margin-top: 9px; font-size: 12px; }
+.vc-track { height: 8px; border-radius: 99px; background: rgba(62, 55, 46, 0.08); overflow: hidden; }
+.vc-track i { display: block; height: 100%; width: 0; border-radius: 99px; background: rgba(62, 55, 46, 0.3); transition: width 320ms ease; }
+.vc-track.mine i { background: var(--accent); }
+.vc-row b { font-variant-numeric: tabular-nums; text-align: right; font-weight: 500; }
+.playerbar {
+  position: fixed;
+  left: 50%;
+  bottom: calc(64px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: min(calc(100% - 24px), 520px);
+  min-height: 44px;
+  padding: 6px 8px 6px 10px;
+  border: 1px solid rgba(143, 47, 37, 0.2);
+  border-radius: 12px;
+  background: rgba(255, 253, 246, 0.96);
+  box-shadow: 0 8px 24px rgba(62, 55, 46, 0.12);
+  backdrop-filter: blur(8px);
+}
+.playerbar[hidden] { display: none; }
+.pb-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex: none; }
+.pb-label { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--ink); }
+.pb-btn { min-width: 38px; min-height: 34px; padding: 0 6px; border: 0; border-radius: 8px; background: transparent; color: var(--ink); font-size: 12px; }
+.pb-btn.on { color: var(--accent); background: rgba(143, 47, 37, 0.08); }
+@media (max-width: 360px) {
+  .playerbar { width: calc(100% - 16px); bottom: calc(60px + env(safe-area-inset-bottom)); }
+  .pb-btn { min-width: 34px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vc-track i { transition: none; }
+}
+
+/* ---------- 0.23.5 P2：3 分钟上手 ---------- */
+.onboard-progress { height: 4px; border-radius: 99px; background: rgba(62, 55, 46, 0.08); overflow: hidden; margin: 4px 0 12px; }
+.onboard-progress i { display: block; height: 100%; background: var(--accent); transition: width 260ms ease; }
+.onboard-card { padding: 18px; }
+.onboard-num { font-size: 10px; letter-spacing: 0.12em; color: var(--muted); }
+.onboard-card h2 { margin: 6px 0 4px; font-size: 22px; }
+.onboard-goals { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+.onboard-goals .btn { min-height: 62px; flex-direction: column; gap: 2px; }
+.onboard-goals .btn small { font-size: 10px; color: var(--muted); }
+.onboard-list { margin-top: 10px; }
+.onboard-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 10px;
+  padding: 12px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: transparent;
+  text-align: left;
+  color: var(--ink);
+  min-height: 62px;
+}
+.onboard-row b { font-size: 15px; font-weight: 600; }
+.onboard-row span { grid-column: 1; font-size: 12px; color: var(--muted); }
+.onboard-row span[aria-hidden] { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-size: 18px; color: var(--accent); }
+.onboard-summary { display: grid; grid-template-columns: 1fr auto; gap: 8px; padding: 10px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: 13px; }
+.onboard-summary b { font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { .onboard-progress i { transition: none; } }
+
+/* ---------- 0.23.5 P2：本机检索 ---------- */
+.search-input { margin: 2px 0 10px; font-size: 18px; }
+.search-list { display: flex; flex-direction: column; }
+.search-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 2px 8px;
+  width: 100%;
+  padding: 10px 42px 10px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: transparent;
+  text-align: left;
+  color: var(--ink);
+  min-height: 54px;
+}
+.search-row b { font-size: 16px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.search-row small { grid-column: 2; color: var(--muted); font-size: 11px; line-height: 1.45; }
+.search-kind { grid-row: 1 / span 2; align-self: center; font-size: 10px; color: var(--muted); letter-spacing: 0.06em; }
+.search-row.is-static { padding-right: 0; }
+.search-say { position: absolute; right: 0; top: 50%; transform: translateY(-50%); }
+
+/* ---------- 0.23.5 P2：键盘与无障碍 ---------- */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+button:focus:not(:focus-visible), a:focus:not(:focus-visible) { outline: none; }
+.quick, .btn, .chip, .plan-check, .score, .onboard-row, .search-row { -webkit-tap-highlight-color: transparent; }
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* ---------- 0.23.5 P2：备份提醒 ---------- */
+.backup-note {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 11px 13px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--paper-2);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.backup-note b { display: block; font-size: var(--fs-copy); }
+.backup-note small { display: block; margin-top: 2px; color: var(--muted); font-size: var(--fs-micro); }
+.backup-note > span:last-child { flex: none; color: var(--accent); font-size: 12px; }
