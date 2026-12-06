@@ -195,6 +195,7 @@
       phonology: { runs: [], last: null, listenRuns: [], listenLast: null, finalRuns: [], finalLast: null },
       intro: { attempts: [] },
       library: { refs: [], drafts: [] },
+      recordings: [],
       customCards: []
     }
   }
@@ -308,6 +309,19 @@
           day: Math.max(1, Math.min(30, Number(c.day) || 1)),
           createdAt: typeof c.createdAt === 'string' ? c.createdAt : ''
         }
+      }),
+      recordings: (Array.isArray(s.recordings) ? s.recordings : []).filter(function (c) {
+        return c && typeof c === 'object' && typeof c.id === 'string'
+      }).slice(-200).map(function (c) {
+        return {
+          id: c.id,
+          task: typeof c.task === 'string' ? c.task : '',
+          kind: typeof c.kind === 'string' ? c.kind : '',
+          kr: typeof c.kr === 'string' ? c.kr.slice(0, 200) : '',
+          scene: typeof c.scene === 'string' ? c.scene : '',
+          createdAt: typeof c.createdAt === 'string' ? c.createdAt : '',
+          duration: Math.max(0, Number(c.duration) || 0)
+        }
       })
     }
   }
@@ -333,6 +347,7 @@
   var checkTimer = null
   var checkItemStart = 0
   var checkAsr = null
+  var checkAsrTimer = null
   var asrProbe = null
   var grammarPick = null
   var grammarQuiz = null
@@ -1109,8 +1124,37 @@
 
   /* ---------- 语音 ---------- */
   var synth = 'speechSynthesis' in window ? window.speechSynthesis : null
+  var nativeTtsPending = null
   var koVoice = null
   var speechToken = 0
+
+  function nativeTts() {
+    return window.H30TTS || null
+  }
+
+  function nativeTtsState() {
+    var tts = nativeTts()
+    if (!tts || typeof tts.available !== 'function') return 'none'
+    try {
+      var s = String(tts.available())
+      return s === 'yes' ? 'yes' : s === 'loading' ? 'loading' : 'no'
+    } catch (e) { return 'no' }
+  }
+
+  function ttsReady() {
+    if (synth && koVoice) return true
+    return nativeTtsState() === 'yes'
+  }
+
+  window.H30TtsReady = function (ok) {
+    if (typeof state !== 'undefined' && state && route && route().name === 'stats') render()
+  }
+
+  window.H30TtsDone = function () {
+    var cb = nativeTtsPending
+    nativeTtsPending = null
+    if (cb) cb()
+  }
 
   function pickVoice() {
     if (!synth) return
@@ -1137,6 +1181,9 @@
   function stopSpeech() {
     speechToken++
     if (synth) synth.cancel()
+    var tts = nativeTts()
+    if (tts) { try { tts.stop() } catch (e) {} }
+    nativeTtsPending = null
     if (currentAudio) {
       currentAudio.onended = null
       currentAudio.onerror = null
@@ -1145,14 +1192,36 @@
     }
   }
   function speakTTS(text) {
-    if (!synth) { toast('这个浏览器不支持语音播放'); return }
-    synth.speak(utter(text))
+    if (synth) { synth.speak(utter(text)); return }
+    var tts = nativeTts()
+    if (tts) {
+      var id = ''
+      try { id = String(tts.speak(String(text).replace(/[“”"]/g, ''), 0.9)) } catch (e) {}
+      if (id.charAt(0) === '!') toast(nativeTtsState() === 'yes' ? '系统语音启动失败' : '系统韩语语音还没就绪')
+      return
+    }
+    toast('这个安装包没有可用的语音播放')
   }
   function speakTTSWithEnd(text, onEnd, rate) {
-    if (!synth) { onEnd(); return }
-    var u = utter(text, rate)
-    u.onend = onEnd
-    synth.speak(u)
+    if (synth) {
+      var u = utter(text, rate)
+      u.onend = onEnd
+      synth.speak(u)
+      return
+    }
+    var tts = nativeTts()
+    if (tts) {
+      var id = ''
+      try { id = String(tts.speak(String(text).replace(/[“”"]/g, ''), Number(rate) || 0.9)) } catch (e) {}
+      if (id && id.charAt(0) !== '!') {
+        nativeTtsPending = onEnd
+      } else {
+        nativeTtsPending = null
+        setTimeout(onEnd, 80)
+      }
+      return
+    }
+    onEnd()
   }
 
   function playOne(text, onEnd, token, rate, srcOverride) {
@@ -1194,8 +1263,11 @@
     var src = voice === 'B' && C.audioBMap ? C.audioBMap[text] : null
     if (voice === 'B' && !src) toast('B 音轨未打包，先播放 A 音')
     var hasAudio = src || (C.audioMap && C.audioMap[text])
-    if (!hasAudio && (!synth || !koVoice)) {
-      toast('这条暂无离线音频，系统也没有韩语语音包')
+    if (!hasAudio && !ttsReady()) {
+      var ts = nativeTtsState()
+      toast(ts === 'loading'
+        ? '系统韩语语音正在初始化，请稍后再试'
+        : nativeTts() ? '没有离线音频，系统韩语语音也未安装' : '这条暂无离线音频，系统也没有韩语语音包')
       return
     }
     playOne(text, function () {}, token, 0, src)
@@ -1293,6 +1365,21 @@
     return clipAll().then(function (all) {
       clipTotal = all.length
       clipCache = all.slice(0, 30)
+      var meta = all.map(function (c) {
+        return {
+          id: c.id,
+          task: c.task || '',
+          kind: c.kind || '',
+          kr: c.kr || '',
+          scene: c.scene || '',
+          createdAt: c.createdAt || '',
+          duration: Number(c.duration) || 0
+        }
+      })
+      if (JSON.stringify(meta) !== JSON.stringify(state.recordings || [])) {
+        state.recordings = meta
+        save()
+      }
       return clipCache
     }).catch(function () { return clipCache })
   }
@@ -1413,16 +1500,27 @@
       recDuration = Math.max(0.5, (Date.now() - recStart) / 1000)
       var meta = recMeta || { task: task }
       var clipId = meta.task + '-' + Date.now()
+      var clipAt = new Date().toISOString()
+      var clipMeta = {
+        id: clipId,
+        task: meta.task,
+        kind: meta.kind || 'speak',
+        kr: meta.kr || '',
+        scene: meta.scene || state.speak.scene,
+        createdAt: clipAt,
+        duration: recDuration
+      }
+      state.recordings = (state.recordings || []).concat([clipMeta]).slice(-200)
       if (meta.kind !== 'intro' && meta.kind !== 'oral') state.speak.count++
-      state.speak.lastAt = new Date().toISOString()
+      state.speak.lastAt = clipAt
       if (meta.kind === 'intro') {
         state.intro.attempts = (state.intro.attempts || []).concat([{
-          id: clipId, at: new Date().toISOString(), duration: recDuration,
+          id: clipId, at: clipAt, duration: recDuration,
           task: meta.task, label: meta.label || '自介'
         }]).slice(-4)
       } else if (meta.kind === 'oral') {
         var oa = {
-          id: clipId, at: new Date().toISOString(), duration: recDuration,
+          id: clipId, at: clipAt, duration: recDuration,
           task: meta.task, label: meta.label || '100 词口述', score: 0
         }
         state.oral.attempts = (state.oral.attempts || []).concat([oa]).slice(-6)
@@ -1432,9 +1530,10 @@
       clipPut({
         id: clipId,
         task: meta.task,
+        kind: meta.kind || 'speak',
         scene: meta.scene || state.speak.scene,
         kr: meta.kr || '',
-        createdAt: new Date().toISOString(),
+        createdAt: clipAt,
         duration: recDuration,
         mime: blob.type || 'audio/webm',
         blob: blob
@@ -1730,6 +1829,7 @@
       result: null
     }
     checkAsr = null
+    if (checkAsrTimer) { clearTimeout(checkAsrTimer); checkAsrTimer = null }
     checkItemStart = 0
     render()
   }
@@ -1819,23 +1919,68 @@
     toast('请说一句韩语，例如 안녕하세요')
   }
 
+  function clearCheckAsrWait() {
+    if (checkAsrTimer) { clearTimeout(checkAsrTimer); checkAsrTimer = null }
+  }
+
+  function armCheckAsrTimeout(ms) {
+    clearCheckAsrWait()
+    checkAsrTimer = setTimeout(function () {
+      checkAsrTimer = null
+      if (!checkRun || checkRun.done || !checkAsr || !checkAsr.pending) return
+      checkAsr = { text: '', error: '识别超时，可点上面的「读对了 / 读错了」继续' }
+      render()
+    }, ms)
+  }
+
   function startCheckAsr() {
     if (!checkRun || checkRun.done) return
     if (!speechReady()) {
       toast(window.H30Speech ? '这个安装包没有可用的语音识别，继续用自判' : '这台设备没有系统语音识别，继续用自判')
       return
     }
-    checkAsr = null
+    clearCheckAsrWait()
     var item = checkRun.items[checkRun.idx]
     if (!item) return
+    checkAsr = { pending: true, text: '', error: '' }
+    render()
     var status = speechStart('ko-KR')
-    if (status === 'permission') toast('已请求麦克风权限，允许后再点一次')
-    else if (status === 'unavailable') toast('系统没有韩语识别服务，继续自判')
-    else if (status === 'busy') toast('还在识别上一句')
-    else toast('请读：' + item.kr)
+    if (status === 'permission') {
+      checkAsr = null
+      toast('已请求麦克风权限，允许后再点一次')
+      render()
+      return
+    }
+    if (status === 'unavailable') {
+      checkAsr = null
+      toast('系统没有韩语识别服务，继续自判')
+      render()
+      return
+    }
+    if (status === 'busy') {
+      checkAsr = null
+      toast('还在识别上一句')
+      render()
+      return
+    }
+    armCheckAsrTimeout(18000)
+    toast('请读：' + item.kr)
   }
 
   window.H30SpeechStatus = function (phase) {
+    if (checkAsr && checkAsr.pending) {
+      if (phase === 'loading') {
+        checkAsr.note = '正在加载内置韩语模型，首次约需 30–60 秒，请不要退出…'
+        armCheckAsrTimeout(90000)
+        render()
+      } else if (phase === 'listening' || phase === 'system') {
+        checkAsr.note = ''
+        armCheckAsrTimeout(18000)
+        render()
+      } else if (phase === 'done') {
+        clearCheckAsrWait()
+      }
+    }
     if (!asrProbe) return
     var note = phase === 'loading' ? '正在加载内置韩语模型，首次约需 30–60 秒，请不要退出…'
       : phase === 'listening' ? '正在听…请说一句韩语，例如 안녕하세요'
@@ -1863,9 +2008,11 @@
     var item = checkRun.items[checkRun.idx]
     if (!item) return
     var heard = String(r.text || '').trim()
+    clearCheckAsrWait()
     if (r.ok && heard) {
       var a = normKo(heard), b = normKo(item.kr)
       if (a === b || (b && a.indexOf(b) >= 0)) {
+        checkAsr = null
         toast('识别为「' + heard + '」，判读对')
         markCheck(true)
         return
@@ -1885,6 +2032,7 @@
     checkRun.idx++
     checkItemStart = 0
     checkAsr = null
+    clearCheckAsrWait()
     if (checkRun.idx >= checkRun.items.length) finishCheck()
     render()
   }
@@ -2486,7 +2634,7 @@
         '</div>' +
         (asrReady ? '<button class="btn ghost small" style="width:100%;margin-top:10px" data-action="check-asr">语音判分</button>' : '') +
         (checkAsr ? '<div class="soft" style="margin-top:10px;padding:10px">' +
-          '<div class="tiny muted">' + (checkAsr.text ? '识别为「' + esc(checkAsr.text) + '」，不是目标词' : '没听清：' + esc(checkAsr.error || '')) + '</div>' +
+          '<div class="tiny muted">' + (checkAsr.pending ? (checkAsr.note || '正在识别…最多约 18 秒；没有结果也可以直接自判') : checkAsr.text ? '识别为「' + esc(checkAsr.text) + '」，不是目标词' : '没听清：' + esc(checkAsr.error || '')) + '</div>' +
           '<p class="small muted" style="margin:6px 0 0">识别可能有误差；确认自己读对就点上面的「读对了」，否则点「读错了」。</p>' +
         '</div>' : '') +
       '</section>' +
@@ -3499,7 +3647,7 @@
     var streak = calcStreak()
     var started = state.startDate
     var fixedAudio = (C.stats && C.stats.audio) || Object.keys(C.audioMap || {}).length
-    var tts = fixedAudio ? ('离线音频 ' + fixedAudio + ' 条；缺的用系统语音') : (!synth ? '浏览器不支持语音' : koVoice ? '韩语语音已就绪' : '未找到韩语语音，会用系统默认音')
+    var tts = fixedAudio ? ('离线音频 ' + fixedAudio + ' 条；缺的用' + (ttsReady() ? '系统语音' : '系统语音（未就绪）')) : (ttsReady() ? '韩语语音已就绪' : nativeTts() ? '系统韩语语音未就绪' : '这台设备没有语音播放')
     var asrEngine = speechEngine()
     var asrReady = speechReady()
     var asrText = asrEngine === 'vosk' ? '完整版 · 内置 Vosk 离线模型，系统语音可选'

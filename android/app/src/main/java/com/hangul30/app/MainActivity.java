@@ -19,6 +19,7 @@ public class MainActivity extends BridgeActivity {
             webView.addJavascriptInterface(new BackupBridge(this), "H30Native");
             webView.addJavascriptInterface(new H30Db(this), "H30Db");
             webView.addJavascriptInterface(new SpeechBridge(this, webView), "H30Speech");
+            webView.addJavascriptInterface(new TtsBridge(this, webView), "H30TTS");
             webView.setWebChromeClient(new H30WebChromeClient(getBridge()));
         }
         if (Build.VERSION.SDK_INT >= 33) {

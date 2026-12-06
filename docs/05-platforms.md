@@ -484,3 +484,16 @@ M6 若换 SQLite，可改为 zip：`progress.json` + `recordings/` + `manifest.j
   - Windows 便携 ZIP：`dist/Hangul30-0.23.1-windows-portable.zip` 9,207,177 bytes，SHA256 `5e5d14dd2e595c02b91b8d41a4cebe297499708e6bc66809bfa697fcac2b8537`，1012 MP3。
 - **校验清单**：`dist/SHA256SUMS-0.23.1.txt`。
 - **验证边界**：完整版 APK 未装真机；TalkBack、系统语音识别、跨真机局域网直传仍未实跑；真人字母音与最小对立音仍缺。
+
+## 三十三、0.23.2 三项真机问题修复与 16 KB 对齐（2026-12-06）
+
+- **修复**：拼读自测 Vosk 12.4 秒看门狗 + JS 识别中/18 秒超时；SQLite `recording` 全量镜像（含 speak）；WebView 原生 `H30TTS` 桥，TTS 音频属性改为 `USAGE_MEDIA`，避开 Android 17 的 `STREAM_ACCESSIBILITY` 低音量路由。
+- **16 KB**：`vosk-android:0.3.47` → `0.3.75`，JNA 5.18.1；arm64 `libvosk.so` / `libjnidispatch.so` 的 LOAD 段均为 `0x4000`，重装后兼容性弹窗消失。
+- **真机**：完整版 `versionCode 38` / `0.23.2` 覆盖安装 `Success`，学习数据保留；拼读静默约 12 秒返回 `empty`，SQLite `recording` 4 行，TTS `available=yes`、`H30TtsDone` 回调、AudioTrack `STREAM_MUSIC` 实际写入 27,507 帧。
+- **四包哈希**（大小 byte / SHA256）：
+  - 完整版 APK：151,864,033 / `d2bc4024ca4500b80716abe7f8829829c3226d5823f5dceec2d4161ada672aac`
+  - 轻量版 APK：19,248,900 / `8fb1f34e1731aab5d0bd063148c5ab94835568df4f49738d5e0a6b846f45ea38`
+  - Windows 安装包：10,688,735 / `5ca0cd5e7d22e1ce16271f89f37d45ea68fda05b7ae6563c29a7f85c9cf3ad04`
+  - Windows 便携 ZIP：9,208,672 / `7e5fcd4a3f50e2721d4ebc5fbfb348ce502e1f0b20a73f83a16d172127f89fca`
+- **Web 内核**：1,618,003 bytes / `d2ffcd7bcf54db42849bb2c45aefb3b1fcc0e0398d2e37ae0c47ee0604cdbc8d`。
+- **验证边界**：拼读未验证真实朗读准确率；TTS 未做听感主观确认；轻量版与 Windows 只做启动回归；无独立第二评审者。详见 `docs/14-full-apk-test-0.23.2.md`。

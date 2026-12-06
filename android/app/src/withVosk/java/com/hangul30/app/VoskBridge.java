@@ -6,6 +6,8 @@ import android.content.pm.PackageManager;
 import android.media.AudioFormat;
 import android.media.AudioRecord;
 import android.media.MediaRecorder;
+import android.os.Handler;
+import android.os.Looper;
 import android.webkit.WebView;
 
 import androidx.core.app.ActivityCompat;
@@ -101,21 +103,35 @@ public class VoskBridge {
             audioRecord = record;
             record.startRecording();
             emitStatus("listening");
+            final Handler watchdog = new Handler(Looper.getMainLooper());
+            final Runnable deadlineStop = () -> {
+                if (!running) return;
+                running = false;
+                AudioRecord ar = audioRecord;
+                if (ar != null) {
+                    try { ar.stop(); } catch (Exception ignored) {}
+                }
+            };
+            watchdog.postDelayed(deadlineStop, 12400);
             Recognizer rec = new Recognizer(model, 16000.0f);
             byte[] buf = new byte[4096];
             long deadline = System.currentTimeMillis() + 12000;
             boolean finalised = false;
-            while (running && System.currentTimeMillis() < deadline) {
-                int n = record.read(buf, 0, buf.length);
-                if (n <= 0) continue;
-                if (rec.acceptWaveForm(buf, n)) {
-                    text = textOf(rec.getResult());
-                    finalised = true;
-                    break;
+            try {
+                while (running && System.currentTimeMillis() < deadline) {
+                    int n = record.read(buf, 0, buf.length);
+                    if (n <= 0) continue;
+                    if (rec.acceptWaveForm(buf, n)) {
+                        text = textOf(rec.getResult());
+                        finalised = true;
+                        break;
+                    }
                 }
+                if (!finalised) text = textOf(rec.getFinalResult());
+            } finally {
+                watchdog.removeCallbacks(deadlineStop);
+                try { rec.close(); } catch (Exception ignored) {}
             }
-            if (!finalised) text = textOf(rec.getFinalResult());
-            try { rec.close(); } catch (Exception ignored) {}
         } catch (Throwable e) {
             error = "Vosk:" + (e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage());
         } finally {
@@ -127,6 +143,7 @@ public class VoskBridge {
                 try { r.release(); } catch (Exception ignored) {}
             }
         }
+        emitStatus("done");
         if (!error.isEmpty()) emit(false, "", error);
         else if (text == null || text.trim().isEmpty()) emit(false, "", "empty");
         else {

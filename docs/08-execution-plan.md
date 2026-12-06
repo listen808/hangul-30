@@ -395,3 +395,11 @@
 - 触控：427 CSS 宽 21 条主路由，0 横向溢出、0 个 <43.5px 可见按钮。
 - 四包：两版 APK `versionCode 37` / `0.23.1`；Windows 静默安装 exit=0、1012 MP3，卸载 exit=0、目录清空；`SHA256SUMS-0.23.1.txt` 已生成。
 - 未完成：完整版 APK 未装真机；TalkBack、系统语音识别、局域网直传；真人字母音与最小对立音；无独立第二评审者。
+
+## 0.23.2 三项修复与 16 KB 对齐执行状态（2026-12-06）
+
+- 真机：OnePlus `PLQ110` / Android 17；完整版 `versionCode 38` / `0.23.2`、轻量版 `0.23.2-novosk` 均覆盖安装 `Success`，数据保留。
+- 修复：拼读自测 Vosk 12.4 秒看门狗与 JS 识别中/18 秒超时；SQLite `recording` 全量镜像；原生 `H30TTS` 桥 + `USAGE_MEDIA` 音频属性；Vosk 0.3.75 / JNA 5.18.1 解决 16 KB 对齐。
+- 通过：静默 ASR 约 12 秒返回 `empty`；`recording` 4 行；`available=yes`、`H30TtsDone` 回调、AudioTrack `STREAM_MUSIC` 27,507 帧；16 KB 兼容弹窗消失；两版 APK 启动回归；Windows 安装包/便携包启动回归。
+- 四包：完整 APK 151,864,033 bytes、轻量 APK 19,248,900 bytes、setup 10,688,735 bytes、ZIP 9,208,672 bytes；`SHA256SUMS-0.23.2.txt` 已生成。
+- 未完成：真实韩语朗读识别准确率、TTS 听感主观确认、轻量版全路由、Windows 全路由；无独立第二评审者。详见 `docs/14-full-apk-test-0.23.2.md`。
