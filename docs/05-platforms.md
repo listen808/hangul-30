@@ -586,3 +586,14 @@ M6 若换 SQLite，可改为 zip：`progress.json` + `recordings/` + `manifest.j
   - Windows 安装包：10,705,180 / `857B4D589232A102A05E3E07136F700C7FEB8DA16985FCAAFC91499312AA6645`
   - Windows 便携 ZIP：9,218,732 / `935E335D7B63BB7703BCC487FBD3570B3AC1E317E5644C50645BFC53C9734EBB`
 - **验证边界**：未做 Android 25 路由逐条复跑；未做 Windows 交互安装；`dueServed` 只回填带 `due` 字段的新版事件；release 仍用 debug 签名。详见 `docs/21-semantic-fixes-0.23.8.md`。
+
+## 四十、0.23.9 前端一致性修复（2026-12-07）
+
+- **P1**：上手页选中项副标题改用 `--on-ink-muted`（10.63:1）；热力图最高档 `--gold-strong` + 白字（4.88:1）；Toast 改为单一持久 `role=status` / `aria-live=polite` / `aria-atomic=true` 节点。
+- **token / 字体**：三套 `:root` 合并为一套；Noto Serif KR 按实际字符子集化（695 字符 / 535 Hangul / 234,456 bytes），由 `build-web.mjs` base64 内联；OFL 见 `app/web/fonts/OFL.txt` 与 `THIRD_PARTY_NOTICES.md`。
+- **布局 / 触控**：390 数字格 3 列、320 2 列、0 换行；320 的 plan-check / score / pb-btn 全部 44×44；≥980px 改为 148px 左侧 rail + 760px 主列，底部导航不再出现。
+- **无障碍 / 动效**：skip link 首次 Tab 可见且 44px；LAN 表单 label、数字例句 aria 补齐；进度动画改 `transform:scaleX`，reduced-motion 下 `0s` / `animation:none`。
+- **Web 内核**：2,040,890 bytes / SHA256 `8465C621106859DB547B15E6C6AE7AB2D8771E7B0A45E1B502AE43A612E230F1`。
+- **版本 / 四包**：`package.json` 0.23.9；Android `versionCode 45` / 0.23.9（轻量版 0.23.9-novosk）；Windows setup 0.23.9。完整 APK 144,705,838 / `09bae125...`；轻量 APK 19,126,466 / `ba855041...`；setup 10,946,628 / `6777e5be...`；ZIP 9,456,106 / `7e6d2c8a...`。
+- **验证**：390/320/1024 各 21 路由 0 error、0 横向溢出、0 低对比度、0 小触控；完整 APK `adb install -r` Success；Windows setup 静默安装 exit=0、1012 MP3；便携 ZIP 解压 1012 MP3、index 同 SHA。
+- **边界**：0.23.9 完整版已安装但设备锁屏，未截页面；Android 21 路由逐条复跑仍未做；release 仍 debug 签名。详见 `docs/22-design-consistency-0.23.9.md`。

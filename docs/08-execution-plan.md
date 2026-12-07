@@ -465,3 +465,10 @@
 - 验证：桌面 390×844 与 320×720 各 21 路由 0 error、0 横向溢出；100 due / cap 40、cap 90、cap 满、无到期无新卡均按预期显示；真机启动上手页确认“次 / 张”与默认 15/14。
 - 未完成/边界：未做 Android 25 路由逐条复跑；未做 Windows 交互安装；`dueServed` 只回填带 `due` 字段的新版事件；release 仍为 debug 签名。详见 `docs/21-semantic-fixes-0.23.8.md`。
 
+
+## 0.23.9 前端一致性执行状态（2026-12-07）
+
+- 源码：P1 对比度 / Toast live region；单一 token root；Noto Serif KR 子集内联；390 数字格 3 列、320 2 列；320 触控 44px；skip link / LAN label / 例句 aria；≥980px 左侧 rail；进度动画改 transform。
+- 构建：`npm run check` 387 卡 / 230 句 / 1015 条音频 / 缺失 0；`npm run test:srs` 387 卡 / 30 天 / 1644 次评分；`npm run build:web` 2,040,890 bytes / SHA256 `8465C621...`。
+- 审计：390 / 320 / 1024 各 21 路由 0 error、0 横向溢出、0 低对比度、0 小触控；`impeccable detect` 仅 trace-pad 描红格 1 条 advisory。
+- 四包：APK 144,705,838 / 19,126,466；setup 10,946,628；ZIP 9,456,106；完整 APK 真机 install Success（versionCode 45）；setup 静默安装 exit=0、1012 MP3。详见 `docs/22-design-consistency-0.23.9.md`。

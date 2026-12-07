@@ -20,6 +20,11 @@ if (!fs.existsSync(BUNDLE)) {
 const template = fs.readFileSync(path.join(WEB, 'index.template.html'), 'utf8')
 const css = fs.readFileSync(path.join(WEB, 'styles.css'), 'utf8')
 const app = fs.readFileSync(path.join(WEB, 'app.js'), 'utf8')
+const fontB64 = fs.readFileSync(path.join(WEB, 'fonts', 'NotoSerifKR-h30.woff2')).toString('base64')
+if (!css.includes('__H30_FONT_B64__')) {
+  console.error('styles.css 缺少字体占位符 __H30_FONT_B64__')
+  process.exit(1)
+}
 const fsrs = fs.readFileSync(path.join(ROOT, 'node_modules', 'ts-fsrs', 'dist', 'index.umd.js'), 'utf8')
   .replace(/<\/script/gi, '<\\/script')
 const sqljs = fs.readFileSync(path.join(ROOT, 'node_modules', 'sql.js', 'dist', 'sql-wasm.js'), 'utf8')
@@ -36,7 +41,7 @@ function inject(text, marker, value) {
   return text.split(marker).join(value)
 }
 
-let out = inject(template, '/*__CSS__*/', css)
+let out = inject(template, '/*__CSS__*/', css.replace('__H30_FONT_B64__', fontB64))
 out = inject(out, '/*__CONTENT__*/', json)
 out = inject(out, '/*__FSRS__*/', fsrs)
 out = inject(out, '/*__SQLJS__*/', sqljs)

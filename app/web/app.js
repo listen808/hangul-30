@@ -1863,14 +1863,21 @@
   function posName(p) { return POS_ZH[p] || p || '' }
 
   var toastTimer = null
-  function toast(msg) {
+  function ensureToast() {
     var el = document.getElementById('toast')
     if (!el) {
       el = document.createElement('div')
       el.id = 'toast'
       el.className = 'toast'
+      el.setAttribute('role', 'status')
+      el.setAttribute('aria-live', 'polite')
+      el.setAttribute('aria-atomic', 'true')
       document.body.appendChild(el)
     }
+    return el
+  }
+  function toast(msg) {
+    var el = ensureToast()
     el.textContent = msg
     el.classList.add('show')
     clearTimeout(toastTimer)
@@ -2564,7 +2571,7 @@
           '<div class="stat"><div class="n">' + due + '</div><div class="k">到期复习' + (dueTotal > due ? ' · 共 ' + dueTotal : '') + '</div></div>' +
           '<div class="stat"><div class="n">' + streak + '</div><div class="k">连续天数</div></div>' +
         '</div>' +
-        '<div class="goalline"><span>今日已评</span><div class="bar"><i style="width:' + fillWidth(goalPct) + '"></i></div><span class="goalnum">' + todayDone + '/' + goal + ' 次</span></div>' +
+        '<div class="goalline"><span>今日已评</span><div class="bar"><i style="transform:scaleX(' + Math.max(0, Math.min(1, goalPct / 100)) + ')"></i></div><span class="goalnum">' + todayDone + '/' + goal + ' 次</span></div>' +
         '<div class="actions">' +
           (activeSession ? '<button class="btn primary" data-nav="cards">' + startLabel + '</button>'
             : todo ? '<button class="btn primary" data-action="start">' + startLabel + '</button>'
@@ -2616,7 +2623,7 @@
           '<button class="quick" data-nav="quiz/passive"><div class="t">' + icon('passive') + '<span>只读词认义</span></div><div class="d">' + C.stats.passive + ' 个只读词 · 不计入复习进度</div></button>' +
           '<button class="quick" data-nav="quiz/listen"><div class="t">' + icon('listen') + '<span>场景听力</span></div><div class="d">' + C.stats.phrases + ' 句 · 听音选义 20 题</div></button>' +
           '<button class="quick" data-nav="quiz/pairs"><div class="t">' + icon('pairs') + '<span>最小对立</span></div><div class="d">15 组 · 听音选词</div></button>' +
-          (day < 28 ? '<button class="quick" data-nav="final"><div class="t">' + icon('final') + '<span>结营测试</span></div><div class="d">六项综合 + 100 词口述</div></button>' : '') +
+          (day < 28 ? '<button class="quick" data-nav="final"><div class="t">' + icon('final') + '<span>结营综合测试</span></div><div class="d">六项综合 + 100 词口述</div></button>' : '') +
           '<button class="quick" data-nav="dialogue"><div class="t">' + icon('dialogue') + '<span>分支对话</span></div><div class="d">酒店/医院/银行/求助 · 选回应</div></button>' +
           '<button class="quick" data-nav="intro"><div class="t">' + icon('intro') + '<span>1 分钟自介</span></div><div class="d">60 秒 · 录音 · 自评</div></button>' +
           '<button class="quick" data-nav="library"><div class="t">' + icon('library') + '<span>学习素材</span></div><div class="d">来源链接 · 卡片草稿</div></button>' +
@@ -2907,7 +2914,7 @@
         '<label class="field"><span>背面（答案 / 解释 / 3 条收获）</span>' +
           '<textarea id="cardBack" rows="5" maxlength="800" placeholder="例：한구거；ㄱ 在词中间连读到下一个元音。">' + esc(editing ? card.back : '') + '</textarea></label>' +
         '<label class="field"><span>来源链接（选填）</span>' +
-          '<input id="cardSource" type="url" maxlength="500" placeholder="https://..." value="' + esc(editing ? card.source : '') + '"></label>' +
+          '<input id="cardSource" type="url" maxlength="500" placeholder="https://…" value="' + esc(editing ? card.source : '') + '"></label>' +
         '<button class="btn primary" style="margin-top:14px;width:100%" data-action="card-save">保存卡片</button>' +
       '</section>' +
       '<div class="footer-note">卡片只在本机；随 .h30 备份一起走。删除卡片不会影响原始内容包里的 ' + totalCards() + ' 张卡。</div>' +
@@ -3925,7 +3932,7 @@
       }) +
       '<section class="soft">' +
         '<label class="field"><span>标题</span><input id="libTitle" value="' + esc(r.title || '') + '" placeholder="例如：Candy 第 3 讲 收音" maxlength="80"></label>' +
-        '<label class="field"><span>链接</span><input id="libUrl" value="' + esc(r.url || '') + '" placeholder="https://..." inputmode="url"></label>' +
+        '<label class="field"><span>链接</span><input id="libUrl" value="' + esc(r.url || '') + '" placeholder="https://…" inputmode="url"></label>' +
         '<div class="field-row">' +
           '<div class="field"><span>平台</span>' + picker('libPlatform', '平台', LIB_PLATFORMS.map(function (x) { return { value: x.id, label: x.zh } }), r.platform || 'other') + '</div>' +
           '<div class="field"><span>标签</span>' + picker('libTag', '标签', LIB_TAGS.map(function (x) { return { value: x, label: x } }), r.tag || '发音') + '</div>' +
@@ -4159,8 +4166,8 @@
       if (nd) nd.textContent = native.toFixed(1) + 's'
       if (md) md.textContent = mine ? mine.toFixed(1) + 's' : '—'
       var max = Math.max(native, mine, 0.5)
-      if (nb) nb.style.width = Math.max(6, Math.round(native / max * 100)) + '%'
-      if (mb) mb.style.width = (mine ? Math.max(6, Math.round(mine / max * 100)) : 0) + '%'
+      if (nb) nb.style.transform = 'scaleX(' + Math.max(0.06, Math.min(1, native / max)) + ')'
+      if (mb) mb.style.transform = 'scaleX(' + (mine ? Math.max(0.06, Math.min(1, mine / max)) : 0) + ')'
       if (!mine) {
         if (note) note.textContent = '先录一遍，才能比较节奏。'
         return
@@ -4684,7 +4691,7 @@
     }
     return '<div class="page">' +
       pageHead({ back: '今日', eyebrow: 'Onboarding · 3 分钟', title: '先跑通一遍', desc: '不铺设定，不选难度；三分钟知道每天怎么用。' }) +
-      '<div class="onboard-progress"><i style="width:' + ((step + 1) / 3 * 100) + '%"></i></div>' +
+      '<div class="onboard-progress"><i style="transform:scaleX(' + ((step + 1) / 3) + ')"></i></div>' +
       body +
       '<div class="btnrow" style="margin-top:14px">' +
         (step > 0 ? '<button class="btn ghost" data-action="onboard-back">← 上一步</button>' : '<button class="btn ghost" data-action="onboard-skip">先跳过</button>') +
@@ -5519,7 +5526,7 @@
           '<div class="lanrole-box"><b>我是发起方</b><p>本机已有进度。生成邀请码给对方，收到应答码后回填。</p>' +
             '<button type="button" class="btn primary" data-action="lan-offer">发起直传</button></div>' +
           '<div class="lanrole-box"><b>我是接收方</b><p>先把对方发来的邀请码粘贴到下面。</p>' +
-            '<textarea id="lanCode" class="lancode" rows="3" spellcheck="false" placeholder="粘贴对方的邀请码"></textarea>' +
+            '<label class="lanlabel" for="lanCode"><b>邀请码</b> · 粘贴到这里</label><textarea id="lanCode" class="lancode" rows="3" spellcheck="false" placeholder="粘贴对方的邀请码"></textarea>' +
             '<button type="button" class="btn" data-action="lan-accept">接收并生成应答码</button></div>' +
         '</div>' +
         '<p class="tiny muted" style="margin-top:8px">两台设备连同一个 Wi-Fi。只交换这两段码，不经过服务器，也不上传云端。</p>'
@@ -5532,10 +5539,10 @@
 
     if (phase === 'offer-code') {
       return steps +
-        '<label class="lanlabel"><b>邀请码</b> · 复制给接收方</label>' +
-        '<textarea class="lancode" rows="3" readonly>' + esc(code) + '</textarea>' +
+        '<label class="lanlabel" for="lanOfferCode"><b>邀请码</b> · 复制给接收方</label>' +
+        '<textarea id="lanOfferCode" class="lancode" rows="3" readonly aria-label="邀请码">' + esc(code) + '</textarea>' +
         '<div class="row wrap" style="margin-top:8px"><button type="button" class="btn" data-action="lan-copy">复制邀请码</button></div>' +
-        '<label class="lanlabel" style="margin-top:12px"><b>应答码</b> · 对方生成后粘贴到这里</label>' +
+        '<label class="lanlabel" for="lanCode" style="margin-top:12px"><b>应答码</b> · 对方生成后粘贴到这里</label>' +
         '<textarea id="lanCode" class="lancode" rows="3" spellcheck="false" placeholder="粘贴对方的应答码"></textarea>' +
         '<div class="row wrap" style="margin-top:8px">' +
           '<button type="button" class="btn primary" data-action="lan-connect">完成连接</button>' +
@@ -5931,7 +5938,7 @@
       '<section class="soft" style="margin-top:12px"><h2>量词</h2>' + grid(n.counters, function (x) { return x.zh + ' · ' + x.system }) + '</section>' +
       '<section class="soft" style="margin-top:12px"><h2>时间词</h2>' + grid(n.time_words, function (x) { return x.zh }) + '</section>' +
       '<section class="soft" style="margin-top:12px"><h2>例句</h2>' + (n.samples || []).map(function (x) {
-        return '<div class="numline"><button class="listenbtn" data-say="' + esc(x.kr) + '">♪</button><div><b class="korean">' + esc(x.kr) + '</b><div class="tiny muted">' + esc(x.zh) + '</div></div></div>'
+        return '<div class="numline"><button class="listenbtn" data-say="' + esc(x.kr) + '" aria-label="播放例句 ' + esc(x.kr) + '">♪</button><div><b class="korean">' + esc(x.kr) + '</b><div class="tiny muted">' + esc(x.zh) + '</div></div></div>'
       }).join('') + '</section>' +
       '<div class="footer-note">数字没有单独做测验；先在 D7 前把两套 1–10 和 12 个量词读顺，再在句型里替换价格/时间。</div>' +
       '</div>'
@@ -6155,7 +6162,7 @@
       : r.name === 'dialogue' ? dialogueView(r.param)
       : todayView()
 
-    app.innerHTML = topbar(r) + '<main class="shell' + motion + '">' + view.replace(/♪/g, icon('play', 'icon-inline')) + '</main>' + tabbar(r.name) + playerBarHTML()
+    app.innerHTML = '<a class="skip-link" href="#main">跳到主要内容</a>' + topbar(r) + '<main id="main" class="shell' + motion + '" tabindex="-1">' + view.replace(/♪/g, icon('play', 'icon-inline')) + '</main>' + tabbar(r.name) + playerBarHTML()
     if (currentAudio) setTimeout(updatePlayerBar, 0)
     lastRender = { name: r.name, param: r.param || null, key: incomingKey }
     if (forceTop) window.scrollTo(0, 0)
@@ -6743,6 +6750,7 @@
   refreshClips().then(function () {
     if (route().name === 'stats') render()
   }).catch(function () {})
+  ensureToast()
   render()
   if (!state.onboardedAt && route().name === 'today' && !Object.keys(state.seen).length) {
     navigate('start', null, null, false)
