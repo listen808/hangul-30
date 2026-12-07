@@ -1,0 +1,28 @@
+version: 1
+# 40 音收官：3 条绕口令，正常速度 + 慢速各一条音轨。
+# 用法见 docs/25-teaching-methods-0.23.12.md：先按正常速度跟读三遍，再回到慢速逐字纠正。
+items:
+  - id: t1
+    level: 1
+    kr: 간장 공장 공장장은 강 공장장
+    zh: 酱油工厂的厂长，是姜厂长
+    focus: ㄱ 收尾与 ㅇ 收尾交替（장 ↔ 강）
+    tip: 每一节的尾音都要落地；장 收在舌尖，강 收在舌根。
+    audio: audio/tongue/t1.mp3
+    audio_slow: audio/tongue/t1-slow.mp3
+  - id: t2
+    level: 2
+    kr: 내가 그린 기린 그림은 잘 그린 기린 그림
+    zh: 我画的长颈鹿画，是画得好的长颈鹿画
+    focus: ㄴ / ㄹ / ㄱ 轮换，ㅁ 收音收住
+    tip: 先慢读分清「그린 / 기린」，再连起来；ㄹ 弹一下就走，别拖。
+    audio: audio/tongue/t2.mp3
+    audio_slow: audio/tongue/t2-slow.mp3
+  - id: t3
+    level: 3
+    kr: 경찰청 철창살은 외철창살
+    zh: 警察厅的铁窗是单层铁窗
+    focus: ㅊ 送气 + ㄹ 收音 + ㅇ 收音
+    tip: 「철창」两字都要送气；살 收在 l，不要收成 n。
+    audio: audio/tongue/t3.mp3
+    audio_slow: audio/tongue/t3-slow.mp3

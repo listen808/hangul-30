@@ -58,6 +58,7 @@ const planFile = readYaml('plan.yaml')
 const numbersFile = readYaml('numbers.yaml')
 const passiveFile = readYaml('passive.yaml')
 const cardsFile = readYaml('cards.yaml') // 可选：手写补充卡
+const tongueFile = readYaml('tongue.yaml') // 可选：40 音收官绕口令
 
 // ---------- 字母 ----------
 const letters = hangul?.letters ?? []
@@ -258,6 +259,19 @@ else {
   }
 }
 
+// ---------- 绕口令 ----------
+const twisters = tongueFile?.items ?? []
+let tongueAudioReady = 0
+const twistersOut = twisters.map((t) => {
+  if (!t.id || !t.kr || !t.zh || !t.focus) err(`绕口令字段不全：${t.id ?? '?'}`)
+  if (/[a-zA-Z]/.test(t.kr ?? '')) err(`绕口令含拉丁字母：${t.id}`)
+  if (!Number.isInteger(t.level) || t.level < 1 || t.level > 3) err(`绕口令 ${t.id}: level 应在 1–3`)
+  const slow = t.audio_slow ? fs.existsSync(path.join(ROOT, t.audio_slow)) : false
+  if (fs.existsSync(path.join(ROOT, t.audio))) tongueAudioReady++
+  if (slow) tongueAudioReady++
+  return { ...t, audioReady: fs.existsSync(path.join(ROOT, t.audio)), slowReady: slow }
+})
+
 // ---------- 30 天计划 ----------
 const planDays = planFile?.days ?? []
 const planWeeks = planFile?.weeks ?? []
@@ -306,6 +320,9 @@ for (const l of letters) {
       examples: l.examples ?? [],
       examples_audio: l.examples_audio ?? [],
       articulation: l.articulation,
+      memory: l.memory ?? null,
+      medial: l.medial_note ? { sound: l.medial_sound ?? '', note: l.medial_note } : null,
+      drill: l.drill ?? null,
       audio_source: l.audio_source
     },
     audio: `audio/letters/${l.id}.mp3`,
@@ -394,6 +411,9 @@ let missingAudio = 0
 let fixedCardAudio = 0
 const audioMap = {}
 const audioBMap = {}
+for (const t of twistersOut) {
+  if (t.audioReady) audioMap[t.kr] = t.audio
+}
 for (const l of letters) {
   const rel = `audio/letters-b/${l.id}.mp3`
   if (fs.existsSync(path.join(ROOT, rel))) audioBMap[l.id] = rel
@@ -489,6 +509,7 @@ const bundle = {
   vocab: { words },
   phrases: { scenes },
   plan: { weeks: planWeeks, days: planDays },
+  tongue: { items: twistersOut },
   cards,
   audioMap,
   audioBMap,
@@ -505,13 +526,14 @@ const bundle = {
     passive: passiveWords.length,
     phrases: scenes.reduce((n, s) => n + (s.items?.length ?? 0), 0),
     planDays: planDays.length,
-    audio: fixedCardAudio + fixedPhraseAudio + fixedFinalAudio + fixedFinalWordAudio + fixedPairAudio + fixedExampleAudio + Object.keys(audioBMap).length,
+    audio: fixedCardAudio + fixedPhraseAudio + fixedFinalAudio + fixedFinalWordAudio + fixedPairAudio + fixedExampleAudio + Object.keys(audioBMap).length + tongueAudioReady,
     cardAudio: fixedCardAudio,
     phraseAudio: fixedPhraseAudio,
     finalAudio: fixedFinalAudio,
     finalWordAudio: fixedFinalWordAudio,
     pairAudio: fixedPairAudio,
     exampleAudio: fixedExampleAudio,
+    tongueAudio: tongueAudioReady,
     letterAudioB: Object.keys(audioBMap).length - fixedPhraseAudioB,
     phraseAudioB: fixedPhraseAudioB,
     cards: cards.length
@@ -556,6 +578,7 @@ fs.writeFileSync(
       pattern: Object.keys(patterns[0] ?? {}),
       word: Object.keys(words[0] ?? {}),
       planDay: Object.keys(planDays[0] ?? {}),
+      tongue: Object.keys(twisters[0] ?? {}),
       card: Object.keys(cards[0] ?? {})
     },
     null,

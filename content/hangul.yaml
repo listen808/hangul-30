@@ -16,6 +16,13 @@ letters:
       - ㅋ
     day: 1
     articulation: 舌根轻抵软腭后部，气流轻轻冲出；词首略送气，不要读成中文「哥」。
+    memory:
+      anchor: "高歌猛进"
+      anchor_type: idiom
+      anchor_note: "gāo gē——取 g，不送气"
+      shape: "ㄱ 像弯着的胳膊肘，一弯就憋住一口气"
+    medial_sound: "g"
+    medial_note: "词首偏 k，遇到元音在中间会自然变浊，读轻轻的 g"
     audio_source: tts
     audio_note: TTS 兜底；真人音槽位待补
   - id: ㄴ
@@ -34,6 +41,11 @@ letters:
       - ㅁ
     day: 1
     articulation: 舌尖抵上齿龈，气流从鼻腔出；像中文 n，但不要拖长。
+    memory:
+      anchor: "念念不忘"
+      anchor_type: idiom
+      anchor_note: "niàn——取 n，舌尖抵上齿"
+      shape: "ㄴ 像侧脸的鼻梁，一竖拐个弯"
     audio_source: tts
     audio_note: TTS 兜底；真人音槽位待补
   - id: ㄷ
@@ -52,6 +64,13 @@ letters:
       - ㅌ
     day: 1
     articulation: 舌尖抵上齿龈，轻放气流，不送气；词首不要读成中文「的」的强爆破。
+    memory:
+      anchor: "大刀阔斧"
+      anchor_type: idiom
+      anchor_note: "dà dāo——取 d，不送气"
+      shape: "ㄷ 像一只耳朵，两横一竖"
+    medial_sound: "d"
+    medial_note: "词首偏 t，在两元音之间变浊，读轻轻的 d"
     audio_source: tts
     audio_note: TTS 兜底；真人音槽位待补
   - id: ㄹ
@@ -69,6 +88,11 @@ letters:
       - ㄴ
     day: 1
     articulation: 舌尖轻弹上齿龈，气流从舌两侧出；词首接近 r，终声接近 l。
+    memory:
+      anchor: "流连忘返"
+      anchor_type: idiom
+      anchor_note: "liú lián——取 l，舌尖轻弹一下"
+      shape: "ㄹ 像盘起来的肠子，拐三个弯"
     audio_source: tts
     audio_note: TTS 兜底；真人音槽位待补
   - id: ㅁ
@@ -86,6 +110,11 @@ letters:
       - ㄴ
     day: 1
     articulation: 双唇闭合，气流从鼻腔出；像中文 m。
+    memory:
+      anchor: "莫名其妙"
+      anchor_type: idiom
+      anchor_note: "mò míng——取 m，双唇闭合"
+      shape: "ㅁ 像闭紧的方嘴巴"
     audio_source: tts
     audio_note: TTS 兜底；真人音槽位待补
   - id: ㅂ
@@ -104,6 +133,13 @@ letters:
       - ㅍ
     day: 3
     articulation: 双唇闭合，轻放气流，不送气；词首不要读成中文「波」的强爆破。
+    memory:
+      anchor: "不卑不亢"
+      anchor_type: idiom
+      anchor_note: "bù bēi——取 b，不送气"
+      shape: "ㅂ 像两条腿顶着膝盖盖（波棱盖）"
+    medial_sound: "b"
+    medial_note: "词首偏 p，在两元音之间变浊，读轻轻的 b"
     audio_source: tts
     audio_note: TTS 兜底；真人音槽位待补
   - id: ㅅ
@@ -121,6 +157,11 @@ letters:
       - ㅆ
     day: 3
     articulation: 舌尖靠近上齿龈，气流从窄缝摩擦而出；不要读成中文「思」的平舌音。
+    memory:
+      anchor: "丝丝入扣"
+      anchor_type: idiom
+      anchor_note: "sī sī——取 s，像蛇吐信子"
+      shape: "ㅅ 像蛇吐信子，嘶——"
     audio_source: tts
     audio_note: TTS 兜底；真人音槽位待补
   - id: ㅇ
@@ -138,6 +179,11 @@ letters:
       - ㅎ
     day: 3
     articulation: 初声不发音，只占位；终声舌根抬起，气流从鼻腔出，像 -ng。
+    memory:
+      anchor: "昂首挺胸"
+      anchor_type: idiom
+      anchor_note: "áng——取 ng；初声空着，收音才发 ng"
+      shape: "ㅇ 一个圆圈：初声是空位，收音变 ng"
     audio_source: tts
     audio_note: TTS 兜底；真人音槽位待补
   - id: ㅈ
@@ -156,6 +202,13 @@ letters:
       - ㅊ
     day: 3
     articulation: 舌尖抵下齿龈，气流轻挤；词首接近不送气的 j。
+    memory:
+      anchor: "见异思迁"
+      anchor_type: idiom
+      anchor_note: "jiàn——取 j；词首偏 c，词中偏 z"
+      shape: "ㅈ 像人头上戴顶帽子，取「帽」的 z"
+    medial_sound: "z"
+    medial_note: "词首偏「呲」，词中偏「滋」，这是中国人最容易读反的一条"
     audio_source: tts
     audio_note: TTS 兜底；真人音槽位待补
   - id: ㅊ
@@ -174,6 +227,12 @@ letters:
       - ㅉ
     day: 2
     articulation: 同 ㅈ，但气流更强；词首要有明显送气。
+    memory:
+      anchor: "吹毛求疵"
+      anchor_type: idiom
+      anchor_note: "chuī——取 ch，比 ㅈ 多一口气"
+      shape: "ㅊ 是 ㅈ 上多一撇：帽上插羽毛，一吹就飘"
+    drill: "纸片测试：读 차 时纸片要动，读 자 时不动；ㅊ 比 ㅈ 多一口气。"
     audio_source: tts
     audio_note: TTS 兜底；真人音槽位待补
   - id: ㅋ
@@ -192,6 +251,12 @@ letters:
       - ㄲ
     day: 2
     articulation: 舌根抵软腭，强送气；可用手掌感受气流。
+    memory:
+      anchor: "开天辟地"
+      anchor_type: idiom
+      anchor_note: "kāi——取 k，要有明显气流"
+      shape: "ㅋ 是 ㄱ 多一横：胳膊上多一道，咳一声"
+    drill: "纸片测试：把一张纸竖在嘴前 5cm，读 카 时纸片要明显被吹动；换读 가 纸片几乎不动。"
     audio_source: tts
     audio_note: TTS 兜底；真人音槽位待补
   - id: ㅌ
@@ -210,6 +275,12 @@ letters:
       - ㄸ
     day: 2
     articulation: 舌尖抵上齿龈，强送气；比 ㄷ 多一口气。
+    memory:
+      anchor: "忐忑不安"
+      anchor_type: idiom
+      anchor_note: "tǎn tè——取 t，舌尖顶齿送气"
+      shape: "ㅌ 是 ㄷ 多一横：耳朵上多一层，吐口气"
+    drill: "纸片测试：读 타 时纸片要动，读 다 时纸片不动；差别只在那一口气。"
     audio_source: tts
     audio_note: TTS 兜底；真人音槽位待补
   - id: ㅍ
@@ -228,6 +299,12 @@ letters:
       - ㅃ
     day: 2
     articulation: 双唇闭合后强送气；比 ㅂ 多一口气。
+    memory:
+      anchor: "蓬蓬勃勃"
+      anchor_type: idiom
+      anchor_note: "péng——取 p，双唇爆开送气"
+      shape: "ㅍ 是 ㅂ 多一横：膝盖上多一层，泼出去"
+    drill: "纸片测试：读 파 时纸片被吹开，读 바 时纸片贴住不动。"
     audio_source: tts
     audio_note: TTS 兜底；真人音槽位待补
   - id: ㅎ
@@ -245,6 +322,13 @@ letters:
       - ㅇ
     day: 3
     articulation: 喉部轻声摩擦，词首略送气；终声很弱，接近 t。
+    memory:
+      anchor: "咳声叹气"
+      anchor_type: idiom
+      anchor_note: "hāi——取 h，喉部轻轻摩擦"
+      shape: "ㅎ 是 ㅇ 戴顶帽子：喉咙上冒一口气"
+    medial_sound: "弱化 / 脱落"
+    medial_note: "词中常被吞掉：좋아요 读 [조아요]，싫어요 读 [시러요]"
     audio_source: tts
     audio_note: TTS 兜底；真人音槽位待补
   - id: ㄲ
@@ -263,6 +347,11 @@ letters:
       - ㅋ
     day: 2
     articulation: 舌根抵住软腭，喉部先收紧再弹开，不送气；比 ㄱ 更紧、更短。
+    memory:
+      anchor: "깜짝이야"
+      anchor_type: word
+      anchor_note: "吓我一跳——ㄲ 比 ㄱ 更紧更短"
+      shape: "ㄲ 是 ㄱ 写两遍：同一个音憋两次"
     audio_source: tts
     audio_note: TTS 兜底；真人音槽位待补
   - id: ㄸ
@@ -281,6 +370,11 @@ letters:
       - ㅌ
     day: 2
     articulation: 舌尖抵上齿龈，喉部收紧后弹开，不送气；比 ㄷ 更短更紧。
+    memory:
+      anchor: "따라와"
+      anchor_type: word
+      anchor_note: "跟我来——ㄸ 比 ㄷ 更紧更短"
+      shape: "ㄸ 是 ㄷ 写两遍"
     audio_source: tts
     audio_note: TTS 兜底；真人音槽位待补
   - id: ㅃ
@@ -299,6 +393,11 @@ letters:
       - ㅍ
     day: 2
     articulation: 双唇紧闭后弹开，喉部收紧，不送气；比 ㅂ 更紧。
+    memory:
+      anchor: "뽀뽀"
+      anchor_type: word
+      anchor_note: "亲亲——ㅃ 双唇先闭紧再弹开"
+      shape: "ㅃ 是 ㅂ 写两遍"
     audio_source: tts
     audio_note: TTS 兜底；真人音槽位待补
   - id: ㅆ
@@ -316,6 +415,11 @@ letters:
       - ㅅ
     day: 2
     articulation: 同 ㅅ，但摩擦更强、喉部收紧；不是简单读重。
+    memory:
+      anchor: "싸우지 마"
+      anchor_type: word
+      anchor_note: "别吵架——ㅆ 摩擦更强，喉头收紧"
+      shape: "ㅆ 是 ㅅ 写两遍"
     audio_source: tts
     audio_note: TTS 兜底；真人音槽位待补
   - id: ㅉ
@@ -334,6 +438,11 @@ letters:
       - ㅊ
     day: 2
     articulation: 同 ㅈ，喉部收紧、不送气；比 ㅈ 更短更紧。
+    memory:
+      anchor: "짜장면"
+      anchor_type: word
+      anchor_note: "炸酱面——ㅉ 比 ㅈ 更紧，不送气"
+      shape: "ㅉ 是 ㅈ 写两遍"
     audio_source: tts
     audio_note: TTS 兜底；真人音槽位待补
   - id: ㅏ
@@ -350,6 +459,11 @@ letters:
     confusable_with: []
     day: 1
     articulation: 嘴自然张开，舌面平放；像中文 a，但更短。
+    memory:
+      anchor: "哈哈大笑"
+      anchor_type: idiom
+      anchor_note: "hā hā——取 a，嘴自然张开"
+      shape: "ㅏ 一竖加右短横：太阳从右边照过来"
     audio_source: tts
     audio_note: TTS 兜底；真人音槽位待补
   - id: ㅑ
@@ -367,6 +481,11 @@ letters:
       - ㅏ
     day: 3
     articulation: 同 ㅏ，舌面稍抬；开头带短促 y。
+    memory:
+      anchor: "鸦雀无声"
+      anchor_type: idiom
+      anchor_note: "yā——取 ya，开口前先带 y"
+      shape: "ㅑ = ㅏ 加两横"
     audio_source: tts
     audio_note: TTS 兜底；真人音槽位待补
   - id: ㅓ
@@ -385,6 +504,11 @@ letters:
       - ㅜ
     day: 1
     articulation: 嘴半开，舌后部稍抬，唇不圆；不要读成中文「哦」。
+    memory:
+      anchor: "饿虎扑食"
+      anchor_type: idiom
+      anchor_note: "è——取 eo，嘴半开、唇不圆"
+      shape: "ㅓ 短横在左边：嘴半开，别读成「哦」"
     audio_source: tts
     audio_note: TTS 兜底；真人音槽位待补
   - id: ㅕ
@@ -403,6 +527,11 @@ letters:
       - ㅛ
     day: 3
     articulation: 同 ㅓ，舌面稍抬；开头带短促 y。
+    memory:
+      anchor: "夜夜笙歌"
+      anchor_type: idiom
+      anchor_note: "yè——取 yeo，开头带短促 y"
+      shape: "ㅕ = ㅓ 加两横"
     audio_source: tts
     audio_note: TTS 兜底；真人音槽位待补
   - id: ㅗ
@@ -421,6 +550,11 @@ letters:
       - ㅜ
     day: 1
     articulation: 嘴唇收圆，舌后部抬起；比中文 o 更圆、更短。
+    memory:
+      anchor: "藕断丝连"
+      anchor_type: idiom
+      anchor_note: "ǒu——取 o，嘴唇收圆"
+      shape: "ㅗ 一横加向上短竖：嘴唇收圆"
     audio_source: tts
     audio_note: TTS 兜底；真人音槽位待补
   - id: ㅛ
@@ -439,6 +573,11 @@ letters:
       - ㅕ
     day: 3
     articulation: 同 ㅗ，舌面稍抬；开头带短促 y。
+    memory:
+      anchor: "有求必应"
+      anchor_type: idiom
+      anchor_note: "yǒu——取 yo，先带 y 再圆唇"
+      shape: "ㅛ = ㅗ 加两竖"
     audio_source: tts
     audio_note: TTS 兜底；真人音槽位待补
   - id: ㅜ
@@ -457,6 +596,11 @@ letters:
       - ㅡ
     day: 1
     articulation: 嘴唇前突收圆，舌后部抬起；像中文 u，但更圆。
+    memory:
+      anchor: "乌合之众"
+      anchor_type: idiom
+      anchor_note: "wū——取 u，嘴唇前突"
+      shape: "ㅜ 一横加向下短竖：嘴唇前突收圆"
     audio_source: tts
     audio_note: TTS 兜底；真人音槽位待补
   - id: ㅠ
@@ -474,6 +618,11 @@ letters:
       - ㅜ
     day: 3
     articulation: 同 ㅜ，舌面稍抬；开头带短促 y。
+    memory:
+      anchor: "雨过天晴"
+      anchor_type: idiom
+      anchor_note: "yǔ——取 yu，先带 y 再圆唇"
+      shape: "ㅠ = ㅜ 加两竖"
     audio_source: tts
     audio_note: TTS 兜底；真人音槽位待补
   - id: ㅡ
@@ -492,6 +641,11 @@ letters:
       - ㅓ
     day: 1
     articulation: 嘴唇向两侧平展，舌中部抬起；中文没有，注意不要圆唇。
+    memory:
+      anchor: "字字珠玑"
+      anchor_type: idiom
+      anchor_note: "zì——取「资」的韵母，不圆唇"
+      shape: "ㅡ 一横：嘴唇向两边平展"
     audio_source: tts
     audio_note: TTS 兜底；真人音槽位待补
   - id: ㅣ
@@ -510,6 +664,11 @@ letters:
       - ㅐ
     day: 1
     articulation: 嘴角向两侧拉开，舌面抬高；像中文 i，但更短。
+    memory:
+      anchor: "依依不舍"
+      anchor_type: idiom
+      anchor_note: "yī——取 i，嘴角向两边拉开"
+      shape: "ㅣ 一竖：嘴角向两边拉开"
     audio_source: tts
     audio_note: TTS 兜底；真人音槽位待补
   - id: ㅐ
@@ -527,6 +686,11 @@ letters:
       - ㅔ
     day: 4
     articulation: 嘴半开，舌面前部抬起；现代首尔音已接近 ㅔ。
+    memory:
+      anchor: "唉声叹气"
+      anchor_type: idiom
+      anchor_note: "āi——取 ai，现代首尔音已接近 ㅔ"
+      shape: "ㅐ = ㅏ + ㅣ，两个音叠在一起"
     audio_source: tts
     audio_note: TTS 兜底；真人音槽位待补
   - id: ㅒ
@@ -545,6 +709,11 @@ letters:
       - ㅖ
     day: 4
     articulation: 同 ㅐ，舌面更高；开头带短促 y。
+    memory:
+      anchor: "挨家挨户"
+      anchor_type: idiom
+      anchor_note: "āi——取 yai，开头带短促 y"
+      shape: "ㅒ = ㅑ + ㅣ"
     audio_source: tts
     audio_note: TTS 兜底；真人音槽位待补
   - id: ㅔ
@@ -563,6 +732,11 @@ letters:
       - ㅣ
     day: 4
     articulation: 嘴半开，舌面前部抬起；与 ㅐ 很接近，先按教材区分。
+    memory:
+      anchor: "杯水车薪"
+      anchor_type: idiom
+      anchor_note: "bēi——取 e，与 ㅐ 几乎同音"
+      shape: "ㅔ = ㅓ + ㅣ"
     audio_source: tts
     audio_note: TTS 兜底；真人音槽位待补
   - id: ㅖ
@@ -581,6 +755,11 @@ letters:
       - ㅒ
     day: 4
     articulation: 同 ㅔ，舌面更高；开头带短促 y。
+    memory:
+      anchor: "谢天谢地"
+      anchor_type: idiom
+      anchor_note: "xiè——取 ye，开头带短促 y"
+      shape: "ㅖ = ㅕ + ㅣ"
     audio_source: tts
     audio_note: TTS 兜底；真人音槽位待补
   - id: ㅘ
@@ -599,6 +778,11 @@ letters:
       - ㅝ
     day: 4
     articulation: 先发 ㅗ 再滑向 ㅏ，唇由圆变开；不要拆成两个音。
+    memory:
+      anchor: "哇哇大叫"
+      anchor_type: idiom
+      anchor_note: "wā——取 wa，先圆唇再张开"
+      shape: "ㅘ = ㅗ + ㅏ"
     audio_source: tts
     audio_note: TTS 兜底；真人音槽位待补
   - id: ㅙ
@@ -617,6 +801,11 @@ letters:
       - ㅞ
     day: 4
     articulation: 先发 ㅗ 再滑向 ㅐ，唇圆变半开；与 ㅞ 接近。
+    memory:
+      anchor: "歪打正着"
+      anchor_type: idiom
+      anchor_note: "wāi——取 wae，与 ㅞ 接近"
+      shape: "ㅙ = ㅗ + ㅐ"
     audio_source: tts
     audio_note: TTS 兜底；真人音槽位待补
   - id: ㅝ
@@ -635,6 +824,11 @@ letters:
       - ㅞ
     day: 4
     articulation: 先发 ㅜ 再滑向 ㅓ，唇圆变半开。
+    memory:
+      anchor: "蜗行牛步"
+      anchor_type: idiom
+      anchor_note: "wō——取 wo，先圆唇再半开"
+      shape: "ㅝ = ㅜ + ㅓ"
     audio_source: tts
     audio_note: TTS 兜底；真人音槽位待补
   - id: ㅞ
@@ -653,6 +847,11 @@ letters:
       - ㅝ
     day: 4
     articulation: 先发 ㅜ 再滑向 ㅔ，唇圆变半开；与 ㅙ 接近。
+    memory:
+      anchor: "未雨绸缪"
+      anchor_type: idiom
+      anchor_note: "wèi——取 we，与 ㅙ 接近"
+      shape: "ㅞ = ㅜ + ㅔ"
     audio_source: tts
     audio_note: TTS 兜底；真人音槽位待补
   - id: ㅚ
@@ -671,6 +870,11 @@ letters:
       - ㅟ
     day: 4
     articulation: 先发 ㅗ 再滑向 ㅣ；现代口语常读成单音。
+    memory:
+      anchor: "围魏救赵"
+      anchor_type: idiom
+      anchor_note: "wéi——取 oe，口语常读成单音"
+      shape: "ㅚ = ㅗ + ㅣ"
     audio_source: tts
     audio_note: TTS 兜底；真人音槽位待补
   - id: ㅟ
@@ -689,6 +893,11 @@ letters:
       - ㅜ
     day: 4
     articulation: 先发 ㅜ 再滑向 ㅣ，唇圆变平。
+    memory:
+      anchor: "微乎其微"
+      anchor_type: idiom
+      anchor_note: "wēi——取 wi，圆唇变平"
+      shape: "ㅟ = ㅜ + ㅣ"
     audio_source: tts
     audio_note: TTS 兜底；真人音槽位待补
   - id: ㅢ
@@ -707,5 +916,10 @@ letters:
       - ㅡ
     day: 4
     articulation: 先发 ㅡ 再滑向 ㅣ，舌位由中到高；词首才完整读。
+    memory:
+      anchor: "衣食父母"
+      anchor_type: idiom
+      anchor_note: "yī——取 ui，先 ㅡ 后 ㅣ"
+      shape: "ㅢ = ㅡ + ㅣ"
     audio_source: tts
     audio_note: TTS 兜底；真人音槽位待补

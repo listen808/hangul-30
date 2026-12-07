@@ -68,11 +68,18 @@ for p in bundle.get("phonology", {}).get("minimalPairs", []):
     if p.get("b", {}).get("audio"):
         jobs.append((p["b"]["audio"], p["b"]["kr"], f"pair-{p['id']}-b", VOICE_B))
 
+# 40 音收官绕口令：正常速度与 -30% 慢速各一条
+for t in bundle.get("tongue", {}).get("items", []):
+    if t.get("audio"):
+        jobs.append((t["audio"], t["kr"], f"tongue-{t['id']}", VOICE, RATE))
+    if t.get("audio_slow"):
+        jobs.append((t["audio_slow"], t["kr"], f"tongue-{t['id']}-slow", VOICE, "-30%"))
+
 sem = asyncio.Semaphore(CONCURRENCY)
 done = 0
 failed = []
 
-async def synth(rel, text, key, voice):
+async def synth(rel, text, key, voice, rate=RATE):
     global done
     path = OUT / rel
     if path.exists() and path.stat().st_size > 1000 and "--force" not in sys.argv:
@@ -82,7 +89,7 @@ async def synth(rel, text, key, voice):
     async with sem:
         for attempt in range(3):
             try:
-                await edge_tts.Communicate(text, voice, rate=RATE).save(str(path))
+                await edge_tts.Communicate(text, voice, rate=rate).save(str(path))
                 if path.stat().st_size > 1000:
                     done += 1
                     if done % 20 == 0:
@@ -101,7 +108,8 @@ async def main():
         "synthetic": True,
         "license": "Microsoft Edge TTS 合成音，仅个人离线学习；不随仓库分发，发布前用自录音替换字母音。",
         "generatedAt": __import__("datetime").datetime.now().astimezone().isoformat(timespec="seconds"),
-        "items": [{"path": rel, "text": text, "key": key, "voice": voice} for rel, text, key, voice in jobs]
+        "items": [{"path": j[0], "text": j[1], "key": j[2], "voice": j[3],
+                   "rate": (j[4] if len(j) > 4 else RATE)} for j in jobs]
     }
     (ROOT / "audio" / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"完成 {len(jobs) - len(failed)}/{len(jobs)}，失败 {len(failed)}")
@@ -110,3 +118,4 @@ async def main():
     raise SystemExit(1 if failed else 0)
 
 asyncio.run(main())
+

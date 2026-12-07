@@ -6,6163 +6,7231 @@
  "rate": "-5%",
  "synthetic": true,
  "license": "Microsoft Edge TTS 合成音，仅个人离线学习；不随仓库分发，发布前用自录音替换字母音。",
- "generatedAt": "2026-12-06T02:31:39+08:00",
+ "generatedAt": "2026-12-07T12:18:35+08:00",
  "items": [
   {
    "path": "audio/letters/ㄱ.mp3",
    "text": "기역. 가.",
    "key": "a-ㄱ",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters-b/ㄱ.mp3",
    "text": "기역. 가.",
    "key": "a-ㄱ-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters/ㄴ.mp3",
    "text": "니은. 나.",
    "key": "a-ㄴ",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters-b/ㄴ.mp3",
    "text": "니은. 나.",
    "key": "a-ㄴ-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters/ㄷ.mp3",
    "text": "디귿. 다.",
    "key": "a-ㄷ",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters-b/ㄷ.mp3",
    "text": "디귿. 다.",
    "key": "a-ㄷ-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters/ㄹ.mp3",
    "text": "리을. 라.",
    "key": "a-ㄹ",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters-b/ㄹ.mp3",
    "text": "리을. 라.",
    "key": "a-ㄹ-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters/ㅁ.mp3",
    "text": "미음. 마.",
    "key": "a-ㅁ",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters-b/ㅁ.mp3",
    "text": "미음. 마.",
    "key": "a-ㅁ-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters/ㅂ.mp3",
    "text": "비읍. 바.",
    "key": "a-ㅂ",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters-b/ㅂ.mp3",
    "text": "비읍. 바.",
    "key": "a-ㅂ-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters/ㅅ.mp3",
    "text": "시옷. 사.",
    "key": "a-ㅅ",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters-b/ㅅ.mp3",
    "text": "시옷. 사.",
    "key": "a-ㅅ-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters/ㅇ.mp3",
    "text": "이응. 아.",
    "key": "a-ㅇ",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters-b/ㅇ.mp3",
    "text": "이응. 아.",
    "key": "a-ㅇ-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters/ㅈ.mp3",
    "text": "지읒. 자.",
    "key": "a-ㅈ",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters-b/ㅈ.mp3",
    "text": "지읒. 자.",
    "key": "a-ㅈ-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters/ㅊ.mp3",
    "text": "치읓. 차.",
    "key": "a-ㅊ",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters-b/ㅊ.mp3",
    "text": "치읓. 차.",
    "key": "a-ㅊ-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters/ㅋ.mp3",
    "text": "키읔. 카.",
    "key": "a-ㅋ",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters-b/ㅋ.mp3",
    "text": "키읔. 카.",
    "key": "a-ㅋ-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters/ㅌ.mp3",
    "text": "티읕. 타.",
    "key": "a-ㅌ",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters-b/ㅌ.mp3",
    "text": "티읕. 타.",
    "key": "a-ㅌ-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters/ㅍ.mp3",
    "text": "피읖. 파.",
    "key": "a-ㅍ",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters-b/ㅍ.mp3",
    "text": "피읖. 파.",
    "key": "a-ㅍ-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters/ㅎ.mp3",
    "text": "히읗. 하.",
    "key": "a-ㅎ",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters-b/ㅎ.mp3",
    "text": "히읗. 하.",
    "key": "a-ㅎ-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters/ㄲ.mp3",
    "text": "쌍기역. 까.",
    "key": "a-ㄲ",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters-b/ㄲ.mp3",
    "text": "쌍기역. 까.",
    "key": "a-ㄲ-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters/ㄸ.mp3",
    "text": "쌍디귿. 따.",
    "key": "a-ㄸ",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters-b/ㄸ.mp3",
    "text": "쌍디귿. 따.",
    "key": "a-ㄸ-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters/ㅃ.mp3",
    "text": "쌍비읍. 빠.",
    "key": "a-ㅃ",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters-b/ㅃ.mp3",
    "text": "쌍비읍. 빠.",
    "key": "a-ㅃ-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters/ㅆ.mp3",
    "text": "쌍시옷. 싸.",
    "key": "a-ㅆ",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters-b/ㅆ.mp3",
    "text": "쌍시옷. 싸.",
    "key": "a-ㅆ-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters/ㅉ.mp3",
    "text": "쌍지읒. 짜.",
    "key": "a-ㅉ",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters-b/ㅉ.mp3",
    "text": "쌍지읒. 짜.",
    "key": "a-ㅉ-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters/ㅏ.mp3",
    "text": "아. 가.",
    "key": "a-ㅏ",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters-b/ㅏ.mp3",
    "text": "아. 가.",
    "key": "a-ㅏ-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters/ㅑ.mp3",
    "text": "야. 갸.",
    "key": "a-ㅑ",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters-b/ㅑ.mp3",
    "text": "야. 갸.",
    "key": "a-ㅑ-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters/ㅓ.mp3",
    "text": "어. 거.",
    "key": "a-ㅓ",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters-b/ㅓ.mp3",
    "text": "어. 거.",
    "key": "a-ㅓ-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters/ㅕ.mp3",
    "text": "여. 겨.",
    "key": "a-ㅕ",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters-b/ㅕ.mp3",
    "text": "여. 겨.",
    "key": "a-ㅕ-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters/ㅗ.mp3",
    "text": "오. 고.",
    "key": "a-ㅗ",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters-b/ㅗ.mp3",
    "text": "오. 고.",
    "key": "a-ㅗ-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters/ㅛ.mp3",
    "text": "요. 교.",
    "key": "a-ㅛ",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters-b/ㅛ.mp3",
    "text": "요. 교.",
    "key": "a-ㅛ-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters/ㅜ.mp3",
    "text": "우. 구.",
    "key": "a-ㅜ",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters-b/ㅜ.mp3",
    "text": "우. 구.",
    "key": "a-ㅜ-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters/ㅠ.mp3",
    "text": "ㅠ. 규.",
    "key": "a-ㅠ",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters-b/ㅠ.mp3",
    "text": "ㅠ. 규.",
    "key": "a-ㅠ-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters/ㅡ.mp3",
    "text": "으. 그.",
    "key": "a-ㅡ",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters-b/ㅡ.mp3",
    "text": "으. 그.",
    "key": "a-ㅡ-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters/ㅣ.mp3",
    "text": "이. 기.",
    "key": "a-ㅣ",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters-b/ㅣ.mp3",
    "text": "이. 기.",
    "key": "a-ㅣ-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters/ㅐ.mp3",
    "text": "애. 개.",
    "key": "a-ㅐ",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters-b/ㅐ.mp3",
    "text": "애. 개.",
    "key": "a-ㅐ-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters/ㅒ.mp3",
    "text": "얘. 걔.",
    "key": "a-ㅒ",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters-b/ㅒ.mp3",
    "text": "얘. 걔.",
    "key": "a-ㅒ-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters/ㅔ.mp3",
    "text": "에. 게.",
    "key": "a-ㅔ",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters-b/ㅔ.mp3",
    "text": "에. 게.",
    "key": "a-ㅔ-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters/ㅖ.mp3",
    "text": "예. 계.",
    "key": "a-ㅖ",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters-b/ㅖ.mp3",
    "text": "예. 계.",
    "key": "a-ㅖ-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters/ㅘ.mp3",
    "text": "와. 과.",
    "key": "a-ㅘ",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters-b/ㅘ.mp3",
    "text": "와. 과.",
    "key": "a-ㅘ-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters/ㅙ.mp3",
    "text": "왜. 괘.",
    "key": "a-ㅙ",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters-b/ㅙ.mp3",
    "text": "왜. 괘.",
    "key": "a-ㅙ-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters/ㅝ.mp3",
    "text": "워. 궈.",
    "key": "a-ㅝ",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters-b/ㅝ.mp3",
    "text": "워. 궈.",
    "key": "a-ㅝ-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters/ㅞ.mp3",
    "text": "웨. 궤.",
    "key": "a-ㅞ",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters-b/ㅞ.mp3",
    "text": "웨. 궤.",
    "key": "a-ㅞ-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters/ㅚ.mp3",
    "text": "외. 괴.",
    "key": "a-ㅚ",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters-b/ㅚ.mp3",
    "text": "외. 괴.",
    "key": "a-ㅚ-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters/ㅟ.mp3",
    "text": "위. 귀.",
    "key": "a-ㅟ",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters-b/ㅟ.mp3",
    "text": "위. 귀.",
    "key": "a-ㅟ-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters/ㅢ.mp3",
    "text": "의. 의.",
    "key": "a-ㅢ",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letters-b/ㅢ.mp3",
    "text": "의. 의.",
    "key": "a-ㅢ-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phonology/liaison-01.mp3",
    "text": "한구거",
    "key": "p-liaison-01",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phonology/liaison-02.mp3",
    "text": "바블",
    "key": "p-liaison-02",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phonology/liaison-03.mp3",
    "text": "오시",
    "key": "p-liaison-03",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phonology/liaison-04.mp3",
    "text": "지베",
    "key": "p-liaison-04",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phonology/liaison-05.mp3",
    "text": "채글",
    "key": "p-liaison-05",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phonology/nasalization-01.mp3",
    "text": "궁물",
    "key": "p-nasalization-01",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phonology/nasalization-02.mp3",
    "text": "한궁말",
    "key": "p-nasalization-02",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phonology/nasalization-03.mp3",
    "text": "밤만",
    "key": "p-nasalization-03",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phonology/nasalization-04.mp3",
    "text": "암문",
    "key": "p-nasalization-04",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phonology/nasalization-05.mp3",
    "text": "단는",
    "key": "p-nasalization-05",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phonology/tensification-01.mp3",
    "text": "학끼",
    "key": "p-tensification-01",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phonology/tensification-02.mp3",
    "text": "국빱",
    "key": "p-tensification-02",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phonology/tensification-03.mp3",
    "text": "밥찝",
    "key": "p-tensification-03",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phonology/tensification-04.mp3",
    "text": "옫짱",
    "key": "p-tensification-04",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phonology/tensification-05.mp3",
    "text": "집빱",
    "key": "p-tensification-05",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phonology/h-weakening-01.mp3",
    "text": "조아서",
    "key": "p-h-weakening-01",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phonology/h-weakening-02.mp3",
    "text": "조아요",
    "key": "p-h-weakening-02",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phonology/h-weakening-03.mp3",
    "text": "시러요",
    "key": "p-h-weakening-03",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phonology/h-weakening-04.mp3",
    "text": "마나요",
    "key": "p-h-weakening-04",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phonology/h-weakening-05.mp3",
    "text": "괜찬씀니다",
    "key": "p-h-weakening-05",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phonology/aspiration-01.mp3",
    "text": "추카",
    "key": "p-aspiration-01",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phonology/aspiration-02.mp3",
    "text": "이팍",
    "key": "p-aspiration-02",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phonology/aspiration-03.mp3",
    "text": "자피다",
    "key": "p-aspiration-03",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phonology/aspiration-04.mp3",
    "text": "구티다",
    "key": "p-aspiration-04",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phonology/liquidization-01.mp3",
    "text": "실라",
    "key": "p-liquidization-01",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phonology/liquidization-02.mp3",
    "text": "열락",
    "key": "p-liquidization-02",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phonology/liquidization-03.mp3",
    "text": "할라산",
    "key": "p-liquidization-03",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phonology/liquidization-04.mp3",
    "text": "궐력",
    "key": "p-liquidization-04",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phonology/palatalization-01.mp3",
    "text": "가치",
    "key": "p-palatalization-01",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phonology/palatalization-02.mp3",
    "text": "구지",
    "key": "p-palatalization-02",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phonology/palatalization-03.mp3",
    "text": "다치다",
    "key": "p-palatalization-03",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phonology/palatalization-04.mp3",
    "text": "부치다",
    "key": "p-palatalization-04",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/finals/k-01.mp3",
    "text": "국",
    "key": "f-k",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/finals/n-01.mp3",
    "text": "계란",
    "key": "f-n",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/finals/t-01.mp3",
    "text": "옷",
    "key": "f-t",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/finals/l-01.mp3",
    "text": "물",
    "key": "f-l",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/finals/m-01.mp3",
    "text": "이름",
    "key": "f-m",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/finals/p-01.mp3",
    "text": "밥",
    "key": "f-p",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/finals/ng-01.mp3",
    "text": "방",
    "key": "f-ng",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0001.mp3",
    "text": "안녕하세요",
    "key": "v-0001",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0002.mp3",
    "text": "감사합니다",
    "key": "v-0002",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0003.mp3",
    "text": "죄송합니다",
    "key": "v-0003",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0004.mp3",
    "text": "괜찮아요",
    "key": "v-0004",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0005.mp3",
    "text": "네",
    "key": "v-0005",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0006.mp3",
    "text": "아니요",
    "key": "v-0006",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0007.mp3",
    "text": "저",
    "key": "v-0007",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0008.mp3",
    "text": "이름",
    "key": "v-0008",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0009.mp3",
    "text": "나라",
    "key": "v-0009",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0010.mp3",
    "text": "중국",
    "key": "v-0010",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0011.mp3",
    "text": "한국",
    "key": "v-0011",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0012.mp3",
    "text": "사람",
    "key": "v-0012",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0013.mp3",
    "text": "학생",
    "key": "v-0013",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0014.mp3",
    "text": "회사원",
    "key": "v-0014",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0015.mp3",
    "text": "일",
    "key": "v-0015",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0016.mp3",
    "text": "이",
    "key": "v-0016",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0017.mp3",
    "text": "삼",
    "key": "v-0017",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0018.mp3",
    "text": "사",
    "key": "v-0018",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0019.mp3",
    "text": "오",
    "key": "v-0019",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0020.mp3",
    "text": "하나",
    "key": "v-0020",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0021.mp3",
    "text": "둘",
    "key": "v-0021",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0022.mp3",
    "text": "시",
    "key": "v-0022",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0023.mp3",
    "text": "분",
    "key": "v-0023",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0024.mp3",
    "text": "살",
    "key": "v-0024",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0025.mp3",
    "text": "개",
    "key": "v-0025",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0026.mp3",
    "text": "원",
    "key": "v-0026",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0027.mp3",
    "text": "번",
    "key": "v-0027",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0028.mp3",
    "text": "몇",
    "key": "v-0028",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0029.mp3",
    "text": "번호",
    "key": "v-0029",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0030.mp3",
    "text": "일어나다",
    "key": "v-0030",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0031.mp3",
    "text": "먹다",
    "key": "v-0031",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0032.mp3",
    "text": "가다",
    "key": "v-0032",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0033.mp3",
    "text": "오다",
    "key": "v-0033",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0034.mp3",
    "text": "하다",
    "key": "v-0034",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0035.mp3",
    "text": "자다",
    "key": "v-0035",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0036.mp3",
    "text": "보다",
    "key": "v-0036",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0037.mp3",
    "text": "마시다",
    "key": "v-0037",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0038.mp3",
    "text": "읽다",
    "key": "v-0038",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0039.mp3",
    "text": "쓰다",
    "key": "v-0039",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0040.mp3",
    "text": "듣다",
    "key": "v-0040",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0041.mp3",
    "text": "말하다",
    "key": "v-0041",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0042.mp3",
    "text": "물",
    "key": "v-0042",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0043.mp3",
    "text": "밥",
    "key": "v-0043",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0044.mp3",
    "text": "김치",
    "key": "v-0044",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0045.mp3",
    "text": "커피",
    "key": "v-0045",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0046.mp3",
    "text": "차",
    "key": "v-0046",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0047.mp3",
    "text": "고기",
    "key": "v-0047",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0048.mp3",
    "text": "빵",
    "key": "v-0048",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0049.mp3",
    "text": "과일",
    "key": "v-0049",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0050.mp3",
    "text": "사과",
    "key": "v-0050",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0051.mp3",
    "text": "우유",
    "key": "v-0051",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0052.mp3",
    "text": "계란",
    "key": "v-0052",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0053.mp3",
    "text": "국",
    "key": "v-0053",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0054.mp3",
    "text": "반찬",
    "key": "v-0054",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0055.mp3",
    "text": "음식",
    "key": "v-0055",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0056.mp3",
    "text": "맛있다",
    "key": "v-0056",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0057.mp3",
    "text": "어디",
    "key": "v-0057",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0058.mp3",
    "text": "여기",
    "key": "v-0058",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0059.mp3",
    "text": "거기",
    "key": "v-0059",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0060.mp3",
    "text": "저기",
    "key": "v-0060",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0061.mp3",
    "text": "역",
    "key": "v-0061",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0062.mp3",
    "text": "버스",
    "key": "v-0062",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0063.mp3",
    "text": "지하철",
    "key": "v-0063",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0064.mp3",
    "text": "택시",
    "key": "v-0064",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0065.mp3",
    "text": "공항",
    "key": "v-0065",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0066.mp3",
    "text": "학교",
    "key": "v-0066",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0067.mp3",
    "text": "회사",
    "key": "v-0067",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0068.mp3",
    "text": "집",
    "key": "v-0068",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0069.mp3",
    "text": "화장실",
    "key": "v-0069",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0070.mp3",
    "text": "은행",
    "key": "v-0070",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0071.mp3",
    "text": "병원",
    "key": "v-0071",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0072.mp3",
    "text": "얼마",
    "key": "v-0072",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0073.mp3",
    "text": "이거",
    "key": "v-0073",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0074.mp3",
    "text": "그거",
    "key": "v-0074",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0075.mp3",
    "text": "저거",
    "key": "v-0075",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0076.mp3",
    "text": "있다",
    "key": "v-0076",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0077.mp3",
    "text": "없다",
    "key": "v-0077",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0078.mp3",
    "text": "카드",
    "key": "v-0078",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0079.mp3",
    "text": "돈",
    "key": "v-0079",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0080.mp3",
    "text": "현금",
    "key": "v-0080",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0081.mp3",
    "text": "봉투",
    "key": "v-0081",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0082.mp3",
    "text": "사이즈",
    "key": "v-0082",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0083.mp3",
    "text": "여보세요",
    "key": "v-0083",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0084.mp3",
    "text": "전화",
    "key": "v-0084",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0085.mp3",
    "text": "시간",
    "key": "v-0085",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0086.mp3",
    "text": "날씨",
    "key": "v-0086",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0087.mp3",
    "text": "친구",
    "key": "v-0087",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0088.mp3",
    "text": "가족",
    "key": "v-0088",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0089.mp3",
    "text": "어머니",
    "key": "v-0089",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0090.mp3",
    "text": "아버지",
    "key": "v-0090",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0091.mp3",
    "text": "동생",
    "key": "v-0091",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0092.mp3",
    "text": "방",
    "key": "v-0092",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0093.mp3",
    "text": "책",
    "key": "v-0093",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0094.mp3",
    "text": "영화",
    "key": "v-0094",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0095.mp3",
    "text": "컴퓨터",
    "key": "v-0095",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0096.mp3",
    "text": "음악",
    "key": "v-0096",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0097.mp3",
    "text": "운동",
    "key": "v-0097",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0098.mp3",
    "text": "공부",
    "key": "v-0098",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0099.mp3",
    "text": "지갑",
    "key": "v-0099",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0100.mp3",
    "text": "가방",
    "key": "v-0100",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0101.mp3",
    "text": "우산",
    "key": "v-0101",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0102.mp3",
    "text": "시장",
    "key": "v-0102",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0103.mp3",
    "text": "백화점",
    "key": "v-0103",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0104.mp3",
    "text": "가게",
    "key": "v-0104",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0105.mp3",
    "text": "좋다",
    "key": "v-0105",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0106.mp3",
    "text": "싫다",
    "key": "v-0106",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0107.mp3",
    "text": "크다",
    "key": "v-0107",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0108.mp3",
    "text": "작다",
    "key": "v-0108",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0109.mp3",
    "text": "많다",
    "key": "v-0109",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0110.mp3",
    "text": "적다",
    "key": "v-0110",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0111.mp3",
    "text": "비싸다",
    "key": "v-0111",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0112.mp3",
    "text": "싸다",
    "key": "v-0112",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0113.mp3",
    "text": "바쁘다",
    "key": "v-0113",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0114.mp3",
    "text": "어렵다",
    "key": "v-0114",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0115.mp3",
    "text": "쉽다",
    "key": "v-0115",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0116.mp3",
    "text": "재미있다",
    "key": "v-0116",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0117.mp3",
    "text": "피곤하다",
    "key": "v-0117",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0118.mp3",
    "text": "만나다",
    "key": "v-0118",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0119.mp3",
    "text": "기다리다",
    "key": "v-0119",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0120.mp3",
    "text": "시작하다",
    "key": "v-0120",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0121.mp3",
    "text": "끝나다",
    "key": "v-0121",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0122.mp3",
    "text": "배우다",
    "key": "v-0122",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0123.mp3",
    "text": "가르치다",
    "key": "v-0123",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0124.mp3",
    "text": "사다",
    "key": "v-0124",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0125.mp3",
    "text": "타다",
    "key": "v-0125",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0126.mp3",
    "text": "걷다",
    "key": "v-0126",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0127.mp3",
    "text": "웃다",
    "key": "v-0127",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0128.mp3",
    "text": "씻다",
    "key": "v-0128",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0129.mp3",
    "text": "요리하다",
    "key": "v-0129",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0130.mp3",
    "text": "청소하다",
    "key": "v-0130",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0131.mp3",
    "text": "여행하다",
    "key": "v-0131",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0132.mp3",
    "text": "사랑하다",
    "key": "v-0132",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0133.mp3",
    "text": "좋아하다",
    "key": "v-0133",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0134.mp3",
    "text": "싫어하다",
    "key": "v-0134",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0135.mp3",
    "text": "생각하다",
    "key": "v-0135",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0136.mp3",
    "text": "알다",
    "key": "v-0136",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0137.mp3",
    "text": "모르다",
    "key": "v-0137",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0138.mp3",
    "text": "살다",
    "key": "v-0138",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0139.mp3",
    "text": "열다",
    "key": "v-0139",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0140.mp3",
    "text": "닫다",
    "key": "v-0140",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0141.mp3",
    "text": "소개",
    "key": "v-0141",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0142.mp3",
    "text": "취미",
    "key": "v-0142",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0143.mp3",
    "text": "직업",
    "key": "v-0143",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0144.mp3",
    "text": "계획",
    "key": "v-0144",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0145.mp3",
    "text": "발음",
    "key": "v-0145",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0146.mp3",
    "text": "연습",
    "key": "v-0146",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0147.mp3",
    "text": "노래",
    "key": "v-0147",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0148.mp3",
    "text": "드라마",
    "key": "v-0148",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0149.mp3",
    "text": "메뉴",
    "key": "v-0149",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0150.mp3",
    "text": "값",
    "key": "v-0150",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0151.mp3",
    "text": "인원",
    "key": "v-0151",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0152.mp3",
    "text": "주문",
    "key": "v-0152",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0153.mp3",
    "text": "길",
    "key": "v-0153",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0154.mp3",
    "text": "왼쪽",
    "key": "v-0154",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0155.mp3",
    "text": "오른쪽",
    "key": "v-0155",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0156.mp3",
    "text": "직진",
    "key": "v-0156",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0157.mp3",
    "text": "목소리",
    "key": "v-0157",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0158.mp3",
    "text": "속도",
    "key": "v-0158",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0159.mp3",
    "text": "실수",
    "key": "v-0159",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0160.mp3",
    "text": "준비",
    "key": "v-0160",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0161.mp3",
    "text": "대화",
    "key": "v-0161",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0162.mp3",
    "text": "질문",
    "key": "v-0162",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0163.mp3",
    "text": "대답",
    "key": "v-0163",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0164.mp3",
    "text": "이야기",
    "key": "v-0164",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0165.mp3",
    "text": "복습",
    "key": "v-0165",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0166.mp3",
    "text": "시험",
    "key": "v-0166",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0167.mp3",
    "text": "점수",
    "key": "v-0167",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0168.mp3",
    "text": "비교",
    "key": "v-0168",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0169.mp3",
    "text": "개선",
    "key": "v-0169",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0170.mp3",
    "text": "목표",
    "key": "v-0170",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0171.mp3",
    "text": "나",
    "key": "v-0171",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0172.mp3",
    "text": "우리",
    "key": "v-0172",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0173.mp3",
    "text": "명",
    "key": "v-0173",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0174.mp3",
    "text": "권",
    "key": "v-0174",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0175.mp3",
    "text": "아침",
    "key": "v-0175",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0176.mp3",
    "text": "저녁",
    "key": "v-0176",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0177.mp3",
    "text": "비빔밥",
    "key": "v-0177",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0178.mp3",
    "text": "식당",
    "key": "v-0178",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0179.mp3",
    "text": "기차",
    "key": "v-0179",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0180.mp3",
    "text": "출구",
    "key": "v-0180",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0181.mp3",
    "text": "영수증",
    "key": "v-0181",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0182.mp3",
    "text": "색",
    "key": "v-0182",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0183.mp3",
    "text": "오늘",
    "key": "v-0183",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0184.mp3",
    "text": "어제",
    "key": "v-0184",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0185.mp3",
    "text": "내일",
    "key": "v-0185",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0186.mp3",
    "text": "주말",
    "key": "v-0186",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0187.mp3",
    "text": "지난주",
    "key": "v-0187",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0188.mp3",
    "text": "숙제",
    "key": "v-0188",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0189.mp3",
    "text": "춥다",
    "key": "v-0189",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0190.mp3",
    "text": "덥다",
    "key": "v-0190",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0191.mp3",
    "text": "아프다",
    "key": "v-0191",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0192.mp3",
    "text": "약",
    "key": "v-0192",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0193.mp3",
    "text": "호텔",
    "key": "v-0193",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0194.mp3",
    "text": "예약",
    "key": "v-0194",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0195.mp3",
    "text": "인사",
    "key": "v-0195",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0196.mp3",
    "text": "자신감",
    "key": "v-0196",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0197.mp3",
    "text": "추천",
    "key": "v-0197",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0198.mp3",
    "text": "근처",
    "key": "v-0198",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0199.mp3",
    "text": "천천히",
    "key": "v-0199",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0200.mp3",
    "text": "다시",
    "key": "v-0200",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0201.mp3",
    "text": "선생님",
    "key": "v-0201",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0202.mp3",
    "text": "의사",
    "key": "v-0202",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0203.mp3",
    "text": "간호사",
    "key": "v-0203",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0204.mp3",
    "text": "지하철역",
    "key": "v-0204",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0205.mp3",
    "text": "공원",
    "key": "v-0205",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0206.mp3",
    "text": "도서관",
    "key": "v-0206",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0207.mp3",
    "text": "편의점",
    "key": "v-0207",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0208.mp3",
    "text": "약국",
    "key": "v-0208",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0209.mp3",
    "text": "옷",
    "key": "v-0209",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0210.mp3",
    "text": "셔츠",
    "key": "v-0210",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0211.mp3",
    "text": "바지",
    "key": "v-0211",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0212.mp3",
    "text": "치마",
    "key": "v-0212",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0213.mp3",
    "text": "신발",
    "key": "v-0213",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0214.mp3",
    "text": "모자",
    "key": "v-0214",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0215.mp3",
    "text": "빨간색",
    "key": "v-0215",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0216.mp3",
    "text": "파란색",
    "key": "v-0216",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0217.mp3",
    "text": "노란색",
    "key": "v-0217",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0218.mp3",
    "text": "검은색",
    "key": "v-0218",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0219.mp3",
    "text": "흰색",
    "key": "v-0219",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0220.mp3",
    "text": "할머니",
    "key": "v-0220",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0221.mp3",
    "text": "할아버지",
    "key": "v-0221",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0222.mp3",
    "text": "부모님",
    "key": "v-0222",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0223.mp3",
    "text": "형",
    "key": "v-0223",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0224.mp3",
    "text": "오빠",
    "key": "v-0224",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0225.mp3",
    "text": "언니",
    "key": "v-0225",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0226.mp3",
    "text": "누나",
    "key": "v-0226",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0227.mp3",
    "text": "아들",
    "key": "v-0227",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0228.mp3",
    "text": "딸",
    "key": "v-0228",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0229.mp3",
    "text": "기쁘다",
    "key": "v-0229",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0230.mp3",
    "text": "슬프다",
    "key": "v-0230",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0231.mp3",
    "text": "화나다",
    "key": "v-0231",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0232.mp3",
    "text": "조금",
    "key": "v-0232",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0233.mp3",
    "text": "많이",
    "key": "v-0233",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0234.mp3",
    "text": "아주",
    "key": "v-0234",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0235.mp3",
    "text": "잘",
    "key": "v-0235",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0236.mp3",
    "text": "빨리",
    "key": "v-0236",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0237.mp3",
    "text": "같이",
    "key": "v-0237",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0238.mp3",
    "text": "혼자",
    "key": "v-0238",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0239.mp3",
    "text": "비",
    "key": "v-0239",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0240.mp3",
    "text": "눈",
    "key": "v-0240",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0241.mp3",
    "text": "바람",
    "key": "v-0241",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0242.mp3",
    "text": "구름",
    "key": "v-0242",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0243.mp3",
    "text": "해",
    "key": "v-0243",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0244.mp3",
    "text": "맑다",
    "key": "v-0244",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0245.mp3",
    "text": "흐리다",
    "key": "v-0245",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0246.mp3",
    "text": "따뜻하다",
    "key": "v-0246",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0247.mp3",
    "text": "시원하다",
    "key": "v-0247",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0248.mp3",
    "text": "계절",
    "key": "v-0248",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0249.mp3",
    "text": "몸",
    "key": "v-0249",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0250.mp3",
    "text": "머리",
    "key": "v-0250",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0251.mp3",
    "text": "코",
    "key": "v-0251",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0252.mp3",
    "text": "입",
    "key": "v-0252",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0253.mp3",
    "text": "귀",
    "key": "v-0253",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0254.mp3",
    "text": "목",
    "key": "v-0254",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0255.mp3",
    "text": "배",
    "key": "v-0255",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0256.mp3",
    "text": "손",
    "key": "v-0256",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0257.mp3",
    "text": "발",
    "key": "v-0257",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0258.mp3",
    "text": "다리",
    "key": "v-0258",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0259.mp3",
    "text": "치아",
    "key": "v-0259",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/vocab/v-0260.mp3",
    "text": "어깨",
    "key": "v-0260",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-001.mp3",
    "text": "가",
    "key": "example-ㄱ-1",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-002.mp3",
    "text": "고",
    "key": "example-ㄱ-2",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-003.mp3",
    "text": "김",
    "key": "example-ㄱ-3",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-004.mp3",
    "text": "나",
    "key": "example-ㄴ-1",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-005.mp3",
    "text": "너",
    "key": "example-ㄴ-2",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-006.mp3",
    "text": "눈",
    "key": "example-ㄴ-3",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-007.mp3",
    "text": "다",
    "key": "example-ㄷ-1",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-008.mp3",
    "text": "도",
    "key": "example-ㄷ-2",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-009.mp3",
    "text": "두",
    "key": "example-ㄷ-3",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-010.mp3",
    "text": "라",
    "key": "example-ㄹ-1",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-011.mp3",
    "text": "로",
    "key": "example-ㄹ-2",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-012.mp3",
    "text": "루",
    "key": "example-ㄹ-3",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-013.mp3",
    "text": "마",
    "key": "example-ㅁ-1",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-014.mp3",
    "text": "모",
    "key": "example-ㅁ-2",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-015.mp3",
    "text": "무",
    "key": "example-ㅁ-3",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-016.mp3",
    "text": "바",
    "key": "example-ㅂ-1",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-017.mp3",
    "text": "보",
    "key": "example-ㅂ-2",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-018.mp3",
    "text": "부",
    "key": "example-ㅂ-3",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-019.mp3",
    "text": "사",
    "key": "example-ㅅ-1",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-020.mp3",
    "text": "소",
    "key": "example-ㅅ-2",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-021.mp3",
    "text": "수",
    "key": "example-ㅅ-3",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-022.mp3",
    "text": "아",
    "key": "example-ㅇ-1",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-023.mp3",
    "text": "어",
    "key": "example-ㅇ-2",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-024.mp3",
    "text": "이",
    "key": "example-ㅇ-3",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-025.mp3",
    "text": "자",
    "key": "example-ㅈ-1",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-026.mp3",
    "text": "조",
    "key": "example-ㅈ-2",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-027.mp3",
    "text": "주",
    "key": "example-ㅈ-3",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-028.mp3",
    "text": "차",
    "key": "example-ㅊ-1",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-029.mp3",
    "text": "초",
    "key": "example-ㅊ-2",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-030.mp3",
    "text": "추",
    "key": "example-ㅊ-3",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-031.mp3",
    "text": "카",
    "key": "example-ㅋ-1",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-032.mp3",
    "text": "코",
    "key": "example-ㅋ-2",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-033.mp3",
    "text": "쿠",
    "key": "example-ㅋ-3",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-034.mp3",
    "text": "타",
    "key": "example-ㅌ-1",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-035.mp3",
    "text": "토",
    "key": "example-ㅌ-2",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-036.mp3",
    "text": "투",
    "key": "example-ㅌ-3",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-037.mp3",
    "text": "파",
    "key": "example-ㅍ-1",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-038.mp3",
    "text": "포",
    "key": "example-ㅍ-2",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-039.mp3",
    "text": "푸",
    "key": "example-ㅍ-3",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-040.mp3",
    "text": "하",
    "key": "example-ㅎ-1",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-041.mp3",
    "text": "호",
    "key": "example-ㅎ-2",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-042.mp3",
    "text": "후",
    "key": "example-ㅎ-3",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-043.mp3",
    "text": "까",
    "key": "example-ㄲ-1",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-044.mp3",
    "text": "꼬",
    "key": "example-ㄲ-2",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-045.mp3",
    "text": "꾸",
    "key": "example-ㄲ-3",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-046.mp3",
    "text": "따",
    "key": "example-ㄸ-1",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-047.mp3",
    "text": "또",
    "key": "example-ㄸ-2",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-048.mp3",
    "text": "뚜",
    "key": "example-ㄸ-3",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-049.mp3",
    "text": "빠",
    "key": "example-ㅃ-1",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-050.mp3",
    "text": "뽀",
    "key": "example-ㅃ-2",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-051.mp3",
    "text": "뿌",
    "key": "example-ㅃ-3",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-052.mp3",
    "text": "싸",
    "key": "example-ㅆ-1",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-053.mp3",
    "text": "쏘",
    "key": "example-ㅆ-2",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-054.mp3",
    "text": "쑤",
    "key": "example-ㅆ-3",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-055.mp3",
    "text": "짜",
    "key": "example-ㅉ-1",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-056.mp3",
    "text": "쪼",
    "key": "example-ㅉ-2",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-057.mp3",
    "text": "쭈",
    "key": "example-ㅉ-3",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-001.mp3",
    "text": "가",
    "key": "example-ㅏ-1",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-004.mp3",
    "text": "나",
    "key": "example-ㅏ-2",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-007.mp3",
    "text": "다",
    "key": "example-ㅏ-3",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-058.mp3",
    "text": "갸",
    "key": "example-ㅑ-1",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-059.mp3",
    "text": "냐",
    "key": "example-ㅑ-2",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-060.mp3",
    "text": "댜",
    "key": "example-ㅑ-3",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-061.mp3",
    "text": "거",
    "key": "example-ㅓ-1",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-005.mp3",
    "text": "너",
    "key": "example-ㅓ-2",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-062.mp3",
    "text": "더",
    "key": "example-ㅓ-3",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-063.mp3",
    "text": "겨",
    "key": "example-ㅕ-1",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-064.mp3",
    "text": "녀",
    "key": "example-ㅕ-2",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-065.mp3",
    "text": "뎌",
    "key": "example-ㅕ-3",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-002.mp3",
    "text": "고",
    "key": "example-ㅗ-1",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-066.mp3",
    "text": "노",
    "key": "example-ㅗ-2",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-008.mp3",
    "text": "도",
    "key": "example-ㅗ-3",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-067.mp3",
    "text": "교",
    "key": "example-ㅛ-1",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-068.mp3",
    "text": "뇨",
    "key": "example-ㅛ-2",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-069.mp3",
    "text": "됴",
    "key": "example-ㅛ-3",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-070.mp3",
    "text": "구",
    "key": "example-ㅜ-1",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-071.mp3",
    "text": "누",
    "key": "example-ㅜ-2",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-009.mp3",
    "text": "두",
    "key": "example-ㅜ-3",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-072.mp3",
    "text": "규",
    "key": "example-ㅠ-1",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-073.mp3",
    "text": "뉴",
    "key": "example-ㅠ-2",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-074.mp3",
    "text": "듀",
    "key": "example-ㅠ-3",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-075.mp3",
    "text": "그",
    "key": "example-ㅡ-1",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-076.mp3",
    "text": "느",
    "key": "example-ㅡ-2",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-077.mp3",
    "text": "드",
    "key": "example-ㅡ-3",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-078.mp3",
    "text": "기",
    "key": "example-ㅣ-1",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-079.mp3",
    "text": "니",
    "key": "example-ㅣ-2",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-080.mp3",
    "text": "디",
    "key": "example-ㅣ-3",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-081.mp3",
    "text": "개",
    "key": "example-ㅐ-1",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-082.mp3",
    "text": "내",
    "key": "example-ㅐ-2",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-083.mp3",
    "text": "대",
    "key": "example-ㅐ-3",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-084.mp3",
    "text": "걔",
    "key": "example-ㅒ-1",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-085.mp3",
    "text": "냬",
    "key": "example-ㅒ-2",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-086.mp3",
    "text": "댸",
    "key": "example-ㅒ-3",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-087.mp3",
    "text": "게",
    "key": "example-ㅔ-1",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-088.mp3",
    "text": "네",
    "key": "example-ㅔ-2",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-089.mp3",
    "text": "데",
    "key": "example-ㅔ-3",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-090.mp3",
    "text": "계",
    "key": "example-ㅖ-1",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-091.mp3",
    "text": "녜",
    "key": "example-ㅖ-2",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-092.mp3",
    "text": "뎨",
    "key": "example-ㅖ-3",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-093.mp3",
    "text": "과",
    "key": "example-ㅘ-1",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-094.mp3",
    "text": "놔",
    "key": "example-ㅘ-2",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-095.mp3",
    "text": "돠",
    "key": "example-ㅘ-3",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-096.mp3",
    "text": "괘",
    "key": "example-ㅙ-1",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-097.mp3",
    "text": "놰",
    "key": "example-ㅙ-2",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-098.mp3",
    "text": "돼",
    "key": "example-ㅙ-3",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-099.mp3",
    "text": "궈",
    "key": "example-ㅝ-1",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-100.mp3",
    "text": "눠",
    "key": "example-ㅝ-2",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-101.mp3",
    "text": "둬",
    "key": "example-ㅝ-3",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-102.mp3",
    "text": "궤",
    "key": "example-ㅞ-1",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-103.mp3",
    "text": "눼",
    "key": "example-ㅞ-2",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-104.mp3",
    "text": "훼",
    "key": "example-ㅞ-3",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-105.mp3",
    "text": "괴",
    "key": "example-ㅚ-1",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-106.mp3",
    "text": "뇌",
    "key": "example-ㅚ-2",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-107.mp3",
    "text": "되",
    "key": "example-ㅚ-3",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-108.mp3",
    "text": "귀",
    "key": "example-ㅟ-1",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-109.mp3",
    "text": "뉘",
    "key": "example-ㅟ-2",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-110.mp3",
    "text": "뒤",
    "key": "example-ㅟ-3",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-111.mp3",
    "text": "의",
    "key": "example-ㅢ-1",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-112.mp3",
    "text": "희",
    "key": "example-ㅢ-2",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/letter-examples/ex-113.mp3",
    "text": "의사",
    "key": "example-ㅢ-3",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/greeting-01.mp3",
    "text": "안녕하세요.",
    "key": "greeting-01",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/greeting-01.mp3",
    "text": "안녕하세요.",
    "key": "greeting-01-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/greeting-02.mp3",
    "text": "저는 왕리예요.",
    "key": "greeting-02",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/greeting-02.mp3",
    "text": "저는 왕리예요.",
    "key": "greeting-02-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/greeting-03.mp3",
    "text": "만나서 반가워요.",
    "key": "greeting-03",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/greeting-03.mp3",
    "text": "만나서 반가워요.",
    "key": "greeting-03-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/greeting-04.mp3",
    "text": "저는 중국 사람이에요.",
    "key": "greeting-04",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/greeting-04.mp3",
    "text": "저는 중국 사람이에요.",
    "key": "greeting-04-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/greeting-05.mp3",
    "text": "한국어를 공부해요.",
    "key": "greeting-05",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/greeting-05.mp3",
    "text": "한국어를 공부해요.",
    "key": "greeting-05-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/greeting-06.mp3",
    "text": "이름이 뭐예요?",
    "key": "greeting-06",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/greeting-06.mp3",
    "text": "이름이 뭐예요?",
    "key": "greeting-06-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/greeting-07.mp3",
    "text": "어느 나라 사람이에요?",
    "key": "greeting-07",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/greeting-07.mp3",
    "text": "어느 나라 사람이에요?",
    "key": "greeting-07-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/greeting-08.mp3",
    "text": "감사합니다.",
    "key": "greeting-08",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/greeting-08.mp3",
    "text": "감사합니다.",
    "key": "greeting-08-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/greeting-09.mp3",
    "text": "죄송합니다.",
    "key": "greeting-09",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/greeting-09.mp3",
    "text": "죄송합니다.",
    "key": "greeting-09-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/greeting-10.mp3",
    "text": "다시 말해 주세요.",
    "key": "greeting-10",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/greeting-10.mp3",
    "text": "다시 말해 주세요.",
    "key": "greeting-10-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/numbers-01.mp3",
    "text": "지금 몇 시예요?",
    "key": "numbers-01",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/numbers-01.mp3",
    "text": "지금 몇 시예요?",
    "key": "numbers-01-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/numbers-02.mp3",
    "text": "아홉 시예요.",
    "key": "numbers-02",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/numbers-02.mp3",
    "text": "아홉 시예요.",
    "key": "numbers-02-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/numbers-03.mp3",
    "text": "몇 시에 시작해요?",
    "key": "numbers-03",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/numbers-03.mp3",
    "text": "몇 시에 시작해요?",
    "key": "numbers-03-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/numbers-04.mp3",
    "text": "열 시에 시작해요.",
    "key": "numbers-04",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/numbers-04.mp3",
    "text": "열 시에 시작해요.",
    "key": "numbers-04-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/numbers-05.mp3",
    "text": "몇 개 주세요?",
    "key": "numbers-05",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/numbers-05.mp3",
    "text": "몇 개 주세요?",
    "key": "numbers-05-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/numbers-06.mp3",
    "text": "두 개 주세요.",
    "key": "numbers-06",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/numbers-06.mp3",
    "text": "두 개 주세요.",
    "key": "numbers-06-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/numbers-07.mp3",
    "text": "몇 살이에요?",
    "key": "numbers-07",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/numbers-07.mp3",
    "text": "몇 살이에요?",
    "key": "numbers-07-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/numbers-08.mp3",
    "text": "스물두 살이에요.",
    "key": "numbers-08",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/numbers-08.mp3",
    "text": "스물두 살이에요.",
    "key": "numbers-08-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/numbers-09.mp3",
    "text": "하루에 몇 시간 공부해요?",
    "key": "numbers-09",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/numbers-09.mp3",
    "text": "하루에 몇 시간 공부해요?",
    "key": "numbers-09-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/numbers-10.mp3",
    "text": "두 시간 공부해요.",
    "key": "numbers-10",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/numbers-10.mp3",
    "text": "두 시간 공부해요.",
    "key": "numbers-10-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/daily-01.mp3",
    "text": "저는 아침 일곱 시에 일어나요.",
    "key": "daily-01",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/daily-01.mp3",
    "text": "저는 아침 일곱 시에 일어나요.",
    "key": "daily-01-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/daily-02.mp3",
    "text": "아침을 먹어요.",
    "key": "daily-02",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/daily-02.mp3",
    "text": "아침을 먹어요.",
    "key": "daily-02-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/daily-03.mp3",
    "text": "회사에 가요.",
    "key": "daily-03",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/daily-03.mp3",
    "text": "회사에 가요.",
    "key": "daily-03-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/daily-04.mp3",
    "text": "저녁에 운동해요.",
    "key": "daily-04",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/daily-04.mp3",
    "text": "저녁에 운동해요.",
    "key": "daily-04-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/daily-05.mp3",
    "text": "열한 시에 자요.",
    "key": "daily-05",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/daily-05.mp3",
    "text": "열한 시에 자요.",
    "key": "daily-05-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/daily-06.mp3",
    "text": "책을 읽어요.",
    "key": "daily-06",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/daily-06.mp3",
    "text": "책을 읽어요.",
    "key": "daily-06-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/daily-07.mp3",
    "text": "커피를 마셔요.",
    "key": "daily-07",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/daily-07.mp3",
    "text": "커피를 마셔요.",
    "key": "daily-07-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/daily-08.mp3",
    "text": "매일 한국어를 공부해요.",
    "key": "daily-08",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/daily-08.mp3",
    "text": "매일 한국어를 공부해요.",
    "key": "daily-08-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/daily-09.mp3",
    "text": "친구를 만나요.",
    "key": "daily-09",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/daily-09.mp3",
    "text": "친구를 만나요.",
    "key": "daily-09-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/daily-10.mp3",
    "text": "집에서 쉬어요.",
    "key": "daily-10",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/daily-10.mp3",
    "text": "집에서 쉬어요.",
    "key": "daily-10-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/food-01.mp3",
    "text": "이거 뭐예요?",
    "key": "food-01",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/food-01.mp3",
    "text": "이거 뭐예요?",
    "key": "food-01-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/food-02.mp3",
    "text": "비빔밥이에요.",
    "key": "food-02",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/food-02.mp3",
    "text": "비빔밥이에요.",
    "key": "food-02-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/food-03.mp3",
    "text": "이거 주세요.",
    "key": "food-03",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/food-03.mp3",
    "text": "이거 주세요.",
    "key": "food-03-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/food-04.mp3",
    "text": "하나 주세요.",
    "key": "food-04",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/food-04.mp3",
    "text": "하나 주세요.",
    "key": "food-04-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/food-05.mp3",
    "text": "맛있어요.",
    "key": "food-05",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/food-05.mp3",
    "text": "맛있어요.",
    "key": "food-05-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/food-06.mp3",
    "text": "조금 매워요.",
    "key": "food-06",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/food-06.mp3",
    "text": "조금 매워요.",
    "key": "food-06-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/food-07.mp3",
    "text": "물 주세요.",
    "key": "food-07",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/food-07.mp3",
    "text": "물 주세요.",
    "key": "food-07-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/food-08.mp3",
    "text": "밥 더 주세요.",
    "key": "food-08",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/food-08.mp3",
    "text": "밥 더 주세요.",
    "key": "food-08-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/food-09.mp3",
    "text": "계산해 주세요.",
    "key": "food-09",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/food-09.mp3",
    "text": "계산해 주세요.",
    "key": "food-09-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/food-10.mp3",
    "text": "카드로 계산해 주세요.",
    "key": "food-10",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/food-10.mp3",
    "text": "카드로 계산해 주세요.",
    "key": "food-10-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/location-01.mp3",
    "text": "화장실이 어디예요?",
    "key": "location-01",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/location-01.mp3",
    "text": "화장실이 어디예요?",
    "key": "location-01-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/location-02.mp3",
    "text": "저기예요.",
    "key": "location-02",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/location-02.mp3",
    "text": "저기예요.",
    "key": "location-02-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/location-03.mp3",
    "text": "지하철역이 가까워요?",
    "key": "location-03",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/location-03.mp3",
    "text": "지하철역이 가까워요?",
    "key": "location-03-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/location-04.mp3",
    "text": "네, 가까워요.",
    "key": "location-04",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/location-04.mp3",
    "text": "네, 가까워요.",
    "key": "location-04-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/location-05.mp3",
    "text": "버스로 가요.",
    "key": "location-05",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/location-05.mp3",
    "text": "버스로 가요.",
    "key": "location-05-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/location-06.mp3",
    "text": "여기에서 내려요.",
    "key": "location-06",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/location-06.mp3",
    "text": "여기에서 내려요.",
    "key": "location-06-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/location-07.mp3",
    "text": "학교까지 얼마나 걸려요?",
    "key": "location-07",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/location-07.mp3",
    "text": "학교까지 얼마나 걸려요?",
    "key": "location-07-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/location-08.mp3",
    "text": "십 분쯤 걸려요.",
    "key": "location-08",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/location-08.mp3",
    "text": "십 분쯤 걸려요.",
    "key": "location-08-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/location-09.mp3",
    "text": "택시를 타요.",
    "key": "location-09",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/location-09.mp3",
    "text": "택시를 타요.",
    "key": "location-09-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/location-10.mp3",
    "text": "공항에 가요.",
    "key": "location-10",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/location-10.mp3",
    "text": "공항에 가요.",
    "key": "location-10-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/shopping-01.mp3",
    "text": "이거 얼마예요?",
    "key": "shopping-01",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/shopping-01.mp3",
    "text": "이거 얼마예요?",
    "key": "shopping-01-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/shopping-02.mp3",
    "text": "오천 원이에요.",
    "key": "shopping-02",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/shopping-02.mp3",
    "text": "오천 원이에요.",
    "key": "shopping-02-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/shopping-03.mp3",
    "text": "너무 비싸요.",
    "key": "shopping-03",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/shopping-03.mp3",
    "text": "너무 비싸요.",
    "key": "shopping-03-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/shopping-04.mp3",
    "text": "이거 있어요?",
    "key": "shopping-04",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/shopping-04.mp3",
    "text": "이거 있어요?",
    "key": "shopping-04-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/shopping-05.mp3",
    "text": "네, 있어요.",
    "key": "shopping-05",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/shopping-05.mp3",
    "text": "네, 있어요.",
    "key": "shopping-05-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/shopping-06.mp3",
    "text": "다른 색 있어요?",
    "key": "shopping-06",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/shopping-06.mp3",
    "text": "다른 색 있어요?",
    "key": "shopping-06-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/shopping-07.mp3",
    "text": "카드 돼요?",
    "key": "shopping-07",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/shopping-07.mp3",
    "text": "카드 돼요?",
    "key": "shopping-07-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/shopping-08.mp3",
    "text": "봉투 주세요.",
    "key": "shopping-08",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/shopping-08.mp3",
    "text": "봉투 주세요.",
    "key": "shopping-08-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/shopping-09.mp3",
    "text": "전화로 주문해요.",
    "key": "shopping-09",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/shopping-09.mp3",
    "text": "전화로 주문해요.",
    "key": "shopping-09-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/shopping-10.mp3",
    "text": "잠시만 기다려 주세요.",
    "key": "shopping-10",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/shopping-10.mp3",
    "text": "잠시만 기다려 주세요.",
    "key": "shopping-10-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/ordering-01.mp3",
    "text": "어서 오세요.",
    "key": "ordering-01",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/ordering-01.mp3",
    "text": "어서 오세요.",
    "key": "ordering-01-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/ordering-02.mp3",
    "text": "몇 분이세요?",
    "key": "ordering-02",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/ordering-02.mp3",
    "text": "몇 분이세요?",
    "key": "ordering-02-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/ordering-03.mp3",
    "text": "두 명이에요.",
    "key": "ordering-03",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/ordering-03.mp3",
    "text": "두 명이에요.",
    "key": "ordering-03-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/ordering-04.mp3",
    "text": "메뉴 좀 주세요.",
    "key": "ordering-04",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/ordering-04.mp3",
    "text": "메뉴 좀 주세요.",
    "key": "ordering-04-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/ordering-05.mp3",
    "text": "뭐가 맛있어요?",
    "key": "ordering-05",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/ordering-05.mp3",
    "text": "뭐가 맛있어요?",
    "key": "ordering-05-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/ordering-06.mp3",
    "text": "이거 두 개 주세요.",
    "key": "ordering-06",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/ordering-06.mp3",
    "text": "이거 두 개 주세요.",
    "key": "ordering-06-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/ordering-07.mp3",
    "text": "물 좀 주세요.",
    "key": "ordering-07",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/ordering-07.mp3",
    "text": "물 좀 주세요.",
    "key": "ordering-07-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/ordering-08.mp3",
    "text": "잠깐만 기다리세요.",
    "key": "ordering-08",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/ordering-08.mp3",
    "text": "잠깐만 기다리세요.",
    "key": "ordering-08-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/ordering-09.mp3",
    "text": "얼마예요?",
    "key": "ordering-09",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/ordering-09.mp3",
    "text": "얼마예요?",
    "key": "ordering-09-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/ordering-10.mp3",
    "text": "만 이천 원이에요.",
    "key": "ordering-10",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/ordering-10.mp3",
    "text": "만 이천 원이에요.",
    "key": "ordering-10-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/ordering-11.mp3",
    "text": "카드로 할게요.",
    "key": "ordering-11",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/ordering-11.mp3",
    "text": "카드로 할게요.",
    "key": "ordering-11-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/ordering-12.mp3",
    "text": "영수증 주세요.",
    "key": "ordering-12",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/ordering-12.mp3",
    "text": "영수증 주세요.",
    "key": "ordering-12-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/ordering-13.mp3",
    "text": "잘 먹었습니다.",
    "key": "ordering-13",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/ordering-13.mp3",
    "text": "잘 먹었습니다.",
    "key": "ordering-13-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/ordering-14.mp3",
    "text": "화장실은 어디에 있어요?",
    "key": "ordering-14",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/ordering-14.mp3",
    "text": "화장실은 어디에 있어요?",
    "key": "ordering-14-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/ordering-15.mp3",
    "text": "안녕히 계세요.",
    "key": "ordering-15",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/ordering-15.mp3",
    "text": "안녕히 계세요.",
    "key": "ordering-15-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/directions-01.mp3",
    "text": "실례합니다.",
    "key": "directions-01",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/directions-01.mp3",
    "text": "실례합니다.",
    "key": "directions-01-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/directions-02.mp3",
    "text": "서울역이 어디예요?",
    "key": "directions-02",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/directions-02.mp3",
    "text": "서울역이 어디예요?",
    "key": "directions-02-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/directions-03.mp3",
    "text": "이 길로 쭉 가세요.",
    "key": "directions-03",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/directions-03.mp3",
    "text": "이 길로 쭉 가세요.",
    "key": "directions-03-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/directions-04.mp3",
    "text": "왼쪽으로 가세요.",
    "key": "directions-04",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/directions-04.mp3",
    "text": "왼쪽으로 가세요.",
    "key": "directions-04-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/directions-05.mp3",
    "text": "오른쪽에 있어요.",
    "key": "directions-05",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/directions-05.mp3",
    "text": "오른쪽에 있어요.",
    "key": "directions-05-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/directions-06.mp3",
    "text": "지하철을 타세요.",
    "key": "directions-06",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/directions-06.mp3",
    "text": "지하철을 타세요.",
    "key": "directions-06-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/directions-07.mp3",
    "text": "몇 호선을 타요?",
    "key": "directions-07",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/directions-07.mp3",
    "text": "몇 호선을 타요?",
    "key": "directions-07-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/directions-08.mp3",
    "text": "이 호선을 타세요.",
    "key": "directions-08",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/directions-08.mp3",
    "text": "이 호선을 타세요.",
    "key": "directions-08-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/directions-09.mp3",
    "text": "여기에서 갈아타세요.",
    "key": "directions-09",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/directions-09.mp3",
    "text": "여기에서 갈아타세요.",
    "key": "directions-09-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/directions-10.mp3",
    "text": "얼마나 걸려요?",
    "key": "directions-10",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/directions-10.mp3",
    "text": "얼마나 걸려요?",
    "key": "directions-10-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/directions-11.mp3",
    "text": "이십 분 걸려요.",
    "key": "directions-11",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/directions-11.mp3",
    "text": "이십 분 걸려요.",
    "key": "directions-11-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/directions-12.mp3",
    "text": "걸어서 갈 수 있어요?",
    "key": "directions-12",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/directions-12.mp3",
    "text": "걸어서 갈 수 있어요?",
    "key": "directions-12-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/directions-13.mp3",
    "text": "네, 금방 갈 수 있어요.",
    "key": "directions-13",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/directions-13.mp3",
    "text": "네, 금방 갈 수 있어요.",
    "key": "directions-13-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/directions-14.mp3",
    "text": "저도 거기 가요.",
    "key": "directions-14",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/directions-14.mp3",
    "text": "저도 거기 가요.",
    "key": "directions-14-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/directions-15.mp3",
    "text": "정말 고맙습니다.",
    "key": "directions-15",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/directions-15.mp3",
    "text": "정말 고맙습니다.",
    "key": "directions-15-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/phone-01.mp3",
    "text": "여보세요.",
    "key": "phone-01",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/phone-01.mp3",
    "text": "여보세요.",
    "key": "phone-01-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/phone-02.mp3",
    "text": "왕리 씨세요?",
    "key": "phone-02",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/phone-02.mp3",
    "text": "왕리 씨세요?",
    "key": "phone-02-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/phone-03.mp3",
    "text": "네, 맞아요.",
    "key": "phone-03",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/phone-03.mp3",
    "text": "네, 맞아요.",
    "key": "phone-03-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/phone-04.mp3",
    "text": "지금 통화 괜찮아요?",
    "key": "phone-04",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/phone-04.mp3",
    "text": "지금 통화 괜찮아요?",
    "key": "phone-04-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/phone-05.mp3",
    "text": "네, 괜찮아요.",
    "key": "phone-05",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/phone-05.mp3",
    "text": "네, 괜찮아요.",
    "key": "phone-05-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/phone-06.mp3",
    "text": "내일 만날 수 있어요?",
    "key": "phone-06",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/phone-06.mp3",
    "text": "내일 만날 수 있어요?",
    "key": "phone-06-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/phone-07.mp3",
    "text": "몇 시가 좋아요?",
    "key": "phone-07",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/phone-07.mp3",
    "text": "몇 시가 좋아요?",
    "key": "phone-07-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/phone-08.mp3",
    "text": "세 시 어때요?",
    "key": "phone-08",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/phone-08.mp3",
    "text": "세 시 어때요?",
    "key": "phone-08-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/phone-09.mp3",
    "text": "좋아요.",
    "key": "phone-09",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/phone-09.mp3",
    "text": "좋아요.",
    "key": "phone-09-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/phone-10.mp3",
    "text": "어디에서 만나요?",
    "key": "phone-10",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/phone-10.mp3",
    "text": "어디에서 만나요?",
    "key": "phone-10-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/phone-11.mp3",
    "text": "학교 앞에서 만나요.",
    "key": "phone-11",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/phone-11.mp3",
    "text": "학교 앞에서 만나요.",
    "key": "phone-11-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/phone-12.mp3",
    "text": "알겠어요.",
    "key": "phone-12",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/phone-12.mp3",
    "text": "알겠어요.",
    "key": "phone-12-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/phone-13.mp3",
    "text": "나중에 다시 전화할게요.",
    "key": "phone-13",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/phone-13.mp3",
    "text": "나중에 다시 전화할게요.",
    "key": "phone-13-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/phone-14.mp3",
    "text": "먼저 끊을게요.",
    "key": "phone-14",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/phone-14.mp3",
    "text": "먼저 끊을게요.",
    "key": "phone-14-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/phone-15.mp3",
    "text": "나중에 봐요.",
    "key": "phone-15",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/phone-15.mp3",
    "text": "나중에 봐요.",
    "key": "phone-15-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/social-01.mp3",
    "text": "오늘 날씨가 좋아요.",
    "key": "social-01",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/social-01.mp3",
    "text": "오늘 날씨가 좋아요.",
    "key": "social-01-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/social-02.mp3",
    "text": "주말에 뭐 해요?",
    "key": "social-02",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/social-02.mp3",
    "text": "주말에 뭐 해요?",
    "key": "social-02-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/social-03.mp3",
    "text": "친구와 영화를 봐요.",
    "key": "social-03",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/social-03.mp3",
    "text": "친구와 영화를 봐요.",
    "key": "social-03-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/social-04.mp3",
    "text": "같이 커피 마실래요?",
    "key": "social-04",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/social-04.mp3",
    "text": "같이 커피 마실래요?",
    "key": "social-04-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/social-05.mp3",
    "text": "좋아요, 저도 커피를 좋아해요.",
    "key": "social-05",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/social-05.mp3",
    "text": "좋아요, 저도 커피를 좋아해요.",
    "key": "social-05-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/social-06.mp3",
    "text": "어디에서 살아요?",
    "key": "social-06",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/social-06.mp3",
    "text": "어디에서 살아요?",
    "key": "social-06-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/social-07.mp3",
    "text": "서울에 살아요.",
    "key": "social-07",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/social-07.mp3",
    "text": "서울에 살아요.",
    "key": "social-07-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/social-08.mp3",
    "text": "가족이 많아요?",
    "key": "social-08",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/social-08.mp3",
    "text": "가족이 많아요?",
    "key": "social-08-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/social-09.mp3",
    "text": "네, 네 명이에요.",
    "key": "social-09",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/social-09.mp3",
    "text": "네, 네 명이에요.",
    "key": "social-09-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/social-10.mp3",
    "text": "한국어를 배우고 있어요.",
    "key": "social-10",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/social-10.mp3",
    "text": "한국어를 배우고 있어요.",
    "key": "social-10-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/social-11.mp3",
    "text": "왜 한국어를 배워요?",
    "key": "social-11",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/social-11.mp3",
    "text": "왜 한국어를 배워요?",
    "key": "social-11-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/social-12.mp3",
    "text": "한국 드라마를 좋아해요.",
    "key": "social-12",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/social-12.mp3",
    "text": "한국 드라마를 좋아해요.",
    "key": "social-12-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/social-13.mp3",
    "text": "저도 드라마를 좋아해요.",
    "key": "social-13",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/social-13.mp3",
    "text": "저도 드라마를 좋아해요.",
    "key": "social-13-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/social-14.mp3",
    "text": "같이 공부해요.",
    "key": "social-14",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/social-14.mp3",
    "text": "같이 공부해요.",
    "key": "social-14-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/social-15.mp3",
    "text": "좋아요, 내일 봐요.",
    "key": "social-15",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/social-15.mp3",
    "text": "좋아요, 내일 봐요.",
    "key": "social-15-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/travel-01.mp3",
    "text": "표를 사고 싶어요.",
    "key": "travel-01",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/travel-01.mp3",
    "text": "표를 사고 싶어요.",
    "key": "travel-01-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/travel-02.mp3",
    "text": "어디에서 표를 사요?",
    "key": "travel-02",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/travel-02.mp3",
    "text": "어디에서 표를 사요?",
    "key": "travel-02-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/travel-03.mp3",
    "text": "저기에서 사세요.",
    "key": "travel-03",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/travel-03.mp3",
    "text": "저기에서 사세요.",
    "key": "travel-03-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/travel-04.mp3",
    "text": "서울행 표 한 장 주세요.",
    "key": "travel-04",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/travel-04.mp3",
    "text": "서울행 표 한 장 주세요.",
    "key": "travel-04-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/travel-05.mp3",
    "text": "언제 출발해요?",
    "key": "travel-05",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/travel-05.mp3",
    "text": "언제 출발해요?",
    "key": "travel-05-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/travel-06.mp3",
    "text": "오후 두 시에 출발해요.",
    "key": "travel-06",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/travel-06.mp3",
    "text": "오후 두 시에 출발해요.",
    "key": "travel-06-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/travel-07.mp3",
    "text": "몇 시간 걸려요?",
    "key": "travel-07",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/travel-07.mp3",
    "text": "몇 시간 걸려요?",
    "key": "travel-07-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/travel-08.mp3",
    "text": "세 시간 걸려요.",
    "key": "travel-08",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/travel-08.mp3",
    "text": "세 시간 걸려요.",
    "key": "travel-08-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/travel-09.mp3",
    "text": "화장실은 저쪽에 있어요.",
    "key": "travel-09",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/travel-09.mp3",
    "text": "화장실은 저쪽에 있어요.",
    "key": "travel-09-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/travel-10.mp3",
    "text": "저쪽에 있어요.",
    "key": "travel-10",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/travel-10.mp3",
    "text": "저쪽에 있어요.",
    "key": "travel-10-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/travel-11.mp3",
    "text": "짐을 맡길 수 있어요?",
    "key": "travel-11",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/travel-11.mp3",
    "text": "짐을 맡길 수 있어요?",
    "key": "travel-11-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/travel-12.mp3",
    "text": "네, 여기에서 맡기세요.",
    "key": "travel-12",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/travel-12.mp3",
    "text": "네, 여기에서 맡기세요.",
    "key": "travel-12-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/travel-13.mp3",
    "text": "출구가 어디예요?",
    "key": "travel-13",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/travel-13.mp3",
    "text": "출구가 어디예요?",
    "key": "travel-13-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/travel-14.mp3",
    "text": "저쪽이에요.",
    "key": "travel-14",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/travel-14.mp3",
    "text": "저쪽이에요.",
    "key": "travel-14-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/travel-15.mp3",
    "text": "도와주셔서 고맙습니다.",
    "key": "travel-15",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/travel-15.mp3",
    "text": "도와주셔서 고맙습니다.",
    "key": "travel-15-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/intro-01.mp3",
    "text": "안녕하세요, 저는 왕리예요.",
    "key": "intro-01",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/intro-01.mp3",
    "text": "안녕하세요, 저는 왕리예요.",
    "key": "intro-01-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/intro-02.mp3",
    "text": "중국에서 왔어요.",
    "key": "intro-02",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/intro-02.mp3",
    "text": "중국에서 왔어요.",
    "key": "intro-02-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/intro-03.mp3",
    "text": "저는 스물두 살이에요.",
    "key": "intro-03",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/intro-03.mp3",
    "text": "저는 스물두 살이에요.",
    "key": "intro-03-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/intro-04.mp3",
    "text": "학생이에요.",
    "key": "intro-04",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/intro-04.mp3",
    "text": "학생이에요.",
    "key": "intro-04-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/intro-05.mp3",
    "text": "저는 서울에 살아요.",
    "key": "intro-05",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/intro-05.mp3",
    "text": "저는 서울에 살아요.",
    "key": "intro-05-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/intro-06.mp3",
    "text": "한국어를 배워요.",
    "key": "intro-06",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/intro-06.mp3",
    "text": "한국어를 배워요.",
    "key": "intro-06-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/intro-07.mp3",
    "text": "제 취미는 음악이에요.",
    "key": "intro-07",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/intro-07.mp3",
    "text": "제 취미는 음악이에요.",
    "key": "intro-07-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/intro-08.mp3",
    "text": "주말에 친구를 만나요.",
    "key": "intro-08",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/intro-08.mp3",
    "text": "주말에 친구를 만나요.",
    "key": "intro-08-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/intro-09.mp3",
    "text": "저는 한국 드라마를 좋아해요.",
    "key": "intro-09",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/intro-09.mp3",
    "text": "저는 한국 드라마를 좋아해요.",
    "key": "intro-09-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/intro-10.mp3",
    "text": "한국어가 재미있어요.",
    "key": "intro-10",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/intro-10.mp3",
    "text": "한국어가 재미있어요.",
    "key": "intro-10-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/intro-11.mp3",
    "text": "매일 두 시간 공부해요.",
    "key": "intro-11",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/intro-11.mp3",
    "text": "매일 두 시간 공부해요.",
    "key": "intro-11-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/intro-12.mp3",
    "text": "발음이 아직 어려워요.",
    "key": "intro-12",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/intro-12.mp3",
    "text": "발음이 아직 어려워요.",
    "key": "intro-12-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/intro-13.mp3",
    "text": "그래도 재미있어요.",
    "key": "intro-13",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/intro-13.mp3",
    "text": "그래도 재미있어요.",
    "key": "intro-13-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/intro-14.mp3",
    "text": "열심히 공부할 거예요.",
    "key": "intro-14",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/intro-14.mp3",
    "text": "열심히 공부할 거예요.",
    "key": "intro-14-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/intro-15.mp3",
    "text": "잘 부탁드립니다.",
    "key": "intro-15",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/intro-15.mp3",
    "text": "잘 부탁드립니다.",
    "key": "intro-15-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/hotel-01.mp3",
    "text": "예약했어요.",
    "key": "hotel-01",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/hotel-01.mp3",
    "text": "예약했어요.",
    "key": "hotel-01-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/hotel-02.mp3",
    "text": "성함이 어떻게 되세요?",
    "key": "hotel-02",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/hotel-02.mp3",
    "text": "성함이 어떻게 되세요?",
    "key": "hotel-02-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/hotel-03.mp3",
    "text": "방이 하나 남았어요.",
    "key": "hotel-03",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/hotel-03.mp3",
    "text": "방이 하나 남았어요.",
    "key": "hotel-03-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/hotel-04.mp3",
    "text": "이틀 묵을 거예요.",
    "key": "hotel-04",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/hotel-04.mp3",
    "text": "이틀 묵을 거예요.",
    "key": "hotel-04-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/hotel-05.mp3",
    "text": "와이파이 비밀번호가 뭐예요?",
    "key": "hotel-05",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/hotel-05.mp3",
    "text": "와이파이 비밀번호가 뭐예요?",
    "key": "hotel-05-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/hotel-06.mp3",
    "text": "방에 수건이 없어요.",
    "key": "hotel-06",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/hotel-06.mp3",
    "text": "방에 수건이 없어요.",
    "key": "hotel-06-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/hotel-07.mp3",
    "text": "방을 바꿔 주세요.",
    "key": "hotel-07",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/hotel-07.mp3",
    "text": "방을 바꿔 주세요.",
    "key": "hotel-07-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/hotel-08.mp3",
    "text": "내일 아홉 시에 체크아웃해요.",
    "key": "hotel-08",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/hotel-08.mp3",
    "text": "내일 아홉 시에 체크아웃해요.",
    "key": "hotel-08-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/hotel-09.mp3",
    "text": "짐을 맡아 주세요.",
    "key": "hotel-09",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/hotel-09.mp3",
    "text": "짐을 맡아 주세요.",
    "key": "hotel-09-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/hotel-10.mp3",
    "text": "계산서 주세요.",
    "key": "hotel-10",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/hotel-10.mp3",
    "text": "계산서 주세요.",
    "key": "hotel-10-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/hospital-01.mp3",
    "text": "어디가 아파요?",
    "key": "hospital-01",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/hospital-01.mp3",
    "text": "어디가 아파요?",
    "key": "hospital-01-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/hospital-02.mp3",
    "text": "머리가 아프고 열이 있어요.",
    "key": "hospital-02",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/hospital-02.mp3",
    "text": "머리가 아프고 열이 있어요.",
    "key": "hospital-02-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/hospital-03.mp3",
    "text": "언제부터 아팠어요?",
    "key": "hospital-03",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/hospital-03.mp3",
    "text": "언제부터 아팠어요?",
    "key": "hospital-03-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/hospital-04.mp3",
    "text": "어제부터 아팠어요.",
    "key": "hospital-04",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/hospital-04.mp3",
    "text": "어제부터 아팠어요.",
    "key": "hospital-04-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/hospital-05.mp3",
    "text": "이 약을 하루 세 번 먹으세요.",
    "key": "hospital-05",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/hospital-05.mp3",
    "text": "이 약을 하루 세 번 먹으세요.",
    "key": "hospital-05-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/hospital-06.mp3",
    "text": "약국이 어디에 있어요?",
    "key": "hospital-06",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/hospital-06.mp3",
    "text": "약국이 어디에 있어요?",
    "key": "hospital-06-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/hospital-07.mp3",
    "text": "감기약을 주세요.",
    "key": "hospital-07",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/hospital-07.mp3",
    "text": "감기약을 주세요.",
    "key": "hospital-07-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/hospital-08.mp3",
    "text": "이 약은 식후에 드세요.",
    "key": "hospital-08",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/hospital-08.mp3",
    "text": "이 약은 식후에 드세요.",
    "key": "hospital-08-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/hospital-09.mp3",
    "text": "보험 카드가 있어요?",
    "key": "hospital-09",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/hospital-09.mp3",
    "text": "보험 카드가 있어요?",
    "key": "hospital-09-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/hospital-10.mp3",
    "text": "많이 아프면 병원에 가세요.",
    "key": "hospital-10",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/hospital-10.mp3",
    "text": "많이 아프면 병원에 가세요.",
    "key": "hospital-10-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/bank-01.mp3",
    "text": "환전하고 싶어요.",
    "key": "bank-01",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/bank-01.mp3",
    "text": "환전하고 싶어요.",
    "key": "bank-01-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/bank-02.mp3",
    "text": "오늘 환율이 얼마예요?",
    "key": "bank-02",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/bank-02.mp3",
    "text": "오늘 환율이 얼마예요?",
    "key": "bank-02-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/bank-03.mp3",
    "text": "이 돈을 송금해 주세요.",
    "key": "bank-03",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/bank-03.mp3",
    "text": "이 돈을 송금해 주세요.",
    "key": "bank-03-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/bank-04.mp3",
    "text": "계좌 번호를 알려 주세요.",
    "key": "bank-04",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/bank-04.mp3",
    "text": "계좌 번호를 알려 주세요.",
    "key": "bank-04-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/bank-05.mp3",
    "text": "카드를 만들 수 있어요?",
    "key": "bank-05",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/bank-05.mp3",
    "text": "카드를 만들 수 있어요?",
    "key": "bank-05-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/bank-06.mp3",
    "text": "여권을 보여 주세요.",
    "key": "bank-06",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/bank-06.mp3",
    "text": "여권을 보여 주세요.",
    "key": "bank-06-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/bank-07.mp3",
    "text": "이 편지를 중국에 보내고 싶어요.",
    "key": "bank-07",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/bank-07.mp3",
    "text": "이 편지를 중국에 보내고 싶어요.",
    "key": "bank-07-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/bank-08.mp3",
    "text": "택배를 보내려고 해요.",
    "key": "bank-08",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/bank-08.mp3",
    "text": "택배를 보내려고 해요.",
    "key": "bank-08-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/bank-09.mp3",
    "text": "얼마예요?",
    "key": "bank-09",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/bank-09.mp3",
    "text": "얼마예요?",
    "key": "bank-09-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/bank-10.mp3",
    "text": "영수증을 주세요.",
    "key": "bank-10",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/bank-10.mp3",
    "text": "영수증을 주세요.",
    "key": "bank-10-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/emergency-01.mp3",
    "text": "도와주세요!",
    "key": "emergency-01",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/emergency-01.mp3",
    "text": "도와주세요!",
    "key": "emergency-01-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/emergency-02.mp3",
    "text": "지갑을 잃어버렸어요.",
    "key": "emergency-02",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/emergency-02.mp3",
    "text": "지갑을 잃어버렸어요.",
    "key": "emergency-02-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/emergency-03.mp3",
    "text": "여권을 잃어버렸어요.",
    "key": "emergency-03",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/emergency-03.mp3",
    "text": "여권을 잃어버렸어요.",
    "key": "emergency-03-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/emergency-04.mp3",
    "text": "어디에서 잃어버렸어요?",
    "key": "emergency-04",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/emergency-04.mp3",
    "text": "어디에서 잃어버렸어요?",
    "key": "emergency-04-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/emergency-05.mp3",
    "text": "경찰서가 어디에 있어요?",
    "key": "emergency-05",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/emergency-05.mp3",
    "text": "경찰서가 어디에 있어요?",
    "key": "emergency-05-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/emergency-06.mp3",
    "text": "경찰을 불러 주세요.",
    "key": "emergency-06",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/emergency-06.mp3",
    "text": "경찰을 불러 주세요.",
    "key": "emergency-06-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/emergency-07.mp3",
    "text": "제 가방이 없어요.",
    "key": "emergency-07",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/emergency-07.mp3",
    "text": "제 가방이 없어요.",
    "key": "emergency-07-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/emergency-08.mp3",
    "text": "이 사람을 찾아 주세요.",
    "key": "emergency-08",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/emergency-08.mp3",
    "text": "이 사람을 찾아 주세요.",
    "key": "emergency-08-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/emergency-09.mp3",
    "text": "중국 대사관에 연락하고 싶어요.",
    "key": "emergency-09",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/emergency-09.mp3",
    "text": "중국 대사관에 연락하고 싶어요.",
    "key": "emergency-09-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/emergency-10.mp3",
    "text": "천천히 다시 말해 주세요.",
    "key": "emergency-10",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/emergency-10.mp3",
    "text": "천천히 다시 말해 주세요.",
    "key": "emergency-10-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/taxi-01.mp3",
    "text": "택시를 타고 가요.",
    "key": "taxi-01",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/taxi-01.mp3",
    "text": "택시를 타고 가요.",
    "key": "taxi-01-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/taxi-02.mp3",
    "text": "어디까지 가세요?",
    "key": "taxi-02",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/taxi-02.mp3",
    "text": "어디까지 가세요?",
    "key": "taxi-02-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/taxi-03.mp3",
    "text": "서울역까지 가 주세요.",
    "key": "taxi-03",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/taxi-03.mp3",
    "text": "서울역까지 가 주세요.",
    "key": "taxi-03-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/taxi-04.mp3",
    "text": "요금이 얼마예요?",
    "key": "taxi-04",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/taxi-04.mp3",
    "text": "요금이 얼마예요?",
    "key": "taxi-04-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/taxi-05.mp3",
    "text": "여기서 세워 주세요.",
    "key": "taxi-05",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/taxi-05.mp3",
    "text": "여기서 세워 주세요.",
    "key": "taxi-05-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/taxi-06.mp3",
    "text": "카드로 계산할 수 있어요?",
    "key": "taxi-06",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/taxi-06.mp3",
    "text": "카드로 계산할 수 있어요?",
    "key": "taxi-06-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/taxi-07.mp3",
    "text": "영수증을 주세요.",
    "key": "taxi-07",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/taxi-07.mp3",
    "text": "영수증을 주세요.",
    "key": "taxi-07-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/taxi-08.mp3",
    "text": "길이 막혀요.",
    "key": "taxi-08",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/taxi-08.mp3",
    "text": "길이 막혀요.",
    "key": "taxi-08-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/taxi-09.mp3",
    "text": "여기에서 내려 주세요.",
    "key": "taxi-09",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/taxi-09.mp3",
    "text": "여기에서 내려 주세요.",
    "key": "taxi-09-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/taxi-10.mp3",
    "text": "십 분쯤 걸려요.",
    "key": "taxi-10",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/taxi-10.mp3",
    "text": "십 분쯤 걸려요.",
    "key": "taxi-10-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/cafe-01.mp3",
    "text": "커피 한 잔 주세요.",
    "key": "cafe-01",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/cafe-01.mp3",
    "text": "커피 한 잔 주세요.",
    "key": "cafe-01-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/cafe-02.mp3",
    "text": "따뜻한 거로 주세요.",
    "key": "cafe-02",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/cafe-02.mp3",
    "text": "따뜻한 거로 주세요.",
    "key": "cafe-02-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/cafe-03.mp3",
    "text": "얼음은 빼 주세요.",
    "key": "cafe-03",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/cafe-03.mp3",
    "text": "얼음은 빼 주세요.",
    "key": "cafe-03-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/cafe-04.mp3",
    "text": "디카페인 있어요?",
    "key": "cafe-04",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/cafe-04.mp3",
    "text": "디카페인 있어요?",
    "key": "cafe-04-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/cafe-05.mp3",
    "text": "케이크도 주세요.",
    "key": "cafe-05",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/cafe-05.mp3",
    "text": "케이크도 주세요.",
    "key": "cafe-05-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/cafe-06.mp3",
    "text": "여기서 먹을게요.",
    "key": "cafe-06",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/cafe-06.mp3",
    "text": "여기서 먹을게요.",
    "key": "cafe-06-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/cafe-07.mp3",
    "text": "포장해 주세요.",
    "key": "cafe-07",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/cafe-07.mp3",
    "text": "포장해 주세요.",
    "key": "cafe-07-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/cafe-08.mp3",
    "text": "와이파이 비밀번호가 뭐예요?",
    "key": "cafe-08",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/cafe-08.mp3",
    "text": "와이파이 비밀번호가 뭐예요?",
    "key": "cafe-08-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/cafe-09.mp3",
    "text": "카드로 결제할게요.",
    "key": "cafe-09",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/cafe-09.mp3",
    "text": "카드로 결제할게요.",
    "key": "cafe-09-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/cafe-10.mp3",
    "text": "잠깐 앉아도 돼요?",
    "key": "cafe-10",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/cafe-10.mp3",
    "text": "잠깐 앉아도 돼요?",
    "key": "cafe-10-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/airport-01.mp3",
    "text": "체크인 카운터가 어디예요?",
    "key": "airport-01",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/airport-01.mp3",
    "text": "체크인 카운터가 어디예요?",
    "key": "airport-01-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/airport-02.mp3",
    "text": "중국행 비행기는 어디서 타요?",
    "key": "airport-02",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/airport-02.mp3",
    "text": "중국행 비행기는 어디서 타요?",
    "key": "airport-02-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/airport-03.mp3",
    "text": "여권과 표를 보여 주세요.",
    "key": "airport-03",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/airport-03.mp3",
    "text": "여권과 표를 보여 주세요.",
    "key": "airport-03-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/airport-04.mp3",
    "text": "창가 자리로 주세요.",
    "key": "airport-04",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/airport-04.mp3",
    "text": "창가 자리로 주세요.",
    "key": "airport-04-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/airport-05.mp3",
    "text": "짐을 부치고 싶어요.",
    "key": "airport-05",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/airport-05.mp3",
    "text": "짐을 부치고 싶어요.",
    "key": "airport-05-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/airport-06.mp3",
    "text": "몇 번 게이트예요?",
    "key": "airport-06",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/airport-06.mp3",
    "text": "몇 번 게이트예요?",
    "key": "airport-06-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/airport-07.mp3",
    "text": "비행기가 연착됐어요.",
    "key": "airport-07",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/airport-07.mp3",
    "text": "비행기가 연착됐어요.",
    "key": "airport-07-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/airport-08.mp3",
    "text": "입국장이 어디에 있어요?",
    "key": "airport-08",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/airport-08.mp3",
    "text": "입국장이 어디에 있어요?",
    "key": "airport-08-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/airport-09.mp3",
    "text": "환전소가 있어요?",
    "key": "airport-09",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/airport-09.mp3",
    "text": "환전소가 있어요?",
    "key": "airport-09-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/airport-10.mp3",
    "text": "공항버스는 어디에서 타요?",
    "key": "airport-10",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/airport-10.mp3",
    "text": "공항버스는 어디에서 타요?",
    "key": "airport-10-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/return-01.mp3",
    "text": "이거 다른 사이즈로 바꿔 주세요.",
    "key": "return-01",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/return-01.mp3",
    "text": "이거 다른 사이즈로 바꿔 주세요.",
    "key": "return-01-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/return-02.mp3",
    "text": "이 옷을 환불하고 싶어요.",
    "key": "return-02",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/return-02.mp3",
    "text": "이 옷을 환불하고 싶어요.",
    "key": "return-02-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/return-03.mp3",
    "text": "영수증이 필요해요.",
    "key": "return-03",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/return-03.mp3",
    "text": "영수증이 필요해요.",
    "key": "return-03-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/return-04.mp3",
    "text": "색이 마음에 안 들어요.",
    "key": "return-04",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/return-04.mp3",
    "text": "색이 마음에 안 들어요.",
    "key": "return-04-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/return-05.mp3",
    "text": "이게 깨졌어요.",
    "key": "return-05",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/return-05.mp3",
    "text": "이게 깨졌어요.",
    "key": "return-05-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/return-06.mp3",
    "text": "환불이 안 돼요?",
    "key": "return-06",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/return-06.mp3",
    "text": "환불이 안 돼요?",
    "key": "return-06-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/return-07.mp3",
    "text": "교환할 수 있어요?",
    "key": "return-07",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/return-07.mp3",
    "text": "교환할 수 있어요?",
    "key": "return-07-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/return-08.mp3",
    "text": "다시 포장해 주세요.",
    "key": "return-08",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/return-08.mp3",
    "text": "다시 포장해 주세요.",
    "key": "return-08-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/return-09.mp3",
    "text": "사장님을 불러 주세요.",
    "key": "return-09",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/return-09.mp3",
    "text": "사장님을 불러 주세요.",
    "key": "return-09-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases/return-10.mp3",
    "text": "환불은 카드로 받을게요.",
    "key": "return-10",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/phrases-b/return-10.mp3",
    "text": "환불은 카드로 받을게요.",
    "key": "return-10-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/finals/k-01.mp3",
    "text": "국",
    "key": "final-k",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/finals/n-01.mp3",
    "text": "계란",
    "key": "final-n",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/finals/t-01.mp3",
    "text": "옷",
    "key": "final-t",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/finals/l-01.mp3",
    "text": "물",
    "key": "final-l",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/finals/m-01.mp3",
    "text": "이름",
    "key": "final-m",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/finals/p-01.mp3",
    "text": "밥",
    "key": "final-p",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/finals/ng-01.mp3",
    "text": "방",
    "key": "final-ng",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/finals/words/k-01.mp3",
    "text": "국",
    "key": "final-word-k-국",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/finals/words/k-02.mp3",
    "text": "책",
    "key": "final-word-k-책",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/finals/words/k-03.mp3",
    "text": "부엌",
    "key": "final-word-k-부엌",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/finals/words/k-04.mp3",
    "text": "밖",
    "key": "final-word-k-밖",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/finals/words/k-05.mp3",
    "text": "약",
    "key": "final-word-k-약",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/finals/words/n-01.mp3",
    "text": "계란",
    "key": "final-word-n-계란",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/finals/words/n-02.mp3",
    "text": "눈",
    "key": "final-word-n-눈",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/finals/words/n-03.mp3",
    "text": "문",
    "key": "final-word-n-문",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/finals/words/n-04.mp3",
    "text": "손",
    "key": "final-word-n-손",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/finals/words/t-01.mp3",
    "text": "옷",
    "key": "final-word-t-옷",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/finals/words/t-02.mp3",
    "text": "낮",
    "key": "final-word-t-낮",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/finals/words/t-03.mp3",
    "text": "낫",
    "key": "final-word-t-낫",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/finals/words/t-04.mp3",
    "text": "꽃",
    "key": "final-word-t-꽃",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/finals/words/l-01.mp3",
    "text": "물",
    "key": "final-word-l-물",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/finals/words/l-02.mp3",
    "text": "발",
    "key": "final-word-l-발",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/finals/words/l-03.mp3",
    "text": "길",
    "key": "final-word-l-길",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/finals/words/l-04.mp3",
    "text": "서울",
    "key": "final-word-l-서울",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/finals/words/m-01.mp3",
    "text": "이름",
    "key": "final-word-m-이름",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/finals/words/m-02.mp3",
    "text": "밤",
    "key": "final-word-m-밤",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/finals/words/m-03.mp3",
    "text": "곰",
    "key": "final-word-m-곰",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/finals/words/m-04.mp3",
    "text": "마음",
    "key": "final-word-m-마음",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/finals/words/p-01.mp3",
    "text": "밥",
    "key": "final-word-p-밥",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/finals/words/p-02.mp3",
    "text": "집",
    "key": "final-word-p-집",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/finals/words/p-03.mp3",
    "text": "컵",
    "key": "final-word-p-컵",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/finals/words/p-04.mp3",
    "text": "앞",
    "key": "final-word-p-앞",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/finals/words/p-05.mp3",
    "text": "잎",
    "key": "final-word-p-잎",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/finals/words/ng-01.mp3",
    "text": "방",
    "key": "final-word-ng-방",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/finals/words/ng-02.mp3",
    "text": "공",
    "key": "final-word-ng-공",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/finals/words/ng-03.mp3",
    "text": "강",
    "key": "final-word-ng-강",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/finals/words/ng-04.mp3",
    "text": "형",
    "key": "final-word-ng-형",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/pairs/mp-01-a.mp3",
    "text": "불",
    "key": "pair-mp-01-a",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/pairs/mp-01-b.mp3",
    "text": "뿔",
    "key": "pair-mp-01-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/pairs/mp-02-a.mp3",
    "text": "달",
    "key": "pair-mp-02-a",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/pairs/mp-02-b.mp3",
    "text": "탈",
    "key": "pair-mp-02-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/pairs/mp-03-a.mp3",
    "text": "개",
    "key": "pair-mp-03-a",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/pairs/mp-03-b.mp3",
    "text": "깨",
    "key": "pair-mp-03-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/pairs/mp-04-a.mp3",
    "text": "자다",
    "key": "pair-mp-04-a",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/pairs/mp-04-b.mp3",
    "text": "차다",
    "key": "pair-mp-04-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/pairs/mp-05-a.mp3",
    "text": "굴",
    "key": "pair-mp-05-a",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/pairs/mp-05-b.mp3",
    "text": "꿀",
    "key": "pair-mp-05-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/pairs/mp-06-a.mp3",
    "text": "살",
    "key": "pair-mp-06-a",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/pairs/mp-06-b.mp3",
    "text": "쌀",
    "key": "pair-mp-06-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/pairs/mp-07-a.mp3",
    "text": "시",
    "key": "pair-mp-07-a",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/pairs/mp-07-b.mp3",
    "text": "씨",
    "key": "pair-mp-07-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/pairs/mp-08-a.mp3",
    "text": "배",
    "key": "pair-mp-08-a",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/pairs/mp-08-b.mp3",
    "text": "비",
    "key": "pair-mp-08-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/pairs/mp-09-a.mp3",
    "text": "새",
    "key": "pair-mp-09-a",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/pairs/mp-09-b.mp3",
    "text": "세",
    "key": "pair-mp-09-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/pairs/mp-10-a.mp3",
    "text": "네",
    "key": "pair-mp-10-a",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/pairs/mp-10-b.mp3",
    "text": "내",
    "key": "pair-mp-10-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/pairs/mp-11-a.mp3",
    "text": "왜",
    "key": "pair-mp-11-a",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/pairs/mp-11-b.mp3",
    "text": "외",
    "key": "pair-mp-11-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/pairs/mp-12-a.mp3",
    "text": "워",
    "key": "pair-mp-12-a",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/pairs/mp-12-b.mp3",
    "text": "위",
    "key": "pair-mp-12-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/pairs/mp-13-a.mp3",
    "text": "방",
    "key": "pair-mp-13-a",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/pairs/mp-13-b.mp3",
    "text": "밤",
    "key": "pair-mp-13-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/pairs/mp-14-a.mp3",
    "text": "밥",
    "key": "pair-mp-14-a",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/pairs/mp-14-b.mp3",
    "text": "발",
    "key": "pair-mp-14-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/pairs/mp-15-a.mp3",
    "text": "공",
    "key": "pair-mp-15-a",
-   "voice": "ko-KR-SunHiNeural"
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   },
   {
    "path": "audio/pairs/mp-15-b.mp3",
    "text": "곰",
    "key": "pair-mp-15-b",
-   "voice": "ko-KR-InJoonNeural"
+   "voice": "ko-KR-InJoonNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/tongue/t1.mp3",
+   "text": "간장 공장 공장장은 강 공장장",
+   "key": "tongue-t1",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/tongue/t1-slow.mp3",
+   "text": "간장 공장 공장장은 강 공장장",
+   "key": "tongue-t1-slow",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-30%"
+  },
+  {
+   "path": "audio/tongue/t2.mp3",
+   "text": "내가 그린 기린 그림은 잘 그린 기린 그림",
+   "key": "tongue-t2",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/tongue/t2-slow.mp3",
+   "text": "내가 그린 기린 그림은 잘 그린 기린 그림",
+   "key": "tongue-t2-slow",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-30%"
+  },
+  {
+   "path": "audio/tongue/t3.mp3",
+   "text": "경찰청 철창살은 외철창살",
+   "key": "tongue-t3",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/tongue/t3-slow.mp3",
+   "text": "경찰청 철창살은 외철창살",
+   "key": "tongue-t3-slow",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-30%"
   }
  ]
 }
