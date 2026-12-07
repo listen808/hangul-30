@@ -261,9 +261,13 @@ span.chip {
 .numcell b,
 .oral-word,
 .pattern-cell .p,
-.answer-kr {
+.answer-kr,
+.phrase .kr {
   font-family: var(--font-kr);
   letter-spacing: -0.01em;
+  /* 韩语按词换行：默认会在音节之间乱断，出现「일어나 / 요.」这种孤字 */
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 
 /* ---------- 今日 ---------- */
@@ -509,7 +513,7 @@ span.chip {
 
 .examples li .z { color: var(--muted); }
 
-.example-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.example-chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-3); }
 
 .gradebar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 16px; }
 
@@ -580,6 +584,11 @@ span.chip {
 }
 .scenechips::-webkit-scrollbar { display: none; }
 .scenechips button { flex: 0 0 auto; white-space: nowrap; }
+/* 已经滚进去以后，左侧也做一次淡出，避免前一个 chip 被硬切成一条边 */
+.scenechips[data-fade-left] {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, var(--mask) 18px, var(--mask) calc(100% - 24px), transparent);
+  mask-image: linear-gradient(to right, transparent 0, var(--mask) 18px, var(--mask) calc(100% - 24px), transparent);
+}
 
 .phrase-list { margin-top: 14px; display: grid; gap: 8px; }
 
@@ -808,7 +817,7 @@ span.chip {
 .toggle-switch[aria-checked="true"] .switch-track { background: var(--ink); }
 .toggle-switch[aria-checked="true"] .switch-track i { transform: translateX(12px); }
 
-.footer-note { margin-top: 18px; color: var(--muted); font-size: 12px; line-height: 1.7; }
+.footer-note { margin-top: var(--sp-4); color: var(--muted); font-size: 12px; line-height: 1.7; }
 
 /* ---------- 底栏 ---------- */
 .tabbar {
@@ -903,7 +912,7 @@ span.chip {
 .spell-row { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 0 8px; }
 .spell-row .chip { min-width: var(--touch); justify-content: center; padding-left: 8px; padding-right: 8px; }
 .spell-row .chip { flex: 0 0 auto; }
-.pattern-strip { margin-top: 14px; }
+.pattern-strip { margin-top: var(--sp-4); }
 
 /* ---------- 交互打磨（0.17.0） ---------- */
 button:focus-visible, textarea:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible, .tab:focus-visible {
@@ -1020,8 +1029,8 @@ button:focus-visible, textarea:focus-visible, select:focus-visible, input:focus-
 }
 .review-daybar::-webkit-scrollbar { display: none; }
 .review-daybar .chip { flex: 0 0 auto; scroll-snap-align: start; }
-.review-stats { margin-top: 14px; }
-.review-qchips { margin-top: 10px; }
+.review-stats { margin-top: var(--sp-4); }
+.review-qchips { margin-top: var(--sp-3); }
 .qbadge {
   display: inline-flex; align-items: center; justify-content: center;
   min-height: 22px; padding: 2px 8px; border-radius: 999px;
@@ -1031,7 +1040,7 @@ button:focus-visible, textarea:focus-visible, select:focus-visible, input:focus-
 .q-hard { background: var(--grade-hard-bg); border-color: var(--grade-hard-line); color: var(--grade-hard-ink); }
 .q-good { background: var(--grade-good-bg); border-color: var(--grade-good-line); color: var(--grade-good-ink); }
 .q-easy { background: var(--grade-easy-bg); border-color: var(--grade-easy-line); color: var(--grade-easy-ink); }
-.review-group { margin-top: 18px; }
+.review-group { margin-top: var(--sp-4); }
 .review-group h2 { font-size: 16px; }
 .review-list { margin-top: 8px; display: grid; gap: 8px; }
 .review-item {
@@ -1069,7 +1078,7 @@ button:focus-visible, textarea:focus-visible, select:focus-visible, input:focus-
 .review-answer .answer-zh { font-size: 17px; }
 .review-answer .back { padding-top: 6px; }
 .review-list.recap-list { margin-top: 10px; }
-.review-actions { margin-top: 18px; }
+.review-actions { margin-top: var(--sp-4); }
 
 @media (max-width: 370px) {
   .shell { padding: 0 12px; }
@@ -1146,18 +1155,29 @@ button:focus-visible, textarea:focus-visible, select:focus-visible, input:focus-
   --radius: 14px;
   --radius-sm: 10px;
   --r-2: 10px;
-  --gap: 16px;
-  --panel-pad: 20px;
+  /* 间距阶梯：纵向只用这六档，页面里不再出现 6/10/14/18/20 这些中间值 */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --gap: var(--sp-4);
+  --panel-pad: var(--sp-4);
   --nav-h: 68px;
   --touch: 44px;
   --font-ui: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
   --font-kr: "Hangul Serif", "Noto Serif KR", "Nanum Myeongjo", "Batang", "Apple SD Gothic Neo", "Malgun Gothic", serif;
-  --fs-title: clamp(27px, 7vw, 30px);
+  --fs-title: clamp(25px, 6.4vw, 30px);
   --fs-section: 18px;
   --fs-body: 15px;
   --fs-copy: 13px;
   --fs-caption: 12px;
   --fs-micro: 11px;
+  /* 行高只有三档：标题 / 小标题 / 正文；不要再在组件里写 1.25、1.3、1.65、1.68 */
+  --lh-title: 1.18;
+  --lh-tight: 1.3;
+  --lh-copy: 1.65;
   --ease-out: cubic-bezier(.22, 1, .36, 1);
   --press: 90ms;
   /* 三档时长，全站只用这三个数：微反馈 / 状态变化 / 页面切换 */
@@ -1223,20 +1243,28 @@ body {
 .top-progress .bar i { background: var(--accent); }
 .top-progress span { font-size: 11px; font-weight: 500; }
 
-.page { padding: 20px 0 40px; }
-.page-head { margin: 0 0 24px; }
+.page { padding: var(--sp-4) 0 var(--sp-6); }
+.page-head { margin: 0 0 var(--sp-5); }
+/* 标题行固定 44px：无论右侧有没有按钮，标题占的行高都一样 */
+.page-head-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  min-height: var(--touch);
+  margin-top: var(--sp-1);
+}
 .page-head h1 {
-  margin-top: 6px;
+  margin: 0;
   font-size: var(--fs-title);
   font-weight: 600;
-  line-height: 1.2;
+  line-height: var(--lh-title);
   letter-spacing: -.015em;
 }
 .lede {
-  max-width: 62ch;
-  margin-top: 8px;
+  margin-top: var(--sp-2);
   font-size: 14px;
-  line-height: 1.65;
+  line-height: var(--lh-copy);
   color: var(--muted);
 }
 
@@ -1257,8 +1285,8 @@ body {
   color: var(--muted);
 }
 
-h1, h2, h3 { line-height: 1.3; }
-h1 { font-size: 28px; font-weight: 600; letter-spacing: -.015em; }
+h1, h2, h3 { line-height: var(--lh-tight); }
+h1 { font-size: var(--fs-title); font-weight: 600; letter-spacing: -.015em; }
 h2 { font-size: var(--fs-section); font-weight: 600; letter-spacing: -.005em; }
 h3 { font-size: 15px; font-weight: 600; }
 
@@ -1354,8 +1382,8 @@ span.chip {
 
 /* 今日：打开的一页，而不是又一张卡 */
 .hero {
-  margin-top: 8px;
-  padding: 4px 0 24px;
+  margin-top: 0;
+  padding: 0 0 var(--sp-5);
   background: transparent;
   border: 0;
   border-bottom: 1px solid var(--line);
@@ -1365,7 +1393,7 @@ span.chip {
 }
 .hero::after { display: none; }
 
-.dayline { gap: 12px; align-items: flex-end; }
+.dayline { gap: var(--sp-3); align-items: flex-end; }
 .dayline .num {
   font-family: var(--font-kr);
   font-size: 64px;
@@ -1373,7 +1401,7 @@ span.chip {
   line-height: 1;
   letter-spacing: -.04em;
 }
-.dayline .of { padding-bottom: 8px; font-size: 12px; color: var(--muted); }
+.dayline .of { padding-bottom: var(--sp-2); font-size: 12px; color: var(--muted); }
 .weektag {
   padding: 1px 0 3px;
   border-bottom: 1px solid var(--accent);
@@ -1384,16 +1412,10 @@ span.chip {
   font-weight: 500;
   letter-spacing: .02em;
 }
-.hero h1 {
-  max-width: 30ch;
-  margin-top: 14px;
-  font-size: 24px;
-  font-weight: 600;
-  line-height: 1.35;
-  letter-spacing: -.01em;
-}
-.hero .goal { margin-top: 6px; font-size: 14px; line-height: 1.6; color: var(--muted); }
-.hero .example-chips { margin-top: 10px; }
+/* 今日页用的是同一套 page-head（eyebrow → 日号 → 标题 → 说明 → 标签），
+   只是多了一行 64px 的日号；标题字阶与其它页完全一致。 */
+.today-head h1 { margin-top: var(--sp-3); }
+.hero .example-chips { margin-top: var(--sp-3); }
 .hero .example-chips .chip {
   min-height: 0;
   padding: 0;
@@ -1407,10 +1429,12 @@ span.chip {
 .statgrid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0;
-  margin-top: 20px;
-  padding-top: 16px;
+  margin-top: var(--sp-4);
+  padding-top: var(--sp-4);
   border-top: 1px solid var(--line);
 }
+/* 今日页头已经给了 24px 的下间距，英雄卡里第一块不再自己加 */
+.hero .statgrid { margin-top: 0; }
 .stat {
   padding: 0 12px;
   border: 0;
@@ -1439,8 +1463,8 @@ span.chip {
 
 .actions {
   grid-template-columns: 1.35fr 1fr;
-  gap: 8px;
-  margin-top: 20px;
+  gap: var(--sp-2);
+  margin-top: var(--sp-4);
 }
 .done-note {
   justify-content: flex-start;
@@ -1452,13 +1476,13 @@ span.chip {
   color: var(--muted);
   font-size: 14px;
 }
-.today-meta { margin-top: 12px; font-size: 12px; }
+.today-meta { margin-top: var(--sp-3); font-size: 12px; }
 .today-meta b { font-weight: 600; }
 
 /* 三段计划：一块任务清单，不再用三色边条 */
 .blocks {
   gap: 0;
-  margin-top: 16px;
+  margin-top: var(--sp-4);
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -1466,7 +1490,7 @@ span.chip {
 }
 .block {
   min-height: 72px;
-  padding: 14px 16px;
+  padding: var(--sp-3) var(--sp-4);
   border: 0;
   border-bottom: 1px solid var(--line);
   border-radius: 0;
@@ -1487,8 +1511,8 @@ span.chip {
 .block .plan-go { color: var(--ink); font-size: 12px; font-weight: 600; }
 .block .plan-go span { color: var(--accent); }
 
-.weekstrip { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--line); }
-.weekstrip .row { margin-bottom: 12px; }
+.weekstrip { margin-top: var(--sp-5); padding-top: var(--sp-4); border-top: 1px solid var(--line); }
+.weekstrip .row { margin-bottom: var(--sp-3); }
 .dots { grid-template-columns: repeat(15, 1fr); gap: 4px; }
 .dot {
   border: 1px solid var(--line);
@@ -1498,7 +1522,7 @@ span.chip {
 .dot.done { border-color: var(--ink); background: var(--ink); }
 .dot.now { border-color: var(--accent); background: var(--accent); transform: none; }
 
-.quickgrid { gap: 8px; margin-top: 16px; }
+.quickgrid { gap: var(--sp-2); margin-top: var(--sp-4); }
 .quick {
   padding: 16px;
   border: 1px solid var(--line);
@@ -1564,7 +1588,7 @@ span.chip {
 .phrase.fold .foldbody { padding: 14px 16px; }
 
 /* 字母格：方形练习格 */
-.letter-grid { gap: 6px; margin-top: 20px; }
+.letter-grid { gap: var(--sp-2); margin-top: var(--sp-4); }
 .letter-cell {
   border: 1px solid var(--line);
   border-radius: 6px;
@@ -1582,8 +1606,8 @@ span.chip {
 
 .letter-detail {
   position: relative;
-  margin-top: 20px;
-  padding: 24px;
+  margin-top: var(--sp-4);
+  padding: var(--panel-pad);
   overflow: hidden;
 }
 .letter-detail::before {
@@ -1808,6 +1832,37 @@ summary:focus-visible,
   .shell.page-first { animation: none; }
 }
 
+/* 页内切换（场景 tab、字母详情、跟读换场景）：页面壳不重放，
+   只有换掉的那块内容走一次入场。参数与页面级转场完全相同——
+   同一 220ms、同一曲线、同一 12px，只是作用在内容块而不是整页。 */
+@keyframes h30-swap-next {
+  from { opacity: .88; transform: translate3d(var(--page-shift), 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes h30-swap-prev {
+  from { opacity: .88; transform: translate3d(calc(-1 * var(--page-shift)), 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes h30-swap-in {
+  from { opacity: .88; }
+  to { opacity: 1; }
+}
+[data-swap].swap-next,
+[data-swap].swap-prev,
+[data-swap].swap-in {
+  animation-duration: var(--dur-3);
+  animation-timing-function: var(--ease-out);
+  animation-fill-mode: both;
+}
+[data-swap].swap-next { animation-name: h30-swap-next; }
+[data-swap].swap-prev { animation-name: h30-swap-prev; }
+[data-swap].swap-in { animation-name: h30-swap-in; }
+@media (prefers-reduced-motion: reduce) {
+  [data-swap].swap-next,
+  [data-swap].swap-prev,
+  [data-swap].swap-in { animation: none; }
+}
+
 /* ---------- 0.23.3 细部：按下有回应，状态有来路 ---------- */
 
 body { overscroll-behavior-y: none; }
@@ -1995,7 +2050,7 @@ button,
 }
 
 /* ---------- 0.23.4 P0：计划完成态 / 目标 / 练习中心 / 周报 ---------- */
-.plan-head { margin: 18px 2px 0; align-items: baseline; }
+.plan-head { margin: var(--sp-4) 2px 0; align-items: baseline; }
 .plan-head h2 { margin: 0; font-size: var(--fs-section); }
 
 .plan-row {
@@ -2375,7 +2430,7 @@ button,
 /* ---------- 0.23.5 P2：3 分钟上手 ---------- */
 .onboard-progress { height: 4px; border-radius: 99px; background: rgba(62, 55, 46, 0.08); overflow: hidden; margin: 4px 0 12px; }
 .onboard-progress i { display: block; height: 100%; background: var(--accent); transform-origin: left center; transition: transform var(--dur-3) var(--ease-out); }
-.onboard-card { padding: 18px; }
+.onboard-card { padding: var(--panel-pad); }
 .onboard-num { font-size: 10px; letter-spacing: 0.12em; color: var(--muted); }
 .onboard-card h2 { margin: 6px 0 4px; font-size: 22px; }
 .onboard-goals { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
@@ -2404,7 +2459,7 @@ button,
 @media (prefers-reduced-motion: reduce) { .onboard-progress i { transition: none; } }
 
 /* ---------- 0.23.5 P2：本机检索 ---------- */
-.search-input { margin: 2px 0 10px; font-size: 18px; }
+.search-input { margin: var(--sp-1) 0 var(--sp-3); font-size: 18px; }
 .search-list { display: flex; flex-direction: column; }
 .search-row {
   position: relative;

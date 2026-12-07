@@ -1253,20 +1253,20 @@
       : 0
     var legacyCount = state.log && state.log[date] ? Number(state.log[date].n) || 0 : 0
     var fallback = !allRows.length && legacyCount
-      ? '<div class="soft" style="margin-top:14px;padding:14px">' +
+      ? '<div class="soft" style="margin-top:var(--sp-4)">' +
           '<h3>这天有 ' + legacyCount + ' 次评分，但没有逐卡明细</h3>' +
-          '<p class="small muted" style="margin-top:6px">逐卡回顾从 0.18.0 开始记录。之前的记录只保留每天总数，无法还原具体卡片。</p>' +
+          '<p class="small muted" style="margin-top:var(--sp-2)">逐卡回顾从 0.18.0 开始记录。之前的记录只保留每天总数，无法还原具体卡片。</p>' +
         '</div>'
       : ''
     var filterEmpty = wrongOnly && allRows.length && !rows.length
-      ? '<div class="soft empty" style="margin-top:14px"><div class="empty-icon">' + icon('review') + '</div>' +
-          '<h2 style="margin-top:8px">这天没有忘记/错题卡</h2>' +
+      ? '<div class="soft empty" style="margin-top:var(--sp-4)"><div class="empty-icon">' + icon('review') + '</div>' +
+          '<h2 style="margin-top:var(--sp-2)">这天没有忘记/错题卡</h2>' +
           '<p class="muted small" style="margin:8px 0 16px">这天有 ' + allRows.length + ' 张逐卡记录，但都不符合当前筛选。关掉筛选可以看全部。</p>' +
           '<button class="btn ghost" data-action="review-filter">看全部记录</button></div>'
       : ''
     var empty = !allRows.length && !legacyCount
-      ? '<div class="soft empty" style="margin-top:14px"><div class="empty-icon">' + icon('review') + '</div>' +
-          '<h2 style="margin-top:8px">' + (isToday ? '今天还没有学习记录' : '这天没有逐卡记录') + '</h2>' +
+      ? '<div class="soft empty" style="margin-top:var(--sp-4)"><div class="empty-icon">' + icon('review') + '</div>' +
+          '<h2 style="margin-top:var(--sp-2)">' + (isToday ? '今天还没有学习记录' : '这天没有逐卡记录') + '</h2>' +
           '<p class="muted small" style="margin:8px 0 16px">' + (isToday ? '完成一轮间隔复习后，这里会按卡片列出你刚学的内容，点开就能看答案、听发音。' : '可以回到今天继续学习，或选择其他日期。') + '</p>' +
           '<button class="btn primary" data-nav="today">回今日</button></div>'
       : ''
@@ -1962,7 +1962,7 @@
     Array.prototype.forEach.call(details, function (d, i) {
       if (d.open) mem.details.push(i)
     })
-    var strips = document.querySelectorAll('.chiprow, .datebar, .scene-strip, .letter-grid, .phono-grid')
+    var strips = document.querySelectorAll('.chiprow, .datebar, .scene-strip, .scenechips, .letter-grid, .phono-grid')
     Array.prototype.forEach.call(strips, function (s, i) {
       if (s.scrollLeft > 1) mem.strips.push({ i: i, left: s.scrollLeft })
     })
@@ -1975,7 +1975,7 @@
     Array.prototype.forEach.call(details, function (d, i) {
       if (mem.details && mem.details.indexOf(i) >= 0) d.open = true
     })
-    var strips = document.querySelectorAll('.chiprow, .datebar, .scene-strip, .letter-grid, .phono-grid')
+    var strips = document.querySelectorAll('.chiprow, .datebar, .scene-strip, .scenechips, .letter-grid, .phono-grid')
     ;(mem.strips || []).forEach(function (s) {
       if (strips[s.i]) strips[s.i].scrollLeft = s.left
     })
@@ -2001,11 +2001,34 @@
     suppressNavPush = false
   }
 
+  // 页内切换（场景 tab、字母详情、换卡片）：整页不动，只有换掉的那块内容走一次入场。
+  // 方向和页面级转场同一套：往后走从右侧进，往回走从左侧进；没有方向就纯淡入。
+  var swapDir = ''
+  function requestSwap(dir) { swapDir = dir === 'next' || dir === 'prev' ? dir : 'in' }
+  function sceneSwapDir(fromId, toId) {
+    var list = C.phrases.scenes
+    var from = -1
+    var to = -1
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === fromId) from = i
+      if (list[i].id === toId) to = i
+    }
+    if (from < 0 || to < 0 || from === to) return 'in'
+    return to > from ? 'next' : 'prev'
+  }
+
+  // 带参但参数只是「页内选择」、不该升层级的页面：不进返回键、不切顶栏。
+  // 场景筛选属于这种；字母详情仍是子页（要顶栏返回），但换字母时走内容层 swap。
+  var IN_PAGE_PARAM = { phrases: 1 }
+  // 这类页换参时只走内容层 swap，整页不重放转场
+  var IN_PAGE_SWAP = { phrases: 1, letters: 1 }
+
   // 页面层级：底部标签页是 0，其余（详情、会话、测验、带参页）是 1。
   // 转场方向按层级差判断，而不是按「两边是否都在 NAV 里」——
   // 从子页点底部标签回顶层，层级是降的，就该像返回一样从左侧进。
   function pageDepth(r) {
     if (!r || !r.name) return 0
+    if (IN_PAGE_PARAM[r.name]) return 0
     if (r.param) return 1
     for (var i = 0; i < NAV.length; i++) if (NAV[i][0] === r.name) return 0
     return 1
@@ -2434,7 +2457,9 @@
   // 顶栏是否需要返回键：标签页以外的页面，以及带参的详情页
   function isSubPage(r) {
     var cardSession = !!r && r.name === 'cards' && session && session.queue && session.idx < session.queue.length
-    return !!r && !cardSession && (!NAV.some(function (n) { return n[0] === r.name }) || !!r.param)
+    if (!r) return false
+    if (IN_PAGE_PARAM[r.name]) return false
+    return !cardSession && (!NAV.some(function (n) { return n[0] === r.name }) || !!r.param)
   }
 
   function topbarHTML() {
@@ -2515,7 +2540,8 @@
     }
   }
 
-  /* 点右侧场景后，激活 chip 要跟着出现在可视区，而不是横条回到最左 */
+  /* 点右侧场景后，激活 chip 要跟着出现在可视区，而不是横条回到最左。
+     和页面动效同一节奏：滑动用 --dur-3 的时长感，减弱动效时直接定位。 */
   function revealActiveSceneChip() {
     var box = document.querySelector('.scenechips')
     if (!box) return
@@ -2524,8 +2550,18 @@
     var br = box.getBoundingClientRect()
     var cr = chip.getBoundingClientRect()
     if (cr.left >= br.left + 6 && cr.right <= br.right - 6) return
-    var target = box.scrollLeft + (cr.left - br.left) - (br.width - cr.width) / 2
-    try { box.scrollTo({ left: Math.max(0, target), behavior: 'auto' }) } catch (e) { box.scrollLeft = Math.max(0, target) }
+    var target = Math.max(0, box.scrollLeft + (cr.left - br.left) - (br.width - cr.width) / 2)
+    var calm = false
+    try { calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches } catch (e) {}
+    try { box.scrollTo({ left: target, behavior: calm ? 'auto' : 'smooth' }) } catch (e) { box.scrollLeft = target }
+    syncStripFade(box)
+  }
+
+  // 横条滚进去之后才加左淡出；回到最左就去掉
+  function syncStripFade(el) {
+    if (!el) return
+    if (el.scrollLeft > 4) el.setAttribute('data-fade-left', '')
+    else el.removeAttribute('data-fade-left')
   }
 
   function pageHead(o) {
@@ -2682,15 +2718,19 @@
     }
 
     return '<div class="page">' +
-      '<div class="between"><span class="eyebrow">第 ' + day + ' 天 · 今日计划' + (aheadOn ? ' · 已提前 D' + study : '') + '</span>' +
-      '<span class="chip">已勾 ' + planCount + '/3</span></div>' +
-      '<section class="hero">' +
-        '<div class="dayline"><span class="num">' + day + '</span><span class="of">/ 30</span>' +
-          '<span class="weektag">W' + p.week + ' · ' + esc(C.plan.weeks[p.week - 1].zh) + '</span></div>' +
-        '<h1>' + esc(p.title) + '</h1>' +
-        '<div class="goal">' + esc(C.plan.weeks[p.week - 1].goal) + '</div>' +
-        '<div class="example-chips" style="margin-top:10px"><span class="chip">本周课程新卡 ' + weekUsed + ' / ' + WEEK_BUDGET[week - 1] + '</span>' +
+      '<header class="page-head today-head">' +
+        '<div class="between"><span class="eyebrow">第 ' + day + ' 天 · 今日计划' + (aheadOn ? ' · 已提前 D' + study : '') + '</span>' +
+          '<span class="chip">已勾 ' + planCount + '/3</span></div>' +
+        '<div class="page-head-title"><div class="page-head-copy">' +
+          '<div class="dayline"><span class="num">' + day + '</span><span class="of">/ 30</span>' +
+            '<span class="weektag">W' + p.week + ' · ' + esc(C.plan.weeks[p.week - 1].zh) + '</span></div>' +
+          '<h1>' + esc(p.title) + '</h1>' +
+        '</div></div>' +
+        '<p class="lede">' + esc(C.plan.weeks[p.week - 1].goal) + '</p>' +
+        '<div class="example-chips" style="margin-top:var(--sp-3)"><span class="chip">本周课程新卡 ' + weekUsed + ' / ' + WEEK_BUDGET[week - 1] + '</span>' +
           (aheadOn ? '<span class="chip">已提前解锁 D' + study + '</span>' : '') + '</div>' +
+      '</header>' +
+      '<section class="hero">' +
         '<div class="statgrid">' +
           '<div class="stat"><div class="n">' + cappedFresh + '</div><div class="k">待学新卡' + (courseFresh.length > limit ? ' · 共 ' + fresh : '') + '</div></div>' +
           '<div class="stat"><div class="n">' + due + '</div><div class="k">到期复习' + (dueTotal > due ? ' · 共 ' + dueTotal : '') + '</div></div>' +
@@ -2723,7 +2763,7 @@
         }).join('') +
       '</div>' +
       '<section class="weekstrip"><div class="between"><h2>30 天卡片覆盖</h2><span class="small muted">已学 ' + learned + ' 张</span></div>' +
-        '<div class="dots">' + dots + '</div><div class="small muted" style="margin-top:6px">点 = 当天课程卡至少评过一次</div></section>' +
+        '<div class="dots">' + dots + '</div><div class="small muted" style="margin-top:var(--sp-2)">点 = 当天课程卡至少评过一次</div></section>' +
       '<div class="quickgrid main-quick" data-return="today">' +
         '<button class="quick wide" data-nav="cards"><div class="t">' + icon('cards') + '<span>间隔复习卡</span></div><div class="d">到期复习 + 今日新卡</div></button>' +
         '<button class="quick" data-nav="phrases"><div class="t">' + icon('phrases') + '<span>' + C.phrases.scenes.length + ' 个场景</span></div><div class="d">' + C.stats.phrases + ' 句，可跟读连播</div></button>' +
@@ -2818,7 +2858,7 @@
         '<div class="answer-kr korean">' + esc(c.prompt) + '</div>' +
         '<div class="answer-zh">' + esc(CLASS_ZH[a.zh.split(' / ')[0]] || a.zh.split(' / ')[0]) +
           '<span class="small muted"> · 代表音 ' + esc(a.zh.split('代表音 ')[1] || '-') + '</span></div>' +
-        (a.articulation ? '<div class="formula" style="margin-top:8px">' + esc(a.articulation) + '</div>' : '') +
+        (a.articulation ? '<div class="formula" style="margin-top:var(--sp-2)">' + esc(a.articulation) + '</div>' : '') +
         '<div class="example-chips">' + (a.examples || []).map(function (w) {
           return '<button class="chip" data-say="' + esc(w) + '">' + esc(w) + ' ♪</button>'
         }).join('') + '</div>' +
@@ -2855,9 +2895,9 @@
     }
     return '<div class="back">' +
       '<div class="answer-zh">' + esc(a.zh) + '</div>' +
-      '<div class="row wrap" style="margin-top:6px"><span class="chip">' + esc(posName(a.pos)) + '</span></div>' +
+      '<div class="row wrap" style="margin-top:var(--sp-2)"><span class="chip">' + esc(posName(a.pos)) + '</span></div>' +
       (a.example_kr ? '<div class="formula">' + korean(a.example_kr) + '<div class="small muted">' + esc(a.example_zh || '') + '</div>' +
-        '<button class="chip" style="margin-top:8px" data-say="' + esc(a.example_kr) + '">♪ 例句</button></div>' : '') +
+        '<button class="chip" style="margin-top:var(--sp-2)" data-say="' + esc(a.example_kr) + '">♪ 例句</button></div>' : '') +
       '</div>'
   }
 
@@ -2887,9 +2927,9 @@
         var seen = state.seen[c.id]
         return '<div class="lib-card">' +
           '<div class="between"><span class="chip">自制卡</span><span class="tiny muted">D' + c.day + (seen ? ' · 已学' : ' · 未学') + '</span></div>' +
-          '<div class="k" style="margin-top:6px">' + esc(c.front) + '</div>' +
-          '<div class="small muted" style="margin-top:4px;white-space:pre-wrap">' + esc(c.back).slice(0, 120) + '</div>' +
-          '<div class="row wrap" style="margin-top:8px">' +
+          '<div class="k" style="margin-top:var(--sp-2)">' + esc(c.front) + '</div>' +
+          '<div class="small muted" style="margin-top:var(--sp-1);white-space:pre-wrap">' + esc(c.back).slice(0, 120) + '</div>' +
+          '<div class="row wrap" style="margin-top:var(--sp-2)">' +
             '<button class="btn small ghost" data-action="card-edit" data-id="' + esc(c.id) + '">编辑</button>' +
             '<button class="btn small ghost" data-action="card-del" data-id="' + esc(c.id) + '">删除</button>' +
           '</div></div>'
@@ -2900,22 +2940,22 @@
           title: '今日卡片',
           desc: '已学 ' + learned + ' / ' + totalCards() + '；本周课程新卡 ' + weekNewCount(week) + ' / ' + WEEK_BUDGET[week - 1] + '。'
         }) +
-        (invalidParam ? '<p class="tiny muted" style="margin:0 0 10px">没有找到这张卡片，已显示卡片列表。</p>' : '') +
+        (invalidParam ? '<p class="tiny muted" style="margin:0 0 12px">没有找到这张卡片，已显示卡片列表。</p>' : '') +
         '<section class="soft empty">' +
           '<div class="empty-icon">' + icon('cards') + '</div>' +
-          '<h2 style="margin-top:8px">' + due + ' 张到期' + (dueLeft ? '（共 ' + dueTotal + '，顺延 ' + dueLeft + '）' : '') + ' · ' + offeredFresh + ' 张新卡</h2>' +
-          '<p class="muted small" style="margin:8px 0 18px">今日还可排最多 ' + due + ' 张到期，再排最多 ' + limit + ' 张课程新卡；自制卡全部排在前面。每日复习上限 ' + reviewCap() + ' 张，可在进度页调整。</p>' +
+          '<h2 style="margin-top:var(--sp-2)">' + due + ' 张到期' + (dueLeft ? '（共 ' + dueTotal + '，顺延 ' + dueLeft + '）' : '') + ' · ' + offeredFresh + ' 张新卡</h2>' +
+          '<p class="muted small" style="margin:8px 0 16px">今日还可排最多 ' + due + ' 张到期，再排最多 ' + limit + ' 张课程新卡；自制卡全部排在前面。每日复习上限 ' + reviewCap() + ' 张，可在进度页调整。</p>' +
           (todo ?
             '<button class="btn primary" data-action="start">开始这一轮</button>' +
-            '<div style="margin-top:10px"><button class="btn ghost small" data-action="card-new">＋ 自制卡片</button></div>'
+            '<div style="margin-top:var(--sp-3)"><button class="btn ghost small" data-action="card-new">＋ 自制卡片</button></div>'
             :
             '<p class="muted small" style="margin:0 0 12px">' + (dueTotal ? '今日复习上限已到，剩余 ' + dueTotal + ' 张顺延明天。' : '今天没有待学卡片，明天再来；也可以先写一张自制卡。') + '</p>' +
             '<button class="btn primary" data-action="card-new" style="width:100%">＋ 自制卡片</button>'
           ) +
         '</section>' +
-        (own.length ? '<section class="soft" style="margin-top:14px">' +
+        (own.length ? '<section class="soft" style="margin-top:var(--sp-4)">' +
           '<div class="between"><h2>自制卡片</h2><span class="chip">' + own.length + ' 张</span></div>' +
-          '<p class="small muted" style="margin:6px 0 0">自己写的卡会进入同一套间隔复习，并在新卡队列里优先出现。来自学习素材的草稿可一键转成自制卡。</p>' +
+          '<p class="small muted" style="margin:8px 0 0">自己写的卡会进入同一套间隔复习，并在新卡队列里优先出现。来自学习素材的草稿可一键转成自制卡。</p>' +
           '<div class="lib-list">' + ownRows + '</div>' +
         '</section>' : '') +
         '<div class="footer-note">队列先排到期复习，再排新卡；自制卡排在新卡最前。忘记的卡按间隔复习排到下一次到期；所有间隔只存在本机。</div>' +
@@ -2943,12 +2983,12 @@
           '<div class="stat"><div class="n">' + recapNew + '</div><div class="k">其中新学</div></div>' +
           '<div class="stat"><div class="n">' + recapAgain + '</div><div class="k">标了忘记</div></div>' +
         '</div>' +
-        '<section class="soft" style="margin-top:14px;padding:14px">' +
+        '<section class="soft" style="margin-top:var(--sp-4)">' +
           '<div class="between"><h2>这一轮学了什么</h2><span class="chip">' + recapRows.length + ' 张</span></div>' +
           '<div class="review-list recap-list">' + recapList + '</div>' +
-          (recapRows.length > 6 ? '<p class="tiny muted" style="margin-top:8px">还有 ' + (recapRows.length - 6) + ' 张，去今日回顾看全部。</p>' : '') +
+          (recapRows.length > 6 ? '<p class="tiny muted" style="margin-top:var(--sp-2)">还有 ' + (recapRows.length - 6) + ' 张，去今日回顾看全部。</p>' : '') +
         '</section>' +
-        '<div class="actions" style="margin-top:14px"><button class="btn primary" data-nav="review">看今日回顾</button>' +
+        '<div class="actions" style="margin-top:var(--sp-4)"><button class="btn primary" data-nav="review">看今日回顾</button>' +
           (nextCount
             ? '<button class="btn ghost" data-action="start">再来一轮 · ' + nextCount + ' 项</button>'
             : '<button class="btn ghost" data-action="go-phrases">去练场景句</button>') + '</div>' +
@@ -3040,7 +3080,7 @@
           '<textarea id="cardBack" rows="5" maxlength="800" placeholder="例：한구거；ㄱ 在词中间连读到下一个元音。">' + esc(editing ? card.back : '') + '</textarea></label>' +
         '<label class="field"><span>来源链接（选填）</span>' +
           '<input id="cardSource" type="url" maxlength="500" placeholder="https://…" value="' + esc(editing ? card.source : '') + '"></label>' +
-        '<button class="btn primary" style="margin-top:14px;width:100%" data-action="card-save">保存卡片</button>' +
+        '<button class="btn primary" style="margin-top:var(--sp-4);width:100%" data-action="card-save">保存卡片</button>' +
       '</section>' +
       '<div class="footer-note">卡片只在本机；随 .h30 备份一起走。删除卡片不会影响原始内容包里的 ' + totalCards() + ' 张卡。</div>' +
       '</div>'
@@ -3118,16 +3158,16 @@
     if (!checkRun) {
       var last = state.check.last
       var lastHtml = last
-        ? '<div class="soft" style="margin-top:12px;padding:14px">' +
+        ? '<div class="soft" style="margin-top:var(--sp-3)">' +
             '<div class="between"><h3>最近一次</h3><span class="tiny muted">' + esc(String(last.at).slice(0, 10)) + '</span></div>' +
-            '<div class="statgrid" style="margin-top:8px">' +
+            '<div class="statgrid" style="margin-top:var(--sp-2)">' +
               '<div class="stat"><div class="n">' + last.accuracy + '%</div><div class="k">正确率</div></div>' +
               '<div class="stat"><div class="n">' + last.correct + '/' + last.total + '</div><div class="k">读对</div></div>' +
               '<div class="stat"><div class="n">' + (last.avgMs / 1000).toFixed(1) + 's</div><div class="k">平均用时</div></div>' +
             '</div>' +
             (last.weakest && last.weakest.length
               ? '<div class="example-chips">' + last.weakest.map(function (w) { return '<span class="chip">' + esc(w.jamo) + ' ×' + w.n + '</span>' }).join('') + '</div>'
-              : '<p class="small muted" style="margin-top:8px">上次没有明显弱音。</p>') +
+              : '<p class="small muted" style="margin-top:var(--sp-2)">上次没有明显弱音。</p>') +
           '</div>'
         : ''
       return '<div class="page">' +
@@ -3139,8 +3179,8 @@
         }) +
         '<section class="soft">' +
           '<div class="statchips"><span class="chip">20 词</span><span class="chip">3 秒 / 词</span><span class="chip">自判对错</span></div>' +
-          '<p class="small muted" style="margin-top:12px">题目来自 D5–D6 的 20 个音变例词（如 한국어 → 한구거）。这是「看字读出声」的检查，不是听力题。识别可用时可点「语音判分」：' + esc(asrHint) + '</p>' +
-          '<button class="btn primary" style="margin-top:12px;width:100%" data-action="start-check">开始 20 词</button>' +
+          '<p class="small muted" style="margin-top:var(--sp-3)">题目来自 D5–D6 的 20 个音变例词（如 한국어 → 한구거）。这是「看字读出声」的检查，不是听力题。识别可用时可点「语音判分」：' + esc(asrHint) + '</p>' +
+          '<button class="btn primary" style="margin-top:var(--sp-3);width:100%" data-action="start-check">开始 20 词</button>' +
         '</section>' +
         lastHtml +
         '<div class="footer-note">D7 / D14 / D21 / D30 完成测试时，会自动写入检查点；其他日期只进历史，不写检查点。</div>' +
@@ -3168,10 +3208,10 @@
           '<h2>最弱 5 音</h2>' +
           (r.weakest.length
             ? '<div class="example-chips">' + r.weakest.map(function (w) { return '<span class="chip">' + esc(w.jamo) + ' ×' + w.n + '</span>' }).join('') + '</div>' +
-              '<p class="small muted" style="margin-top:8px">错词里的字母按错误 ×2、慢 ×1 计分。</p>'
-            : '<p class="small muted" style="margin-top:6px">没有明显弱音，下一轮可以加词。</p>') +
+              '<p class="small muted" style="margin-top:var(--sp-2)">错词里的字母按错误 ×2、慢 ×1 计分。</p>'
+            : '<p class="small muted" style="margin-top:var(--sp-2)">没有明显弱音，下一轮可以加词。</p>') +
         '</section>' +
-        '<section class="soft" style="margin-top:12px;padding:16px">' +
+        '<section class="soft" style="margin-top:var(--sp-3)">' +
           '<div class="between"><h2>逐词记录</h2><span class="tiny muted">' + esc(String(r.at).slice(0, 10)) + '</span></div>' +
           '<div class="check-list">' + rows + '</div>' +
         '</section>' +
@@ -3203,8 +3243,8 @@
           '<button class="btn primary" data-action="check-good">读对了</button>' +
           '<button class="btn ghost" data-action="check-bad" style="color:var(--accent)">读错了</button>' +
         '</div>' +
-        (asrReady ? '<button class="btn ghost small" style="width:100%;margin-top:10px" data-action="check-asr">语音判分</button>' : '') +
-        (checkAsr ? '<div class="asrwait ' + (checkAsr.pending ? 'is-listening' : checkAsr.text ? 'is-heard' : 'is-miss') + '" style="margin-top:10px" aria-live="polite">' +
+        (asrReady ? '<button class="btn ghost small" style="width:100%;margin-top:var(--sp-3)" data-action="check-asr">语音判分</button>' : '') +
+        (checkAsr ? '<div class="asrwait ' + (checkAsr.pending ? 'is-listening' : checkAsr.text ? 'is-heard' : 'is-miss') + '" style="margin-top:var(--sp-3)" aria-live="polite">' +
           '<span class="asr-dot" aria-hidden="true"></span>' +
           '<div><b>' + (checkAsr.pending ? '正在识别' : checkAsr.text ? '识别为「' + esc(checkAsr.text) + '」' : '没听清：' + esc(checkAsr.error || '')) + '</b>' +
           '<p>' + (checkAsr.pending ? (checkAsr.note || '最多约 18 秒；没有结果也可以直接自判') : '识别可能有误差；确认自己读对就点上面的「读对了」，否则点「读错了」') + '</p></div>' +
@@ -3327,7 +3367,7 @@
     if (invalid) {
       detail = '<section class="soft empty-state"><h2>没有这个字母</h2><p class="muted">链接里的字母不在 40 音表里，已显示全部。</p><button class="btn small" data-nav="letters">看全部字母</button></section>'
     } else if (sel) {
-      detail = '<section class="soft letter-detail" id="letterDetail" aria-labelledby="letterDetailTitle">' +
+      detail = '<section class="soft letter-detail" id="letterDetail" data-swap aria-labelledby="letterDetailTitle">' +
         '<h2 class="sr-only" id="letterDetailTitle">发音与例词</h2>' +
         '<div class="between"><div class="big korean">' + esc(sel.id) + '</div>' +
           '<div class="example-chips" style="margin:0">' +
@@ -3339,7 +3379,7 @@
           '<span class="chip">罗马字 ' + esc(sel.romanization || '-') + '</span>' +
           (sel.final_sound ? '<span class="chip">代表音 ' + esc(sel.final_sound) + '</span>' : '') +
           '<span class="chip">' + esc(sel.stroke_count) + ' 画</span></div>' +
-        '<div class="formula" style="margin-top:10px"><b>口型 / 舌位：</b>' + esc(sel.articulation || '待补') + '</div>' +
+        '<div class="formula" style="margin-top:var(--sp-3)"><b>口型 / 舌位：</b>' + esc(sel.articulation || '待补') + '</div>' +
         '<div class="mouth-card">' +
           '<div class="between"><h3>侧面口型</h3><span class="tiny muted">线条示意 · 不是解剖图</span></div>' +
           mouthSVG(sel) +
@@ -3371,7 +3411,7 @@
           '<button type="button" class="' + (tab === 'consonant' ? 'on' : '') + '" data-action="letter-tab" data-kind="consonant" aria-pressed="' + (tab === 'consonant' ? 'true' : 'false') + '">辅音 19</button>' +
           '<button type="button" class="' + (tab === 'vowel' ? 'on' : '') + '" data-action="letter-tab" data-kind="vowel" aria-pressed="' + (tab === 'vowel' ? 'true' : 'false') + '">元音 21</button>' +
         '</div>' +
-        '<div class="letter-grid">' + grid + '</div>')) +
+        '<div class="letter-grid" data-swap>' + grid + '</div>')) +
       '</div>'
   }
 
@@ -3433,72 +3473,72 @@
     var out = String(st.out || '')
 
     var generator =
-      '<section class="soft" style="padding:16px">' +
+      '<section class="soft" >' +
         '<div class="between"><h2>拼块生成器</h2><span class="chip">초성 + 중성 + 종성</span></div>' +
-        '<div class="between" style="margin-top:12px;align-items:flex-end">' +
+        '<div class="between" style="margin-top:var(--sp-3);align-items:flex-end">' +
           '<div class="big korean" style="font-size:64px;line-height:1">' + (block || '—') + '</div>' +
           '<div class="small" style="text-align:right">' +
             '<div>写法 <span class="k korean">' + esc(block || '—') + '</span></div>' +
             '<div class="muted">实际读音 <span class="k korean">' + esc(rep || '—') + '</span>' + (finalChanged ? '（终声 ' + esc(st.jong) + ' → ' + esc(repJong(st.jong)) + '）' : '') + '</div>' +
           '</div>' +
         '</div>' +
-        '<div class="tiny muted" style="margin-top:12px">初声 19</div>' +
+        '<div class="tiny muted" style="margin-top:var(--sp-3)">初声 19</div>' +
         '<div class="spell-row">' + spellKeys('cho', JAMO_CHO, st.cho) + '</div>' +
         '<div class="tiny muted">中声 21</div>' +
         '<div class="spell-row">' + spellKeys('jung', JAMO_JUNG, st.jung) + '</div>' +
         '<div class="tiny muted">终声 27 + 无</div>' +
         '<div class="spell-row">' + spellKeys('jong', JAMO_JONG, st.jong, '无') + '</div>' +
-        (block ? '<div style="margin-top:8px"><button class="btn small" data-say="' + esc(block) + '">♪ 听拼块</button></div>' : '') +
+        (block ? '<div style="margin-top:var(--sp-2)"><button class="btn small" data-say="' + esc(block) + '">♪ 听拼块</button></div>' : '') +
       '</section>'
 
     var keyboard =
-      '<section class="soft" style="padding:16px;margin-top:14px">' +
+      '<section class="soft" style="margin-top:var(--sp-4)">' +
         '<div class="between"><h2>软键盘输出</h2><span class="chip">' + out.replace(/\s/g, '').length + ' 个音节</span></div>' +
         '<div class="formula korean" style="font-size:26px;min-height:44px">' + (out ? esc(out) : '<span class="muted" style="font-family:inherit;font-size:14px">点上面的字母，再按下面的「＋ 加入音节」</span>') + '</div>' +
-        '<div class="btnrow" style="margin-top:10px">' +
+        '<div class="btnrow" style="margin-top:var(--sp-3)">' +
           '<button class="btn small primary" data-action="spell-commit">＋ 加入音节</button>' +
           '<button class="btn small ghost" data-action="spell-space">空格</button>' +
           '<button class="btn small ghost" data-action="spell-back">⌫ 回退</button>' +
           '<button class="btn small ghost" data-action="spell-clear">清空输出</button>' +
         '</div>' +
-        '<p class="tiny muted" style="margin-top:8px">先选初声、中声、终声，预览会实时合成一个韩文音节；按「＋ 加入音节」才写入输出。桌面和手机都不依赖系统韩语输入法。</p>' +
+        '<p class="tiny muted" style="margin-top:var(--sp-2)">先选初声、中声、终声，预览会实时合成一个韩文音节；按「＋ 加入音节」才写入输出。桌面和手机都不依赖系统韩语输入法。</p>' +
       '</section>'
 
     var blind = ''
     if (!spellQuiz) {
-      blind = '<section class="soft" style="padding:16px;margin-top:14px">' +
+      blind = '<section class="soft" style="margin-top:var(--sp-4)">' +
         '<div class="between"><h2>盲拼听写</h2><span class="chip">' + SPELL_WORDS.length + ' 个例词</span></div>' +
-        '<p class="small muted" style="margin:6px 0 12px">听一个词的读音，用上面的软键盘拼出它的写法。10 题，提交后判分；错题会列出正确写法。不看原文，先听再拼。</p>' +
+        '<p class="small muted" style="margin:8px 0 12px">听一个词的读音，用上面的软键盘拼出它的写法。10 题，提交后判分；错题会列出正确写法。不看原文，先听再拼。</p>' +
         '<button class="btn primary" style="width:100%" data-action="spell-quiz-start">开始 10 题</button>' +
       '</section>'
     } else if (spellQuiz.done) {
       var r = spellQuiz.result || { correct: 0, total: 10, accuracy: 0, marks: [] }
       var wrong = (r.marks || []).filter(function (m) { return !m.ok })
-      blind = '<section class="soft" style="padding:16px;margin-top:14px">' +
+      blind = '<section class="soft" style="margin-top:var(--sp-4)">' +
         '<h2>盲拼结果</h2>' +
-        '<div class="statgrid" style="margin-top:10px">' +
+        '<div class="statgrid" style="margin-top:var(--sp-3)">' +
           '<div class="stat"><div class="n">' + r.accuracy + '%</div><div class="k">正确率</div></div>' +
           '<div class="stat"><div class="n">' + r.correct + '/' + r.total + '</div><div class="k">拼对</div></div>' +
         '</div>' +
-        (wrong.length ? '<h3 style="margin-top:14px">错题</h3>' + wrong.map(function (m) {
+        (wrong.length ? '<h3 style="margin-top:var(--sp-4)">错题</h3>' + wrong.map(function (m) {
           return '<div class="phono-error"><span class="k korean">' + esc(m.answer) + '</span><span>你拼 ' + esc(m.typed || '—') + ' · ' + esc(m.zh || '') + '</span></div>'
-        }).join('') : '<p class="small muted" style="margin-top:10px">全对，没有错题。</p>') +
-        '<div class="row wrap" style="margin-top:14px"><button class="btn primary" data-action="spell-quiz-start">再测 10 题</button>' +
+        }).join('') : '<p class="small muted" style="margin-top:var(--sp-3)">全对，没有错题。</p>') +
+        '<div class="row wrap" style="margin-top:var(--sp-4)"><button class="btn primary" data-action="spell-quiz-start">再测 10 题</button>' +
         '<button class="btn ghost" data-nav="letters">回字母表</button></div>' +
       '</section>'
     } else {
       var q = spellQuiz.items[spellQuiz.idx]
       var fb = spellQuiz.feedback
-      blind = '<section class="soft" style="padding:16px;margin-top:14px">' +
+      blind = '<section class="soft" style="margin-top:var(--sp-4)">' +
         '<div class="between"><h2>盲拼听写</h2><span class="chip">' + (spellQuiz.idx + 1) + ' / ' + spellQuiz.items.length + '</span></div>' +
-        (q ? '<p class="small muted" style="margin:6px 0 12px">先按「再听一遍」，然后拼出你听到的词。题目不显示韩文。</p>' +
+        (q ? '<p class="small muted" style="margin:8px 0 12px">先按「再听一遍」，然后拼出你听到的词。题目不显示韩文。</p>' +
           '<button class="btn" data-say="' + esc(q.pronounced) + '">♪ 再听一遍</button>' +
-          '<div class="formula korean" style="margin-top:12px;font-size:24px">' + (out ? esc(out) : '（还没拼）') + '</div>' +
+          '<div class="formula korean" style="margin-top:var(--sp-3);font-size:24px">' + (out ? esc(out) : '（还没拼）') + '</div>' +
           (fb
-            ? '<div class="phono-error feedback-choice ' + (fb.ok ? 'ok' : 'bad') + '" style="margin-top:10px"><span class="k korean">' + (fb.ok ? '✓ ' : '✗ ') + esc(fb.answer) + '</span><span>' + (fb.ok ? '拼对了' : '你拼的是 ' + esc(fb.typed)) + '</span></div>' +
-              '<button class="btn primary" style="margin-top:12px" data-action="spell-next">' + (spellQuiz.idx + 1 >= spellQuiz.items.length ? '看结果' : '下一题') + '</button>'
-            : '<button class="btn primary" style="margin-top:12px" data-action="spell-submit">提交这一题</button>') +
-          '<button class="btn ghost" style="margin-top:8px" data-action="spell-quiz-start">重新开始</button>'
+            ? '<div class="phono-error feedback-choice ' + (fb.ok ? 'ok' : 'bad') + '" style="margin-top:var(--sp-3)"><span class="k korean">' + (fb.ok ? '✓ ' : '✗ ') + esc(fb.answer) + '</span><span>' + (fb.ok ? '拼对了' : '你拼的是 ' + esc(fb.typed)) + '</span></div>' +
+              '<button class="btn primary" style="margin-top:var(--sp-3)" data-action="spell-next">' + (spellQuiz.idx + 1 >= spellQuiz.items.length ? '看结果' : '下一题') + '</button>'
+            : '<button class="btn primary" style="margin-top:var(--sp-3)" data-action="spell-submit">提交这一题</button>') +
+          '<button class="btn ghost" style="margin-top:var(--sp-2)" data-action="spell-quiz-start">重新开始</button>'
           : '') +
       '</section>'
     }
@@ -3609,7 +3649,7 @@
               esc(m.pattern) + ' · ' + esc(m.zh) + '</span></div>'
           }).join('') : '<p class="small muted">全对。</p>') +
         '</section>' +
-        '<section class="soft" style="margin-top:12px;padding:16px"><h2>逐题</h2><div class="check-list scroll-thin">' + rows + '</div></section>' +
+        '<section class="soft" style="margin-top:var(--sp-3)"><h2>逐题</h2><div class="check-list scroll-thin">' + rows + '</div></section>' +
         '<div class="actions"><button class="btn primary" data-action="grammar-quiz-start"' + (grammarQuiz.all ? ' data-all="1"' : '') + '>再测一次</button></div>' +
         '</div>'
     }
@@ -3622,7 +3662,7 @@
         else if (o === fb.choice) cls += ' is-wrong'
         else cls += ' is-dim'
       } else cls += ' ghost'
-      return '<button class="' + cls + '" style="width:100%;text-align:left;margin-top:8px" data-action="grammar-quiz-answer" data-value="' + esc(o) + '"' +
+      return '<button class="' + cls + '" style="width:100%;text-align:left;margin-top:var(--sp-2)" data-action="grammar-quiz-answer" data-value="' + esc(o) + '"' +
         (fb ? ' disabled' : '') + '>' + esc(o) + '</button>'
     }).join('')
     return '<div class="page">' +
@@ -3638,11 +3678,11 @@
       '<section class="card flash"><div class="meta"><span class="chip">看中文选韩语</span><span class="chip">' + esc(q.pattern) + '</span></div>' +
         '<div class="front"><div class="prompt" style="font-size:20px">' + esc(q.zh) + '</div>' +
         '<div class="hint">哪一句韩语的意思正确？</div></div>' +
-        '<div style="margin-top:12px">' + opts + '</div>' +
-        (fb ? '<div class="practice-box feedback ' + (fb.ok ? 'ok' : 'bad') + '" style="margin-top:12px;padding:12px">' +
+        '<div style="margin-top:var(--sp-3)">' + opts + '</div>' +
+        (fb ? '<div class="practice-box feedback ' + (fb.ok ? 'ok' : 'bad') + '" style="margin-top:var(--sp-3);padding:12px">' +
           '<div class="' + (fb.ok ? 'ok' : 'bad') + '"><b>' + (fb.ok ? '回答正确' : '应选：' + esc(q.answer)) + '</b></div>' +
-          (!fb.ok ? '<p class="tiny" style="margin:6px 0 0">这是「' + esc(q.pattern) + '」句型；中文「' + esc(q.zh) + '」对应的语序和助词别换。把整句跟读一遍再下一题。</p>' : '') +
-          '<button class="btn primary small" style="margin-top:8px" data-action="grammar-quiz-next">下一题</button></div>' : '') +
+          (!fb.ok ? '<p class="tiny" style="margin:8px 0 0">这是「' + esc(q.pattern) + '」句型；中文「' + esc(q.zh) + '」对应的语序和助词别换。把整句跟读一遍再下一题。</p>' : '') +
+          '<button class="btn primary small" style="margin-top:var(--sp-2)" data-action="grammar-quiz-next">下一题</button></div>' : '') +
       '</section>' +
       '</div>'
   }
@@ -3678,13 +3718,13 @@
           '<div class="eyebrow">替换练习 · 自评</div>' +
           '<div class="practice-line">把 <b class="korean">' + esc(picked) + '</b> 套进公式，完整说一句。</div>' +
           '<div class="formula">' + esc(p.formula) + '</div>' +
-          '<div class="row wrap" style="margin-top:10px">' +
+          '<div class="row wrap" style="margin-top:var(--sp-3)">' +
             '<button class="btn small primary" data-action="grammar-mark" data-pattern="' + esc(p.id) + '" data-word="' + esc(picked) + '" data-ok="1">说对了</button>' +
             '<button class="btn small ghost" data-action="grammar-mark" data-pattern="' + esc(p.id) + '" data-word="' + esc(picked) + '" data-ok="0">还不熟</button>' +
           '</div>' +
-          '<p class="tiny muted" style="margin-top:8px">不自动判分：先按公式口头替换，再点自评。「说对了」记正确，「还不熟」记错误；已练次数只表示碰过。</p>' +
+          '<p class="tiny muted" style="margin-top:var(--sp-2)">不自动判分：先按公式口头替换，再点自评。「说对了」记正确，「还不熟」记错误；已练次数只表示碰过。</p>' +
         '</div>'
-      : '<p class="small muted" style="margin-top:10px">点上面一个替换词，开始 3 次口头替换。先做「按公式换词」，不做自由造句。</p>'
+      : '<p class="small muted" style="margin-top:var(--sp-3)">点上面一个替换词，开始 3 次口头替换。先做「按公式换词」，不做自由造句。</p>'
 
     return '<div class="page">' +
       pageHead({
@@ -3695,25 +3735,25 @@
         right: '<span class="chip">已练 ' + totalDone + '/' + (patterns.length * 3) + '</span>'
       }) +
       '<section class="soft">' +
-        '<div class="between"><div><div class="eyebrow">Grammar quiz</div><h2 style="margin-top:2px">句意配对</h2></div>' +
+        '<div class="between"><div><div class="eyebrow">Grammar quiz</div><h2 style="margin-top:var(--sp-1)">句意配对</h2></div>' +
           '<span class="chip">' + (quizLast ? '最近 ' + quizLast.accuracy + '%' : '未测') + '</span></div>' +
-        '<p class="small muted" style="margin:6px 0 0">默认随机 20 题；全量模式 ' + PATTERN_COUNT + ' 题，一轮覆盖所有句型。自动判分，不覆盖替换自评。</p>' +
-        '<div class="row wrap" style="margin-top:10px"><button class="btn primary small" data-action="grammar-quiz-start">开始 20 题</button>' +
+        '<p class="small muted" style="margin:8px 0 0">默认随机 20 题；全量模式 ' + PATTERN_COUNT + ' 题，一轮覆盖所有句型。自动判分，不覆盖替换自评。</p>' +
+        '<div class="row wrap" style="margin-top:var(--sp-3)"><button class="btn primary small" data-action="grammar-quiz-start">开始 20 题</button>' +
         '<button class="btn ghost small" data-action="grammar-quiz-start" data-all="1">全量 ' + PATTERN_COUNT + ' 题</button></div>' +
       '</section>' +
       '<div class="scenechips pattern-strip">' + list + '</div>' +
-      '<p class="tiny muted" style="margin:6px 0 0">左右滑动看全部 ' + patterns.length + ' 个句型</p>' +
-      '<section class="soft" style="margin-top:14px;padding:16px">' +
+      '<p class="tiny muted" style="margin:8px 0 0">左右滑动看全部 ' + patterns.length + ' 个句型</p>' +
+      '<section class="soft" style="margin-top:var(--sp-4)">' +
         '<div class="between"><div>' +
           '<div class="eyebrow">D' + p.day + ' · ' + esc(p.function) + '</div>' +
-          '<h2 class="korean" style="margin-top:2px">' + esc(p.pattern) + '</h2>' +
+          '<h2 class="korean" style="margin-top:var(--sp-1)">' + esc(p.pattern) + '</h2>' +
           '<div class="muted">' + esc(p.zh) + '</div>' +
         '</div><span class="chip">已练 ' + done + '/3</span></div>' +
         '<div class="formula">' + esc(p.formula) + '</div>' +
-        '<h3 style="margin-top:14px">替换槽</h3>' +
+        '<h3 style="margin-top:var(--sp-4)">替换槽</h3>' +
         '<div class="example-chips">' + subs + '</div>' +
         practice +
-        '<h3 style="margin-top:14px">5 个例句</h3>' +
+        '<h3 style="margin-top:var(--sp-4)">5 个例句</h3>' +
         '<ul class="examples grammar-examples">' + examples + '</ul>' +
       '</section>' +
       '<div class="footer-note">替换词来自本机内置的句型替换表；动词给的是词典形，练的时候要按公式变形，不是原样照读。</div>' +
@@ -3829,7 +3869,7 @@
           }) +
           '<section class="soft">' +
             '<h2>错题</h2>' +
-            (errRows || '<p class="small muted" style="margin-top:6px">全对，没有错题。</p>') +
+            (errRows || '<p class="small muted" style="margin-top:var(--sp-2)">全对，没有错题。</p>') +
           '</section>' +
           '<div class="actions">' +
             '<button class="btn primary" data-action="start-phonology" data-mode="' + (isFinal ? 'final' : isListen ? 'listen' : 'read') + '">再测一次</button>' +
@@ -3855,7 +3895,7 @@
             ? '<div class="front listenfront">' +
                 '<button class="listenbtn" data-say="' + esc(q.pronounced) + '" aria-label="再听一遍">♪</button>' +
                 '<div class="hint">听发音，选出正确的韩语写法；不显示原文。</div>' +
-                '<div class="tiny muted" style="margin-top:4px">' + esc(q.zh) + '</div>' +
+                '<div class="tiny muted" style="margin-top:var(--sp-1)">' + esc(q.zh) + '</div>' +
               '</div>'
             : finalMode
               ? '<div class="front finalfront">' +
@@ -3914,29 +3954,29 @@
         right: '<span class="chip">32 例</span>'
       }) +
       '<div class="scenechips">' + chips + '</div>' +
-      '<p class="tiny muted" style="margin:6px 0 0">左右滑动看全部 ' + rules.length + ' 条规则</p>' +
-      (ruleInvalid ? '<p class="tiny muted" style="margin:6px 0 0">没有这条规则，已显示第一条。</p>' : '') +
-      '<section class="soft" style="margin-top:14px;padding:16px">' +
+      '<p class="tiny muted" style="margin:8px 0 0">左右滑动看全部 ' + rules.length + ' 条规则</p>' +
+      (ruleInvalid ? '<p class="tiny muted" style="margin:8px 0 0">没有这条规则，已显示第一条。</p>' : '') +
+      '<section class="soft" style="margin-top:var(--sp-4)">' +
         '<div class="between"><h2>' + esc(rule.name) + '</h2><span class="chip">' + esc(rule.trigger) + '</span></div>' +
         '<div class="formula">' + esc(rule.formula) + '</div>' +
         '<p class="small muted" style="margin:8px 0 0">' + esc(rule.tip) + '</p>' +
         '<div class="phono-list">' + rows + '</div>' +
       '</section>' +
-      '<section class="soft" style="margin-top:12px;padding:16px">' +
+      '<section class="soft" style="margin-top:var(--sp-3)">' +
         '<div class="between"><div><h2>7 代表音</h2><p class="small muted" style="margin:4px 0 0">받침 的实际听感只有 7 类；点一个听例词。</p></div>' +
           '<span class="chip">7 类</span></div>' +
         '<div class="final-grid">' + finalTiles + '</div>' +
-        '<div class="phono-mode" style="margin-top:10px">' +
+        '<div class="phono-mode" style="margin-top:var(--sp-3)">' +
           '<div class="phono-mode-row"><div><b>词 → 选收音</b><div class="tiny muted">看一个词，判断尾音属于哪一类；7 题</div></div>' +
             '<span class="tiny muted">' + (lastFinal ? lastFinal.accuracy + '%' : '未测') + '</span>' +
             '<button class="btn small" data-action="start-phonology" data-mode="final">' + (lastFinal ? '再测' : '开始') + '</button></div>' +
         '</div>' +
-        '<div class="row wrap" style="margin-top:10px">' +
+        '<div class="row wrap" style="margin-top:var(--sp-3)">' +
           '<button class="btn ghost small" data-nav="quiz/finals">30 个收音词 · 自动判分</button>' +
           '<button class="btn ghost small" data-nav="quiz/pairs">15 组最小对立 · 听音选词</button>' +
         '</div>' +
       '</section>' +
-      '<section class="soft" style="margin-top:12px;padding:16px">' +
+      '<section class="soft" style="margin-top:var(--sp-3)">' +
         '<div class="phono-mode">' +
           '<div class="phono-mode-row"><div><b>看字选读音</b><div class="tiny muted">写法 → 实际发音</div></div>' +
             '<span class="tiny muted">' + (last ? last.accuracy + '%' : '未测') + '</span>' +
@@ -3981,13 +4021,13 @@
       ? '<div class="compare-box"><div class="eyebrow">最近两次对比</div>' +
           '<div class="between"><span>' + esc(prev.label || '上一次') + '</span><b>' + Number(prev.duration || 0).toFixed(1) + ' 秒</b></div>' +
           '<div class="between"><span>' + esc(latest.label || '最近一次') + '</span><b>' + Number(latest.duration || 0).toFixed(1) + ' 秒</b></div>' +
-          '<div class="row wrap" style="margin-top:8px">' +
+          '<div class="row wrap" style="margin-top:var(--sp-2)">' +
             '<button class="btn small ghost" data-action="play-clip" data-id="' + esc(prev.id) + '">▶ 听旧的</button>' +
             '<button class="btn small" data-action="play-clip" data-id="' + esc(latest.id) + '">▶ 听新的</button>' +
           '</div>' +
-          '<p class="tiny muted" style="margin-top:6px">先听一遍旧的，再听新的；只比较流利度和停顿，不比较口音。</p>' +
+          '<p class="tiny muted" style="margin-top:var(--sp-2)">先听一遍旧的，再听新的；只比较流利度和停顿，不比较口音。</p>' +
         '</div>'
-      : '<p class="small muted" style="margin-top:8px">录两次后，这里会出现时长与播放对比。D26 录一次、D29 再录一次。</p>'
+      : '<p class="small muted" style="margin-top:var(--sp-2)">录两次后，这里会出现时长与播放对比。D26 录一次、D29 再录一次。</p>'
 
     return '<div class="page">' +
       pageHead({
@@ -3999,17 +4039,17 @@
       }) +
       '<section class="soft intro-recorder">' +
         '<div class="between"><span class="chip">60 秒</span><span class="' + (recording ? 'intro-clock' : 'intro-clock idle') + '" id="introClock">' + (recording ? '1:00' : latest ? Number(latest.duration || 0).toFixed(1) + ' 秒' : '1:00') + '</span></div>' +
-        '<div class="row wrap" style="margin-top:12px">' +
+        '<div class="row wrap" style="margin-top:var(--sp-3)">' +
           '<button class="btn primary" data-action="intro-record">' + label + '</button>' +
           (recReady ? '<button class="btn ghost" data-action="play-intro">▶ 听我的</button>' : '') +
         '</div>' +
         '<div class="recstatus">' + (recording ? '录音中，到 0:00 会自动停；也可以手动停。' : recReady ? '已录 ' + recDuration.toFixed(1) + ' 秒，可以回放。' : canRec ? '点开始后允许麦克风；录音只存在本机。' : '当前环境不支持录音，请用 Edge 或安卓 App。') + '</div>' +
       '</section>' +
-      '<section class="soft" style="margin-top:12px;padding:16px">' +
+      '<section class="soft" style="margin-top:var(--sp-3)">' +
         '<div class="between"><h2>15 句模板</h2><button class="btn small ghost" data-action="play-intro-script">▶ 连播</button></div>' +
         '<div class="intro-script scroll-thin">' + script + '</div>' +
       '</section>' +
-      '<section class="soft" style="margin-top:12px;padding:16px">' +
+      '<section class="soft" style="margin-top:var(--sp-3)">' +
         '<div class="between"><h2>我的自介</h2><span class="tiny muted">只存本机</span></div>' +
         compare +
         (attemptRows ? '<div class="attempt-list">' + attemptRows + '</div>' : '') +
@@ -4069,7 +4109,7 @@
         '<label class="field"><span>收获 1</span><textarea id="libL1" rows="2" maxlength="200">' + esc(learned[0]) + '</textarea></label>' +
         '<label class="field"><span>收获 2</span><textarea id="libL2" rows="2" maxlength="200">' + esc(learned[1]) + '</textarea></label>' +
         '<label class="field"><span>收获 3</span><textarea id="libL3" rows="2" maxlength="200">' + esc(learned[2]) + '</textarea></label>' +
-        '<div class="row wrap" style="margin-top:8px">' +
+        '<div class="row wrap" style="margin-top:var(--sp-2)">' +
           '<button class="btn primary" data-action="lib-save">' + (isNew ? '保存素材' : '保存修改') + '</button>' +
         '</div>' +
       '</section>' +
@@ -4097,9 +4137,9 @@
           '<span class="tiny">' + esc(r.creator || '未填博主') + ' · D' + Number(r.day || 0) + '</span>' +
           '<span class="tag">' + esc(r.tag || '') + '</span>' +
         '</div><span class="tiny muted">' + esc(String(r.updatedAt || r.createdAt || '').slice(0, 10)) + '</span></div>' +
-        '<h2 style="margin-top:8px">' + esc(r.title || hostOf(r.url) || '未命名') + '</h2>' +
-        (learned.length ? '<ol class="lib-learned">' + learned.map(function (x) { return '<li>' + esc(x) + '</li>' }).join('') + '</ol>' : '<p class="tiny muted" style="margin-top:6px">还没有写收获。</p>') +
-        '<div class="row wrap" style="margin-top:10px">' + link +
+        '<h2 style="margin-top:var(--sp-2)">' + esc(r.title || hostOf(r.url) || '未命名') + '</h2>' +
+        (learned.length ? '<ol class="lib-learned">' + learned.map(function (x) { return '<li>' + esc(x) + '</li>' }).join('') + '</ol>' : '<p class="tiny muted" style="margin-top:var(--sp-2)">还没有写收获。</p>') +
+        '<div class="row wrap" style="margin-top:var(--sp-3)">' + link +
           '<button class="btn small ghost" data-action="lib-edit" data-id="' + esc(r.id) + '">编辑</button>' +
           '<button class="btn small" data-action="lib-draft" data-id="' + esc(r.id) + '">' + (draft ? '更新卡片草稿' : '转卡片草稿') + '</button>' +
           '<button class="btn small ghost" data-action="lib-del" data-id="' + esc(r.id) + '">删除</button>' +
@@ -4110,8 +4150,8 @@
       return '<div class="draft-card"><div class="between"><span class="eyebrow">卡片草稿</span>' +
         '<span class="row"><button class="btn small" data-action="lib-card" data-id="' + esc(d.id) + '">转为卡片</button>' +
         '<button class="btn small ghost" data-action="lib-draft-del" data-id="' + esc(d.id) + '">删除</button></span></div>' +
-        '<div class="k" style="margin-top:6px">' + esc(d.front) + '</div>' +
-        '<div class="small muted" style="margin-top:4px;white-space:pre-wrap">' + esc(d.back) + '</div></div>'
+        '<div class="k" style="margin-top:var(--sp-2)">' + esc(d.front) + '</div>' +
+        '<div class="small muted" style="margin-top:var(--sp-1);white-space:pre-wrap">' + esc(d.back) + '</div></div>'
     }).join('')
     return '<div class="page">' +
       pageHead({
@@ -4121,10 +4161,10 @@
         desc: '记录从 EZ韩语_朴老师、Candy 老师或其他来源学到的一个点：链接 + 3 条收获 + 标签。只存链接和笔记，不缓存视频。',
         right: '<span class="chip">' + refs.length + ' 条</span>'
       }) +
-      (invalidLib ? '<p class="tiny muted" style="margin:0 0 10px">没有找到这条素材，已显示列表。</p>' : '') +
+      (invalidLib ? '<p class="tiny muted" style="margin:0 0 12px">没有找到这条素材，已显示列表。</p>' : '') +
       '<button class="btn primary" style="width:100%" data-action="lib-new">＋ 新增一条素材</button>' +
-      (refs.length ? '<div class="lib-list">' + rows + '</div>' : '<div class="soft empty" style="margin-top:14px"><div class="empty-icon">' + icon('library') + '</div><h2 style="margin-top:6px">还没有素材</h2><p class="muted small" style="margin:8px 0 0">第一次可以记下今天看的一集：标题、链接、3 条收获。</p></div>') +
-      (drafts.length ? '<section class="soft" style="margin-top:16px;padding:16px"><div class="between"><h2>卡片草稿</h2><span class="tiny muted">' + drafts.length + ' 条 · 不自动进入复习</span></div>' + draftRows + '</section>' : '') +
+      (refs.length ? '<div class="lib-list">' + rows + '</div>' : '<div class="soft empty" style="margin-top:var(--sp-4)"><div class="empty-icon">' + icon('library') + '</div><h2 style="margin-top:var(--sp-2)">还没有素材</h2><p class="muted small" style="margin:8px 0 0">第一次可以记下今天看的一集：标题、链接、3 条收获。</p></div>') +
+      (drafts.length ? '<section class="soft" style="margin-top:var(--sp-4)"><div class="between"><h2>卡片草稿</h2><span class="tiny muted">' + drafts.length + ' 条 · 不自动进入复习</span></div>' + draftRows + '</section>' : '') +
       '<div class="footer-note">素材只在本机，随 .h30 一起备份；卡片草稿只是文本，点「转为卡片」后才会进入复习。</div>' +
       '</div>'
   }
@@ -4226,22 +4266,21 @@
 
     return '<div class="page">' +
       pageHead({
-        back: selected ? '全部场景' : '',
         eyebrow: 'Phrases · ' + phraseCount,
         title: '场景句',
         desc: '按场景听、跟读、分角色练。A/B 按句子顺序交替，点 ♪ 可逐句播放。',
         right: '<button class="btn small ghost" data-action="toggle-zh">' + (showZh ? '隐藏中文' : '显示中文') + '</button>'
       }) +
       '<div class="scenechips">' + chips + '</div>' +
-      '<p class="tiny muted" style="margin:6px 0 0">左右滑动看全部 ' + C.phrases.scenes.length + ' 个场景</p>' +
-      (sceneInvalid ? '<p class="tiny muted" style="margin:6px 0 0">没有这个场景，已显示第一个场景。</p>' : '') +
-      '<div class="between" style="margin-top:14px"><span class="chip">' + esc(scene.zh) + ' · ' + scene.items.length + ' 句</span>' +
+      '<p class="tiny muted" style="margin:8px 0 0">左右滑动看全部 ' + C.phrases.scenes.length + ' 个场景</p>' +
+      (sceneInvalid ? '<p class="tiny muted" style="margin:8px 0 0">没有这个场景，已显示第一个场景。</p>' : '') +
+      '<div class="between scene-lead" data-swap style="margin-top:var(--sp-4)"><span class="chip">' + esc(scene.zh) + ' · ' + scene.items.length + ' 句</span>' +
         '<button class="btn small" data-action="play-scene" data-scene="' + esc(scene.id) + '">▶ 连播</button></div>' +
-      '<div class="role-line" style="margin-top:12px"><span class="tiny muted">角色练习：你只演一边</span><span class="row">' + roleBtns + '</span></div>' +
+      '<div class="role-line" style="margin-top:var(--sp-3)"><span class="tiny muted">角色练习：你只演一边</span><span class="row">' + roleBtns + '</span></div>' +
       (role !== 'off'
-        ? '<p class="tiny muted" style="margin-top:6px">你演 ' + role + '：' + role + ' 的台词直接显示，另一边的台词折叠；点开可偷看或核对。A/B 按句子顺序交替。</p>'
-        : '<p class="tiny muted" style="margin-top:6px">自由看模式显示全部句子；选「演 A / 演 B」会隐藏对方台词。</p>') +
-      '<div class="phrase-list">' + items + '</div>' +
+        ? '<p class="tiny muted" style="margin-top:var(--sp-2)">你演 ' + role + '：' + role + ' 的台词直接显示，另一边的台词折叠；点开可偷看或核对。A/B 按句子顺序交替。</p>'
+        : '<p class="tiny muted" style="margin-top:var(--sp-2)">自由看模式显示全部句子；选「演 A / 演 B」会隐藏对方台词。</p>') +
+      '<div class="phrase-list" data-swap>' + items + '</div>' +
       '<div class="footer-note">先听懂再开口：每句点一次 ♪，跟读两遍；连播用来做影子跟读。角色模式适合两个人分句练，也适合一个人自问自答。</div>' +
       '</div>'
   }
@@ -4354,20 +4393,20 @@
         desc: '先听原声，再录一遍，AB 对比。自评只做记录，不计入复习进度。'
       }) +
       '<div class="scenechips">' + chips + '</div>' +
-      '<p class="tiny muted" style="margin:6px 0 0">左右滑动看全部 ' + scenes.length + ' 个场景</p>' +
-      '<section class="soft speakcard" style="margin-top:14px">' +
+      '<p class="tiny muted" style="margin:8px 0 0">左右滑动看全部 ' + scenes.length + ' 个场景</p>' +
+      '<section class="soft speakcard" data-swap style="margin-top:var(--sp-4)">' +
         '<div class="between"><span class="chip">' + esc(scene.zh) + ' · ' + (idx + 1) + '/' + scene.items.length + ' · D' + scene.day + '</span>' +
           '<span class="tiny">' + (recReady ? '● 已录' : hasRating ? '○ 本次未录' : '○ 未录') + '</span></div>' +
-        '<div class="big korean" style="margin-top:14px">' + esc(item.kr) + '</div>' +
-        '<div class="muted" style="margin-top:4px">' + esc(item.zh) + '</div>' +
-        '<div class="speak-actions" style="margin-top:14px">' +
+        '<div class="big korean" style="margin-top:var(--sp-4)">' + esc(item.kr) + '</div>' +
+        '<div class="muted" style="margin-top:var(--sp-1)">' + esc(item.zh) + '</div>' +
+        '<div class="speak-actions" style="margin-top:var(--sp-4)">' +
           '<button class="btn" data-say="' + esc(item.kr) + '">▶ 听原声</button>' +
           '<button class="btn primary" data-action="record" data-task="' + esc(task) + '">' + label + '</button>' +
           '<button class="btn ghost" data-action="play-mine"' + (recReady ? '' : ' disabled') + '>▶ 听我的</button>' +
           '<button class="btn ghost" data-action="ab" data-text="' + esc(item.kr) + '"' + (recReady ? '' : ' disabled') + '>原声 → 我的</button>' +
         '</div>' +
         '<div id="recStatus" class="recstatus">' + esc(status) + '</div>' +
-        '<div class="tiny muted" style="margin-top:2px">' + ratingHint + '</div>' +
+        '<div class="tiny muted" style="margin-top:var(--sp-1)">' + ratingHint + '</div>' +
         '<div class="ratings">' +
           SPEAK_DIMS.map(function (d) {
             return '<div class="rating-row"><span title="' + esc(d.hint) + '">' + d.label + '</span>' + scoreButtons(d.k, d.label) + '</div>'
@@ -4378,26 +4417,26 @@
           '<div class="vc-row"><span>原声</span><div class="vc-track"><i id="vcNativeBar"></i></div><b id="vcNativeDur">—</b></div>' +
           '<div class="vc-row"><span>我的</span><div class="vc-track mine"><i id="vcMineBar"></i></div><b id="vcMineDur">' + (recReady ? recDuration.toFixed(1) + 's' : '—') + '</b></div>' +
           '<p id="vcNote" class="tiny muted">' + (recReady ? '正在读取原声时长…' : '先录一遍，才能比较节奏。') + '</p>' +
-          '<button type="button" class="btn ghost small" data-action="voice-measure" style="margin-top:4px">重新测量</button>' +
+          '<button type="button" class="btn ghost small" data-action="voice-measure" style="margin-top:var(--sp-1)">重新测量</button>' +
         '</div>' +
       '</section>' +
-      '<section class="soft shadowbox" style="margin-top:12px;padding:16px">' +
+      '<section class="soft shadowbox" style="margin-top:var(--sp-3)">' +
         '<div class="between"><div><h2>影子跟读</h2><div class="tiny muted">原声不停，滞后 1–2 词复述</div></div>' +
           '<div class="row">' +
             '<button type="button" class="chip' + (state.settings.shadowRate === 0.8 ? ' on' : '') + '" data-action="shadow-rate" data-rate="0.8" aria-pressed="' + (state.settings.shadowRate === 0.8 ? 'true' : 'false') + '">0.8x</button>' +
             '<button type="button" class="chip' + (state.settings.shadowRate === 1 ? ' on' : '') + '" data-action="shadow-rate" data-rate="1" aria-pressed="' + (state.settings.shadowRate === 1 ? 'true' : 'false') + '">1.0x</button>' +
           '</div></div>' +
         '<p class="small muted" style="margin:8px 0 0">从当前句开始，连续播到本场景最后一句；不逐句暂停。先跟上节奏，再回头抠发音。</p>' +
-        '<div class="btnrow" style="margin-top:10px">' +
+        '<div class="btnrow" style="margin-top:var(--sp-3)">' +
           '<button class="btn primary" data-action="shadow-play">▶ ' + state.settings.shadowRate.toFixed(1) + 'x 影子跟读</button>' +
           '<button class="btn ghost" data-action="stop-audio">■ 停</button>' +
         '</div>' +
       '</section>' +
-      '<div class="btnrow" style="margin-top:12px">' +
+      '<div class="btnrow" style="margin-top:var(--sp-3)">' +
         '<button class="btn ghost small" data-action="speak-step" data-step="-1"' + (idx <= 0 ? ' disabled' : '') + '>← 上一句</button>' +
         '<button class="btn ghost small" data-action="speak-step" data-step="1"' + (idx >= scene.items.length - 1 ? ' disabled' : '') + '>下一句 →</button>' +
       '</div>' +
-      '<div class="speak-list scroll-thin" style="margin-top:14px">' + list + '</div>' +
+      '<div class="speak-list scroll-thin" data-swap style="margin-top:var(--sp-4)">' + list + '</div>' +
       '<div class="footer-note">录音保存在本机 IndexedDB，展示最近 30 条；普通进度 JSON 不含录音，导出 .h30 才会把录音一起打包。在「进度 → 录音库」可回放或删除。</div>' +
       '</div>'
   }
@@ -4563,10 +4602,10 @@
         pageHead({ back: '练习中心', eyebrow: 'Drill · ' + meta.title, title: meta.title, desc: meta.desc }) +
         '<section class="soft practice-card">' +
           '<h2>' + esc(meta.title) + '</h2>' +
-          '<p class="muted small" style="margin:8px 0 14px">' + esc(meta.desc) + ' 每组 ' + meta.count + ' 题，不计入复习进度。</p>' +
+          '<p class="muted small" style="margin:8px 0 16px">' + esc(meta.desc) + ' 每组 ' + meta.count + ' 题，不计入复习进度。</p>' +
           '<button class="btn primary" style="width:100%" data-action="drill-start" data-mode="' + mode + '">开始 ' + meta.count + ' 题</button>' +
         '</section>' +
-        (last ? '<section class="soft" style="margin-top:14px;padding:16px"><div class="between"><h2>上次结果</h2><span class="chip">' + last.accuracy + '%</span></div>' +
+        (last ? '<section class="soft" style="margin-top:var(--sp-4)"><div class="between"><h2>上次结果</h2><span class="chip">' + last.accuracy + '%</span></div>' +
           '<p class="muted small">' + last.correct + ' / ' + last.total + ' · ' + String(last.at).slice(0, 10) + '</p></section>' : '') +
         '<div class="footer-note">题型只练本机内容；错题会进练习中心的「最近错题」。</div></div>'
     }
@@ -4579,7 +4618,7 @@
         (wrong.length ? '<div class="mistake-list">' + wrong.map(function (m) {
           return '<div class="mistake-row"><div class="mistake-copy"><div class="k korean">' + esc(m.answer) + '</div><div class="tiny muted">你答 ' + esc(m.choice || '—') + '</div></div><span class="chip">错</span></div>'
         }).join('') + '</div>' : '<p class="muted small">全对，继续保持。</p>') +
-        '<div class="btnrow" style="margin-top:14px"><button class="btn primary" data-action="drill-start" data-mode="' + mode + '">再练一组</button><button class="btn ghost" data-action="drill-menu" data-mode="' + mode + '">换题型</button></div></section></div>'
+        '<div class="btnrow" style="margin-top:var(--sp-4)"><button class="btn primary" data-action="drill-start" data-mode="' + mode + '">再练一组</button><button class="btn ghost" data-action="drill-menu" data-mode="' + mode + '">换题型</button></div></section></div>'
     }
     var q = currentDrill()
     var pct = Math.round(drillRun.idx / drillRun.items.length * 100)
@@ -4591,7 +4630,7 @@
           '<label class="sr-only" for="dictationInput">听写答案</label>' +
           '<input id="dictationInput" class="drill-input korean" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="在这里写韩语">' +
           '<div class="drill-hint">提示：' + esc(String(q.pronounced || '') === String(q.answer) ? '和写法相同' : '实际读法 ' + q.pronounced) + '</div>' +
-          '<button class="btn primary" style="width:100%;margin-top:10px" data-action="drill-dictation-submit">提交</button>'
+          '<button class="btn primary" style="width:100%;margin-top:var(--sp-3)" data-action="drill-dictation-submit">提交</button>'
       } else if (mode === 'cloze') {
         prompt = '<div class="drill-sentence korean">' + esc(q.before) + ' <span class="blank">____</span> ' + esc(q.after) + '</div>' +
           '<div class="drill-options">' + q.options.map(function (o) {
@@ -4606,7 +4645,7 @@
         var picked = drillRun.picked.map(function (i) { return q.bank[i] ? q.bank[i].t : '' }).join(' ')
         prompt = '<div class="drill-order-line korean">' + (picked ? esc(picked) : '<span class="muted">按顺序点下面的词块</span>') + '</div>' +
           '<div class="drill-bank">' + bank + '</div>' +
-          '<div class="btnrow" style="margin-top:8px"><button class="btn ghost small" data-action="drill-undo">← 退一个</button>' +
+          '<div class="btnrow" style="margin-top:var(--sp-2)"><button class="btn ghost small" data-action="drill-undo">← 退一个</button>' +
           '<button class="btn primary small" data-action="drill-order-submit">提交语序</button></div>' +
           '<div class="drill-hint">中文：' + esc(q.zh) + '</div>'
       } else if (mode === 'listen-letter') {
@@ -4623,10 +4662,10 @@
         : mode === 'cloze' ? '完整句：' + esc(q.before) + ' ' + esc(q.answer) + ' ' + esc(q.after) + ' · ' + esc(q.zh)
         : mode === 'order' ? '正确语序：' + esc(q.answer) + ' · ' + esc(q.zh)
         : '正确字母：' + esc(q.answer) + ' · ' + esc(q.zh)
-      fbHtml = '<div class="quizfb ' + (fb.ok ? 'ok' : 'bad') + '" style="margin-top:12px"><b>' + (fb.ok ? '答对了' : '再看一眼') + '</b>' +
+      fbHtml = '<div class="quizfb ' + (fb.ok ? 'ok' : 'bad') + '" style="margin-top:var(--sp-3)"><b>' + (fb.ok ? '答对了' : '再看一眼') + '</b>' +
         '<p>' + explain + '</p>' +
         (fb.ok ? '' : '<button class="btn small ghost" data-action="drill-retry" data-mode="' + mode + '">再练 2 题</button>') +
-        '<button class="btn primary small" style="margin-top:8px;width:100%" data-action="drill-next">' + (drillRun.idx + 1 >= drillRun.items.length ? '看结果' : '下一题') + '</button></div>'
+        '<button class="btn primary small" style="margin-top:var(--sp-2);width:100%" data-action="drill-next">' + (drillRun.idx + 1 >= drillRun.items.length ? '看结果' : '下一题') + '</button></div>'
     }
     return '<div class="page">' +
       pageHead({ back: '练习中心', eyebrow: 'Drill · ' + meta.title, title: meta.title, desc: meta.desc }) +
@@ -4711,7 +4750,7 @@
         '<p class="tiny muted">优先到期卡，再补忘记 2 次以上的薄弱卡；不加入新卡。' +
           (carry ? '今天到期 ' + dueTotal + ' 张，超过每日上限 ' + cap + ' 张，已顺延 ' + carry + ' 张到明天。' : '') + '</p>' +
       '</section>' +
-      '<section class="soft" style="margin-top:14px;padding:16px">' +
+      '<section class="soft" style="margin-top:var(--sp-4)">' +
         '<div class="between"><h2>专项题型</h2><span class="small muted">不计复习进度</span></div>' +
         '<div class="drill-grid">' +
           Object.keys(DRILL_META).map(function (k) {
@@ -4721,16 +4760,16 @@
         '</div>' +
         '<p class="tiny muted">听写、填空、排序、听音选字；每组约 2–4 分钟，错题自动收进下方。</p>' +
       '</section>' +
-      '<section class="soft" style="margin-top:14px;padding:16px">' +
+      '<section class="soft" style="margin-top:var(--sp-4)">' +
         '<div class="between"><h2>未来 7 天复习负载</h2><span class="small muted">今天 ' + dueTotal + ' 张</span></div>' +
         '<div class="load-chart">' + forecastRows + '</div>' +
         '<p class="tiny muted">到期量突然抬高时，先做 5 分钟短组，不要一次清空。</p>' +
       '</section>' +
-      '<section class="soft" style="margin-top:14px;padding:16px">' +
+      '<section class="soft" style="margin-top:var(--sp-4)">' +
         '<div class="between"><h2>薄弱卡</h2><span class="small muted">' + leeches.length + ' 张</span></div>' +
         (leechRows || '<p class="muted small" style="margin:8px 0 0">还没有反复忘记的卡。</p>') +
       '</section>' +
-      '<section class="soft" style="margin-top:14px;padding:16px">' +
+      '<section class="soft" style="margin-top:var(--sp-4)">' +
         '<div class="between"><h2>最近错题</h2><span class="small muted">' + (state.mistakes || []).length + ' 条</span></div>' +
         (mistakeRows || '<p class="muted small" style="margin:8px 0 0">测验里的错题会自动收进这里。</p>') +
         (state.mistakes && state.mistakes.length ? '<p class="tiny muted">只在本机保存；答对同一题不会自动删除，方便反复看。</p>' : '') +
@@ -4770,7 +4809,7 @@
     var hits = searchIndex().filter(function (x) {
       return (x.title + ' ' + x.sub).toLowerCase().indexOf(query) >= 0
     }).slice(0, 40)
-    if (!hits.length) return '<p class="muted small" style="margin-top:14px">没有找到「' + esc(q) + '」。试试字母、韩语词或中文意思。</p>'
+    if (!hits.length) return '<p class="muted small" style="margin-top:var(--sp-4)">没有找到「' + esc(q) + '」。试试字母、韩语词或中文意思。</p>'
     return '<div class="search-list">' + hits.map(function (x) {
       var main = x.name
         ? '<button class="search-row" data-action="search-open" data-name="' + esc(x.name) + '" data-param="' + esc(x.param) + '"><span class="search-kind">' + esc({ letter: '字母', phrase: '场景', grammar: '句型', library: '素材', vocab: '词汇' }[x.kind] || '内容') + '</span><b class="' + (/[ㄱ-ㅎㅏ-ㅣ가-힣]/.test(x.title) ? 'korean' : '') + '">' + esc(x.title) + '</b><small>' + esc(x.sub) + '</small></button>'
@@ -4811,18 +4850,18 @@
       body = '<section class="soft onboard-card"><div class="onboard-num">03 / 03</div><h2>从今天这一轮开始</h2>' +
         '<p class="muted small">你会先看到到期复习，再看到今日新卡。忘记的卡会按间隔复习排回来；答错会自动收进错题。</p>' +
         '<div class="onboard-summary"><span>每日评分目标</span><b>' + state.settings.dailyGoal + ' 次</b><span>课程新卡上限</span><b>' + state.settings.newLimit + ' 张</b><span>到期复习上限</span><b>' + reviewCap() + ' 张</b></div>' +
-        '<button class="btn primary" style="width:100%;margin-top:14px" data-action="onboard-finish">开始第 1 天</button>' +
+        '<button class="btn primary" style="width:100%;margin-top:var(--sp-4)" data-action="onboard-finish">开始第 1 天</button>' +
         '<p class="tiny muted">进度只在本机；换机前记得导出 .h30。</p></div>'
     }
     return '<div class="page">' +
       pageHead({ back: '今日', eyebrow: 'Onboarding · 3 分钟', title: '先跑通一遍', desc: '不铺设定，不选难度；三分钟知道每天怎么用。' }) +
       '<div class="onboard-progress"><i style="transform:scaleX(' + ((step + 1) / 3) + ')"></i></div>' +
       body +
-      '<div class="btnrow" style="margin-top:14px">' +
+      '<div class="btnrow" style="margin-top:var(--sp-4)">' +
         (step > 0 ? '<button class="btn ghost" data-action="onboard-back">← 上一步</button>' : '<button class="btn ghost" data-action="onboard-skip">先跳过</button>') +
         (step < 2 ? '<button class="btn primary" data-action="onboard-next">下一步</button>' : '') +
       '</div>' +
-      '<p class="tiny muted" style="text-align:center;margin-top:10px">后续都能在「进度」里调整；没有账号、没有云同步。</p>' +
+      '<p class="tiny muted" style="text-align:center;margin-top:var(--sp-3)">后续都能在「进度」里调整；没有账号、没有云同步。</p>' +
       '</div>'
   }
   function finishOnboarding(skip) {
@@ -4926,12 +4965,12 @@
         '<div class="soft stat"><div class="n">' + reviews + '</div><div class="k">累计评分次数</div></div>' +
         '<div class="soft stat"><div class="n">' + streak + '</div><div class="k">连续学习天数</div></div>' +
       '</div>' +
-      '<section class="soft" style="margin-top:14px">' +
+      '<section class="soft" style="margin-top:var(--sp-4)">' +
         '<h2>检查点</h2>' +
         '<div class="cp-grid">' + cpChart + '</div>' +
-        '<p class="tiny muted" style="margin-top:8px">拼读正确率来自 20 词自测；自评来自四维跟读。检查点当天完成拼读测试会自动记录，也可以手动记录最近一次测试。</p>' +
+        '<p class="tiny muted" style="margin-top:var(--sp-2)">拼读正确率来自 20 词自测；自评来自四维跟读。检查点当天完成拼读测试会自动记录，也可以手动记录最近一次测试。</p>' +
       '</section>' +
-      '<section class="soft weekly-report" style="margin-top:14px;padding:16px">' +
+      '<section class="soft weekly-report" style="margin-top:var(--sp-4)">' +
         '<div class="between"><h2>学情周报</h2><span class="chip">最近 7 天</span></div>' +
         '<div class="heat-grid">' + heatItems.join('') + '</div>' +
         '<div class="report-row"><span>本周评分 / 新学</span><b>' + weekReviews + ' 次 · ' + weekNewTotal + ' 张</b></div>' +
@@ -4940,7 +4979,7 @@
         '<div class="load-chart compact">' + weeklyForecastRows + '</div>' +
         '<p class="tiny muted">热力图显示最近 7 天评分次数（含新学）；「保」是补签日。已学字母只统计 40 音卡片（至少评分过一次）。</p>' +
       '</section>' +
-      '<section class="soft" style="margin-top:14px;padding:16px">' +
+      '<section class="soft" style="margin-top:var(--sp-4)">' +
         '<h2>设置</h2>' +
         '<div class="setting"><span class="setting-label">课程新卡每日上限<span class="setting-note">D6 至少 20 · 受周预算限制</span></span>' +
           picker('newLimit', '课程新卡每日上限', [6, 8, 10, 12, 14, 16, 18].map(function (n) {
@@ -4996,15 +5035,15 @@
         })() + '</span></div>' +
         '<div class="setting"><span>SQLite 自检</span><span class="muted small">' + (dbSelfTest ? (dbSelfTest.ok ? '写入/读取通过 · ' + (dbSelfTest.tables || 7) + ' 表 · ' + (dbSelfTest.progressBytes || 0) + ' 字节' : '失败 · ' + esc(dbSelfTest.error || '未知')) : '等待自检') + '</span></div>' +
       '</section>' +
-      '<section class="soft" style="margin-top:14px;padding:16px">' +
+      '<section class="soft" style="margin-top:var(--sp-4)">' +
         '<h2>录音库</h2>' +
-        '<p class="muted small" style="margin:4px 0 10px">只存在这台设备的 IndexedDB，共 ' + clipTotal + ' 条，展示最近 ' + Math.min(30, clipTotal) + ' 条；不上传。普通 JSON 不含录音，.h30 备份会一起打包最新 200 条。</p>' +
+        '<p class="muted small" style="margin:4px 0 12px">只存在这台设备的 IndexedDB，共 ' + clipTotal + ' 条，展示最近 ' + Math.min(30, clipTotal) + ' 条；不上传。普通 JSON 不含录音，.h30 备份会一起打包最新 200 条。</p>' +
         (clipRows ? '<div class="clip-list">' + clipRows + '</div>' : '<p class="muted small">还没有保存的录音，去「跟读」录一句。</p>') +
-        (clipCache.length ? '<button class="btn ghost small" data-action="clear-clips" style="margin-top:10px;color:var(--accent)">清空录音库</button>' : '') +
+        (clipCache.length ? '<button class="btn ghost small" data-action="clear-clips" style="margin-top:var(--sp-3);color:var(--accent)">清空录音库</button>' : '') +
       '</section>' +
-      '<section class="soft" style="margin-top:14px;padding:16px">' +
+      '<section class="soft" style="margin-top:var(--sp-4)">' +
         '<h2>备份与恢复</h2>' +
-        '<p class="muted small" style="margin:4px 0 6px">' + esc(backupText()) + (backupDue() ? ' · <b style="color:var(--accent)">建议现在导出</b>' : '') + '</p>' +
+        '<p class="muted small" style="margin:4px 0 8px">' + esc(backupText()) + (backupDue() ? ' · <b style="color:var(--accent)">建议现在导出</b>' : '') + '</p>' +
         '<p class="muted small" style="margin:4px 0 12px">进度存在本机（安卓同时镜像到 SQLite 七表），录音存在 IndexedDB。换机或重装前导出 <b>.h30</b>，进度与录音一起带走；只备份进度可用 JSON。安卓会打开系统「保存到文件」，选好位置并写入后才算完成。</p>' +
         '<div class="btnrow">' +
           '<button class="btn" data-action="export-bundle">导出 .h30</button>' +
@@ -5014,11 +5053,11 @@
           '<button class="btn ghost" data-action="reset" style="color:var(--accent)">重新开始 30 天</button>' +
         '</div>' +
         '<input data-native-hidden type="file" id="importFile" accept="*/*" style="display:none">' +
-        (pre ? '<p class="tiny muted" style="margin-top:10px">导入前自动备份（仅进度，不含录音）：' + esc(String(pre.at).slice(0, 19).replace('T', ' ')) + ' · <button class="btn ghost small" data-action="restore-preimport">恢复导入前进度</button></p>' : '') +
+        (pre ? '<p class="tiny muted" style="margin-top:var(--sp-3)">导入前自动备份（仅进度，不含录音）：' + esc(String(pre.at).slice(0, 19).replace('T', ' ')) + ' · <button class="btn ghost small" data-action="restore-preimport">恢复导入前进度</button></p>' : '') +
       '</section>' +
-      '<section class="soft" style="margin-top:14px;padding:16px">' +
+      '<section class="soft" style="margin-top:var(--sp-4)">' +
         '<h2>局域网直传</h2>' +
-        '<p class="muted small" style="margin:4px 0 10px">两台设备连同一个 Wi-Fi，不经过服务器。发起方生成邀请码；接收方粘贴后生成应答码；发起方回填应答码，连上后自动传进度和录音。</p>' +
+        '<p class="muted small" style="margin:4px 0 12px">两台设备连同一个 Wi-Fi，不经过服务器。发起方生成邀请码；接收方粘贴后生成应答码；发起方回填应答码，连上后自动传进度和录音。</p>' +
         lanPanel() +
       '</section>' +
       '<div class="footer-note">' +
@@ -5654,7 +5693,7 @@
             '<label class="lanlabel" for="lanCode"><b>邀请码</b> · 粘贴到这里</label><textarea id="lanCode" class="lancode" rows="3" spellcheck="false" placeholder="粘贴对方的邀请码"></textarea>' +
             '<button type="button" class="btn" data-action="lan-accept">接收并生成应答码</button></div>' +
         '</div>' +
-        '<p class="tiny muted" style="margin-top:8px">两台设备连同一个 Wi-Fi。只交换这两段码，不经过服务器，也不上传云端。</p>'
+        '<p class="tiny muted" style="margin-top:var(--sp-2)">两台设备连同一个 Wi-Fi。只交换这两段码，不经过服务器，也不上传云端。</p>'
     }
 
     if (phase === 'offer') {
@@ -5666,10 +5705,10 @@
       return steps +
         '<label class="lanlabel" for="lanOfferCode"><b>邀请码</b> · 复制给接收方</label>' +
         '<textarea id="lanOfferCode" class="lancode" rows="3" readonly aria-label="邀请码">' + esc(code) + '</textarea>' +
-        '<div class="row wrap" style="margin-top:8px"><button type="button" class="btn" data-action="lan-copy">复制邀请码</button></div>' +
-        '<label class="lanlabel" for="lanCode" style="margin-top:12px"><b>应答码</b> · 对方生成后粘贴到这里</label>' +
+        '<div class="row wrap" style="margin-top:var(--sp-2)"><button type="button" class="btn" data-action="lan-copy">复制邀请码</button></div>' +
+        '<label class="lanlabel" for="lanCode" style="margin-top:var(--sp-3)"><b>应答码</b> · 对方生成后粘贴到这里</label>' +
         '<textarea id="lanCode" class="lancode" rows="3" spellcheck="false" placeholder="粘贴对方的应答码"></textarea>' +
-        '<div class="row wrap" style="margin-top:8px">' +
+        '<div class="row wrap" style="margin-top:var(--sp-2)">' +
           '<button type="button" class="btn primary" data-action="lan-connect">完成连接</button>' +
           '<button type="button" class="btn ghost" data-action="lan-cancel">取消</button>' +
         '</div>' +
@@ -5695,12 +5734,12 @@
       return steps +
         '<label class="lanlabel"><b>应答码</b> · 复制回发起方</label>' +
         '<textarea id="lanCode" class="lancode" rows="3" readonly>' + esc(code) + '</textarea>' +
-        '<div class="row wrap" style="margin-top:8px">' +
+        '<div class="row wrap" style="margin-top:var(--sp-2)">' +
           '<button type="button" class="btn primary" data-action="lan-copy">复制应答码</button>' +
           '<button type="button" class="btn ghost" data-action="lan-cancel">取消</button>' +
         '</div>' +
         '<p class="lanstatus" id="lanStatus">' + status + '</p>' +
-        '<p class="tiny muted" style="margin-top:6px">复制后保持此页打开；发起方连上后会自动发送并导入。</p>'
+        '<p class="tiny muted" style="margin-top:var(--sp-2)">复制后保持此页打开；发起方连上后会自动发送并导入。</p>'
     }
 
     if (phase === 'done') {
@@ -5927,10 +5966,10 @@
           desc: meta.desc,
           right: '<span class="chip">' + (last ? '最近 ' + last.accuracy + '%' : '未测') + '</span>'
         }) +
-        '<section class="soft" style="padding:18px">' +
+        '<section class="soft" >' +
           '<div class="fact"><b>' + esc(String(meta.total)) + '</b><span>题 / 轮</span></div><p class="small muted">自动判分，结果只在本机。</p>' +
           (last ? '<div class="example-chips"><span class="chip">上次 ' + esc(String(last.at).slice(0, 10)) + '</span></div>' : '') +
-          '<div class="actions" style="margin-top:14px"><button class="btn primary" data-action="quiz-start" data-mode="' + mode + '">开始测验</button></div>' +
+          '<div class="actions" style="margin-top:var(--sp-4)"><button class="btn primary" data-action="quiz-start" data-mode="' + mode + '">开始测验</button></div>' +
         '</section>' +
         '<div class="footer-note">' + (mode === 'sound' ? '20 题抽样，每题 1 个目标字母；答错会列出正确字母。' : mode === 'pairs' ? '全部组都考；错题会列出两个词的释义。' : mode === 'vocab' ? '从主动词库随机抽题；不是只读词表。' : mode === 'listen' ? '音频来自场景 A 音轨，离线可听。' : '收音词来自本机内置的 30 词收音表。') + '</div>' +
         '</div>'
@@ -5970,10 +6009,10 @@
           return '<button class="' + cls + '" data-action="quiz-answer" data-choice="' + esc(p) + '"' + (fb ? ' disabled' : '') + '>' + esc(p) + '</button>'
         }).join('') + '</div>' +
         (fb
-          ? '<div class="practice-box feedback ' + (fb.ok ? 'ok' : 'bad') + '" style="margin-top:12px">' +
+          ? '<div class="practice-box feedback ' + (fb.ok ? 'ok' : 'bad') + '" style="margin-top:var(--sp-3)">' +
             '<div class="feedback-copy"><b>' + (fb.ok ? '✓ 正确' : '✗ 正确答案：' + esc(q.answer)) + '</b>' +
               (explain ? '<p>' + esc(explain) + '</p>' : '') + '</div>' +
-            '<div class="row wrap" style="margin-top:8px">' +
+            '<div class="row wrap" style="margin-top:var(--sp-2)">' +
               '<button class="btn primary small" data-action="quiz-next">下一题</button>' +
               (!fb.ok ? '<button class="btn ghost small" data-action="quiz-retry" data-mode="' + esc(mode) + '">再练 2 题</button>' : '') +
             '</div></div>'
@@ -5997,8 +6036,8 @@
     var passed = items.filter(function (x) { return x.acc >= x.need }).length
     return '<div class="page">' +
       pageHead({ back: '今日', eyebrow: 'D30 · Final check', title: '结营综合测试', desc: '六项独立评分；每项可单独重测，不再只看拼读和录音次数。' }) +
-      '<section class="soft" style="padding:16px"><div class="statgrid"><div class="stat"><div class="n">' + passed + '</div><div class="k">达标项</div></div><div class="stat"><div class="n">6</div><div class="k">总项</div></div><div class="stat"><div class="n">' + (state.final.runs || []).length + '</div><div class="k">完成轮次</div></div></div></section>' +
-      '<div class="quickgrid" style="margin-top:14px">' + items.map(function (x) {
+      '<section class="soft" ><div class="statgrid"><div class="stat"><div class="n">' + passed + '</div><div class="k">达标项</div></div><div class="stat"><div class="n">6</div><div class="k">总项</div></div><div class="stat"><div class="n">' + (state.final.runs || []).length + '</div><div class="k">完成轮次</div></div></div></section>' +
+      '<div class="quickgrid" style="margin-top:var(--sp-4)">' + items.map(function (x) {
         return '<button class="quick" data-nav="' + esc(x.nav) + '"><div class="t">' + esc(x.title) + '</div><div class="d">' + esc(x.got) + ' · 线 ' + x.need + '%</div></button>'
       }).join('') + '</div>' +
       '<div class="footer-note">达标线：40 音 ≥90%，其余 ≥80%；口述按 5 分自评折算（≥60% 即 3/5）。这不是自动发音评分，录音用于自评与回放。</div>' +
@@ -6028,17 +6067,17 @@
     var label = recording ? '■ 停止并保存' : recReady ? '↺ 重录一次' : '● 开始 3 分钟口述'
     return '<div class="page">' +
       pageHead({ back: '结营测试', eyebrow: 'D30 · 100 words', title: '100 词口述', desc: '随机 100 个主动词，3 分钟连续说；说不出来就跳过，先保证不断线。' }) +
-      '<section class="soft" style="padding:16px">' +
+      '<section class="soft" >' +
         '<div class="between"><h2>录音</h2><span class="chip">' + (recording ? '计时中' : '3 分钟上限') + '</span></div>' +
-        '<p class="small muted" style="margin:6px 0 10px">录音只在本机保存；停止后回放一次，再按 1–5 分自评。</p>' +
+        '<p class="small muted" style="margin:8px 0 12px">录音只在本机保存；停止后回放一次，再按 1–5 分自评。</p>' +
         '<div class="actions"><button class="btn primary" data-action="oral-record">' + label + '</button>' +
         (recReady ? '<button class="btn ghost" data-action="play-mine">▶ 回放我的</button>' : '') + '</div>' +
-        (recording ? '<p class="tiny muted" id="oralClock" style="margin-top:8px">3:00</p>' : '') +
-        (recReady ? '<div class="example-chips" style="margin-top:10px">' + [1, 2, 3, 4, 5].map(function (n) {
+        (recording ? '<p class="tiny muted" id="oralClock" style="margin-top:var(--sp-2)">3:00</p>' : '') +
+        (recReady ? '<div class="example-chips" style="margin-top:var(--sp-3)">' + [1, 2, 3, 4, 5].map(function (n) {
           return '<button class="chip" data-action="oral-rate" data-score="' + n + '">' + n + ' 分</button>'
         }).join('') + '</div>' : '') +
       '</section>' +
-      '<section class="soft oral-words" style="margin-top:14px;padding:16px">' +
+      '<section class="soft oral-words" style="margin-top:var(--sp-4)">' +
         '<div class="between"><h2>词表</h2><span class="tiny muted">按顺序念，卡住就跳过</span></div>' +
         '<div class="oral-wordlist">' + list.map(function (w) { return '<span class="oral-word korean">' + esc(w) + '</span>' }).join('') + '</div>' +
       '</section>' +
@@ -6057,12 +6096,12 @@
     return '<div class="page">' +
       pageHead({ back: '今日', eyebrow: 'Numbers · Time · Counters', title: '数字与时间', desc: '固有数词 1–10、汉字数词 1–10、整十、大数、量词、时间词和 10 个例句。数字格点一下就会发音。' }) +
       '<section class="soft"><h2>固有数词 <span class="tiny muted">1–10 · 量词/年龄/小时</span></h2>' + grid(n.native, function (x) { return String(x.n) }) + '</section>' +
-      '<section class="soft" style="margin-top:12px"><h2>汉字数词 <span class="tiny muted">1–10 · 钱/日期/分钟</span></h2>' + grid(n.sino, function (x) { return String(x.n) }) + '</section>' +
-      '<section class="soft" style="margin-top:12px"><h2>整十</h2>' + grid(n.tens, function (x) { return String(x.n) }) + '</section>' +
-      '<section class="soft" style="margin-top:12px"><h2>大数</h2>' + grid(n.big, function (x) { return String(x.n) }) + '</section>' +
-      '<section class="soft" style="margin-top:12px"><h2>量词</h2>' + grid(n.counters, function (x) { return x.zh + ' · ' + x.system }) + '</section>' +
-      '<section class="soft" style="margin-top:12px"><h2>时间词</h2>' + grid(n.time_words, function (x) { return x.zh }) + '</section>' +
-      '<section class="soft" style="margin-top:12px"><h2>例句</h2>' + (n.samples || []).map(function (x) {
+      '<section class="soft" style="margin-top:var(--sp-3)"><h2>汉字数词 <span class="tiny muted">1–10 · 钱/日期/分钟</span></h2>' + grid(n.sino, function (x) { return String(x.n) }) + '</section>' +
+      '<section class="soft" style="margin-top:var(--sp-3)"><h2>整十</h2>' + grid(n.tens, function (x) { return String(x.n) }) + '</section>' +
+      '<section class="soft" style="margin-top:var(--sp-3)"><h2>大数</h2>' + grid(n.big, function (x) { return String(x.n) }) + '</section>' +
+      '<section class="soft" style="margin-top:var(--sp-3)"><h2>量词</h2>' + grid(n.counters, function (x) { return x.zh + ' · ' + x.system }) + '</section>' +
+      '<section class="soft" style="margin-top:var(--sp-3)"><h2>时间词</h2>' + grid(n.time_words, function (x) { return x.zh }) + '</section>' +
+      '<section class="soft" style="margin-top:var(--sp-3)"><h2>例句</h2>' + (n.samples || []).map(function (x) {
         return '<div class="numline"><button class="listenbtn" data-say="' + esc(x.kr) + '" aria-label="播放例句 ' + esc(x.kr) + '">♪</button><div><b class="korean">' + esc(x.kr) + '</b><div class="tiny muted">' + esc(x.zh) + '</div></div></div>'
       }).join('') + '</section>' +
       '<div class="footer-note">数字没有单独做测验；先在 D7 前把两套 1–10 和 12 个量词读顺，再在句型里替换价格/时间。</div>' +
@@ -6170,8 +6209,8 @@
       var best = state.dialogue.best[sceneId]
       return '<div class="page">' +
         pageHead({ back: '分支对话', eyebrow: 'Dialogue · ' + d.steps.length + ' turns', title: d.title, desc: '先听 A 的话，再选你的回应。', right: '<span class="chip">' + (best ? '最佳 ' + best + '/' + d.steps.length : '未完成') + '</span>' }) +
-        '<section class="soft" style="padding:18px"><div class="fact"><b>' + d.steps.length + '</b><span>轮 · 一问一答</span></div><p class="small muted">选错可重选，最后按一次选对计分。</p>' +
-        '<div class="actions" style="margin-top:14px"><button class="btn primary" data-action="dialogue-start" data-scene="' + sceneId + '">开始对话</button>' +
+        '<section class="soft" ><div class="fact"><b>' + d.steps.length + '</b><span>轮 · 一问一答</span></div><p class="small muted">选错可重选，最后按一次选对计分。</p>' +
+        '<div class="actions" style="margin-top:var(--sp-4)"><button class="btn primary" data-action="dialogue-start" data-scene="' + sceneId + '">开始对话</button>' +
         '<button class="btn ghost" data-nav="phrases">去练场景句</button></div></section>' +
         '<div class="footer-note">场景关键词：' + esc(d.scene) + '。所有句子都在 ' + C.stats.phrases + ' 句场景库内可找到同义表达。</div>' +
         '</div>'
@@ -6189,11 +6228,11 @@
     return '<div class="page">' +
       pageHead({ back: '分支对话', eyebrow: 'Dialogue · Turn ' + (dialogueRun.idx + 1), title: d.title, desc: 'A 说：' + step.zh }) +
       '<section class="soft dialogue-a"><div class="tiny muted">A</div><div class="korean bigline">' + esc(step.a) + '</div><button class="listenbtn" data-say="' + esc(step.a) + '" aria-label="播放 A">♪</button></section>' +
-      '<p class="small muted" style="margin:12px 0 6px">你要怎么回应？</p>' +
+      '<p class="small muted" style="margin:12px 0 8px">你要怎么回应？</p>' +
       '<div class="quickgrid one">' + step.options.map(function (o, i) {
         return '<button class="quick" data-action="dialogue-answer" data-i="' + i + '"' + (dialogueRun.feedback && dialogueRun.feedback.ok ? ' disabled' : '') + '><div class="t korean">' + esc(o.kr) + '</div><div class="d">' + esc(o.zh) + '</div></button>'
       }).join('') + '</div>' +
-      (dialogueRun.feedback ? '<div class="practice-box feedback ' + (dialogueRun.feedback.ok ? 'ok' : 'bad') + '" style="margin-top:12px"><b>' + (dialogueRun.feedback.ok ? '✓ 合适' : '✗ 这个回应不贴合场景，再选一次') + '</b>' + (dialogueRun.feedback.ok ? '<button class="btn primary small" style="margin-left:10px" data-action="dialogue-next">下一轮</button>' : '') + '</div>' : '') +
+      (dialogueRun.feedback ? '<div class="practice-box feedback ' + (dialogueRun.feedback.ok ? 'ok' : 'bad') + '" style="margin-top:var(--sp-3)"><b>' + (dialogueRun.feedback.ok ? '✓ 合适' : '✗ 这个回应不贴合场景，再选一次') + '</b>' + (dialogueRun.feedback.ok ? '<button class="btn primary small" style="margin-left:10px" data-action="dialogue-next">下一轮</button>' : '') + '</div>' : '') +
       '<div class="footer-note">一次选对计 1 分；错选会记录，但可以继续选到对为止。</div>' +
       '</div>'
   }
@@ -6251,9 +6290,12 @@
     var mem = pageMemory[incomingKey]
     var y = window.scrollY
     var samePage = lastRender.name === r.name && lastRender.param === (r.param || null)
+    // 同名换参（场景筛选、字母详情、换卡片）：算页内切换，整页不重放入场，
+    // 只让换掉的内容块走一次 swap，方向和页面级转场同一套。
+    var inPageSwap = !!lastRender.name && lastRender.name === r.name && !samePage && !!IN_PAGE_SWAP[r.name]
     var motion = ''
     if (!lastRender.name) motion = 'first'
-    else if (!samePage) {
+    else if (!samePage && !inPageSwap) {
       // 显式动作（应用内返回）优先；其余一律按层级差定方向，
       // 系统返回 / 深链 / 点标签走同一套规则，不会各说各话。
       if (pendingBack) motion = 'back'
@@ -6263,6 +6305,8 @@
         motion = toDepth > fromDepth ? 'in' : toDepth < fromDepth ? 'back' : 'tab'
       }
     }
+    var swap = swapDir || (inPageSwap ? 'in' : '')
+    swapDir = ''
     pendingBack = false
     if (lastRender.name && lastRender.name !== r.name && (recording || recStream || recUrl)) resetRecording()
     else if (r.name !== 'speak' && r.name !== 'intro' && r.name !== 'oral' && (recording || recStream || recUrl)) resetRecording()
@@ -6295,6 +6339,10 @@
     syncTopbar(r)
     c.main.className = 'shell'
     c.main.innerHTML = view.replace(/♪/g, icon('play', 'icon-inline'))
+    if (swap) {
+      var swaps = c.main.querySelectorAll('[data-swap]')
+      for (var si = 0; si < swaps.length; si++) swaps[si].classList.add('swap-' + swap)
+    }
     if (motion) {
       // 类名相同（比如连着切两个标签）也要重放入场：先清掉、让浏览器认一次样式，再挂回去
       void c.main.offsetWidth
@@ -6310,6 +6358,10 @@
         for (var ni = 0; ni < NAV.length; ni++) if (NAV[ni][0] === r.name) title = NAV[ni][1]
       }
       if (title) c.live.textContent = title
+    } else if (swap) {
+      // 页内换场景：标题没变，读屏要听到的是「换到了哪个场景」
+      var onChip = c.main.querySelector('.scenechips .chip.on')
+      if (onChip) c.live.textContent = onChip.textContent.replace(/\s+/g, ' ').trim()
     }
     if (currentAudio) setTimeout(updatePlayerBar, 0)
     lastRender = { name: r.name, param: r.param || null, key: incomingKey }
@@ -6677,18 +6729,27 @@
       render(); return
     }
     if (action === 'flip') { if (session) { session.flipped = true; render() } return }
-    if (action === 'letter') { navUser('letters', t.dataset.letter); return }
+    if (action === 'letter') {
+      requestSwap('in')
+      navUser('letters', t.dataset.letter); return
+    }
     if (action === 'letter-tab') {
       state.ui.letterTab = t.dataset.kind === 'vowel' ? 'vowel' : 'consonant'
+      requestSwap('in')
       save(); render(); return
     }
-    if (action === 'scene') { navUser('phrases', t.dataset.scene); return }
+    if (action === 'scene') {
+      var sceneNow = route().param || C.phrases.scenes[0].id
+      requestSwap(sceneSwapDir(sceneNow, t.dataset.scene))
+      navUser('phrases', t.dataset.scene); return
+    }
     if (action === 'phrase-role') {
       state.ui.phraseRole = ['A', 'B'].indexOf(t.dataset.role) >= 0 ? t.dataset.role : 'off'
       save(); render(); return
     }
     if (action === 'speak-scene') {
       resetRecording()
+      requestSwap(sceneSwapDir(state.speak.scene, t.dataset.scene))
       state.speak.scene = t.dataset.scene
       state.speak.idx = 0
       save(); render(); return
@@ -6890,6 +6951,11 @@
   window.addEventListener('hashchange', function () { render() })
   window.addEventListener('scroll', updateTopBack, { passive: true })
   window.addEventListener('resize', updateTopBack)
+  // 横向 chip 条滚动时同步左淡出（冒泡到 window，用捕获拿子元素滚动）
+  window.addEventListener('scroll', function (e) {
+    var t = e.target
+    if (t && t.classList && t.classList.contains('scenechips')) syncStripFade(t)
+  }, { capture: true, passive: true })
 
   if (!location.hash) {
     try { history.replaceState(null, '', '#/today') } catch (e) { location.hash = '#/today' }

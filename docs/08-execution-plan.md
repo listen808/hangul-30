@@ -482,3 +482,11 @@
 - 构建：`npm run check` 387 卡 / 230 句 / 1015 条音频 / 缺失 0；`npm run test:srs` 387 卡 / 30 天 / 1644 次评分；Web 内核 2,057,604 bytes / SHA256 `5884448F...`。
 - 审计：390 / 320 / 1024 各 21 路由 0 error、`scrollWidth == clientWidth`、0 低对比度、0 小触控；转场四类均 0.22s，首帧位移 ±12px / 0 符合层级。
 - 四包：APK 144,720,442 / 19,141,070；setup 10,951,309；ZIP 9,462,755；versionCode 46 / 0.23.10；两包 zipalign + apksigner 通过，包内 index 2,057,604 bytes。详见 `docs/23-frontend-motion-0.23.10.md`。
+
+## 0.23.11 版心与页内动效执行状态（2026-12-07）
+
+- 页内切换：`phrases` 参数降为页内选择（depth 0、无返回键）；`IN_PAGE_SWAP` 让场景页/跟读页/字母详情的换参只走 `[data-swap]` 内容块（220ms / 同曲线 / 12px，方向按索引）；顶栏不再位移，横向 chip 条记忆滚动、平滑居中、左侧淡出。
+- 版心：六档间距令牌 + 三档行高令牌 + 卡片 16px 内边距；标题行固定 44px；今日页并入 `page-head`；`--fs-title` 单档；`.lede` 不再限宽；韩语按词换行。
+- 构建：`npm run check` 387 卡 / 230 句 / 1015 条音频 / 缺失 0；`npm run test:srs` 387 卡 / 30 天 / 1644 次评分。
+- 审计：21 路由 × 390/1024 宽度、左边缘、字阶、行高、卡片内边距一致；390/320/1024 各 0 error、`scrollWidth == clientWidth`、0 低对比度、0 小触控；页内 swap 均 0.22s 且整页无动画。
+- 四包：APK 144,725,502 / 19,146,130；setup 10,953,251；ZIP 9,464,949；Web 内核 2,064,294 bytes；两版 APK apksigner 通过、versionCode 47，三包内 index.html 与源文件同 SHA。详见 `docs/24-layout-rhythm-0.23.11.md`。
