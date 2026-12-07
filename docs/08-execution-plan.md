@@ -498,3 +498,12 @@
 - 构建：`npm run check` 40 字母 / 7 规则 / 48 句型 / 260 词 / 200 只读词 / 230 句 / 20 场景 / 30 天 / 387 卡 / 1021 条音频 / 缺失 0；`npm run test:srs` 387 卡 / 30 天 / 1644 次评分。Web 内核 2,092,282 bytes / SHA256 `29e83ACC...`。
 - 审计：390 / 320 / 1024 各 0 error、`scrollWidth == clientWidth`、0 横向溢出；版心与字阶未破线；跟读闸门实测 `disabled` true → false、`data-step=2`。
 - 四包：APK 144,903,591 / 19,324,219；setup 11,092,529；ZIP 9,603,091；versionCode 48 / 0.23.12；两包 `apksigner` 通过、包内 index 与源文件同 SHA（含 6 条绕口令音轨、1018 个 MP3）。详见 `docs/25-teaching-methods-0.23.12.md`。
+## 0.23.13 字母连看执行状态（2026-12-07）
+
+- 导航：`letterSequence(kind)` 统一辅音 / 元音顺序，`letterNeighbor` / `letterSwapDir` 派生上一个下一个与方向；顶部字母条 + 两侧箭头、底部分页、键盘 ← →、手机滑动、Android 轻震共用 `goLetter()` 一个入口。
+- 体验：切换落在详情顶部（新字母字形先入眼）；字母条即时居中不缓动；跨头尾给轻提示；读屏播报「字母 X，第 n / m 个」。
+- 返回：列表里 `.letter-cell.last` 高亮并闪一次，必要时滚到视野；顶部「上次看到」快捷入口；`state.ui.lastLetter` 随导航保存，旧存档默认空。
+- 文案：页头说明改为「点字母听音。上一个 / 下一个可连续看，首尾相接；手机左右滑、桌面 ← → 也能换」；大字下只留「点字母听音」。
+- 构建：`npm run check` 40 字母 / 387 卡 / 1021 条音频 / 缺失 0；Web 内核 2,107,658 bytes / SHA256 `c892f06f…`。
+- 审计：390 / 320 / 1024 各 0 error、`scrollWidth == clientWidth`、版心与字阶未破线；320 分页行不换行。
+- 四包：APK 144,913,411 / 19,334,039；setup 11,095,438；ZIP 9,606,981；versionCode 49 / 0.23.13；两包 apksigner 通过、包内 index 与源同 SHA。详见 `docs/26-letter-navigation-0.23.13.md`。
