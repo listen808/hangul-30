@@ -491,3 +491,10 @@
 - 审计：21 路由 × 390/1024 宽度、左边缘、字阶、行高、卡片内边距一致；390/320/1024 各 0 error、`scrollWidth == clientWidth`、0 低对比度、0 小触控；页内 swap 均 0.22s 且整页无动画。
 - 收尾：早期 `.page-head-side` 的 2px 上内边距（46 vs 44）删掉；场景/字母换参改 `replaceState`；三处 chip 补 `aria-pressed`。
 - 四包：APK 144,725,602 / 19,146,230；setup 10,953,267；ZIP 9,464,952；Web 内核 2,064,410 bytes；两版 APK apksigner 通过、versionCode 47，三包内 index.html 与源文件同 SHA。`gradlew clean` 后重打（增量包会多出约 960KB）。详见 `docs/24-layout-rhythm-0.23.11.md`。
+## 0.23.12 记忆层与跟读闸门执行状态（2026-12-07）
+
+- 记忆层：40 字母 `memory`（口诀 / 高频词锚 + 字形），ㄱㄷㅂㅈㅎ 五个 `medial_*`（词首 / 词中），ㅋㅌㅍㅊ 四个 `drill`（纸片测试）；字母表四组（松音 / 紧音 / 送气 / 鼻流）与元音四组；字母详情记法卡 + 一音五词（首音节筛词 + 三部分拆解）；抽卡背面同步。
+- 教学法：音变页中文连读类比引子；跟读页「盲听 → 录音 → AB 对比」三步，未听原声时录音键 `disabled`；练习中心 3 条绕口令 + 正常 / 慢速双音轨（`content/tongue.yaml`）。
+- 构建：`npm run check` 40 字母 / 7 规则 / 48 句型 / 260 词 / 200 只读词 / 230 句 / 20 场景 / 30 天 / 387 卡 / 1021 条音频 / 缺失 0；`npm run test:srs` 387 卡 / 30 天 / 1644 次评分。Web 内核 2,092,282 bytes / SHA256 `29e83ACC...`。
+- 审计：390 / 320 / 1024 各 0 error、`scrollWidth == clientWidth`、0 横向溢出；版心与字阶未破线；跟读闸门实测 `disabled` true → false、`data-step=2`。
+- 四包：APK 144,903,591 / 19,324,219；setup 11,092,529；ZIP 9,603,091；versionCode 48 / 0.23.12；两包 `apksigner` 通过、包内 index 与源文件同 SHA（含 6 条绕口令音轨、1018 个 MP3）。详见 `docs/25-teaching-methods-0.23.12.md`。

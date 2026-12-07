@@ -616,3 +616,13 @@ M6 若换 SQLite，可改为 zip：`progress.json` + `recordings/` + `manifest.j
 - **版心**：新增 `--sp-1..6`（4/8/12/16/24/32）与 `--lh-title/tight/copy`；`--panel-pad` 收到 16px；视图 144 处内联 `margin-top` 与 33 处内联卡片 `padding` 全部换成令牌或删除；`.page-head-title` 固定 44px 行高；今日页并入 `page-head`；`--fs-title` 单档 `clamp(25px, 6.4vw, 30px)`；`.lede` 去掉 62ch 限宽；`.korean` 按词换行。
 - **实测**：21 路由 × 390/1024，页面宽度 350/648、左边缘 20/188 全一致；`h1` 25/29.5 与 30/35.4 各一档；`.lede` 14/23.1；卡片内边距只剩 16；顶层间距 0/4/8/12/16/24。页内 swap 均 220ms、整页无动画、顶栏不位移。390/320/1024 各 0 error / 0 溢出 / 0 低对比度 / 0 小触控。
 - **版本 / 四包**：`package.json` 0.23.11；Android `versionCode 47` / 0.23.11（轻量版 0.23.11-novosk）；Windows setup 0.23.11。完整 APK 144,725,602 / `fca3dbb6…`；轻量 APK 19,146,230 / `12ec3ea4…`；setup 10,953,267 / `cc67c79f…`；ZIP 9,464,952 / `b9e735f1…`；Web 内核 2,064,410 bytes。三包内 index.html 与源文件同 SHA。详见 `docs/24-layout-rhythm-0.23.11.md`。
+## 四十三、0.23.12 记忆层与跟读闸门（2026-12-07）
+
+- **方法来源**：Candy 系列（四字口诀、身体部位字形联想、词首/词中两读、紧音配高频词、绕口令收官）与 EZ韩语_朴老师（先导→四节→40 音→收音→连读的轨道、「连读靠感觉不靠背」的中文类比）。只取做法，不搬视频与讲义，详见 `docs/25-teaching-methods-0.23.12.md`。
+- **数据**：40 个字母全部补 `memory`（`anchor` / `anchor_type` / `anchor_note` / `shape`），36 条口诀锚 + 5 条紧音词锚；ㄱ ㄷ ㅂ ㅈ ㅎ 补 `medial_sound` / `medial_note`，ㅋ ㅌ ㅍ ㅊ 补 `drill`；新增 `content/tongue.yaml` 3 条绕口令（L1 간장 공장 / L2 기린 그림 / L3 경찰청 철창살），各带 zh / focus / tip / audio / audio_slow。卡片总数仍 387，绕口令不进 SRS。
+- **界面**：字母表按 `class` 分四组（松音 5 / 紧音 5 / 送气 5 / 鼻流 4），元音按 基本 6 / ㅑ 系 6 / ㅘ 系 6 / 复合 3 分组；字母详情 `.memory-card` 给口诀、字形、词首词中、练法四行 + 一音五词（`firstSyllableJamo` 按首音节初/中声从 460 词筛最短 5 个，显示初声·中声·终声拆解）；抽卡背面同步三行；音变页 `.analogy` 先讲中文连读再上规则；跟读页三步闸门（`#recBtn` 初始 `disabled`，点「听原声」才解锁并推进 `data-step`）；练习中心绕口令段正常 / 慢速双按钮（新增 `playFile()` 直读 mp3，不进 `audioMap`）。
+- **音频**：`make-audio.py` 的 `synth()` 支持逐 job 变速，绕口令正常 `-5%`、慢速 `-30%`，manifest 每项带 `rate`；全量 1032/1032 成功、失败 0，落盘 1018 个 MP3。
+- **实测**：390 / 320 / 1024 三档截图复核四组、记法卡、一音五词、三步闸门、绕口令、类比块；320 下五格一行无溢出；21 路由 `scrollWidth == clientWidth`、errors 0；版心 350 / 左边缘 20 / 标题 25px·29.5 / 卡片 16px 内边距未破线。
+- **版本 / 四包**：`package.json` 0.23.12；Android `versionCode 48` / 0.23.12（轻量版 0.23.12-novosk）；Windows setup 0.23.12。完整 APK 144,903,591 / `96cc9661…`；轻量 APK 19,324,219 / `2063fc5d…`；setup 11,092,529 / `a05afd3f…`；ZIP 9,603,091 / `d3136b7e…`；Web 内核 2,092,282 bytes / `29e83acc…`。两版 APK `apksigner verify` 通过（v2 方案），包内 `assets/public/index.html` 与源文件同 SHA，含 6 条绕口令音轨。
+- **口径**：口诀只到单字母层，字母表页脚与每张记法卡都写「拼成音节一律读韩文原字」；全库只用一套口诀（Candy 四字版 + 紧音词锚），不掺「歌德不识字」通行版。
+- **边界**：40 条字母音仍为 TTS（`audio_source: tts`）；罕用元音不足 3 个一音五词时回落例词；绕口令只跟读不判分；Android 真机逐条复跑与 TalkBack 实听未做。
