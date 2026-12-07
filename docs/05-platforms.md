@@ -637,3 +637,13 @@ M6 若换 SQLite，可改为 zip：`progress.json` + `recordings/` + `manifest.j
 - **实测**：390/320/1024 各 21 路由 0 error、`scrollWidth == clientWidth`；左滑 ㄱ→ㄷ、纵向滑不动、描红画布不触发；ㅢ 下一个 → ㅏ 并提示；返回后 `.last` 可见且闪一次。
 - **版本 / 四包**：`package.json` 0.23.13；Android `versionCode 49` / 0.23.13（轻量版 0.23.13-novosk）；Windows setup 0.23.13。完整 APK 144,913,411 / `dada8828…`；轻量 APK 19,334,039 / `6bfb1c32…`；setup 11,095,438 / `0930cab2…`；ZIP 9,606,981 / `06282a57…`；Web 内核 2,107,658 bytes / `c892f06f…`。两版 APK `apksigner verify` 通过，包内 `assets/public/index.html` 与源文件同 SHA。
 - **边界**：手势只在合成事件与模拟下验证；场景 / 句型页未加同类手势，避免与横向 chip 抢；真机逐页复跑仍未做。详见 `docs/26-letter-navigation-0.23.13.md`。
+## 四十五、0.23.14 描红闭环与字母掌握（2026-12-07）
+
+- **字母条**：字母条下方加 2px 进度线（当前位置 / 类别总数）；长按任意一枚 480ms 先按 A 音轨试听一句，松手不跳转，位移 >12px 取消；底部分页固定「▶ 连播 19 / 21」「看元音 / 看辅音」，并保留「回到字母表」；末尾一枚显示「辅音 19 个看完了 → 接着看元音」。
+- **描红**：按字形 computed font 生成掩码，5px 圆形膨胀做手指容错；得分 = 覆盖率 70% + 越界率 30%，分「太轻了 / 偏出字形 / 再描一遍 / 还行 / 很像」五档并同步读屏；每字母记最佳分（只升不降）、可按笔顺回放、可隐藏外框。字号从 120px（实际字形仅 ~58px 高）放大到 `clamp(190px, 64vw, 260px)`、画布 200px（ㄱ 实测字形 146×121），正常描一遍即可得分。
+- **掌握度**：`letters.seen` / `letters.traceBest` 进状态层；进度页新增「40 音掌握」（进度条 + 看过 / 描过红 / 均分，描红 <65% 的字母 chips 直跳详情，「从没看的 X 开始」）；字母表续看行同步显示已看数与描红均分。
+- **真人音管线**：`tools/record-letters.html`（`scripts/build-recorder.mjs` 生成，内嵌 40 个字母与「读什么」）+ `scripts/import-letter-audio.mjs` 写 `audio/letters-human/<id>.wav`；`scripts/build.mjs` 改为真人音优先（存在即用，`audio_source: human`），否则回落 TTS 占位。真人录制需人来读，本轮未代录。
+- **启动与发布**：`#bootShell` 启动骨架（한글 30 / 正在准备 40 音与离线音频… / 900ms 扫光，壳建好后 260ms 淡出）；`scripts/release.ps1 -Version x.y.z` 一键校验三处版本 → build-web → cap copy → gradle clean 双 flavor → 复制改名 → apksigner + 包内 index SHA 比对 → 刷 dist/windows → ISCC → 便携 zip → SHA256SUMS；`scripts/adb-install.ps1` 负责装包、启动、截图、扫崩溃日志（无设备时退出码 2 并打印手动清单）。
+- **实测**：390 / 320 / 430 各 21 路由 0 error、`scrollWidth == clientWidth`；版心契约未破（版心 350 / 左 20 / 卡片 16px）；ㄱ 描横 + 竖两笔 69% 还行、`#traceBest` 69%；把线画到字形外 0% 偏出字形；ㅇ 显示章节衔接，页码「第 19 / 19 / 下一个回到 ㄱ」；320 分页一行放下。
+- **版本 / 四包**：`package.json` 0.23.14；Android `versionCode 50` / 0.23.14（轻量版 0.23.14-novosk）；Windows setup 0.23.14。完整 APK 144,926,067 / `2ac6147a…`；轻量 APK 19,346,695 / `18fedfa7…`；setup 11,099,399 / `c0d407be…`；ZIP 9,612,406 / `d9d793cf…`；Web 内核 2,126,361 bytes / `eb043cb5…`。两版 APK `apksigner verify` 通过，包内 `assets/public/index.html` 与源文件同 SHA；便携 ZIP 含 index + 1019 个音频条目。
+- **边界**：40 条真人音未录（管线已就绪）；真机逐页复跑无设备；辅音 ↔ 元音仍章内循环 + 手动切类。详见 `docs/27-letter-nav-0.23.14.md`。

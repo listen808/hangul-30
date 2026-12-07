@@ -506,4 +506,12 @@
 - 文案：页头说明改为「点字母听音。上一个 / 下一个可连续看，首尾相接；手机左右滑、桌面 ← → 也能换」；大字下只留「点字母听音」。
 - 构建：`npm run check` 40 字母 / 387 卡 / 1021 条音频 / 缺失 0；Web 内核 2,107,658 bytes / SHA256 `c892f06f…`。
 - 审计：390 / 320 / 1024 各 0 error、`scrollWidth == clientWidth`、版心与字阶未破线；320 分页行不换行。
-- 四包：APK 144,913,411 / 19,334,039；setup 11,095,438；ZIP 9,606,981；versionCode 49 / 0.23.13；两包 apksigner 通过、包内 index 与源同 SHA。详见 `docs/26-letter-navigation-0.23.13.md`。
+- 四包：APK 144,913,411 / 19,334,039；setup 11,095,438；ZIP 9,606,981；versionCode 49 / 0.23.13；两包 apksigner 通过、包内 index 与源同 SHA。详见 `docs/26-letter-navigation-0.23.13.md`。## 0.23.14 描红闭环与字母掌握执行状态（2026-12-07）
+
+- 字母条：进度线、长按试听（480ms，松手不跳转）、辅音↔元音切换、整组连播（420ms 间隔、末尾循环）；页码只在末位提示「下一个回到 X」，不再常驻「首尾循环」。
+- 描红：字形掩码 + 5px 膨胀，覆盖率 70 / 越界率 30 打分，五档分级 + 读屏；字形字号 `clamp(190px, 64vw, 260px)`、画布 200px；每字母最佳分、笔顺回放、隐藏外框；收笔改 window capture + 同步评分。
+- 掌握度：`letters.seen` / `letters.traceBest`；进度页「40 音掌握」与字母表续看行同步；弱项字母 chips 直跳详情。
+- 新增脚本：`tools/record-letters.html`（+ template / `build-recorder.mjs`）、`scripts/import-letter-audio.mjs`、`scripts/release.ps1`、`scripts/adb-install.ps1`；`build.mjs` 真人音优先。
+- 构建：`npm run check` 40 字母 / 387 卡 / 1021 条音频 / 缺失 0；Web 内核 2,126,361 bytes / SHA256 `eb043cb5…`。
+- 审计：390 / 320 / 430 各 0 error、`scrollWidth == clientWidth`；版心 350 / 左 20 / 卡片 16px 未破线；描红 ㄱ 69%、出界 0%「偏出字形」；ㅇ 章节衔接生效。
+- 四包：APK 144,926,067 / 19,346,695；setup 11,099,399；ZIP 9,612,406；versionCode 50 / 0.23.14；两包 apksigner 通过、包内 index 与源同 SHA；一键脚本 `scripts/release.ps1` 首次跑通。详见 `docs/27-letter-nav-0.23.14.md`。
