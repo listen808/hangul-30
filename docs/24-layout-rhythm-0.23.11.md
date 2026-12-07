@@ -62,12 +62,12 @@
 
 | 文件 | 字节 | SHA256 |
 | --- | --- | --- |
-| `Hangul30-0.23.11-android-with-vosk.apk` | 144,725,502 | `21ba127e6f61418c64b27f9dc7bfe27faf105f8a175292269ea1602957d439b7` |
-| `Hangul30-0.23.11-android-lite.apk` | 19,146,130 | `687fb215c0c8c3590abb4e3ddddbea689967b7e4e8dfb45f23419b6f9f08c517` |
-| `Hangul30-0.23.11-windows-setup.exe` | 10,953,251 | `66b6ee2bdf7e5a83fb8765928ed90d581b241450592160a48217c6f7a5ba1699` |
-| `Hangul30-0.23.11-windows-portable.zip` | 9,464,949 | `e8149d399f3b45b133b88ce6f725ba0f9ba51e1cb6834f105eb224150ddaec76` |
+| `Hangul30-0.23.11-android-with-vosk.apk` | 144,725,602 | `fca3dbb6ce456e8e337494abb10aba967be7e0416897f4775cc892018485ed92` |
+| `Hangul30-0.23.11-android-lite.apk` | 19,146,230 | `12ec3ea4bdcd689c9c3ef3421f272772117ff59eee3f5178e603c62da4c5ebaf` |
+| `Hangul30-0.23.11-windows-setup.exe` | 10,953,267 | `cc67c79f9a93bd73f9211c015b445d6c76740dcb86f5d8a601c64817d842180c` |
+| `Hangul30-0.23.11-windows-portable.zip` | 9,464,952 | `b9e735f1265fec646e932772f75ee868f0eec17f0cd8f8016f154a0633c995a4` |
 
-Web 内核 `app/web/index.html`：2,064,294 bytes。三个包内 `assets/public/index.html`（APK）与根 `index.html`（ZIP）逐字节比对与源文件 SHA256 一致，各含 1,012 条 MP3。两版 APK `apksigner` 校验通过（同一 debug 证书 `9bc92db6…`），versionCode 47，轻量版 `versionName 0.23.11-novosk`。
+Web 内核 `app/web/index.html`：2,064,410 bytes。三个包内 `assets/public/index.html`（APK）与根 `index.html`（ZIP）逐字节比对与源文件 SHA256 一致，各含 1,012 条 MP3。两版 APK `apksigner` 校验通过（同一 debug 证书 `9bc92db6…`），versionCode 47，轻量版 `versionName 0.23.11-novosk`。
 
 ## 五、边界
 
@@ -75,3 +75,17 @@ Web 内核 `app/web/index.html`：2,064,294 bytes。三个包内 `assets/public/
 - 390 宽下今日页标题在 25px 时单行，320 宽仍会断成两行（`text-wrap: balance`，断点落「5 +」前），属内容长度所致，不另做字号适配。
 - `.stat` 单元格仍是 12px 上下 + 单侧 16px 的开排结构（用分隔线而非卡片），不在「统一 16px 内边距」的范围内。
 - Windows 壳仍为 Edge `--app` + `file://`；release 仍用 debug 签名。
+
+## 六、交付后又修的三处
+
+自测截图时又抓到三处「同一件事两种结果」，都在同一天补掉，四包重打：
+
+1. **标题行仍然 44 / 46 两档**。样式表里还留着一份早期的 `.page-head` 定义（`.page-head-side { padding-top: 2px }`），场景页因为右侧有「隐藏中文」按钮，标题行被撑到 46px，跟读页却是 44px——两页切换时标题下方整体跳 2px。把那份早期定义整段删掉，`.page-head-copy` / `.page-head-title h1` / `.page-head-side` 三条并入 0.23.11 的契约段，`.page-head-side` 不再有 `padding-top`。现在两页 `page-head` 都是 121.98px、标题行 44px。
+2. **切换场景会压历史**。场景页的 chip 走的是路由，每点一次场景就 `pushState` 一条，返回键要在场景之间退；跟读页切场景不压历史，返回直接离开。现在同名换参（`IN_PAGE_SWAP` 内的 `phrases` / `letters`）改 `replaceState`：地址照样反映当前场景（可分享、可刷新），历史长度不变，返回键与跟读页一致。
+3. **选中语义两页不一样**。跟读页 chip 有 `aria-pressed`，场景页与音变规则页没有，读屏无法知道当前选中哪个。三处统一成 `aria-pressed`。
+
+另外记一条打包经验：**增量 gradle 会把 APK 撑大**。第二次改 index.html 后只跑了增量 `assemble*Debug`，产物比应有体积多出约 960KB（正好是 `index.html` 压缩后的长度），`sumComp` 与文件长度差 1.2MB，属于复用旧包体的残留。`gradlew clean` 后重打恢复正常（轻量版 19,146,230）。以后换版本重打一律先 clean。
+
+## 七、本轮未做
+
+- 无连接真机（`adb devices` 为空），两版 APK 只做了 `apksigner verify` 与包内 `index.html` 逐字节比对，未做安装与逐条路由复跑。

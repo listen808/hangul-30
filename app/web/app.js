@@ -2043,6 +2043,12 @@
     else if (route().name !== name) navReturn = null
     if (name !== 'speak' && name !== 'intro') resetRecording()
     var hash = '#/' + name + (param ? '/' + encodeURIComponent(param) : '')
+    // 页内换参（场景 tab、字母详情）：只换地址、不压历史，返回键直接离开本页
+    if (route().name === name && IN_PAGE_SWAP[name]) {
+      if (location.hash !== hash) { try { history.replaceState({ h30: hash }, '', hash) } catch (e) { } }
+      render()
+      return
+    }
     if (location.hash === hash) render()
     else {
       if (!suppressNavPush && record && lastRender.name) {
@@ -3932,7 +3938,7 @@
         '</button>'
     }).join('')
     var chips = rules.map(function (x) {
-      return '<button class="chip' + (x.id === rule.id ? ' on' : '') + '" data-action="phonology-rule" data-rule="' + esc(x.id) + '">' +
+      return '<button type="button" class="chip' + (x.id === rule.id ? ' on' : '') + '" data-action="phonology-rule" data-rule="' + esc(x.id) + '" aria-pressed="' + (x.id === rule.id ? 'true' : 'false') + '">' +
         esc(x.name) + '<span class="tiny">' + x.examples.length + ' 例</span></button>'
     }).join('')
     var rows = (rule.examples || []).map(function (e, i) {
@@ -4242,7 +4248,7 @@
     var phraseCount = scenes.reduce(function (n, s) { return n + s.items.length }, 0)
 
     var chips = scenes.map(function (s) {
-      return '<button class="chip' + (s.id === scene.id ? ' on' : '') + '" data-action="scene" data-scene="' + esc(s.id) + '">' +
+      return '<button type="button" class="chip' + (s.id === scene.id ? ' on' : '') + '" data-action="scene" data-scene="' + esc(s.id) + '" aria-pressed="' + (s.id === scene.id ? 'true' : 'false') + '">' +
         esc(s.zh) + '<span class="tiny">D' + s.day + '</span></button>'
     }).join('')
 

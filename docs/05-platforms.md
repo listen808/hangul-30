@@ -610,8 +610,9 @@ M6 若换 SQLite，可改为 zip：`progress.json` + `recordings/` + `manifest.j
 
 ## 四十二、0.23.11 版心与页内动效（2026-12-07）
 
-- **页内切换**：`phrases` 的场景参数不再算一层（`isSubPage` / `pageDepth` 对它返回 0），顶栏不再因点场景切进返回态；新增 `IN_PAGE_SWAP`，同名换参只给 `[data-swap]` 内容块挂 `swap-next` / `swap-prev` / `swap-in`，参数与页面级转场完全相同（220ms / `--ease-out` / 12px），方向按场景索引前后。场景页、跟读页、字母详情同一规则。
+- **补充**：交付自测又修三处——早期样式里残留的 `.page-head-side{padding-top:2px}` 让有按钮的标题行 46px、没按钮 44px，删旧定义并把三条并入契约段（两页均 121.98/44）；场景 chip 与字母详情改 `replaceState`，页内换参不压历史，返回键行为与跟读页一致；三处 chip 统一 `aria-pressed`。重打时发现增量 gradle 复用旧包体多出约 960KB，改 `clean` 后正常。
+- **页内切换**：phrases 的场景参数不再算一层（`isSubPage` / `pageDepth` 对它返回 0），顶栏不再因点场景切进返回态；新增 `IN_PAGE_SWAP`，同名换参只给 `[data-swap]` 内容块挂 `swap-next` / `swap-prev` / `swap-in`，参数与页面级转场完全相同（220ms / `--ease-out` / 12px），方向按场景索引前后。场景页、跟读页、字母详情同一规则。
 - **横条**：`.scenechips` 纳入滚动记忆；激活 chip 平滑居中；已滚动时左侧淡出；页内换场景改为播报场景名。
 - **版心**：新增 `--sp-1..6`（4/8/12/16/24/32）与 `--lh-title/tight/copy`；`--panel-pad` 收到 16px；视图 144 处内联 `margin-top` 与 33 处内联卡片 `padding` 全部换成令牌或删除；`.page-head-title` 固定 44px 行高；今日页并入 `page-head`；`--fs-title` 单档 `clamp(25px, 6.4vw, 30px)`；`.lede` 去掉 62ch 限宽；`.korean` 按词换行。
 - **实测**：21 路由 × 390/1024，页面宽度 350/648、左边缘 20/188 全一致；`h1` 25/29.5 与 30/35.4 各一档；`.lede` 14/23.1；卡片内边距只剩 16；顶层间距 0/4/8/12/16/24。页内 swap 均 220ms、整页无动画、顶栏不位移。390/320/1024 各 0 error / 0 溢出 / 0 低对比度 / 0 小触控。
-- **版本 / 四包**：`package.json` 0.23.11；Android `versionCode 47` / 0.23.11（轻量版 0.23.11-novosk）；Windows setup 0.23.11。完整 APK 144,725,502 / `21ba127e…`；轻量 APK 19,146,130 / `687fb215…`；setup 10,953,251 / `66b6ee2b…`；ZIP 9,464,949 / `e8149d39…`；Web 内核 2,064,294 bytes。三包内 index.html 与源文件同 SHA。详见 `docs/24-layout-rhythm-0.23.11.md`。
+- **版本 / 四包**：`package.json` 0.23.11；Android `versionCode 47` / 0.23.11（轻量版 0.23.11-novosk）；Windows setup 0.23.11。完整 APK 144,725,602 / `fca3dbb6…`；轻量 APK 19,146,230 / `12ec3ea4…`；setup 10,953,267 / `cc67c79f…`；ZIP 9,464,952 / `b9e735f1…`；Web 内核 2,064,410 bytes。三包内 index.html 与源文件同 SHA。详见 `docs/24-layout-rhythm-0.23.11.md`。

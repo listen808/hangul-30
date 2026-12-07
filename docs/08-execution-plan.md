@@ -489,4 +489,5 @@
 - 版心：六档间距令牌 + 三档行高令牌 + 卡片 16px 内边距；标题行固定 44px；今日页并入 `page-head`；`--fs-title` 单档；`.lede` 不再限宽；韩语按词换行。
 - 构建：`npm run check` 387 卡 / 230 句 / 1015 条音频 / 缺失 0；`npm run test:srs` 387 卡 / 30 天 / 1644 次评分。
 - 审计：21 路由 × 390/1024 宽度、左边缘、字阶、行高、卡片内边距一致；390/320/1024 各 0 error、`scrollWidth == clientWidth`、0 低对比度、0 小触控；页内 swap 均 0.22s 且整页无动画。
-- 四包：APK 144,725,502 / 19,146,130；setup 10,953,251；ZIP 9,464,949；Web 内核 2,064,294 bytes；两版 APK apksigner 通过、versionCode 47，三包内 index.html 与源文件同 SHA。详见 `docs/24-layout-rhythm-0.23.11.md`。
+- 收尾：早期 `.page-head-side` 的 2px 上内边距（46 vs 44）删掉；场景/字母换参改 `replaceState`；三处 chip 补 `aria-pressed`。
+- 四包：APK 144,725,602 / 19,146,230；setup 10,953,267；ZIP 9,464,952；Web 内核 2,064,410 bytes；两版 APK apksigner 通过、versionCode 47，三包内 index.html 与源文件同 SHA。`gradlew clean` 后重打（增量包会多出约 960KB）。详见 `docs/24-layout-rhythm-0.23.11.md`。
