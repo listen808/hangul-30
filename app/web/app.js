@@ -3347,6 +3347,7 @@
   var traceReplayRaf = 0
   var traceDpr = 1
   var traceEndHandler = null
+  var traceIdleTimer = 0
   // 字形覆盖面：把同一个字形按画布尺寸画进离屏 canvas，得到「哪些像素属于字形」。
   // 用户画完后拿墨迹跟它比，得到覆盖率（描到多少）与越界率（画出去多少）。
   function traceGlyphMask(letter, w, h) {
@@ -3393,13 +3394,35 @@
     g.drawImage(traceCanvas, 0, 0, w, h)
     var data = g.getImageData(0, 0, w, h).data
     var ink = 0, inside = 0
+    var inkMask = new Uint8Array(w * h)
     for (var i = 0, p = 3; i < w * h; i++, p += 4) {
       if (data[p] < 30) continue
       ink++
+      inkMask[i] = 1
       if (traceMask.dilated[i]) inside++
     }
     if (!ink || !traceMask.count) return { ink: ink, inside: inside, recall: 0, precision: 0, score: 0 }
-    var recall = Math.min(1, inside / traceMask.count)
+    // 墨迹本身只有 7px，字形笔画有 18–26px；直接拿「落在字形里的墨迹 / 整个字形面积」算覆盖率，
+    // 就算完全照描也只有三四成，永远到不了高分。这里把墨迹按半径 10px 膨胀再算覆盖率，
+    // 等于「描准中心线、两侧留一点余量」，正常描一遍才可能拿到 85 以上。
+    var inkWide = new Uint8Array(w * h)
+    for (var y = 0; y < h; y++) {
+      for (var x = 0; x < w; x++) {
+        if (!inkMask[y * w + x]) continue
+        for (var dy = -10; dy <= 10; dy++) {
+          for (var dx = -10; dx <= 10; dx++) {
+            if (dx * dx + dy * dy > 100) continue
+            var ny = y + dy, nx = x + dx
+            if (ny >= 0 && ny < h && nx >= 0 && nx < w) inkWide[ny * w + nx] = 1
+          }
+        }
+      }
+    }
+    var glyphInk = 0
+    for (var q = 0; q < w * h; q++) {
+      if (traceMask.mask[q] && inkWide[q]) glyphInk++
+    }
+    var recall = Math.min(1, glyphInk / traceMask.count)
     var precision = Math.min(1, inside / ink)
     // 覆盖率占七成、越界占三成：描全比描准更重要，画出去的只扣一点
     var score = Math.round(Math.max(0, recall * 70 + precision * 30))
@@ -3408,10 +3431,12 @@
   function traceGrade(score, stats) {
     if (stats && stats.ink < 24) return '太轻了'
     if (stats && stats.recall < 0.3) return '偏出字形'
-    return score >= 85 ? '很像' : score >= 65 ? '还行' : score >= 40 ? '再描一遍' : '太轻了'
+    // 描一半（如 ㄱ 只描横）大约 65，完整描一遍 90+；门槛按这个刻度定
+    return score >= 88 ? '很像' : score >= 74 ? '还行' : score >= 55 ? '再描一遍' : '太轻了'
   }
   function traceScoreHTML(score, stats) {
-    if (score == null) return '<span class="trace-score idle">描完自动评分</span>'
+    // 清空后回到这一支，必须保留 id，否则下一次抬手找不到节点、再也不评分
+    if (score == null) return '<span class="trace-score idle" id="traceScore">描完自动评分</span>'
     return '<span class="trace-score" id="traceScore" data-score="' + score + '"><b>' + score + '%</b> ' + traceGrade(score, stats) + '</span>'
   }
   function paintTraceScore() {
@@ -3435,6 +3460,9 @@
     traceCanvas = document.getElementById('traceCanvas')
     if (!tracePad || !traceCanvas) return
     traceLetter = letter
+    if (traceIdleTimer) { clearTimeout(traceIdleTimer); traceIdleTimer = 0 }
+    traceDrawing = false
+    traceLast = null
     traceStrokes = []
     traceCtx = traceCanvas.getContext('2d')
     traceDpr = Math.min(2, window.devicePixelRatio || 1)
@@ -3461,8 +3489,19 @@
     function clearPad() {
       traceCtx.clearRect(0, 0, traceCanvas.width / traceDpr, traceCanvas.height / traceDpr)
     }
+    function armIdle() {
+      // 抬笔事件在个别真机上会丢（指针捕获被系统收走）：手指按住不动 1.2 秒就当作写完。
+      // 取 1.2 秒而不是 0.4 秒，是为了不把「写到一半想一下」的手指截成两笔。
+      if (traceIdleTimer) clearTimeout(traceIdleTimer)
+      traceIdleTimer = setTimeout(function () {
+        traceIdleTimer = 0
+        if (traceDrawing) endStroke()
+      }, 1200)
+    }
     canvasOn(traceCanvas, 'pointerdown', function (e) {
       if (traceReplayRaf) { cancelAnimationFrame(traceReplayRaf); traceReplayRaf = 0 }
+      // 上一笔没收到抬笔就又开始画：先把上一笔结算掉，避免整段丢掉
+      if (traceDrawing) endStroke()
       e.preventDefault()
       traceDrawing = true
       traceLast = point(e)
@@ -3472,9 +3511,17 @@
       traceCtx.moveTo(traceLast.x, traceLast.y)
       traceCtx.lineTo(traceLast.x + 0.1, traceLast.y + 0.1)
       traceCtx.stroke()
+      armIdle()
     })
     canvasOn(traceCanvas, 'pointermove', function (e) {
-      if (!traceDrawing) return
+      if (!traceDrawing) {
+        // 停笔超时被结算后手指又继续动（触摸没有 hover，buttons 仍是按下状态）：
+        // 接成新的一笔继续画，别把后半截丢掉
+        if (!(e.pointerType === 'touch' || e.buttons)) return
+        traceDrawing = true
+        traceLast = point(e)
+        traceStrokes.push([traceLast])
+      }
       e.preventDefault()
       var p = point(e)
       var stroke = traceStrokes[traceStrokes.length - 1]
@@ -3484,8 +3531,10 @@
       traceCtx.lineTo(p.x, p.y)
       traceCtx.stroke()
       traceLast = p
+      armIdle()
     })
     function endStroke() {
+      if (traceIdleTimer) { clearTimeout(traceIdleTimer); traceIdleTimer = 0 }
       if (!traceDrawing) return
       traceDrawing = false
       traceLast = null
@@ -3504,10 +3553,19 @@
       // 指针捕获失效时的兜底：确实离开画布且没有按压了才收尾
       if (e.buttons === 0) endStroke()
     })
+    canvasOn(traceCanvas, 'lostpointercapture', function () { endStroke() })
     canvasOn(traceCanvas, 'dblclick', function () { clearLetterTrace() })
     window.__h30Trace = {
-      clear: function () { clearPad(); traceStrokes = []; paintTraceScore() },
+      clear: function () {
+        if (traceIdleTimer) { clearTimeout(traceIdleTimer); traceIdleTimer = 0 }
+        traceDrawing = false
+        traceLast = null
+        traceStrokes = []
+        clearPad()
+        paintTraceScore()
+      },
       resize: fit,
+      grade: function () { if (traceDrawing) endStroke(); paintTraceScore() },
       replay: function () {
         if (!traceStrokes.length) { toast('先描一遍，才有回放'); return }
         if (traceReplayRaf) cancelAnimationFrame(traceReplayRaf)
@@ -3780,17 +3838,20 @@
           mouthSVG(sel) +
         '</div>' +
         '<div class="trace-card">' +
-          '<div class="between"><h3>描红</h3><button type="button" class="btn ghost small" data-action="trace-clear">清空</button></div>' +
+          '<div class="between"><h3>描红</h3><span class="trace-head-tools">' +
+            '<button type="button" class="btn ghost small" data-action="trace-grade">判分</button>' +
+            '<button type="button" class="btn ghost small" data-action="trace-clear">清空</button>' +
+          '</span></div>' +
           '<div class="trace-pad" id="tracePad" data-letter="' + esc(sel.id) + '">' +
             '<span class="trace-ghost korean" aria-hidden="true">' + esc(sel.id) + '</span>' +
-            '<canvas id="traceCanvas" aria-label="描红画布，在浅色字形上描一遍，抬手后自动评分"></canvas>' +
+            '<canvas id="traceCanvas" aria-label="描红画布，在浅色字形上描一遍，抬手或停笔即评分"></canvas>' +
           '</div>' +
-          '<div class="trace-foot"><span id="traceScore">' + traceScoreHTML(null) + '</span>' +
+          '<div class="trace-foot">' + traceScoreHTML(null) +
             '<span class="trace-tools">' +
               '<button type="button" class="btn ghost small" data-action="trace-replay">看回放</button>' +
               '<button type="button" class="btn ghost small" data-action="trace-guide">隐藏外框</button>' +
             '</span></div>' +
-          '<div class="trace-bestline"><span class="tiny muted">描完抬手自动评分（覆盖率 + 越界率）· 不保存笔迹</span>' +
+          '<div class="trace-bestline"><span class="tiny muted">抬手或停笔 1.2 秒自动判分（覆盖率 + 越界率）· 不保存笔迹</span>' +
             '<span class="tiny muted" id="traceBest">' + (state.letters.traceBest[sel.id] ? '最佳 ' + state.letters.traceBest[sel.id] + '%' : '') + '</span></div>' +
         '</div>' +
         '<div class="example-chips">' + (sel.examples || []).map(function (w) {
@@ -7263,6 +7324,12 @@
       return
     }
     if (action === 'trace-replay') { replayLetterTrace(); return }
+    if (action === 'trace-grade') {
+      if (!traceStrokes.length) { toast('先在浅色字形上描一笔，再判分'); return }
+      if (window.__h30Trace && window.__h30Trace.grade) window.__h30Trace.grade()
+      bumpHaptic(4)
+      return
+    }
     if (action === 'letter-tab') {
       state.ui.letterTab = t.dataset.kind === 'vowel' ? 'vowel' : 'consonant'
       requestSwap('in')
