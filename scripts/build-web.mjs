@@ -30,6 +30,7 @@ const fsrs = fs.readFileSync(path.join(ROOT, 'node_modules', 'ts-fsrs', 'dist', 
 const sqljs = fs.readFileSync(path.join(ROOT, 'node_modules', 'sql.js', 'dist', 'sql-wasm.js'), 'utf8')
   .replace(/<\/script/gi, '<\\/script')
 const sqlwasm = fs.readFileSync(path.join(ROOT, 'node_modules', 'sql.js', 'dist', 'sql-wasm.wasm')).toString('base64')
+const tip = fs.readFileSync(path.join(WEB, 'tip-layer.js'), 'utf8')
 const bundle = JSON.parse(fs.readFileSync(BUNDLE, 'utf8'))
 
 const json = JSON.stringify(bundle)
@@ -46,6 +47,7 @@ out = inject(out, '/*__CONTENT__*/', json)
 out = inject(out, '/*__FSRS__*/', fsrs)
 out = inject(out, '/*__SQLJS__*/', sqljs)
 out = inject(out, '/*__SQLJSWASM__*/', sqlwasm)
+out = inject(out, '/*__TIP__*/', tip)
 out = inject(out, '/*__APP__*/', app)
 
 const target = path.join(WEB, 'index.html')

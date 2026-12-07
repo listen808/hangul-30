@@ -432,7 +432,9 @@
   var lastRender = { name: null, param: null, key: null }
   // 每个页面离开时记住滚动位置、展开的 details 和横向条位置；返回时原样恢复
   var pageMemory = {}
-  var navBack = false
+  // 转场来路只认「这次导航动作」，render() 消费一次即清空；
+  // 不再用全局布尔等下一次渲染来读，避免一次没渲染就把后续切换全染成返回。
+  var pendingBack = false
   var navStack = []
   var suppressNavPush = false
   var pageScrollTimer = null
@@ -1884,6 +1886,66 @@
     toastTimer = setTimeout(function () { el.classList.remove('show') }, 2200)
   }
 
+  // 站内确认卡：替掉 window.confirm（系统弹窗会冻结页面，样式也不受控）
+  var askEl = null
+  var askResolve = null
+  var askReturnFocus = null
+  function ensureAsk() {
+    if (askEl) return askEl
+    askEl = document.createElement('div')
+    askEl.className = 'ask'
+    askEl.hidden = true
+    askEl.innerHTML =
+      '<div class="ask-card" role="dialog" aria-modal="true" aria-describedby="askMsg">' +
+      '<p class="ask-msg" id="askMsg"></p>' +
+      '<div class="ask-acts"><button type="button" class="ask-no">取消</button>' +
+      '<button type="button" class="ask-yes">确定</button></div></div>'
+    document.body.appendChild(askEl)
+    askEl.querySelector('.ask-no').addEventListener('click', function () { closeAsk(false) })
+    askEl.querySelector('.ask-yes').addEventListener('click', function () { closeAsk(true) })
+    askEl.addEventListener('mousedown', function (e) {
+      if (e.target === askEl) closeAsk(false)
+    })
+    document.addEventListener('keydown', function (e) {
+      if (!askEl || askEl.hidden) return
+      if (e.key === 'Escape') { e.preventDefault(); closeAsk(false) }
+      else if (e.key === 'Enter') {
+        // 焦点在按钮上时交给按钮自己响应（Enter 在“取消”上就该取消）；
+        // 只有焦点落在卡片空白处时才默认确认。
+        var ae = document.activeElement
+        if (!ae || !/^(BUTTON|A)$/.test(ae.tagName)) { e.preventDefault(); closeAsk(true) }
+      }
+      else if (e.key === 'Tab') {
+        // 两个按钮之间转圈，别让 Tab 跑到后面的页面里
+        var btns = askEl.querySelectorAll('button')
+        var first = btns[0]
+        var last = btns[btns.length - 1]
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus() }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
+      }
+    })
+    return askEl
+  }
+  function closeAsk(ok) {
+    if (!askEl || askEl.hidden) return
+    askEl.hidden = true
+    var res = askResolve
+    var back = askReturnFocus
+    askResolve = null
+    askReturnFocus = null
+    if (res) res(ok)
+    // 关掉后把焦点送回触发它的那个按钮，键盘用户不会掉到页面顶部
+    if (back && back.isConnected) { try { back.focus() } catch (e) {} }
+  }
+  function ask(msg) {
+    ensureAsk()
+    askReturnFocus = document.activeElement
+    askEl.querySelector('.ask-msg').textContent = msg
+    askEl.hidden = false
+    setTimeout(function () { askEl.querySelector('.ask-yes').focus() }, 0)
+    return new Promise(function (res) { askResolve = res })
+  }
+
   function routeKey() {
     return location.hash || '#/today'
   }
@@ -1930,12 +1992,23 @@
   }
 
   function backNav(name, param) {
-    navBack = true
     suppressNavPush = true
+    pendingBack = true
     var prev = navStack.length ? navStack.pop() : null
     if (prev) navigate(prev.name, prev.param)
     else navigate(name, param)
+    pendingBack = false
     suppressNavPush = false
+  }
+
+  // 页面层级：底部标签页是 0，其余（详情、会话、测验、带参页）是 1。
+  // 转场方向按层级差判断，而不是按「两边是否都在 NAV 里」——
+  // 从子页点底部标签回顶层，层级是降的，就该像返回一样从左侧进。
+  function pageDepth(r) {
+    if (!r || !r.name) return 0
+    if (r.param) return 1
+    for (var i = 0; i < NAV.length; i++) if (NAV[i][0] === r.name) return 0
+    return 1
   }
 
   function navUser(name, param, returnTo) {
@@ -2012,13 +2085,13 @@
     return false
   }
 
-  function appBack() {
+  async function appBack() {
     var r = route()
     if (recording) {
-      if (!window.confirm('这段录音还没保存，返回会丢失。继续返回？')) return
+      if (!(await ask('这段录音还没保存，返回会丢失。继续返回？'))) return
       resetRecording()
     }
-    if (hasUnsavedForm() && !window.confirm('表单还没保存，返回会丢弃这次填写。继续返回？')) return
+    if (hasUnsavedForm() && !(await ask('表单还没保存，返回会丢弃这次填写。继续返回？'))) return
     if (r.name === 'cards') {
       if (session && session.queue && session.idx >= session.queue.length) {
         session = null
@@ -2033,41 +2106,41 @@
       return
     }
     if (r.name === 'check' && checkRun && !checkRun.done) {
-      if (!window.confirm('退出这次拼读自测？已答的题不会保存。')) return
+      if (!await ask('退出这次拼读自测？已答的题不会保存。')) return
       checkRun = null
       backNav('today')
       return
     }
     if (r.name === 'spell' && spellQuiz && !spellQuiz.done) {
-      if (!window.confirm('退出这次盲拼？已答的题不会保存。')) return
+      if (!await ask('退出这次盲拼？已答的题不会保存。')) return
       spellQuiz = null
       backNav('today')
       return
     }
     if (r.name === 'grammar' && grammarQuiz && !grammarQuiz.done) {
-      if (!window.confirm('退出句意配对？已答的题不会保存。')) return
+      if (!await ask('退出句意配对？已答的题不会保存。')) return
       grammarQuiz = null
     }
     if (r.name === 'phonology' && phonoQuiz) {
-      if (!phonoQuiz.done && !window.confirm('退出这次音变自测？已答的题不会保存。')) return
+      if (!phonoQuiz.done && !await ask('退出这次音变自测？已答的题不会保存。')) return
       phonoQuiz = null
       backNav('phonology')
       return
     }
     if (r.name === 'quiz' && quizRun && !quizRun.done) {
-      if (!window.confirm('退出这次测验？已答的题不会保存。')) return
+      if (!await ask('退出这次测验？已答的题不会保存。')) return
       quizRun = null
       backNav(navReturn || quizParent(r.param))
       return
     }
     if (r.name === 'oral' && (recording || recUrl)) {
-      if (!window.confirm('这段口述还没保存，返回会丢失。继续返回？')) return
+      if (!await ask('这段口述还没保存，返回会丢失。继续返回？')) return
       resetRecording()
       backNav('final')
       return
     }
     if (r.name === 'dialogue' && dialogueRun && !dialogueRun.done) {
-      if (!window.confirm('退出这段对话？进度不会保存。')) return
+      if (!await ask('退出这段对话？进度不会保存。')) return
       dialogueRun = null
       backNav('dialogue')
       return
@@ -2358,36 +2431,88 @@
   }
 
   /* ---------- 顶栏 / 底栏 ---------- */
-  function topbar(r) {
-    var learned = learnCount()
-    // 用未取整的比例给进度条：1/387 取整后是 0%，但红笔起点仍应可见
-    var pct = learned / totalCards() * 100
+  // 顶栏是否需要返回键：标签页以外的页面，以及带参的详情页
+  function isSubPage(r) {
     var cardSession = !!r && r.name === 'cards' && session && session.queue && session.idx < session.queue.length
-    var sub = !!r && !cardSession && (!NAV.some(function (n) { return n[0] === r.name }) || !!r.param)
-    return '<header class="topbar' + (sub ? ' has-back' : '') + '"><div class="topbar-inner">' +
-      (sub ? '<button type="button" class="top-back" data-action="app-back" aria-label="返回"><span aria-hidden="true">←</span></button>' : '') +
+    return !!r && !cardSession && (!NAV.some(function (n) { return n[0] === r.name }) || !!r.param)
+  }
+
+  function topbarHTML() {
+    return '<header class="topbar"><div class="topbar-inner">' +
+      '<button type="button" class="top-back" data-action="app-back" aria-label="返回" hidden><span aria-hidden="true">←</span></button>' +
       '<div class="brand"><span class="mark">한글 30</span><span class="sub">30 DAYS</span></div>' +
-      '<div class="top-progress" role="progressbar" aria-label="学习进度" aria-valuemin="0" aria-valuemax="' + totalCards() + '" aria-valuenow="' + learned + '" aria-valuetext="' + learned + ' / ' + totalCards() + ' 张"><div class="bar"><i style="width:' + fillWidth(pct) + '"></i></div><span>' + learned + '/' + totalCards() + '</span></div>' +
+      '<div class="top-progress" role="progressbar" aria-label="学习进度" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-valuetext="0 / 0 张"><div class="bar"><i></i></div><span></span></div>' +
       '</div></header>'
+  }
+
+  // 顶栏只更新数值与返回键可见性，不整体重建：
+  // 进度条才能“长过去”，品牌字和计数器也不会每次渲染闪一下。
+  function syncTopbar(r) {
+    var sub = isSubPage(r)
+    var h = chrome.header
+    h.classList.toggle('has-back', sub)
+    chrome.back.hidden = !sub
+    if (!sub) chrome.back.classList.remove('is-hidden')
+    var learned = learnCount()
+    var total = totalCards()
+    // 用未取整的比例给进度条：1/387 取整后是 0%，但红笔起点仍应可见
+    chrome.fill.style.width = fillWidth(learned / total * 100)
+    chrome.progress.setAttribute('aria-valuemax', total)
+    chrome.progress.setAttribute('aria-valuenow', learned)
+    chrome.progress.setAttribute('aria-valuetext', learned + ' / ' + total + ' 张')
+    chrome.count.textContent = learned + '/' + total
   }
 
   function updateTopBack() {
     var btn = document.querySelector('.top-back')
-    if (!btn) return
+    if (!btn || btn.hidden) return
     var link = document.querySelector('.back-link')
     if (!link) { btn.classList.remove('is-hidden'); return }
     btn.classList.toggle('is-hidden', link.getBoundingClientRect().bottom > 72)
   }
 
-  function tabbar(active) {
-    var on = NAV.some(function (n) { return n[0] === active }) ? active : 'today'
-    return '<nav class="tabbar"><div class="tabbar-inner">' +
+  function tabbarHTML() {
+    return '<nav class="tabbar" aria-label="主导航"><div class="tabbar-inner">' +
       NAV.map(function (n) {
-        return '<button type="button" class="tab' + (n[0] === on ? ' on' : '') + '" data-nav="' + n[0] + '"' +
-          (n[0] === on ? ' aria-current="page"' : '') + '>' +
+        return '<button type="button" class="tab" data-nav="' + n[0] + '">' +
           '<span class="g">' + icon(n[2]) + '</span><span>' + n[1] + '</span></button>'
       }).join('') +
       '</div></nav>'
+  }
+
+  // 外壳（跳到主内容 / 顶栏 / main / 底栏 / 播放条）只建一次，之后只换 main 里的内容。
+  // 底栏和顶栏不重建，切换标签时高亮是过渡过去的，不是整块闪一下。
+  var chrome = null
+  function ensureChrome() {
+    if (chrome && chrome.main.isConnected) return chrome
+    app.innerHTML =
+      '<a class="skip-link" href="#main">跳到主要内容</a>' +
+      topbarHTML() +
+      '<main id="main" class="shell" tabindex="-1"></main>' +
+      tabbarHTML() + playerBarHTML() +
+      '<div id="routeLive" class="sr-only" role="status" aria-live="polite"></div>'
+    chrome = {
+      header: app.querySelector('.topbar'),
+      back: app.querySelector('.top-back'),
+      progress: app.querySelector('.top-progress'),
+      fill: app.querySelector('.top-progress .bar i'),
+      count: app.querySelector('.top-progress span'),
+      main: app.querySelector('main'),
+      tabbar: app.querySelector('.tabbar'),
+      live: app.querySelector('#routeLive')
+    }
+    return chrome
+  }
+
+  function syncTabbar(active) {
+    var on = NAV.some(function (n) { return n[0] === active }) ? active : 'today'
+    var tabs = chrome.tabbar.querySelectorAll('.tab')
+    for (var i = 0; i < tabs.length; i++) {
+      var is = tabs[i].getAttribute('data-nav') === on
+      tabs[i].classList.toggle('on', is)
+      if (is) tabs[i].setAttribute('aria-current', 'page')
+      else tabs[i].removeAttribute('aria-current')
+    }
   }
 
   /* 点右侧场景后，激活 chip 要跟着出现在可视区，而不是横条回到最左 */
@@ -2951,10 +3076,10 @@
     navigate('cards')
   }
 
-  function deleteCustomCard(id) {
+  async function deleteCustomCard(id) {
     var card = (state.customCards || []).filter(function (c) { return c.id === id })[0]
     if (!card) return
-    if (!window.confirm('删除自制卡「' + card.front + '」？')) return
+    if (!(await ask('删除自制卡「' + card.front + '」？'))) return
     state.customCards = (state.customCards || []).filter(function (c) { return c.id !== id })
     delete state.seen[id]
     save(); toast('自制卡已删除'); navigate('cards')
@@ -4058,10 +4183,10 @@
     render()
   }
 
-  function deleteLib(id) {
+  async function deleteLib(id) {
     var ref = (state.library.refs || []).filter(function (r) { return r.id === id })[0]
     if (!ref) return
-    if (!window.confirm('删除素材「' + (ref.title || hostOf(ref.url) || '未命名') + '」？')) return
+    if (!(await ask('删除素材「' + (ref.title || hostOf(ref.url) || '未命名') + '」？'))) return
     state.library.refs = state.library.refs.filter(function (r) { return r.id !== id })
     state.library.drafts = (state.library.drafts || []).filter(function (d) { return d.refId !== id })
     save(); toast('素材已删除'); render()
@@ -4888,7 +5013,7 @@
           '<button class="btn ghost" data-action="import-merge">合并导入</button>' +
           '<button class="btn ghost" data-action="reset" style="color:var(--accent)">重新开始 30 天</button>' +
         '</div>' +
-        '<input type="file" id="importFile" accept="*/*" style="display:none">' +
+        '<input data-native-hidden type="file" id="importFile" accept="*/*" style="display:none">' +
         (pre ? '<p class="tiny muted" style="margin-top:10px">导入前自动备份（仅进度，不含录音）：' + esc(String(pre.at).slice(0, 19).replace('T', ' ')) + ' · <button class="btn ghost small" data-action="restore-preimport">恢复导入前进度</button></p>' : '') +
       '</section>' +
       '<section class="soft" style="margin-top:14px;padding:16px">' +
@@ -4948,10 +5073,10 @@
       return obj && obj.progress && obj.at ? obj : null
     } catch (e) { return null }
   }
-  function restorePreImport() {
+  async function restorePreImport() {
     var pre = preimportInfo()
     if (!pre) { toast('没有导入前备份'); return }
-    if (!window.confirm('用 ' + String(pre.at).slice(0, 19).replace('T', ' ') + ' 的导入前进度覆盖当前进度？')) return
+    if (!(await ask('用 ' + String(pre.at).slice(0, 19).replace('T', ' ') + ' 的导入前进度覆盖当前进度？'))) return
     state = normalize(pre.progress)
     session = null
     clearLastSession()
@@ -6124,17 +6249,21 @@
     var incomingKey = routeKey()
     if (lastRender.key && lastRender.name) pageMemory[lastRender.key] = capturePageMemory()
     var mem = pageMemory[incomingKey]
-    var back = navBack
-    navBack = false
     var y = window.scrollY
     var samePage = lastRender.name === r.name && lastRender.param === (r.param || null)
     var motion = ''
-    if (!lastRender.name) motion = ' page-first'
+    if (!lastRender.name) motion = 'first'
     else if (!samePage) {
-      if (back) motion = ' page-back'
-      else if (r.name !== lastRender.name && !r.param && !lastRender.param && NAV.some(function (n) { return n[0] === r.name }) && NAV.some(function (n) { return n[0] === lastRender.name })) motion = ' page-tab'
-      else motion = ' page-in'
+      // 显式动作（应用内返回）优先；其余一律按层级差定方向，
+      // 系统返回 / 深链 / 点标签走同一套规则，不会各说各话。
+      if (pendingBack) motion = 'back'
+      else {
+        var fromDepth = pageDepth(lastRender)
+        var toDepth = pageDepth(r)
+        motion = toDepth > fromDepth ? 'in' : toDepth < fromDepth ? 'back' : 'tab'
+      }
     }
+    pendingBack = false
     if (lastRender.name && lastRender.name !== r.name && (recording || recStream || recUrl)) resetRecording()
     else if (r.name !== 'speak' && r.name !== 'intro' && r.name !== 'oral' && (recording || recStream || recUrl)) resetRecording()
     if (r.name !== 'speak' && r.name !== 'intro' && r.name !== 'oral') stopSpeech()
@@ -6162,7 +6291,26 @@
       : r.name === 'dialogue' ? dialogueView(r.param)
       : todayView()
 
-    app.innerHTML = '<a class="skip-link" href="#main">跳到主要内容</a>' + topbar(r) + '<main id="main" class="shell' + motion + '" tabindex="-1">' + view.replace(/♪/g, icon('play', 'icon-inline')) + '</main>' + tabbar(r.name) + playerBarHTML()
+    var c = ensureChrome()
+    syncTopbar(r)
+    c.main.className = 'shell'
+    c.main.innerHTML = view.replace(/♪/g, icon('play', 'icon-inline'))
+    if (motion) {
+      // 类名相同（比如连着切两个标签）也要重放入场：先清掉、让浏览器认一次样式，再挂回去
+      void c.main.offsetWidth
+      c.main.classList.add('page-' + motion)
+    }
+    syncTabbar(r.name)
+    // 整块 innerHTML 换成新页面时，读屏不会自己“看到”换页；
+    // 用一个 status 区把新页标题念一遍，只有真的换页才播报。
+    if (!samePage) {
+      var h1 = c.main.querySelector('h1')
+      var title = h1 ? h1.textContent.replace(/\s+/g, ' ').trim() : ''
+      if (!title) {
+        for (var ni = 0; ni < NAV.length; ni++) if (NAV[ni][0] === r.name) title = NAV[ni][1]
+      }
+      if (title) c.live.textContent = title
+    }
     if (currentAudio) setTimeout(updatePlayerBar, 0)
     lastRender = { name: r.name, param: r.param || null, key: incomingKey }
     if (forceTop) window.scrollTo(0, 0)
@@ -6229,7 +6377,7 @@
   }
 
   /* ---------- 事件 ---------- */
-  app.addEventListener('click', function (e) {
+  app.addEventListener('click', async function (e) {
     if (!e.target.closest('.picker')) closePickers()
     var t = e.target.closest('[data-nav],[data-action],[data-grade],[data-say],[data-letter-audio]')
     if (!t) return
@@ -6567,7 +6715,7 @@
     if (action === 'play-clip') { playClip(t.dataset.id); return }
     if (action === 'delete-clip') { deleteClip(t.dataset.id); return }
     if (action === 'clear-clips') {
-      if (window.confirm('删除全部已保存录音？此操作不可撤销。')) {
+      if (await ask('删除全部已保存录音？此操作不可撤销。')) {
         clipClear().then(refreshClips).then(function () { render(); toast('录音库已清空') })
       }
       return
@@ -6600,7 +6748,7 @@
       return
     }
     if (action === 'reset') {
-      if (window.confirm('清空全部学习记录与录音，从今天重新开始 30 天？此操作不可撤销。')) {
+      if (await ask('清空全部学习记录与录音，从今天重新开始 30 天？此操作不可撤销。')) {
         state = defaultState()
         session = null
         clearLastSession()
@@ -6737,7 +6885,8 @@
     return true
   }
 
-  window.addEventListener('popstate', function () { navBack = true })
+  // 系统/浏览器的返回不带「来路」，交给 render() 按层级差判断方向：
+  // 回顶层会从左侧进，往深里走从右侧进，同层只淡入。
   window.addEventListener('hashchange', function () { render() })
   window.addEventListener('scroll', updateTopBack, { passive: true })
   window.addEventListener('resize', updateTopBack)
@@ -6811,3 +6960,4 @@
     if (route().name === 'stats') render()
   }).catch(function () {})
 })()
+/* 原生 title 交给我们自己的提示层（见 tip-layer.js，构建时内联到 index.html） */

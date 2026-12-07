@@ -597,3 +597,13 @@ M6 若换 SQLite，可改为 zip：`progress.json` + `recordings/` + `manifest.j
 - **版本 / 四包**：`package.json` 0.23.9；Android `versionCode 45` / 0.23.9（轻量版 0.23.9-novosk）；Windows setup 0.23.9。完整 APK 144,705,838 / `09bae125...`；轻量 APK 19,126,466 / `ba855041...`；setup 10,946,628 / `6777e5be...`；ZIP 9,456,106 / `7e6d2c8a...`。
 - **验证**：390/320/1024 各 21 路由 0 error、0 横向溢出、0 低对比度、0 小触控；完整 APK `adb install -r` Success；Windows setup 静默安装 exit=0、1012 MP3；便携 ZIP 解压 1012 MP3、index 同 SHA。
 - **边界**：0.23.9 完整版已安装但设备锁屏，未截页面；Android 21 路由逐条复跑仍未做；release 仍 debug 签名。详见 `docs/22-design-consistency-0.23.9.md`。
+
+## 四十一、0.23.10 页面转场统一与外壳稳定（2026-12-07）
+
+- **方向**：页面分 0 层（六个底部标签）与 1 层（详情 / 会话 / 测验 / 带参页），按层级差决定 `page-in` / `page-back` / `page-tab`；删除 `popstate` 置位的全局布尔，应用内返回改用一次性 `pendingBack`。从子页点底部标签回顶层，现在与按返回键同一方向。
+- **节奏**：四个页面类共用 `--dur-3` 220ms 与 `--ease-out`，位移统一 12px；组件里的裸时长（120/160/180/260/320ms、`.18s`）全部收进 `--dur-1/2/3`。
+- **外壳**：顶栏、`main`、底栏、播放条、路由播报区只建一次；之后只更新数值与 `main.innerHTML`，同类名转场强制回流重放。底栏不重挂高亮过渡，进度条宽度有过渡。
+- **细节**：站内确认卡（焦点陷阱 / Esc / 关闭归位）、全站焦点环、`title` 接管、路由 `aria-live` 播报、`::selection`、`color-scheme`、桌面 `scrollbar-gutter`、reduced-motion 全局兜底。
+- **实测**：390 下四类转场均 `0.22s`，方向与首帧位移符合层级；外壳节点跨导航同引用；reduced-motion 下 `animation:none` / `0s`。390/320/1024 各 21 路由 0 error、`scrollWidth == clientWidth`、0 低对比度、0 小触控。
+- **版本 / 四包**：`package.json` 0.23.10；Android `versionCode 46` / 0.23.10（轻量版 0.23.10-novosk）；Windows setup 0.23.10。完整 APK 144,720,442 / `06d63854...`；轻量 APK 19,141,070 / `7b65b021...`；setup 10,951,309 / `b39ba458...`；ZIP 9,462,755 / `e5a301ef...`；Web 内核 2,057,604 bytes / `5884448F...`。
+- **边界**：未做 Android 真机逐条复跑与 TalkBack 实听；Windows 壳仍为 Edge `--app` + `file://`；release 仍 debug 签名。详见 `docs/23-frontend-motion-0.23.10.md`。

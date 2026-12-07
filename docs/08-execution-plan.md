@@ -472,3 +472,13 @@
 - 构建：`npm run check` 387 卡 / 230 句 / 1015 条音频 / 缺失 0；`npm run test:srs` 387 卡 / 30 天 / 1644 次评分；`npm run build:web` 2,040,890 bytes / SHA256 `8465C621...`。
 - 审计：390 / 320 / 1024 各 21 路由 0 error、0 横向溢出、0 低对比度、0 小触控；`impeccable detect` 仅 trace-pad 描红格 1 条 advisory。
 - 四包：APK 144,705,838 / 19,126,466；setup 10,946,628；ZIP 9,456,106；完整 APK 真机 install Success（versionCode 45）；setup 静默安装 exit=0、1012 MP3。详见 `docs/22-design-consistency-0.23.9.md`。
+
+## 0.23.10 页面转场统一执行状态（2026-12-07）
+
+- 方向：删 `popstate` 全局布尔，页面按 0 层（六标签）/ 1 层（详情、会话、测验、带参页）的层级差出 `page-in` / `page-back` / `page-tab`；应用内返回用一次性 `pendingBack`。从子页点标签回顶层与按返回键同向。
+- 节奏：四类转场统一 `--dur-3` 220ms + `--ease-out` + 12px 位移；组件裸时长收进 `--dur-1/2/3`，全站只剩三档。
+- 外壳：顶栏 / main / 底栏 / 播放条 / 播报区只建一次；底栏高亮过渡、进度条宽度过渡、同类名转场强制回流重放。
+- 细节：站内确认卡、全站焦点环、`title` 接管、路由 aria-live、`::selection`、`color-scheme`、桌面 `scrollbar-gutter`、reduced-motion 全局兜底。
+- 构建：`npm run check` 387 卡 / 230 句 / 1015 条音频 / 缺失 0；`npm run test:srs` 387 卡 / 30 天 / 1644 次评分；Web 内核 2,057,604 bytes / SHA256 `5884448F...`。
+- 审计：390 / 320 / 1024 各 21 路由 0 error、`scrollWidth == clientWidth`、0 低对比度、0 小触控；转场四类均 0.22s，首帧位移 ±12px / 0 符合层级。
+- 四包：APK 144,720,442 / 19,141,070；setup 10,951,309；ZIP 9,462,755；versionCode 46 / 0.23.10；两包 zipalign + apksigner 通过，包内 index 2,057,604 bytes。详见 `docs/23-frontend-motion-0.23.10.md`。
