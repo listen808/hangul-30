@@ -2784,3 +2784,40 @@ input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; marg
     scroll-behavior: auto !important;
   }
 }
+
+/* ---------- 0.23.12 记法层：分组 / 记忆钩子 / 一音五词 / 跟读三步 / 绕口令 ---------- */
+.letter-groups { display: grid; gap: var(--sp-4); margin-top: var(--sp-3); }
+.letter-group-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.letter-group-head h3 { font-size: 13px; font-weight: 600; letter-spacing: 0.04em; }
+.letter-group .letter-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.letter-group .letter-grid .letter-cell { flex: 1 1 0; }
+@media (min-width: 640px) { .letter-group .letter-grid { display: grid; grid-template-columns: repeat(5, 1fr); } .letter-group .letter-grid .letter-cell { aspect-ratio: auto; height: 96px; } }
+
+.memory-card { margin-top: var(--sp-3); padding: var(--sp-3); border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--paper); }
+.mem-anchor { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px; margin-top: var(--sp-2); }
+.mem-anchor .a { font-family: var(--font-kr); font-size: 22px; font-weight: 700; line-height: 1.3; }
+.mem-row { display: flex; gap: 10px; margin-top: 8px; font-size: 13px; line-height: 1.75; }
+.mem-row b { flex: 0 0 auto; color: var(--muted-strong); font-weight: 600; }
+
+.wordset { margin-top: var(--sp-4); padding-top: var(--sp-3); border-top: 1px solid var(--line); }
+.wordset-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px dashed var(--line); }
+.wordset-row .k { font-family: var(--font-kr); font-size: 18px; font-weight: 600; line-height: 1.4; }
+
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: var(--sp-4); padding: 0; list-style: none; }
+.steps li { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 999px; font-size: 12px; color: var(--muted); background: var(--paper); }
+.steps li b { font-weight: 700; }
+.steps li.on { border-color: var(--accent); color: var(--ink); font-weight: 600; }
+.steps li.done { border-color: var(--line); color: var(--muted-strong); background: transparent; }
+
+.btn.is-gated { opacity: 0.55; }
+
+.analogy { margin-top: var(--sp-4); border-left: 3px solid var(--accent); }
+
+.twister { padding: var(--sp-3) 0; border-bottom: 1px dashed var(--line); }
+.twister:last-child { border-bottom: 0; padding-bottom: 0; }
+.twister .korean { font-family: var(--font-kr); font-size: 17px; font-weight: 600; line-height: 1.5; }
+
+
+
+
+

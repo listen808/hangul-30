@@ -1528,6 +1528,14 @@
     })
   }
 
+  // 直接播一个音频文件（绕口令慢速轨用；不经 audioMap）
+  function playFile(path, label) {
+    if (!path) return false
+    stopSpeech()
+    playOne(label || '', function () {}, speechToken, null, path)
+    return true
+  }
+
   function speak(text, voice, onDone) {
     stopSpeech()
     var token = speechToken
@@ -2865,6 +2873,9 @@
         '<div class="answer-zh">' + esc(CLASS_ZH[a.zh.split(' / ')[0]] || a.zh.split(' / ')[0]) +
           '<span class="small muted"> · 代表音 ' + esc(a.zh.split('代表音 ')[1] || '-') + '</span></div>' +
         (a.articulation ? '<div class="formula" style="margin-top:var(--sp-2)">' + esc(a.articulation) + '</div>' : '') +
+        (a.memory ? '<div class="formula" style="margin-top:var(--sp-2)"><b>记法：</b>' + esc(a.memory.anchor) + ' · ' + esc(a.memory.anchor_note || '') + '</div>' +
+          '<div class="tiny muted" style="margin-top:4px">' + esc(a.memory.shape || '') + '</div>' : '') +
+        (a.medial ? '<div class="tiny muted" style="margin-top:4px"><b>词中：</b>' + esc(a.medial.sound) + '。' + esc(a.medial.note) + '</div>' : '') +
         '<div class="example-chips">' + (a.examples || []).map(function (w) {
           return '<button class="chip" data-say="' + esc(w) + '">' + esc(w) + ' ♪</button>'
         }).join('') + '</div>' +
@@ -3358,17 +3369,81 @@
     if (window.__h30Trace) window.__h30Trace.clear()
   }
 
+  function firstSyllableJamo(ch) {
+    var code = String(ch).charCodeAt(0)
+    if (code < 0xAC00 || code > 0xD7A3) return null
+    var i = code - 0xAC00
+    var out = [JAMO_CHO[Math.floor(i / 588)], JAMO_JUNG[Math.floor((i % 588) / 28)]]
+    var jong = JAMO_JONG[i % 28]
+    if (jong) out.push(jong)
+    return out
+  }
+  // 一音五词：按首音节的初声（辅音）或中声（元音）筛词库，取最短的 5 个。
+  function wordSetFor(l) {
+    var pool = []
+    var seen = {}
+    function push(w) {
+      if (!w || !w.kr || seen[w.kr]) return
+      var j = firstSyllableJamo(w.kr.charAt(0))
+      if (!j) return
+      if (l.kind === 'consonant' ? j[0] !== l.id : j[1] !== l.id) return
+      seen[w.kr] = 1
+      pool.push({ kr: w.kr, zh: w.zh || '', jamo: j.join(' + '), n: String(w.kr).length })
+    }
+    ;(C.vocab.words || []).forEach(push)
+    ;(C.passive.words || []).forEach(push)
+    pool.sort(function (a, b) { return a.n - b.n || (a.kr < b.kr ? -1 : 1) })
+    return pool.slice(0, 5)
+  }
+
   function lettersView(selected) {
     var tab = state.ui.letterTab
     var list = C.letters.filter(function (l) { return tab === 'consonant' ? l.kind === 'consonant' : l.kind === 'vowel' })
     var sel = selected ? C.letters.filter(function (l) { return l.id === selected })[0] : null
 
-    var grid = list.map(function (l) {
+    function cellOf(l) {
       return '<button class="letter-cell' + (sel && sel.id === l.id ? ' on' : '') + '" data-action="letter" data-letter="' + esc(l.id) + '" aria-pressed="' + (sel && sel.id === l.id ? 'true' : 'false') + '">' +
         '<span class="l">' + esc(l.id) + '</span><span class="r">' + esc(l.romanization || '') + '</span></button>'
+    }
+    var groupOrder = tab === 'consonant'
+      ? ['plain', 'tense', 'aspirated', 'nasal-liquid']
+      : ['basic', 'y-series', 'w-series', 'compound']
+    var grid = groupOrder.map(function (cls) {
+      var rows = list.filter(function (l) { return l.class === cls })
+      if (!rows.length) return ''
+      return '<div class="letter-group"><div class="letter-group-head"><h3>' + esc(CLASS_ZH[cls] || cls) + '</h3>' +
+        '<span class="tiny muted">' + rows.length + ' 个</span></div>' +
+        '<div class="letter-grid">' + rows.map(cellOf).join('') + '</div></div>'
     }).join('')
 
     var invalid = selected && !sel
+    var memCard = ''
+    if (sel && sel.memory) {
+      var mem = sel.memory
+      memCard = '<div class="memory-card">' +
+        '<div class="between"><h3>记法</h3><span class="chip">' + (mem.anchor_type === 'word' ? '高频词锚' : '口诀锚') + '</span></div>' +
+        '<div class="mem-anchor"><span class="a' + (mem.anchor_type === 'word' ? ' korean' : '') + '">' + esc(mem.anchor) + '</span>' +
+          '<span class="tiny muted">' + esc(mem.anchor_note || '') + '</span></div>' +
+        '<div class="mem-row"><b>字形</b><span>' + esc(mem.shape || '') + '</span></div>' +
+        (sel.medial_note ? '<div class="mem-row"><b>词首 / 词中</b><span>' + esc(sel.medial_note) + '</span></div>' : '') +
+        (sel.drill ? '<div class="mem-row"><b>练法</b><span>' + esc(sel.drill) + '</span></div>' : '') +
+        '<p class="tiny muted" style="margin:var(--sp-2) 0 0">口诀只用来记单个字母；拼成音节以后读韩文原字，不看汉字。</p>' +
+        '</div>'
+    }
+    var wordSet = sel ? wordSetFor(sel) : []
+    var wordSetHTML = sel
+      ? '<div class="wordset">' +
+          '<div class="between"><h3>一音五词</h3><span class="chip">' + (wordSet.length >= 3 ? wordSet.length + ' 词' : '例词兜底') + '</span></div>' +
+          (wordSet.length >= 3
+            ? wordSet.map(function (w) {
+                return '<div class="wordset-row"><div><div class="k korean">' + esc(w.kr) + '</div>' +
+                  '<div class="tiny muted">' + esc(w.jamo) + (w.zh ? ' · ' + esc(w.zh) : '') + '</div></div>' +
+                  '<button class="icon-btn" data-say="' + esc(w.kr) + '" aria-label="播放">♪</button></div>'
+              }).join('')
+            : '<p class="small muted">词库里以这个音开头的词还不到 3 个，先读上面的例词。</p>') +
+          '<p class="tiny muted" style="margin:var(--sp-2) 0 0">同一个音带一串词，是韩国小孩的记法：先记音，再记词，不先记中文。</p>' +
+        '</div>'
+      : ''
     var detail = ''
     if (invalid) {
       detail = '<section class="soft empty-state"><h2>没有这个字母</h2><p class="muted">链接里的字母不在 40 音表里，已显示全部。</p><button class="btn small" data-nav="letters">看全部字母</button></section>'
@@ -3386,6 +3461,7 @@
           (sel.final_sound ? '<span class="chip">代表音 ' + esc(sel.final_sound) + '</span>' : '') +
           '<span class="chip">' + esc(sel.stroke_count) + ' 画</span></div>' +
         '<div class="formula" style="margin-top:var(--sp-3)"><b>口型 / 舌位：</b>' + esc(sel.articulation || '待补') + '</div>' +
+        memCard +
         '<div class="mouth-card">' +
           '<div class="between"><h3>侧面口型</h3><span class="tiny muted">线条示意 · 不是解剖图</span></div>' +
           mouthSVG(sel) +
@@ -3401,6 +3477,7 @@
         '<div class="example-chips">' + (sel.examples || []).map(function (w) {
           return '<button class="chip" data-say="' + esc(w) + '">' + esc(w) + ' ♪</button>'
         }).join('') + '</div>' +
+        wordSetHTML +
         '<div class="footer-note">A/B 为两条' + (sel.audio_source === 'tts' ? '离线合成音轨，音色不同、读音相同；真人录音尚未替换。' : '真人录音，读法相同、音色不同。') + '笔顺数字为教学常用值；当前提供字形描红与口型示意，逐笔路径待逐字复核后加入。</div>' +
         '</section>'
     }
@@ -3410,14 +3487,15 @@
         back: selected ? '字母表' : '',
         eyebrow: 'Hangul · 40 音',
         title: sel ? '字母 ' + sel.id : '字母表',
-        desc: sel ? '听 A/B，读例词，再看口型、代表音与笔顺；返回可换下一个字母。' : '先认形状，再记代表音；点开一个字母看例词。发音优先用离线音频，缺的用系统韩语语音。'
+        desc: sel ? '听 A/B，读例词，再看口型、字形联想与词首 / 词中差别；返回可换下一个字母。' : '先认字形，再记发音：松音 5、紧音 5、送气音 5、鼻音 / 流音 4。点开一个字母看口诀、字形联想与一音五词。'
       }) +
       (sel || invalid ? detail :
         ('<div class="segmented">' +
           '<button type="button" class="' + (tab === 'consonant' ? 'on' : '') + '" data-action="letter-tab" data-kind="consonant" aria-pressed="' + (tab === 'consonant' ? 'true' : 'false') + '">辅音 19</button>' +
           '<button type="button" class="' + (tab === 'vowel' ? 'on' : '') + '" data-action="letter-tab" data-kind="vowel" aria-pressed="' + (tab === 'vowel' ? 'true' : 'false') + '">元音 21</button>' +
         '</div>' +
-        '<div class="letter-grid" data-swap>' + grid + '</div>')) +
+        '<div class="letter-groups" data-swap>' + grid + '</div>' +
+        '<p class="footer-note">按发音分四组记：松音 5、紧音 5、送气音 5、鼻音 / 流音 4。口诀只用来记单个字母；拼成音节、进到词和句子里，一律读韩文原字，不要用汉字标音。</p>')) +
       '</div>'
   }
 
@@ -3959,6 +4037,11 @@
         desc: '先看「写法 → 实际发音」，再按规则读。7 条规则共 32 例；每题都能点 ♪ 听实际读音。',
         right: '<span class="chip">32 例</span>'
       }) +
+      '<section class="soft analogy">' +
+        '<div class="between"><div><h3>先找感觉：中文本来也连读</h3><p class="tiny muted" style="margin:4px 0 0">连读不是韩语新发明的规则</p></div><span class="chip">读一遍就懂</span></div>' +
+        '<p class="small" style="margin:var(--sp-2) 0 0">中文说「天啊」，写成两个字，念快了自然变成「天哪」；韩语的连读是同一个动作——前一个字的尾音，顺手搬到下一个字的开头。</p>' +
+        '<p class="small" style="margin:var(--sp-1) 0 0">先用母语的感觉对一遍，再往下看 7 条规则。规则是给已经读顺的耳朵补的名分，不是拿来背的。</p>' +
+      '</section>' +
       '<div class="scenechips">' + chips + '</div>' +
       '<p class="tiny muted" style="margin:8px 0 0">左右滑动看全部 ' + rules.length + ' 条规则</p>' +
       (ruleInvalid ? '<p class="tiny muted" style="margin:8px 0 0">没有这条规则，已显示第一条。</p>' : '') +
@@ -4350,6 +4433,29 @@
       if (note) note.textContent = '节奏接近度 ' + close + '% · ' + tip
     })
   }
+  // 跟读三步闸门：听过这一句才解锁录音；只改 DOM，不整页重绘。
+  function markHeard(task) {
+    if (!state.speak.heard) state.speak.heard = {}
+    if (state.speak.heard[task]) return
+    state.speak.heard[task] = 1
+    save()
+    var steps = document.getElementById('speakSteps')
+    if (steps) {
+      steps.dataset.step = '2'
+      var items = steps.querySelectorAll('[data-step-item]')
+      for (var i = 0; i < items.length; i++) {
+        var n = Number(items[i].dataset.stepItem)
+        items[i].classList.remove('on')
+        if (n === 1) items[i].classList.add('done')
+        if (n === 2) items[i].classList.add('on')
+      }
+    }
+    var recBtn = document.getElementById('recBtn')
+    if (recBtn) { recBtn.disabled = false; recBtn.classList.remove('is-gated') }
+    var gate = document.getElementById('recGate')
+    if (gate) gate.textContent = '② 可以录了：完整说一遍，卡住也不要停。'
+  }
+
   function speakView() {
     var scenes = C.phrases.scenes
     var scene = scenes.filter(function (s) { return s.id === state.speak.scene })[0] || scenes[0]
@@ -4363,6 +4469,9 @@
     var recReady = !!(recUrl && recTask === task)
     var canRec = recSupported()
     var label = recording ? '■ 停止录音' : recReady ? '↺ 重录' : '● 开始录音'
+    var heardMap = state.speak.heard || {}
+    var heard = !!heardMap[task]
+    var step = recReady ? 3 : heard ? 2 : 1
     var status = recording
       ? '录音中 · 再点一次停止'
       : recReady ? '已录 ' + recDuration.toFixed(1) + ' 秒，可以回放对比' : canRec ? '未录音' : '当前环境不支持录音'
@@ -4405,12 +4514,18 @@
           '<span class="tiny">' + (recReady ? '● 已录' : hasRating ? '○ 本次未录' : '○ 未录') + '</span></div>' +
         '<div class="big korean" style="margin-top:var(--sp-4)">' + esc(item.kr) + '</div>' +
         '<div class="muted" style="margin-top:var(--sp-1)">' + esc(item.zh) + '</div>' +
-        '<div class="speak-actions" style="margin-top:var(--sp-4)">' +
-          '<button class="btn" data-say="' + esc(item.kr) + '">▶ 听原声</button>' +
-          '<button class="btn primary" data-action="record" data-task="' + esc(task) + '">' + label + '</button>' +
+        '<ol class="steps" id="speakSteps" data-step="' + step + '">' +
+          '<li data-step-item="1" class="' + (step === 1 ? 'on' : 'done') + '"><b>①</b><span>盲听原声</span></li>' +
+          '<li data-step-item="2" class="' + (step === 2 ? 'on' : step > 2 ? 'done' : '') + '"><b>②</b><span>录一遍</span></li>' +
+          '<li data-step-item="3" class="' + (step === 3 ? 'on' : '') + '"><b>③</b><span>AB 对比</span></li>' +
+        '</ol>' +
+        '<div class="speak-actions" style="margin-top:var(--sp-3)">' +
+          '<button class="btn" data-say="' + esc(item.kr) + '" data-hear="' + esc(task) + '">▶ 听原声</button>' +
+          '<button class="btn primary' + (heard || recReady ? '' : ' is-gated') + '" id="recBtn" data-action="record" data-task="' + esc(task) + '"' + (heard || recReady ? '' : ' disabled') + '>' + label + '</button>' +
           '<button class="btn ghost" data-action="play-mine"' + (recReady ? '' : ' disabled') + '>▶ 听我的</button>' +
           '<button class="btn ghost" data-action="ab" data-text="' + esc(item.kr) + '"' + (recReady ? '' : ' disabled') + '>原声 → 我的</button>' +
         '</div>' +
+        '<div id="recGate" class="tiny muted" style="margin-top:var(--sp-1)">' + (heard ? '② 可以录了：完整说一遍，卡住也不要停。' : '① 先点「听原声」，听完一遍录音键才会解锁。') + '</div>' +
         '<div id="recStatus" class="recstatus">' + esc(status) + '</div>' +
         '<div class="tiny muted" style="margin-top:var(--sp-1)">' + ratingHint + '</div>' +
         '<div class="ratings">' +
@@ -4738,6 +4853,17 @@
         '<div class="tiny muted">忘记 ' + Number(state.seen[c.id].lapses) + ' 次 · 下次 ' + esc(String(state.seen[c.id].due || '').slice(0, 10)) + '</div></div>' +
         '<span class="chip">薄弱</span></div>'
     }).join('')
+    var twisters = (C.tongue && C.tongue.items) || []
+    var tongueRows = twisters.map(function (t) {
+      return '<div class="twister"><div class="between"><div><b class="korean">' + esc(t.kr) + '</b>' +
+        '<div class="small muted">' + esc(t.zh) + ' · ' + esc(t.focus) + '</div></div>' +
+        '<span class="chip">L' + esc(t.level) + '</span></div>' +
+        (t.tip ? '<div class="tiny muted" style="margin-top:4px">' + esc(t.tip) + '</div>' : '') +
+        '<div class="row wrap" style="margin-top:var(--sp-1)">' +
+          '<button class="btn ghost small" data-say="' + esc(t.kr) + '">♪ 正常速度</button>' +
+          (t.slowReady ? '<button class="btn ghost small" data-file="' + esc(t.audio_slow) + '" data-label="' + esc(t.kr) + ' · 慢速">♪ 慢速</button>' : '') +
+        '</div></div>'
+    }).join('')
     return '<div class="page">' +
       pageHead({
         back: '今日',
@@ -4765,6 +4891,11 @@
           }).join('') +
         '</div>' +
         '<p class="tiny muted">听写、填空、排序、听音选字；每组约 2–4 分钟，错题自动收进下方。</p>' +
+      '</section>' +
+      '<section class="soft" style="margin-top:var(--sp-4)">' +
+        '<div class="between"><h2>40 音收官 · 绕口令</h2><span class="small muted">' + twisters.length + ' 条</span></div>' +
+        '<p class="tiny muted" style="margin:var(--sp-1) 0 0">三条按难度排：先跟正常速度各三遍，再回慢速逐字纠正。哪句读不顺，就回字母页看对应的口型与记法。</p>' +
+        '<div style="margin-top:var(--sp-2)">' + tongueRows + '</div>' +
       '</section>' +
       '<section class="soft" style="margin-top:var(--sp-4)">' +
         '<div class="between"><h2>未来 7 天复习负载</h2><span class="small muted">今天 ' + dueTotal + ' 张</span></div>' +
@@ -6437,7 +6568,7 @@
   /* ---------- 事件 ---------- */
   app.addEventListener('click', async function (e) {
     if (!e.target.closest('.picker')) closePickers()
-    var t = e.target.closest('[data-nav],[data-action],[data-grade],[data-say],[data-letter-audio]')
+    var t = e.target.closest('[data-nav],[data-action],[data-grade],[data-say],[data-letter-audio],[data-file]')
     if (!t) return
 
     if (t.dataset.nav) {
@@ -6455,6 +6586,11 @@
       var sayBtn = t
       var speaking = speak(t.dataset.say, t.dataset.voice, function () { sayBtn.classList.remove('is-speaking') })
       if (speaking) sayBtn.classList.add('is-speaking')
+      if (t.dataset.hear) markHeard(t.dataset.hear)
+      return
+    }
+    if (t.dataset.file) {
+      playFile(t.dataset.file, t.dataset.label || '')
       return
     }
     if (t.dataset.letterAudio) {
@@ -7033,3 +7169,4 @@
   }).catch(function () {})
 })()
 /* 原生 title 交给我们自己的提示层（见 tip-layer.js，构建时内联到 index.html） */
+
