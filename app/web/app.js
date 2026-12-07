@@ -185,7 +185,7 @@
       log: {},
       reviewLog: {},
       settings: { newLimit: 14, showZh: true, shadowRate: 0.8, dailyGoal: 15, reminderOn: true, reviewCap: 60, playerRate: 1, playerLoop: false },
-      ui: { letterTab: 'consonant', phraseRole: 'off', reviewWrong: false },
+      ui: { letterTab: 'consonant', phraseRole: 'off', reviewWrong: false, lastLetter: '' },
       planDone: {},
       dueServed: {},
       aheadDate: null,
@@ -283,7 +283,8 @@
       ui: {
         letterTab: s.ui && s.ui.letterTab === 'vowel' ? 'vowel' : 'consonant',
         phraseRole: s.ui && ['A', 'B'].indexOf(s.ui.phraseRole) >= 0 ? s.ui.phraseRole : 'off',
-        reviewWrong: !!(s.ui && s.ui.reviewWrong)
+        reviewWrong: !!(s.ui && s.ui.reviewWrong),
+        lastLetter: s.ui && typeof s.ui.lastLetter === 'string' ? s.ui.lastLetter : ''
       },
       speak: {
         count: Math.max(0, Number(s.speak && s.speak.count) || 0),
@@ -2557,16 +2558,21 @@
   /* 点右侧场景后，激活 chip 要跟着出现在可视区，而不是横条回到最左。
      和页面动效同一节奏：滑动用 --dur-3 的时长感，减弱动效时直接定位。 */
   function revealActiveSceneChip() {
-    var box = document.querySelector('.scenechips')
+    var boxes = document.querySelectorAll('.scenechips, .letterstrip')
+    for (var i = 0; i < boxes.length; i++) revealChipIn(boxes[i])
+  }
+  function revealChipIn(box) {
     if (!box) return
     var chip = box.querySelector('.chip.on')
     if (!chip) return
     var br = box.getBoundingClientRect()
     var cr = chip.getBoundingClientRect()
-    if (cr.left >= br.left + 6 && cr.right <= br.right - 6) return
+    if (cr.left >= br.left + 6 && cr.right <= br.right - 6) { syncStripFade(box); return }
     var target = Math.max(0, box.scrollLeft + (cr.left - br.left) - (br.width - cr.width) / 2)
     var calm = false
-    try { calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches } catch (e) {}
+    // 字母条每换一次字母都会重建，跟着做平滑滚动反而像在被推着走；直接定位。
+    if (box.classList && box.classList.contains('letterstrip')) calm = true
+    else try { calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches } catch (e) {}
     try { box.scrollTo({ left: target, behavior: calm ? 'auto' : 'smooth' }) } catch (e) { box.scrollLeft = target }
     syncStripFade(box)
   }
@@ -2576,6 +2582,19 @@
     if (!el) return
     if (el.scrollLeft > 4) el.setAttribute('data-fade-left', '')
     else el.removeAttribute('data-fade-left')
+  }
+
+  // 从详情回到字母表：把刚才看的那一格带回视野并轻轻闪一下，
+  // 免得连着翻了十几个字母、回来还对着一屏不认识的格子找自己刚才在哪。
+  function revealLetterCell() {
+    var cell = document.querySelector('.letter-grid .letter-cell.on, .letter-grid .letter-cell.last')
+    if (!cell) return
+    var r = cell.getBoundingClientRect()
+    if (r.top < 8 || r.bottom > window.innerHeight - 8) {
+      try { cell.scrollIntoView({ block: 'center', behavior: 'auto' }) } catch (e) { try { cell.scrollIntoView() } catch (e2) {} }
+    }
+    cell.classList.add('is-flash')
+    setTimeout(function () { if (cell.classList) cell.classList.remove('is-flash') }, 900)
   }
 
   function pageHead(o) {
@@ -3396,13 +3415,78 @@
     return pool.slice(0, 5)
   }
 
+  /* 字母连看：顺序与字母表格的读法一致（组内按内容表原始顺序），首尾相接。
+     详情页的上一个 / 下一个、键盘 ← →、左右滑动、字母条跳转都走这一份序列，
+     方向也由它决定，切过去不会出现「内容从右边来、人却在最后一个」的错位。 */
+  var LETTER_GROUPS = {
+    consonant: ['plain', 'tense', 'aspirated', 'nasal-liquid'],
+    vowel: ['basic', 'y-series', 'w-series', 'compound']
+  }
+  function letterSequence(kind) {
+    var order = LETTER_GROUPS[kind] || []
+    var out = []
+    ;(C.letters || []).forEach(function (l) {
+      if (!l || l.kind !== kind) return
+      var gi = order.indexOf(l.class)
+      out.push({ l: l, g: gi < 0 ? 99 : gi })
+    })
+    out.sort(function (a, b) { return a.g - b.g })
+    return out.map(function (x) { return x.l })
+  }
+  function letterNeighbor(id, dir) {
+    var l = C.letters.filter(function (x) { return x.id === id })[0]
+    if (!l) return null
+    var seq = letterSequence(l.kind)
+    var i = seq.findIndex(function (x) { return x.id === id })
+    if (i < 0 || !seq.length) return null
+    return seq[(i + (dir === 'prev' ? -1 : 1) + seq.length) % seq.length]
+  }
+  // 换字母走内容层 swap，方向按索引前后；首尾相接时「最后一个 → 第一个」算往后
+  function letterSwapDir(fromId, toId) {
+    var l = C.letters.filter(function (x) { return x.id === fromId })[0]
+    if (!l) return 'in'
+    var seq = letterSequence(l.kind)
+    var a = seq.findIndex(function (x) { return x.id === fromId })
+    var b = seq.findIndex(function (x) { return x.id === toId })
+    if (a < 0 || b < 0 || a === b) return 'in'
+    return b > a ? 'next' : 'prev'
+  }
+  function bumpHaptic(ms) {
+    try { if (navigator.vibrate) navigator.vibrate(ms || 6) } catch (e) {}
+  }
+  // 详情页里换字母的唯一入口：按钮、键盘、滑动都走这里，方向、记录、触感一致
+  function goLetter(id, dir) {
+    if (!id || !C.letters.some(function (x) { return x.id === id })) return
+    var from = route().name === 'letters' ? route().param || '' : ''
+    if (from && dir) {
+      var a = C.letters.filter(function (x) { return x.id === from })[0]
+      var b = C.letters.filter(function (x) { return x.id === id })[0]
+      if (a && b && a.kind === b.kind) {
+        var sq = letterSequence(a.kind)
+        var i = sq.findIndex(function (x) { return x.id === from })
+        var j = sq.findIndex(function (x) { return x.id === id })
+        // 首尾相接的时候说一句，免得以为跳错了
+        if (j === 0 && i === sq.length - 1) toast('已经到最后一个，循环回 ' + id)
+        else if (j === sq.length - 1 && i === 0) toast('已经到第一个，循环回 ' + id)
+      }
+    }
+    requestSwap(dir || letterSwapDir(from, id))
+    state.ui.lastLetter = id
+    save()
+    navUser('letters', id)
+  }
+
   function lettersView(selected) {
     var tab = state.ui.letterTab
     var list = C.letters.filter(function (l) { return tab === 'consonant' ? l.kind === 'consonant' : l.kind === 'vowel' })
     var sel = selected ? C.letters.filter(function (l) { return l.id === selected })[0] : null
+    // 直接打开某个字母（搜索、深链）时，返回列表要落在它所在的辅音 / 元音页
+    if (sel) state.ui.letterTab = sel.kind === 'vowel' ? 'vowel' : 'consonant'
 
     function cellOf(l) {
-      return '<button class="letter-cell' + (sel && sel.id === l.id ? ' on' : '') + '" data-action="letter" data-letter="' + esc(l.id) + '" aria-pressed="' + (sel && sel.id === l.id ? 'true' : 'false') + '">' +
+      var on = !!(sel && sel.id === l.id)
+      var last = !sel && state.ui.lastLetter === l.id
+      return '<button class="letter-cell' + (on ? ' on' : '') + (last ? ' last' : '') + '" data-action="letter" data-letter="' + esc(l.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="字母 ' + esc(l.id) + (last ? '，上次看到' : '') + '">' +
         '<span class="l">' + esc(l.id) + '</span><span class="r">' + esc(l.romanization || '') + '</span></button>'
     }
     var groupOrder = tab === 'consonant'
@@ -3444,19 +3528,55 @@
           '<p class="tiny muted" style="margin:var(--sp-2) 0 0">同一个音带一串词，是韩国小孩的记法：先记音，再记词，不先记中文。</p>' +
         '</div>'
       : ''
+    var seq = sel ? letterSequence(sel.kind) : []
+    var pos = sel ? seq.findIndex(function (l) { return l.id === sel.id }) : -1
+    var prevL = sel && seq.length ? seq[(pos - 1 + seq.length) % seq.length] : null
+    var nextL = sel && seq.length ? seq[(pos + 1) % seq.length] : null
+    var letterStrip = sel
+      ? '<nav class="scenechips letterstrip" aria-label="字母快速跳转">' +
+          seq.map(function (l) {
+            return '<button type="button" class="chip letter-chip' + (l.id === sel.id ? ' on' : '') + '" data-action="letter" data-letter="' + esc(l.id) + '" aria-pressed="' + (l.id === sel.id ? 'true' : 'false') + '" aria-label="字母 ' + esc(l.id) + '，' + esc(l.romanization || '') + '">' +
+              '<span class="g korean" aria-hidden="true">' + esc(l.id) + '</span><span class="r" aria-hidden="true">' + esc(l.romanization || '') + '</span></button>'
+          }).join('') +
+        '</nav>'
+      : ''
+    var letterNav = sel
+      ? '<div class="letternav" data-swap>' +
+          '<button type="button" class="lnav-arrow" data-action="letter" data-letter="' + esc(prevL.id) + '" data-dir="prev" aria-label="上一个字母 ' + esc(prevL.id) + '"><span aria-hidden="true">←</span></button>' +
+          letterStrip +
+          '<button type="button" class="lnav-arrow" data-action="letter" data-letter="' + esc(nextL.id) + '" data-dir="next" aria-label="下一个字母 ' + esc(nextL.id) + '"><span aria-hidden="true">→</span></button>' +
+        '</div>'
+      : ''
+    var letterPager = sel
+      ? '<div class="letterpager" data-swap>' +
+          '<button type="button" class="pager-btn prev" data-action="letter" data-letter="' + esc(prevL.id) + '" data-dir="prev" aria-label="上一个字母 ' + esc(prevL.id) + '">' +
+            '<span class="pager-dir" aria-hidden="true">←</span>' +
+            '<span class="pager-copy"><b class="pager-glyph korean" aria-hidden="true">' + esc(prevL.id) + '</b><span class="pager-lbl">上一个</span></span>' +
+          '</button>' +
+          '<div class="pager-mid"><b>第 ' + (pos + 1) + ' / ' + seq.length + '</b><span class="tiny muted">首尾循环</span></div>' +
+          '<button type="button" class="pager-btn next" data-action="letter" data-letter="' + esc(nextL.id) + '" data-dir="next" aria-label="下一个字母 ' + esc(nextL.id) + '">' +
+            '<span class="pager-copy"><b class="pager-glyph korean" aria-hidden="true">' + esc(nextL.id) + '</b><span class="pager-lbl">下一个</span></span>' +
+            '<span class="pager-dir" aria-hidden="true">→</span>' +
+          '</button>' +
+        '</div>' +
+        '<div class="pager-foot"><button type="button" class="btn ghost small" data-action="app-back">← 回到字母表</button>' +
+          '<span class="tiny muted">' + esc(CLASS_ZH[sel.class] || sel.class) + ' · 第 ' + (pos + 1) + ' 个</span></div>'
+      : ''
     var detail = ''
     if (invalid) {
       detail = '<section class="soft empty-state"><h2>没有这个字母</h2><p class="muted">链接里的字母不在 40 音表里，已显示全部。</p><button class="btn small" data-nav="letters">看全部字母</button></section>'
     } else if (sel) {
       detail = '<section class="soft letter-detail" id="letterDetail" data-swap aria-labelledby="letterDetailTitle">' +
         '<h2 class="sr-only" id="letterDetailTitle">发音与例词</h2>' +
-        '<div class="between"><div class="big korean">' + esc(sel.id) + '</div>' +
+        '<div class="between"><button type="button" class="big korean big-letter" data-letter-audio="' + esc(sel.id) + '" data-voice="A" aria-label="播放字母 ' + esc(sel.id) + ' 的发音">' + esc(sel.id) + '</button>' +
           '<div class="example-chips" style="margin:0">' +
-            '<button class="chip" data-letter-audio="' + esc(sel.id) + '" data-voice="A">♪ A 女声</button>' +
-            (C.audioBMap && C.audioBMap[sel.id] ? '<button class="chip" data-letter-audio="' + esc(sel.id) + '" data-voice="B">♪ B 男声</button>' : '') +
+            '<button class="chip" data-letter-audio="' + esc(sel.id) + '" data-voice="A" aria-label="播放字母 A 女声">♪ A<span class="vlabel"> 女声</span></button>' +
+            (C.audioBMap && C.audioBMap[sel.id] ? '<button class="chip" data-letter-audio="' + esc(sel.id) + '" data-voice="B" aria-label="播放字母 B 男声">♪ B<span class="vlabel"> 男声</span></button>' : '') +
           '</div></div>' +
+        '<div class="letter-hint">点字母听音</div>' +
         '<div class="meta"><span class="chip">' + (sel.kind === 'consonant' ? '辅音' : '元音') + '</span>' +
           '<span class="chip">' + esc(CLASS_ZH[sel.class] || sel.class) + '</span>' +
+          '<span class="chip">第 ' + (pos + 1) + ' / ' + seq.length + '</span>' +
           '<span class="chip">罗马字 ' + esc(sel.romanization || '-') + '</span>' +
           (sel.final_sound ? '<span class="chip">代表音 ' + esc(sel.final_sound) + '</span>' : '') +
           '<span class="chip">' + esc(sel.stroke_count) + ' 画</span></div>' +
@@ -3479,21 +3599,33 @@
         }).join('') + '</div>' +
         wordSetHTML +
         '<div class="footer-note">A/B 为两条' + (sel.audio_source === 'tts' ? '离线合成音轨，音色不同、读音相同；真人录音尚未替换。' : '真人录音，读法相同、音色不同。') + '笔顺数字为教学常用值；当前提供字形描红与口型示意，逐笔路径待逐字复核后加入。</div>' +
+        letterPager +
         '</section>'
     }
+
+    var lastL = !selected && state.ui.lastLetter
+      ? C.letters.filter(function (l) { return l.id === state.ui.lastLetter })[0]
+      : null
+    var resumeRow = lastL
+      ? '<div class="resume-row"><span class="tiny muted">上次看到</span>' +
+          '<button type="button" class="chip" data-action="letter" data-letter="' + esc(lastL.id) + '">' +
+            '<span class="korean">' + esc(lastL.id) + '</span> · ' + esc(lastL.romanization || '') + ' <span aria-hidden="true">继续 →</span></button></div>'
+      : ''
 
     return '<div class="page">' +
       pageHead({
         back: selected ? '字母表' : '',
         eyebrow: 'Hangul · 40 音',
         title: sel ? '字母 ' + sel.id : '字母表',
-        desc: sel ? '听 A/B，读例词，再看口型、字形联想与词首 / 词中差别；返回可换下一个字母。' : '先认字形，再记发音：松音 5、紧音 5、送气音 5、鼻音 / 流音 4。点开一个字母看口诀、字形联想与一音五词。'
+        desc: sel ? '点字母听音。上一个 / 下一个可连续看，首尾相接；手机左右滑、桌面 ← → 也能换。' : '先认字形，再记发音：松音 5、紧音 5、送气音 5、鼻音 / 流音 4。点开一个字母看口诀、字形联想与一音五词。'
       }) +
+      (sel ? letterNav : '') +
       (sel || invalid ? detail :
         ('<div class="segmented">' +
           '<button type="button" class="' + (tab === 'consonant' ? 'on' : '') + '" data-action="letter-tab" data-kind="consonant" aria-pressed="' + (tab === 'consonant' ? 'true' : 'false') + '">辅音 19</button>' +
           '<button type="button" class="' + (tab === 'vowel' ? 'on' : '') + '" data-action="letter-tab" data-kind="vowel" aria-pressed="' + (tab === 'vowel' ? 'true' : 'false') + '">元音 21</button>' +
         '</div>' +
+        resumeRow +
         '<div class="letter-groups" data-swap>' + grid + '</div>' +
         '<p class="footer-note">按发音分四组记：松音 5、紧音 5、送气音 5、鼻音 / 流音 4。口诀只用来记单个字母；拼成音节、进到词和句子里，一律读韩文原字，不要用汉字标音。</p>')) +
       '</div>'
@@ -6496,9 +6628,15 @@
       }
       if (title) c.live.textContent = title
     } else if (swap) {
-      // 页内换场景：标题没变，读屏要听到的是「换到了哪个场景」
-      var onChip = c.main.querySelector('.scenechips .chip.on')
-      if (onChip) c.live.textContent = onChip.textContent.replace(/\s+/g, ' ').trim()
+      // 页内换场景 / 换字母：标题没变，读屏要听到的是「换到了哪一个」
+      if (r.name === 'letters' && r.param) {
+        var lseq = letterSequence((C.letters.filter(function (x) { return x.id === r.param })[0] || { kind: 'consonant' }).kind)
+        var lpos = lseq.findIndex(function (x) { return x.id === r.param })
+        c.live.textContent = '字母 ' + r.param + '，第 ' + (lpos + 1) + ' / ' + lseq.length + ' 个'
+      } else {
+        var onChip = c.main.querySelector('.scenechips .chip.on')
+        if (onChip) c.live.textContent = onChip.textContent.replace(/\s+/g, ' ').trim()
+      }
     }
     if (currentAudio) setTimeout(updatePlayerBar, 0)
     lastRender = { name: r.name, param: r.param || null, key: incomingKey }
@@ -6520,6 +6658,7 @@
     }
     if (r.name === 'check' && checkRun && !checkRun.done) startCheckClock()
     if (r.name === 'letters' && r.param) setTimeout(function () { setupLetterTrace(r.param) }, 0)
+    if (r.name === 'letters' && !r.param) setTimeout(revealLetterCell, 0)
     if (r.name === 'speak') setTimeout(paintVoiceCompare, 0)
     if (r.name === 'search') setTimeout(function () {
       var si = document.getElementById('searchInput')
@@ -6872,8 +7011,8 @@
     }
     if (action === 'flip') { if (session) { session.flipped = true; render() } return }
     if (action === 'letter') {
-      requestSwap('in')
-      navUser('letters', t.dataset.letter); return
+      goLetter(t.dataset.letter, t.dataset.dir || '')
+      return
     }
     if (action === 'letter-tab') {
       state.ui.letterTab = t.dataset.kind === 'vowel' ? 'vowel' : 'consonant'
@@ -7035,6 +7174,19 @@
       return
     }
     var er2 = route()
+    // 字母详情：← → 切上一个 / 下一个，首尾循环。输入框里不抢方向键。
+    if (er2.name === 'letters' && er2.param && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+      var kbT = e.target
+      if (kbT && (kbT.tagName === 'INPUT' || kbT.tagName === 'TEXTAREA' || kbT.tagName === 'SELECT' || kbT.isContentEditable)) return
+      if (e.ctrlKey || e.metaKey || e.altKey) return
+      var kbDir = e.key === 'ArrowRight' ? 'next' : 'prev'
+      var kbL = letterNeighbor(er2.param, kbDir)
+      if (!kbL) return
+      e.preventDefault()
+      bumpHaptic(5)
+      goLetter(kbL.id, kbDir)
+      return
+    }
     if (er2.name === 'drill' && drillRun && !drillRun.done) {
       if (e.target && e.target.tagName === 'INPUT') {
         if (e.key === 'Enter') { e.preventDefault(); drillSubmitDictation() }
@@ -7163,6 +7315,42 @@
       baseH = vv.height
     }, true)
   })()
+
+  /* 手机上左右滑换字母：只在字母详情、单指、明显横向、且不是从按钮 / 描红画布上起手时才认。
+     竖直滚动、描红落笔、点按都不受影响。 */
+  var letterSwipe = null
+  document.addEventListener('touchstart', function (e) {
+    letterSwipe = null
+    var sr = route()
+    if (sr.name !== 'letters' || !sr.param) return
+    if (!e.touches || e.touches.length !== 1) return
+    var tg = e.target
+    if (!tg || !tg.closest) return
+    if (tg.closest('.trace-pad') || tg.closest('canvas') || tg.closest('button') ||
+        tg.closest('input') || tg.closest('textarea') || tg.closest('.picker')) return
+    if (!tg.closest('#letterDetail')) return
+    var p = e.touches[0]
+    letterSwipe = { x: p.clientX, y: p.clientY, t: Date.now() }
+  }, { passive: true })
+  document.addEventListener('touchend', function (e) {
+    if (!letterSwipe) return
+    var s = letterSwipe
+    letterSwipe = null
+    var p = e.changedTouches && e.changedTouches[0]
+    if (!p) return
+    var dx = p.clientX - s.x
+    var dy = p.clientY - s.y
+    if (Date.now() - s.t > 900) return
+    if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.6) return
+    var sr = route()
+    if (sr.name !== 'letters' || !sr.param) return
+    var dir = dx < 0 ? 'next' : 'prev'
+    var nb = letterNeighbor(sr.param, dir)
+    if (!nb) return
+    bumpHaptic(8)
+    goLetter(nb.id, dir)
+  }, { passive: true })
+  document.addEventListener('touchcancel', function () { letterSwipe = null }, { passive: true })
 
   initDesktopDb().then(function () {
     if (route().name === 'stats') render()
