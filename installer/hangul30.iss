@@ -1,5 +1,5 @@
 #define MyAppName "한글 30"
-#define MyAppVersion "0.23.11"
+#define MyAppVersion "0.23.12"
 #define MyAppPublisher "Hangul 30"
 #define MyAppExeName "Hangul30.bat"
 
@@ -13,7 +13,7 @@ DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 OutputDir=..\dist
-OutputBaseFilename=Hangul30-0.23.11-windows-setup
+OutputBaseFilename=Hangul30-0.23.12-windows-setup
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
@@ -56,4 +56,5 @@ begin
   StringChangeEx(s, '\', '/', True);
   Result := 'file:///' + s;
 end;
+
 
