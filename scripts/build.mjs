@@ -309,8 +309,19 @@ for (const l of letters) {
 }
 
 // ---------- 派生卡片 ----------
+// 真人录音优先：tools 录完导入到 audio/letters-human/ 后，构建自动改用 wav/mp3，
+// 包内不再用 TTS 占位；没有真人文件才回落到离线合成音。
+const HUMAN_EXT = ['wav', 'mp3', 'm4a', 'ogg']
+function humanLetterAudio(id) {
+  for (const ext of HUMAN_EXT) {
+    const rel = `audio/letters-human/${id}.${ext}`
+    if (fs.existsSync(path.join(ROOT, rel))) return rel
+  }
+  return null
+}
 const cards = []
 for (const l of letters) {
+  const human = humanLetterAudio(l.id)
   cards.push({
     id: `a-${l.id}`,
     deck: 'hangul.letters',
@@ -323,9 +334,9 @@ for (const l of letters) {
       memory: l.memory ?? null,
       medial: l.medial_note ? { sound: l.medial_sound ?? '', note: l.medial_note } : null,
       drill: l.drill ?? null,
-      audio_source: l.audio_source
+      audio_source: human ? 'human' : (l.audio_source || 'tts')
     },
-    audio: `audio/letters/${l.id}.mp3`,
+    audio: human ?? `audio/letters/${l.id}.mp3`,
     day: l.day
   })
 }
