@@ -1,6 +1,6 @@
 {
   "name": "hangul-30",
-  "version": "0.23.14",
+  "version": "0.23.15",
   "private": true,
   "type": "module",
   "description": "30 天韩语发音训练包：内容数据与双端学习器",

@@ -647,3 +647,12 @@ M6 若换 SQLite，可改为 zip：`progress.json` + `recordings/` + `manifest.j
 - **实测**：390 / 320 / 430 各 21 路由 0 error、`scrollWidth == clientWidth`；版心契约未破（版心 350 / 左 20 / 卡片 16px）；ㄱ 描横 + 竖两笔 69% 还行、`#traceBest` 69%；把线画到字形外 0% 偏出字形；ㅇ 显示章节衔接，页码「第 19 / 19 / 下一个回到 ㄱ」；320 分页一行放下。
 - **版本 / 四包**：`package.json` 0.23.14；Android `versionCode 50` / 0.23.14（轻量版 0.23.14-novosk）；Windows setup 0.23.14。完整 APK 144,926,067 / `2ac6147a…`；轻量 APK 19,346,695 / `18fedfa7…`；setup 11,099,399 / `c0d407be…`；ZIP 9,612,406 / `d9d793cf…`；Web 内核 2,126,361 bytes / `eb043cb5…`。两版 APK `apksigner verify` 通过，包内 `assets/public/index.html` 与源文件同 SHA；便携 ZIP 含 index + 1019 个音频条目。
 - **边界**：40 条真人音未录（管线已就绪）；真机逐页复跑无设备；辅音 ↔ 元音仍章内循环 + 手动切类。详见 `docs/27-letter-nav-0.23.14.md`。
+
+## 四十六、0.23.15 描红判分修复（2026-12-07）
+
+- **清空后不再判分**：根因是闲置态分数模板没有 `id="traceScore"`，`paintTraceScore()` 用 `outerHTML` 换回「描完自动评分」时把 id 弄丢，之后 `getElementById` 为 null 直接 return。修法：闲置态自带 id、卡片不再套外层 span；清空时连笔迹 / 计时器 / 笔触一起复位。
+- **重复计算**：随 id 修复恢复；每收一笔原位重算，另加标题行「判分」按钮（`trace-grade`），无笔迹时只提示不伪造分数。
+- **写完判定**：收笔监听扩到 `pointerup / pointercancel / lostpointercapture`（window capture + 画布双兜）；按住不动 1.2s 自动结算；结算后若仍按压，后续移动接成新笔画；新笔开始前先结算上一笔。
+- **评分刻度**：覆盖率改为「墨迹按 10px 膨胀后覆盖多少字形」，避免线宽 7px 对笔画 18–26px 导致满分不可达；分档重定 `≥88 / ≥74 / ≥55`；太轻（墨迹 < 24px）与偏出字形（覆盖 < 30%）单独判定。
+- **实测**：半笔 65% 再描一遍；横 + 竖 88% 很像；沿字形 100%；无关横线 13% 偏出字形；清空后第二笔正常出分；不发 pointerup 也结算。390 / 320 / 430 各 21 路由 0 error、`sw == cw`。
+- **版本 / 四包**：`package.json` 0.23.15；Android `versionCode 51` / 0.23.15（轻量版 0.23.15-novosk）；Windows setup 0.23.15。完整 APK 144,928,547 / `1911af01…`；轻量 APK 19,349,171 / `5cb9cd2c…`；setup 11,100,387 / `b0789aca…`；ZIP 9,613,461 / `aca88269…`；Web 内核 2,129,792 bytes / `f24e366f…`。两版 APK `apksigner verify` 通过，包内 `assets/public/index.html` 与源文件同 SHA。详见 `docs/28-trace-fix-0.23.15.md`。

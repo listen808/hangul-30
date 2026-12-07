@@ -515,3 +515,13 @@
 - 构建：`npm run check` 40 字母 / 387 卡 / 1021 条音频 / 缺失 0；Web 内核 2,126,361 bytes / SHA256 `eb043cb5…`。
 - 审计：390 / 320 / 430 各 0 error、`scrollWidth == clientWidth`；版心 350 / 左 20 / 卡片 16px 未破线；描红 ㄱ 69%、出界 0%「偏出字形」；ㅇ 章节衔接生效。
 - 四包：APK 144,926,067 / 19,346,695；setup 11,099,399；ZIP 9,612,406；versionCode 50 / 0.23.14；两包 apksigner 通过、包内 index 与源同 SHA；一键脚本 `scripts/release.ps1` 首次跑通。详见 `docs/27-letter-nav-0.23.14.md`。
+
+## 0.23.15 描红判分修复执行状态（2026-12-07）
+
+- 评分节点：闲置态 `traceScoreHTML(null)` 自带 `id="traceScore"`，卡片不再用外层 span 包；清空完整复位笔迹、计时器与笔触，清空后可再次判分。
+- 收笔：`pointerup / pointercancel / lostpointercapture` 三处兜底；按住 1.2s 无动作自动结算；结算后继续按压自动接笔；新笔开始先结算上一笔。
+- 手动结算：描红卡标题行「判分」按钮（`data-action="trace-grade"`），空画布只提示。
+- 刻度：覆盖率按墨迹 10px 膨胀后算字形命中；分档 88 / 74 / 55；墨迹 < 24px 判太轻、覆盖 < 30% 判偏出。
+- 实测：半笔 65%、完整 88%、沿字形 100%、无关线 13%；清空后第二笔出分；pointercancel 结算有效；390 / 320 / 430 各 21 路由 0 error。
+- 构建：Web 内核 2,129,792 bytes / SHA256 `f24e366f…`；`npm run check` 40 字母 / 387 卡 / 1021 条音频 / 缺失 0。
+- 四包：APK 144,928,547 / 19,349,171；setup 11,100,387；ZIP 9,613,461；versionCode 51 / 0.23.15；两包 apksigner 通过、包内 index 与源同 SHA。详见 `docs/28-trace-fix-0.23.15.md`。
