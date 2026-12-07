@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>한글 30 · 字母人声录制台</title>
+<style>
+  :root { --paper:#f4efe5; --ink:#2f2a24; --muted:#7a7266; --accent:#8f2f25; --line:rgba(47,42,36,.16); --ok:#3f6b4a; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; line-height:1.5; }
+  .wrap { max-width:720px; margin:0 auto; padding:20px 18px 90px; }
+  h1 { font-size:20px; margin:0 0 4px; }
+  .sub { color:var(--muted); font-size:12px; margin-bottom:16px; }
+  .stage { border:1px solid var(--line); border-radius:12px; background:#fffdf6; padding:18px; text-align:center; }
+  .glyph { font-size:88px; line-height:1.1; font-family:"Noto Serif KR","Malgun Gothic",serif; }
+  .name { font-size:14px; color:var(--muted); }
+  .say { margin-top:8px; font-size:18px; }
+  .say b { font-size:22px; }
+  .meter { height:6px; border-radius:3px; background:var(--line); overflow:hidden; margin:12px 0; }
+  .meter i { display:block; height:100%; width:0; background:var(--accent); transition:width .15s linear; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:12px; }
+  button { border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:10px; padding:10px 16px; font-size:14px; cursor:pointer; min-height:44px; }
+  button:hover { background:#f6f0e3; }
+  button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+  button.stop { background:#2f2a24; color:#fff; border-color:#2f2a24; }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  .status { margin-top:10px; font-size:13px; color:var(--muted); min-height:20px; }
+  .status.ok { color:var(--ok); }
+  .status.warn { color:var(--accent); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(56px,1fr)); gap:6px; margin-top:18px; }
+  .cell { border:1px solid var(--line); border-radius:8px; background:#fff; padding:6px 0; text-align:center; font-size:14px; cursor:pointer; }
+  .cell.done { border-color:var(--ok); color:var(--ok); }
+  .cell.now { background:#f1e6d8; border-color:var(--accent); }
+  .cell .g { display:block; font-family:"Noto Serif KR","Malgun Gothic",serif; font-size:20px; }
+  .foot { position:fixed; left:0; right:0; bottom:0; background:var(--paper); border-top:1px solid var(--line); padding:10px 18px; display:flex; gap:10px; justify-content:center; }
+  .hint { font-size:12px; color:var(--muted); margin-top:14px; }
+  .hint b { color:var(--ink); }
+  @media (max-width:380px) { .glyph { font-size:64px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>字母人声录制台</h1>
+  <div class="sub">40 音各录一条，先读字母名，再读一个示例音节。录完导出 JSON，交给 <code>scripts/import-letter-audio.mjs</code> 导入仓库。</div>
+  <div class="stage">
+    <div class="glyph" id="glyph">ㄱ</div>
+    <div class="name" id="name">松音 · g/k</div>
+    <div class="say" id="say">读：<b>기역, 가</b></div>
+    <div class="meter"><i id="meter"></i></div>
+    <div class="status" id="status">点「开始录音」，读完再点「停」。</div>
+    <div class="row">
+      <button id="rec" class="primary">● 开始录音</button>
+      <button id="play" disabled>▶ 试听</button>
+      <button id="prev">← 上一个</button>
+      <button id="next">下一个 →</button>
+    </div>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="hint">
+    <b>录法</b>：离话筒 20cm，先读名字（如「기역」），停半拍，再读示例（如「가」）；一条 1–2 秒，别拖长。
+    <b>重录</b>：点同一个字母再录一遍即可覆盖。
+    <b>环境</b>：麦克风需要 https 或 localhost；双击本文件被拦时，在本目录开一个静态服务器再打开（见 README）。
+  </div>
+</div>
+<div class="foot">
+  <button id="export" class="primary">导出全部（JSON）</button>
+  <span class="status" id="count" style="align-self:center">0 / 40</span>
+</div>
+<script>
+const LETTERS = [
+ {
+  "id": "ㄱ",
+  "kind": "consonant",
+  "roman": "g/k",
+  "say": "기역，가"
+ },
+ {
+  "id": "ㄴ",
+  "kind": "consonant",
+  "roman": "n",
+  "say": "니은，나"
+ },
+ {
+  "id": "ㄷ",
+  "kind": "consonant",
+  "roman": "d/t",
+  "say": "디귿，다"
+ },
+ {
+  "id": "ㄹ",
+  "kind": "consonant",
+  "roman": "r/l",
+  "say": "리을，라"
+ },
+ {
+  "id": "ㅁ",
+  "kind": "consonant",
+  "roman": "m",
+  "say": "미음，마"
+ },
+ {
+  "id": "ㅂ",
+  "kind": "consonant",
+  "roman": "b/p",
+  "say": "비읍，바"
+ },
+ {
+  "id": "ㅅ",
+  "kind": "consonant",
+  "roman": "s",
+  "say": "시옷，사"
+ },
+ {
+  "id": "ㅇ",
+  "kind": "consonant",
+  "roman": "-/ng",
+  "say": "이응，아"
+ },
+ {
+  "id": "ㅈ",
+  "kind": "consonant",
+  "roman": "j",
+  "say": "지읒，자"
+ },
+ {
+  "id": "ㅊ",
+  "kind": "consonant",
+  "roman": "ch",
+  "say": "치읓，차"
+ },
+ {
+  "id": "ㅋ",
+  "kind": "consonant",
+  "roman": "k",
+  "say": "키읔，카"
+ },
+ {
+  "id": "ㅌ",
+  "kind": "consonant",
+  "roman": "t",
+  "say": "티읕，타"
+ },
+ {
+  "id": "ㅍ",
+  "kind": "consonant",
+  "roman": "p",
+  "say": "피읖，파"
+ },
+ {
+  "id": "ㅎ",
+  "kind": "consonant",
+  "roman": "h",
+  "say": "히읗，하"
+ },
+ {
+  "id": "ㄲ",
+  "kind": "consonant",
+  "roman": "kk",
+  "say": "쌍기역，까"
+ },
+ {
+  "id": "ㄸ",
+  "kind": "consonant",
+  "roman": "tt",
+  "say": "쌍디귿，따"
+ },
+ {
+  "id": "ㅃ",
+  "kind": "consonant",
+  "roman": "pp",
+  "say": "쌍비읍，빠"
+ },
+ {
+  "id": "ㅆ",
+  "kind": "consonant",
+  "roman": "ss",
+  "say": "쌍시옷，싸"
+ },
+ {
+  "id": "ㅉ",
+  "kind": "consonant",
+  "roman": "jj",
+  "say": "쌍지읒，짜"
+ },
+ {
+  "id": "ㅏ",
+  "kind": "vowel",
+  "roman": "a",
+  "say": "아，가"
+ },
+ {
+  "id": "ㅑ",
+  "kind": "vowel",
+  "roman": "ya",
+  "say": "야，갸"
+ },
+ {
+  "id": "ㅓ",
+  "kind": "vowel",
+  "roman": "eo",
+  "say": "어，거"
+ },
+ {
+  "id": "ㅕ",
+  "kind": "vowel",
+  "roman": "yeo",
+  "say": "여，겨"
+ },
+ {
+  "id": "ㅗ",
+  "kind": "vowel",
+  "roman": "o",
+  "say": "오，고"
+ },
+ {
+  "id": "ㅛ",
+  "kind": "vowel",
+  "roman": "yo",
+  "say": "요，교"
+ },
+ {
+  "id": "ㅜ",
+  "kind": "vowel",
+  "roman": "u",
+  "say": "우，구"
+ },
+ {
+  "id": "ㅠ",
+  "kind": "vowel",
+  "roman": "yu",
+  "say": "ㅠ，규"
+ },
+ {
+  "id": "ㅡ",
+  "kind": "vowel",
+  "roman": "eu",
+  "say": "으，그"
+ },
+ {
+  "id": "ㅣ",
+  "kind": "vowel",
+  "roman": "i",
+  "say": "이，기"
+ },
+ {
+  "id": "ㅐ",
+  "kind": "vowel",
+  "roman": "ae",
+  "say": "애，개"
+ },
+ {
+  "id": "ㅒ",
+  "kind": "vowel",
+  "roman": "yae",
+  "say": "얘，걔"
+ },
+ {
+  "id": "ㅔ",
+  "kind": "vowel",
+  "roman": "e",
+  "say": "에，게"
+ },
+ {
+  "id": "ㅖ",
+  "kind": "vowel",
+  "roman": "ye",
+  "say": "예，계"
+ },
+ {
+  "id": "ㅘ",
+  "kind": "vowel",
+  "roman": "wa",
+  "say": "와，과"
+ },
+ {
+  "id": "ㅙ",
+  "kind": "vowel",
+  "roman": "wae",
+  "say": "왜，괘"
+ },
+ {
+  "id": "ㅝ",
+  "kind": "vowel",
+  "roman": "wo",
+  "say": "워，궈"
+ },
+ {
+  "id": "ㅞ",
+  "kind": "vowel",
+  "roman": "we",
+  "say": "웨，궤"
+ },
+ {
+  "id": "ㅚ",
+  "kind": "vowel",
+  "roman": "oe",
+  "say": "외，괴"
+ },
+ {
+  "id": "ㅟ",
+  "kind": "vowel",
+  "roman": "wi",
+  "say": "위，귀"
+ },
+ {
+  "id": "ㅢ",
+  "kind": "vowel",
+  "roman": "ui",
+  "say": "의，의"
+ }
+]
+
+const recBtn = document.getElementById('rec')
+const playBtn = document.getElementById('play')
+const prevBtn = document.getElementById('prev')
+const nextBtn = document.getElementById('next')
+const exportBtn = document.getElementById('export')
+const glyphEl = document.getElementById('glyph')
+const nameEl = document.getElementById('name')
+const sayEl = document.getElementById('say')
+const statusEl = document.getElementById('status')
+const meterEl = document.getElementById('meter')
+const gridEl = document.getElementById('grid')
+const countEl = document.getElementById('count')
+
+const store = {}       // id -> { dataUrl, sec }
+let idx = 0
+let media = null
+let rec = null
+let chunks = []
+let recording = false
+let audioCtx = null
+let startedAt = 0
+let tick = 0
+let lastBlob = null
+
+function setStatus(msg, kind) {
+  statusEl.textContent = msg
+  statusEl.className = 'status' + (kind ? ' ' + kind : '')
+}
+
+function drawGrid() {
+  gridEl.innerHTML = LETTERS.map((l, i) =>
+    '<button class="cell' + (store[l.id] ? ' done' : '') + (i === idx ? ' now' : '') + '" data-i="' + i + '" aria-label="' + l.id + '">' +
+      '<span class="g">' + l.id + '</span>' + (store[l.id] ? '✓' : l.roman) + '</button>'
+  ).join('')
+  countEl.textContent = Object.keys(store).length + ' / ' + LETTERS.length
+}
+
+function show() {
+  const l = LETTERS[idx]
+  glyphEl.textContent = l.id
+  nameEl.textContent = l.kind === 'consonant' ? '辅音 · ' + l.roman : '元音 · ' + l.roman
+  sayEl.innerHTML = '读：<b>' + l.say + '</b>'
+  playBtn.disabled = !store[l.id]
+  drawGrid()
+}
+
+function nextGap() {
+  idx = (idx + 1) % LETTERS.length
+  show()
+}
+
+function beepThenNext() {
+  if (!document.getElementById('auto').checked) return
+  nextGap()
+}
+
+async function startRec() {
+  if (recording) return
+  try {
+    media = media || await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } })
+  } catch (e) {
+    setStatus('拿不到麦克风：' + (e && e.message || e) + '（需要 https 或 localhost，并允许权限）', 'warn')
+    return
+  }
+  chunks = []
+  lastBlob = null
+  rec = new MediaRecorder(media, { mimeType: MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus' : 'audio/webm' })
+  rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data) }
+  rec.onstop = function () { finishRec() }
+  startedAt = Date.now()
+  recording = true
+  rec.start()
+  recBtn.className = 'stop'
+  recBtn.textContent = '■ 停（再点结束）'
+  setStatus('录音中…读名字，停半拍，再读示例')
+  meterEl.style.width = '0%'
+  tick = setInterval(function () {
+    const s = (Date.now() - startedAt) / 1000
+    meterEl.style.width = Math.min(100, s / 3 * 100) + '%'
+    if (s > 6) stopRec()
+  }, 100)
+}
+
+function stopRec() {
+  if (!recording) return
+  recording = false
+  clearInterval(tick)
+  try { rec.stop() } catch (e) {}
+  recBtn.className = 'primary'
+  recBtn.textContent = '● 开始录音'
+}
+
+async function finishRec() {
+  const blob = new Blob(chunks, { type: chunks[0] && chunks[0].type || 'audio/webm' })
+  if (!blob.size) { setStatus('没录到声音，再试一次', 'warn'); return }
+  setStatus('转码中…')
+  try {
+    const wav = await toWav(blob)
+    const l = LETTERS[idx]
+    store[l.id] = { dataUrl: wav.dataUrl, sec: wav.sec }
+    lastBlob = wav
+    setStatus('已录 ' + l.id + '（' + wav.sec.toFixed(1) + ' 秒）。可试听，或下一个。', 'ok')
+    playBtn.disabled = false
+    show()
+    setTimeout(beepThenNext, 700)
+  } catch (e) {
+    setStatus('转码失败：' + (e && e.message || e), 'warn')
+  }
+}
+
+async function toWav(blob) {
+  const ctx = audioCtx || (audioCtx = new (window.AudioContext || window.webkitAudioContext)())
+  const buf = await ctx.decodeAudioData(await blob.arrayBuffer())
+  // 单声道 + 44.1kHz，顺手裁掉首尾静音
+  const src = buf.getChannelData(0)
+  let a = 0, b = src.length - 1
+  const limit = 0.02
+  while (a < b && Math.abs(src[a]) < limit) a++
+  while (b > a && Math.abs(src[b]) < limit) b--
+  a = Math.max(0, a - 100); b = Math.min(src.length - 1, b + 100)
+  if (b - a < 4000) { a = 0; b = src.length - 1 }
+  const rate = 44100
+  const dur = (b - a + 1) / buf.sampleRate
+  const n = Math.round(dur * rate)
+  const pcm = new Int16Array(n)
+  for (let i = 0; i < n; i++) {
+    const pos = a + i * buf.sampleRate / rate
+    const i0 = Math.floor(pos), i1 = Math.min(b, i0 + 1)
+    const v = src[i0] + (src[i1] - src[i0]) * (pos - i0)
+    pcm[i] = Math.max(-32768, Math.min(32767, Math.round(v * 32767)))
+  }
+  const wavBuf = new ArrayBuffer(44 + pcm.length * 2)
+  const dv = new DataView(wavBuf)
+  function str(off, s) { for (let i = 0; i < s.length; i++) dv.setUint8(off + i, s.charCodeAt(i)) }
+  str(0, 'RIFF'); dv.setUint32(4, 36 + pcm.length * 2, true); str(8, 'WAVE')
+  str(12, 'fmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true)
+  dv.setUint32(24, rate, true); dv.setUint32(28, rate * 2, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true)
+  str(36, 'data'); dv.setUint32(40, pcm.length * 2, true)
+  for (let i = 0; i < pcm.length; i++) dv.setInt16(44 + i * 2, pcm[i], true)
+  const bytes = new Uint8Array(wavBuf)
+  let bin = ''
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i])
+  return { dataUrl: 'data:audio/wav;base64,' + btoa(bin), sec: n / rate }
+}
+
+recBtn.onclick = function () { recording ? stopRec() : startRec() }
+playBtn.onclick = function () {
+  const s = store[LETTERS[idx].id]
+  if (!s) return
+  const a = new Audio(s.dataUrl)
+  a.play()
+}
+prevBtn.onclick = function () { idx = (idx - 1 + LETTERS.length) % LETTERS.length; show() }
+nextBtn.onclick = function () { nextGap() }
+document.getElementById('grid').onclick = function (e) {
+  const c = e.target.closest('.cell')
+  if (!c) return
+  idx = Number(c.dataset.i); show()
+}
+exportBtn.onclick = function () {
+  const payload = {
+    tool: 'hangul30-letter-voice',
+    version: 1,
+    recordedAt: new Date().toISOString(),
+    letters: {}
+  }
+  Object.keys(store).forEach(function (id) { payload.letters[id] = store[id].dataUrl })
+  const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' })
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(blob)
+  a.download = 'letter-voice.json'
+  a.click()
+  setTimeout(function () { URL.revokeObjectURL(a.href) }, 2000)
+  setStatus('已导出 letter-voice.json（' + Object.keys(store).length + ' 条）', 'ok')
+}
+
+// 自动下一个开关（放在状态行右侧）
+const autoWrap = document.createElement('label')
+autoWrap.style.cssText = 'display:inline-flex;align-items:center;gap:6px;margin-left:10px;font-size:12px;color:var(--muted)'
+autoWrap.innerHTML = '<input type="checkbox" id="auto" checked> 录完自动下一个'
+statusEl.parentNode.insertBefore(autoWrap, statusEl.nextSibling)
+
+show()
+</script>
+</body>
+</html>

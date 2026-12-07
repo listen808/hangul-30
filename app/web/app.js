@@ -186,6 +186,7 @@
       reviewLog: {},
       settings: { newLimit: 14, showZh: true, shadowRate: 0.8, dailyGoal: 15, reminderOn: true, reviewCap: 60, playerRate: 1, playerLoop: false },
       ui: { letterTab: 'consonant', phraseRole: 'off', reviewWrong: false, lastLetter: '' },
+      letters: { seen: {}, traceBest: {} },
       planDone: {},
       dueServed: {},
       aheadDate: null,
@@ -285,6 +286,11 @@
         phraseRole: s.ui && ['A', 'B'].indexOf(s.ui.phraseRole) >= 0 ? s.ui.phraseRole : 'off',
         reviewWrong: !!(s.ui && s.ui.reviewWrong),
         lastLetter: s.ui && typeof s.ui.lastLetter === 'string' ? s.ui.lastLetter : ''
+      },
+      // 字母层掌握度：seen 记看过的时间，traceBest 记描红最好分（0–100）
+      letters: {
+        seen: s.letters && s.letters.seen && typeof s.letters.seen === 'object' ? s.letters.seen : {},
+        traceBest: s.letters && s.letters.traceBest && typeof s.letters.traceBest === 'object' ? s.letters.traceBest : {}
       },
       speak: {
         count: Math.max(0, Number(s.speak && s.speak.count) || 0),
@@ -2125,6 +2131,7 @@
 
   async function appBack() {
     var r = route()
+    if (r.name === 'letters' || r.name === 'letter') stopSpeech()
     if (recording) {
       if (!(await ask('这段录音还没保存，返回会丢失。继续返回？'))) return
       resetRecording()
@@ -2541,6 +2548,8 @@
       tabbar: app.querySelector('.tabbar'),
       live: app.querySelector('#routeLive')
     }
+    var boot = document.getElementById('bootShell')
+    if (boot) { boot.classList.add('boot-out'); setTimeout(function () { if (boot.parentNode) boot.parentNode.removeChild(boot) }, 260) }
     return chrome
   }
 
@@ -3329,63 +3338,232 @@
 
   var tracePad = null
   var traceCtx = null
+  var traceCanvas = null
   var traceDrawing = false
   var traceLast = null
+  var traceStrokes = []
+  var traceLetter = ''
+  var traceMask = null
+  var traceReplayRaf = 0
+  var traceDpr = 1
+  var traceEndHandler = null
+  // 字形覆盖面：把同一个字形按画布尺寸画进离屏 canvas，得到「哪些像素属于字形」。
+  // 用户画完后拿墨迹跟它比，得到覆盖率（描到多少）与越界率（画出去多少）。
+  function traceGlyphMask(letter, w, h) {
+    var gw = Math.max(1, Math.round(w))
+    var gh = Math.max(1, Math.round(h))
+    var c = document.createElement('canvas')
+    c.width = gw; c.height = gh
+    var g = c.getContext('2d')
+    var ghost = tracePad ? tracePad.querySelector('.trace-ghost') : null
+    var cs = ghost ? getComputedStyle(ghost) : null
+    var font = cs ? (cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily) : ('600 120px serif')
+    g.fillStyle = '#000'
+    g.textAlign = 'center'
+    g.textBaseline = 'middle'
+    g.font = font
+    g.fillText(letter, gw / 2, gh / 2)
+    var data = g.getImageData(0, 0, gw, gh).data
+    var mask = new Uint8Array(gw * gh)
+    for (var i = 0, p = 3; i < mask.length; i++, p += 4) mask[i] = data[p] > 40 ? 1 : 0
+    // 容错 5px：手指描偏一点不算完全没描到
+    var dilated = new Uint8Array(gw * gh)
+    for (var y = 0; y < gh; y++) {
+      for (var x = 0; x < gw; x++) {
+        if (!mask[y * gw + x]) continue
+        for (var dy = -5; dy <= 5; dy++) {
+          for (var dx = -5; dx <= 5; dx++) {
+            var ny = y + dy, nx = x + dx
+            if (dy * dy + dx * dx > 25) continue
+            if (ny >= 0 && ny < gh && nx >= 0 && nx < gw) dilated[ny * gw + nx] = 1
+          }
+        }
+      }
+    }
+    var count = 0
+    for (var k = 0; k < mask.length; k++) count += mask[k]
+    return { w: gw, h: gh, mask: mask, dilated: dilated, count: count }
+  }
+  function traceInkStats() {
+    if (!traceCanvas || !traceMask) return null
+    var w = traceMask.w, h = traceMask.h
+    var tmp = document.createElement('canvas')
+    tmp.width = w; tmp.height = h
+    var g = tmp.getContext('2d')
+    g.drawImage(traceCanvas, 0, 0, w, h)
+    var data = g.getImageData(0, 0, w, h).data
+    var ink = 0, inside = 0
+    for (var i = 0, p = 3; i < w * h; i++, p += 4) {
+      if (data[p] < 30) continue
+      ink++
+      if (traceMask.dilated[i]) inside++
+    }
+    if (!ink || !traceMask.count) return { ink: ink, inside: inside, recall: 0, precision: 0, score: 0 }
+    var recall = Math.min(1, inside / traceMask.count)
+    var precision = Math.min(1, inside / ink)
+    // 覆盖率占七成、越界占三成：描全比描准更重要，画出去的只扣一点
+    var score = Math.round(Math.max(0, recall * 70 + precision * 30))
+    return { ink: ink, inside: inside, recall: recall, precision: precision, score: score }
+  }
+  function traceGrade(score, stats) {
+    if (stats && stats.ink < 24) return '太轻了'
+    if (stats && stats.recall < 0.3) return '偏出字形'
+    return score >= 85 ? '很像' : score >= 65 ? '还行' : score >= 40 ? '再描一遍' : '太轻了'
+  }
+  function traceScoreHTML(score, stats) {
+    if (score == null) return '<span class="trace-score idle">描完自动评分</span>'
+    return '<span class="trace-score" id="traceScore" data-score="' + score + '"><b>' + score + '%</b> ' + traceGrade(score, stats) + '</span>'
+  }
+  function paintTraceScore() {
+    var el = document.getElementById('traceScore')
+    if (!el) return
+    var s = traceStrokes.length ? traceInkStats() : null
+    el.outerHTML = traceScoreHTML(s ? s.score : null, s)
+    if (!s) return
+    var best = Number(state.letters.traceBest[traceLetter] || 0)
+    if (s.score > best) {
+      state.letters.traceBest[traceLetter] = s.score
+      save()
+      var bEl = document.getElementById('traceBest')
+      if (bEl) bEl.textContent = '最佳 ' + s.score + '%'
+    }
+    var liveEl = document.getElementById('routeLive')
+    if (liveEl) liveEl.textContent = '描红 ' + s.score + '%，' + traceGrade(s.score, s)
+  }
   function setupLetterTrace(letter) {
     tracePad = document.getElementById('tracePad')
-    var canvas = document.getElementById('traceCanvas')
-    if (!tracePad || !canvas) return
-    traceCtx = canvas.getContext('2d')
-    var dpr = Math.min(2, window.devicePixelRatio || 1)
+    traceCanvas = document.getElementById('traceCanvas')
+    if (!tracePad || !traceCanvas) return
+    traceLetter = letter
+    traceStrokes = []
+    traceCtx = traceCanvas.getContext('2d')
+    traceDpr = Math.min(2, window.devicePixelRatio || 1)
     function fit() {
       var r = tracePad.getBoundingClientRect()
-      canvas.width = Math.max(1, Math.round(r.width * dpr))
-      canvas.height = Math.max(1, Math.round(r.height * dpr))
-      traceCtx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      var w = Math.max(1, r.width)
+      var h = Math.max(1, r.height)
+      traceCanvas.width = Math.round(w * traceDpr)
+      traceCanvas.height = Math.round(h * traceDpr)
+      traceCtx.setTransform(traceDpr, 0, 0, traceDpr, 0, 0)
       traceCtx.lineCap = 'round'
       traceCtx.lineJoin = 'round'
       traceCtx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#8f2f25'
       traceCtx.lineWidth = 7
       traceCtx.globalAlpha = 0.78
+      traceMask = traceGlyphMask(letter, w, h)
       tracePad.dataset.letter = letter
     }
     fit()
     function point(e) {
-      var r = canvas.getBoundingClientRect()
+      var r = traceCanvas.getBoundingClientRect()
       return { x: e.clientX - r.left, y: e.clientY - r.top }
     }
-    canvas.onpointerdown = function (e) {
+    function clearPad() {
+      traceCtx.clearRect(0, 0, traceCanvas.width / traceDpr, traceCanvas.height / traceDpr)
+    }
+    canvasOn(traceCanvas, 'pointerdown', function (e) {
+      if (traceReplayRaf) { cancelAnimationFrame(traceReplayRaf); traceReplayRaf = 0 }
       e.preventDefault()
       traceDrawing = true
       traceLast = point(e)
-      try { canvas.setPointerCapture(e.pointerId) } catch (err) {}
+      traceStrokes.push([traceLast])
+      try { traceCanvas.setPointerCapture(e.pointerId) } catch (err) {}
       traceCtx.beginPath()
       traceCtx.moveTo(traceLast.x, traceLast.y)
       traceCtx.lineTo(traceLast.x + 0.1, traceLast.y + 0.1)
       traceCtx.stroke()
-    }
-    canvas.onpointermove = function (e) {
+    })
+    canvasOn(traceCanvas, 'pointermove', function (e) {
       if (!traceDrawing) return
       e.preventDefault()
       var p = point(e)
+      var stroke = traceStrokes[traceStrokes.length - 1]
+      if (stroke) stroke.push(p)
       traceCtx.beginPath()
       traceCtx.moveTo(traceLast.x, traceLast.y)
       traceCtx.lineTo(p.x, p.y)
       traceCtx.stroke()
       traceLast = p
+    })
+    function endStroke() {
+      if (!traceDrawing) return
+      traceDrawing = false
+      traceLast = null
+      if (traceStrokes.length) paintTraceScore()
     }
-    canvas.onpointerup = function () { traceDrawing = false; traceLast = null }
-    canvas.onpointercancel = function () { traceDrawing = false; traceLast = null }
-    canvas.ondblclick = function () { clearLetterTrace() }
+    // 抬笔统一在 window 上收：真机上按钮/画布边缘滑出也还能收尾；
+    // 不用 pointerleave，手指划过边界时不会把一笔截成两段。
+    if (traceEndHandler) {
+      window.removeEventListener('pointerup', traceEndHandler, true)
+      window.removeEventListener('pointercancel', traceEndHandler, true)
+    }
+    traceEndHandler = endStroke
+    window.addEventListener('pointerup', traceEndHandler, true)
+    window.addEventListener('pointercancel', traceEndHandler, true)
+    canvasOn(traceCanvas, 'pointerleave', function (e) {
+      // 指针捕获失效时的兜底：确实离开画布且没有按压了才收尾
+      if (e.buttons === 0) endStroke()
+    })
+    canvasOn(traceCanvas, 'dblclick', function () { clearLetterTrace() })
     window.__h30Trace = {
-      clear: function () {
-        traceCtx.clearRect(0, 0, canvas.width / dpr, canvas.height / dpr)
-      },
-      resize: fit
+      clear: function () { clearPad(); traceStrokes = []; paintTraceScore() },
+      resize: fit,
+      replay: function () {
+        if (!traceStrokes.length) { toast('先描一遍，才有回放'); return }
+        if (traceReplayRaf) cancelAnimationFrame(traceReplayRaf)
+        clearPad()
+        traceCtx.save()
+        traceCtx.globalAlpha = 0.55
+        var si = 0, pi = 1
+        var started = 0
+        function step(now) {
+          if (!started) started = now
+          // 按时间片推进，长笔画也不拖沓：每帧最多画 12 段
+          var budget = 12
+          while (budget-- > 0) {
+            var stroke = traceStrokes[si]
+            if (!stroke) { traceCtx.restore(); traceReplayRaf = 0; return }
+            if (pi >= stroke.length) { si++; pi = 1; continue }
+            traceCtx.beginPath()
+            traceCtx.moveTo(stroke[pi - 1].x, stroke[pi - 1].y)
+            traceCtx.lineTo(stroke[pi].x, stroke[pi].y)
+            traceCtx.stroke()
+            pi++
+          }
+          // 回放完保留淡一点的痕迹，方便跟字形对照
+          traceReplayRaf = requestAnimationFrame(step)
+        }
+        traceReplayRaf = requestAnimationFrame(step)
+      }
     }
+  }
+  function canvasOn(el, type, fn) {
+    el.addEventListener(type, fn, type === 'pointermove' || type === 'pointerdown' ? { passive: false } : undefined)
   }
   function clearLetterTrace() {
     if (window.__h30Trace) window.__h30Trace.clear()
+  }
+  function replayLetterTrace() {
+    if (window.__h30Trace && window.__h30Trace.replay) window.__h30Trace.replay()
+  }
+  // 记一次「看过」：只在换字或首次进入时写，避免每次重绘都落盘
+    function markLetterSeen(id) {
+    if (!id) return
+    var now = Date.now()
+    var last = Number(state.letters.seen[id] || 0)
+    if (last && now - last < 30000) return
+    state.letters.seen[id] = now
+    save()
+  }
+  function letterMastery() {
+    var seq = C.letters || []
+    var seen = 0, traced = 0, bestSum = 0, bestN = 0
+    seq.forEach(function (l) {
+      if (state.letters.seen[l.id]) seen++
+      var b = Number(state.letters.traceBest[l.id] || 0)
+      if (b > 0) { traced++; bestSum += b; bestN++ }
+    })
+    return { total: seq.length, seen: seen, traced: traced, avgTrace: bestN ? Math.round(bestSum / bestN) : 0 }
   }
 
   function firstSyllableJamo(ch) {
@@ -3457,6 +3635,7 @@
   // 详情页里换字母的唯一入口：按钮、键盘、滑动都走这里，方向、记录、触感一致
   function goLetter(id, dir) {
     if (!id || !C.letters.some(function (x) { return x.id === id })) return
+    stopSpeech()
     var from = route().name === 'letters' ? route().param || '' : ''
     if (from && dir) {
       var a = C.letters.filter(function (x) { return x.id === from })[0]
@@ -3481,7 +3660,7 @@
     var list = C.letters.filter(function (l) { return tab === 'consonant' ? l.kind === 'consonant' : l.kind === 'vowel' })
     var sel = selected ? C.letters.filter(function (l) { return l.id === selected })[0] : null
     // 直接打开某个字母（搜索、深链）时，返回列表要落在它所在的辅音 / 元音页
-    if (sel) state.ui.letterTab = sel.kind === 'vowel' ? 'vowel' : 'consonant'
+    if (sel) { state.ui.letterTab = sel.kind === 'vowel' ? 'vowel' : 'consonant'; markLetterSeen(sel.id) }
 
     function cellOf(l) {
       var on = !!(sel && sel.id === l.id)
@@ -3535,17 +3714,26 @@
     var letterStrip = sel
       ? '<nav class="scenechips letterstrip" aria-label="字母快速跳转">' +
           seq.map(function (l) {
-            return '<button type="button" class="chip letter-chip' + (l.id === sel.id ? ' on' : '') + '" data-action="letter" data-letter="' + esc(l.id) + '" aria-pressed="' + (l.id === sel.id ? 'true' : 'false') + '" aria-label="字母 ' + esc(l.id) + '，' + esc(l.romanization || '') + '">' +
+            return '<button type="button" class="chip letter-chip' + (l.id === sel.id ? ' on' : '') + '" data-action="letter" data-letter="' + esc(l.id) + '" aria-pressed="' + (l.id === sel.id ? 'true' : 'false') + '" aria-label="字母 ' + esc(l.id) + '，' + esc(l.romanization || '') + '；长按试听">' +
               '<span class="g korean" aria-hidden="true">' + esc(l.id) + '</span><span class="r" aria-hidden="true">' + esc(l.romanization || '') + '</span></button>'
           }).join('') +
         '</nav>'
+      : ''
+    var stripMeter = sel
+      ? '<span class="strip-meter" aria-hidden="true"><i style="width:' + ((pos + 1) / seq.length * 100).toFixed(2) + '%"></i></span>'
       : ''
     var letterNav = sel
       ? '<div class="letternav" data-swap>' +
           '<button type="button" class="lnav-arrow" data-action="letter" data-letter="' + esc(prevL.id) + '" data-dir="prev" aria-label="上一个字母 ' + esc(prevL.id) + '"><span aria-hidden="true">←</span></button>' +
           letterStrip +
+          stripMeter +
           '<button type="button" class="lnav-arrow" data-action="letter" data-letter="' + esc(nextL.id) + '" data-dir="next" aria-label="下一个字母 ' + esc(nextL.id) + '"><span aria-hidden="true">→</span></button>' +
         '</div>'
+      : ''
+    var handoff = sel && pos === seq.length - 1
+      ? '<div class="kind-handoff"><span>' + (sel.kind === 'consonant' ? '辅音 19 个看完了' : '元音 21 个看完了') + '</span>' +
+          '<button type="button" class="chip" data-action="letter-kind" data-kind="' + (sel.kind === 'consonant' ? 'vowel' : 'consonant') + '">' +
+            '接着看' + (sel.kind === 'consonant' ? '元音' : '辅音') + ' <b class="korean">' + esc(letterSequence(sel.kind === 'consonant' ? 'vowel' : 'consonant')[0].id) + '</b> <span aria-hidden="true">→</span></button></div>'
       : ''
     var letterPager = sel
       ? '<div class="letterpager" data-swap>' +
@@ -3553,14 +3741,19 @@
             '<span class="pager-dir" aria-hidden="true">←</span>' +
             '<span class="pager-copy"><b class="pager-glyph korean" aria-hidden="true">' + esc(prevL.id) + '</b><span class="pager-lbl">上一个</span></span>' +
           '</button>' +
-          '<div class="pager-mid"><b>第 ' + (pos + 1) + ' / ' + seq.length + '</b><span class="tiny muted">首尾循环</span></div>' +
+          '<div class="pager-mid"><b>第 ' + (pos + 1) + ' / ' + seq.length + '</b><span class="tiny muted">' + (pos === seq.length - 1 ? '下一个回到 ' + esc(nextL.id) : '还剩 ' + (seq.length - pos - 1) + ' 个') + '</span></div>' +
           '<button type="button" class="pager-btn next" data-action="letter" data-letter="' + esc(nextL.id) + '" data-dir="next" aria-label="下一个字母 ' + esc(nextL.id) + '">' +
             '<span class="pager-copy"><b class="pager-glyph korean" aria-hidden="true">' + esc(nextL.id) + '</b><span class="pager-lbl">下一个</span></span>' +
             '<span class="pager-dir" aria-hidden="true">→</span>' +
           '</button>' +
         '</div>' +
+        handoff +
         '<div class="pager-foot"><button type="button" class="btn ghost small" data-action="app-back">← 回到字母表</button>' +
-          '<span class="tiny muted">' + esc(CLASS_ZH[sel.class] || sel.class) + ' · 第 ' + (pos + 1) + ' 个</span></div>'
+          '<div class="pager-actions">' +
+            '<button type="button" class="btn ghost small" data-action="letter-playall">▶ 连播 ' + seq.length + '</button>' +
+            '<button type="button" class="btn ghost small" data-action="letter-kind" data-kind="' + (sel.kind === 'consonant' ? 'vowel' : 'consonant') + '">' + (sel.kind === 'consonant' ? '看元音' : '看辅音') + '</button>' +
+            '<span class="tiny muted">' + esc(CLASS_ZH[sel.class] || sel.class) + ' · 第 ' + (pos + 1) + ' 个</span>' +
+          '</div></div>'
       : ''
     var detail = ''
     if (invalid) {
@@ -3590,15 +3783,21 @@
           '<div class="between"><h3>描红</h3><button type="button" class="btn ghost small" data-action="trace-clear">清空</button></div>' +
           '<div class="trace-pad" id="tracePad" data-letter="' + esc(sel.id) + '">' +
             '<span class="trace-ghost korean" aria-hidden="true">' + esc(sel.id) + '</span>' +
-            '<canvas id="traceCanvas" aria-label="描红画布，在浅色字形上描一遍"></canvas>' +
+            '<canvas id="traceCanvas" aria-label="描红画布，在浅色字形上描一遍，抬手后自动评分"></canvas>' +
           '</div>' +
-          '<div class="trace-foot"><span>沿浅色字形描一遍 · 不保存</span><button type="button" class="btn ghost small" data-action="trace-guide">隐藏外框</button></div>' +
+          '<div class="trace-foot"><span id="traceScore">' + traceScoreHTML(null) + '</span>' +
+            '<span class="trace-tools">' +
+              '<button type="button" class="btn ghost small" data-action="trace-replay">看回放</button>' +
+              '<button type="button" class="btn ghost small" data-action="trace-guide">隐藏外框</button>' +
+            '</span></div>' +
+          '<div class="trace-bestline"><span class="tiny muted">描完抬手自动评分（覆盖率 + 越界率）· 不保存笔迹</span>' +
+            '<span class="tiny muted" id="traceBest">' + (state.letters.traceBest[sel.id] ? '最佳 ' + state.letters.traceBest[sel.id] + '%' : '') + '</span></div>' +
         '</div>' +
         '<div class="example-chips">' + (sel.examples || []).map(function (w) {
           return '<button class="chip" data-say="' + esc(w) + '">' + esc(w) + ' ♪</button>'
         }).join('') + '</div>' +
         wordSetHTML +
-        '<div class="footer-note">A/B 为两条' + (sel.audio_source === 'tts' ? '离线合成音轨，音色不同、读音相同；真人录音尚未替换。' : '真人录音，读法相同、音色不同。') + '笔顺数字为教学常用值；当前提供字形描红与口型示意，逐笔路径待逐字复核后加入。</div>' +
+        '<div class="footer-note">A/B 为两条' + (sel.audio_source === 'tts' ? '离线合成音轨，A 女声、B 男声，读音相同；真人录音尚未替换。' : '真人录音，读法相同、音色不同。') + '描红只做重合度评分，笔顺数字为教学常用值、逐笔路径待逐字复核；字母条长按可先听一句再决定进不进。</div>' +
         letterPager +
         '</section>'
     }
@@ -3606,11 +3805,15 @@
     var lastL = !selected && state.ui.lastLetter
       ? C.letters.filter(function (l) { return l.id === state.ui.lastLetter })[0]
       : null
+    var mastery = letterMastery()
     var resumeRow = lastL
       ? '<div class="resume-row"><span class="tiny muted">上次看到</span>' +
           '<button type="button" class="chip" data-action="letter" data-letter="' + esc(lastL.id) + '">' +
-            '<span class="korean">' + esc(lastL.id) + '</span> · ' + esc(lastL.romanization || '') + ' <span aria-hidden="true">继续 →</span></button></div>'
-      : ''
+            '<span class="korean">' + esc(lastL.id) + '</span> · ' + esc(lastL.romanization || '') + ' <span aria-hidden="true">继续 →</span></button>' +
+          '<span class="tiny muted">·已看 ' + mastery.seen + ' / ' + mastery.total + (mastery.avgTrace ? ' · 描红均分 ' + mastery.avgTrace + '%' : '') + '</span></div>'
+      : (mastery.seen
+        ? '<div class="resume-row"><span class="tiny muted">40 音已看 ' + mastery.seen + ' / ' + mastery.total + (mastery.avgTrace ? ' · 描红均分 ' + mastery.avgTrace + '%' : '') + '</span></div>'
+        : '')
 
     return '<div class="page">' +
       pageHead({
@@ -5208,6 +5411,16 @@
         (state.freezeDays[hk] ? '保' : hn ? hn : '·') + '</span><small>' + ['日', '一', '二', '三', '四', '五', '六'][hd.getDay()] + '</small></div>')
     }
     var allLetterCards = CARDS.filter(function (c) { return c.deck === 'hangul.letters' })
+    var lm = letterMastery()
+    var firstUnseen = (C.letters || []).filter(function (l) { return !state.letters.seen[l.id] })[0]
+    var weakTrace = (C.letters || []).filter(function (l) {
+      var b = Number(state.letters.traceBest[l.id] || 0)
+      return b > 0 && b < 65
+    }).slice(0, 6)
+    var masteryChips = weakTrace.map(function (l) {
+      return '<button type="button" class="chip" data-action="letter" data-letter="' + esc(l.id) + '">' +
+        '<span class="korean">' + esc(l.id) + '</span> ' + Number(state.letters.traceBest[l.id] || 0) + '%</button>'
+    }).join('')
     var letterLearned = allLetterCards.filter(function (c) { return state.seen[c.id] }).length
     var weakLetterCards = allLetterCards.filter(function (c) {
       var s = state.seen[c.id]
@@ -5234,6 +5447,20 @@
         '<div class="soft stat"><div class="n">' + reviews + '</div><div class="k">累计评分次数</div></div>' +
         '<div class="soft stat"><div class="n">' + streak + '</div><div class="k">连续学习天数</div></div>' +
       '</div>' +
+      '<section class="soft" style="margin-top:var(--sp-4)">' +
+        '<div class="between"><h2>40 音掌握</h2><span class="chip">' + lm.seen + ' / ' + lm.total + '</span></div>' +
+        '<div class="mastery-track"><i style="width:' + (lm.total ? Math.round(lm.seen / lm.total * 100) : 0) + '%"></i></div>' +
+        '<div class="report-row"><span>看过（进过详情页）</span><b>' + lm.seen + ' / ' + lm.total + '</b></div>' +
+        '<div class="report-row"><span>描过红</span><b>' + lm.traced + ' 个' + (lm.avgTrace ? ' · 均分 ' + lm.avgTrace + '%' : '') + '</b></div>' +
+        (masteryChips ? '<div class="chip-row" style="margin-top:var(--sp-2)"><span class="tiny muted">描红偏弱</span>' + masteryChips + '</div>' : '') +
+        '<div class="pager-foot" style="margin-top:var(--sp-3)">' +
+          (firstUnseen
+            ? '<button type="button" class="btn small" data-action="letter" data-letter="' + esc(firstUnseen.id) + '">从没看的 ' + esc(firstUnseen.id) + ' 开始</button>'
+            : '<span class="tiny muted">40 音都看过了，回到字母表挑一个复习。</span>') +
+          '<button type="button" class="btn ghost small" data-nav="letters">字母表</button>' +
+        '</div>' +
+        '<p class="tiny muted" style="margin-top:var(--sp-2)">「看过」是打开过字母详情；描红分按覆盖率与越界率算，<65% 的字母会出现在上面，方便回去再描一遍。</p>' +
+      '</section>' +
       '<section class="soft" style="margin-top:var(--sp-4)">' +
         '<h2>检查点</h2>' +
         '<div class="cp-grid">' + cpChart + '</div>' +
@@ -7011,9 +7238,31 @@
     }
     if (action === 'flip') { if (session) { session.flipped = true; render() } return }
     if (action === 'letter') {
+      if (letterPressFired) { letterPressFired = false; return }
       goLetter(t.dataset.letter, t.dataset.dir || '')
       return
     }
+    if (action === 'letter-kind') {
+      stopSpeech()
+      var kindTo = t.dataset.kind === 'vowel' ? 'vowel' : 'consonant'
+      var seqKind = letterSequence(kindTo)
+      if (!seqKind.length) return
+      var lastOfKind = C.letters.filter(function (l) { return l.id === state.ui.lastLetter && l.kind === kindTo })[0]
+      goLetter(lastOfKind ? lastOfKind.id : seqKind[0].id, '')
+      return
+    }
+    if (action === 'letter-playall') {
+      var srAll = route()
+      if (srAll.name !== 'letters' || !srAll.param) return
+      var curL = C.letters.filter(function (l) { return l.id === srAll.param })[0]
+      if (!curL) return
+      var seqAll = letterSequence(curL.kind)
+      stopSpeech()
+      playSequence(seqAll.map(function (l) { return l.id }), 1, 420)
+      toast('连播 ' + seqAll.length + ' 个字母，点任意字母或返回可停')
+      return
+    }
+    if (action === 'trace-replay') { replayLetterTrace(); return }
     if (action === 'letter-tab') {
       state.ui.letterTab = t.dataset.kind === 'vowel' ? 'vowel' : 'consonant'
       requestSwap('in')
@@ -7319,6 +7568,41 @@
   /* 手机上左右滑换字母：只在字母详情、单指、明显横向、且不是从按钮 / 描红画布上起手时才认。
      竖直滚动、描红落笔、点按都不受影响。 */
   var letterSwipe = null
+  // 字母条长按试听：按 480ms 只出声不跳转；抬手后这次点击不再进详情。
+  var letterPressTimer = 0
+  var letterPressChip = null
+  var letterPressFired = false
+  var letterPressFrom = null
+  function clearLetterPress() {
+    if (letterPressTimer) { clearTimeout(letterPressTimer); letterPressTimer = 0 }
+    letterPressChip = null
+    letterPressFrom = null
+  }
+  document.addEventListener('pointerdown', function (e) {
+    var chip = e.target && e.target.closest ? e.target.closest('.letterstrip .letter-chip') : null
+    if (!chip) return
+    letterPressFired = false
+    letterPressChip = chip
+    letterPressFrom = { x: e.clientX, y: e.clientY }
+    letterPressTimer = setTimeout(function () {
+      letterPressTimer = 0
+      var id = chip.dataset ? chip.dataset.letter : ''
+      if (!id) return
+      letterPressFired = true
+      bumpHaptic(4)
+      speakLetter(id, 'A')
+      toast('试听 ' + id + '；松手不会跳转')
+    }, 480)
+  }, true)
+  document.addEventListener('pointermove', function (e) {
+    if (!letterPressFrom || !letterPressTimer) return
+    if (Math.abs(e.clientX - letterPressFrom.x) > 12 || Math.abs(e.clientY - letterPressFrom.y) > 12) clearLetterPress()
+  }, true)
+  document.addEventListener('pointerup', function () { clearLetterPress() }, true)
+  document.addEventListener('pointercancel', function () { clearLetterPress() }, true)
+  document.addEventListener('contextmenu', function (e) {
+    if (e.target && e.target.closest && e.target.closest('.letterstrip .letter-chip')) e.preventDefault()
+  }, true)
   document.addEventListener('touchstart', function (e) {
     letterSwipe = null
     var sr = route()

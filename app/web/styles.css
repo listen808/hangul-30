@@ -2296,7 +2296,7 @@ button,
 .trace-pad {
   position: relative;
   width: 100%;
-  height: 176px;
+  height: 200px;
   margin-top: 8px;
   border: 1px dashed rgba(143, 47, 37, 0.24);
   border-radius: 12px;
@@ -2313,7 +2313,8 @@ button,
   display: grid;
   place-items: center;
   color: rgba(62, 55, 46, 0.2);
-  font-size: 120px;
+  /* 韩文字母字形本身只占 em 的一半左右，120px 字号实际只有 ~58px 高，手指根本描不准；按屏宽放大到约 120px 字形 */
+  font-size: clamp(190px, 64vw, 260px);
   line-height: 1;
   user-select: none;
   pointer-events: none;
@@ -2895,3 +2896,46 @@ input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; marg
   .letter-detail .example-chips .chip .vlabel { display: none; }
   .letter-detail .example-chips .chip { padding: 6px 10px; }
 }
+/* ---------- 0.23.14 字母浏览再打磨：进度线、章节衔接、描红评分 ---------- */
+.letternav { position: relative; padding-bottom: 3px; }
+.strip-meter {
+  position: absolute; left: 52px; right: 52px; bottom: 0; height: 2px;
+  border-radius: 2px; overflow: hidden; pointer-events: none;
+}
+.strip-meter i { display: block; height: 100%; background: var(--accent); opacity: 0.5; transition: width var(--dur-2) var(--ease-out); }
+.letterstrip .letter-chip { -webkit-touch-callout: none; }
+.kind-handoff {
+  display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap;
+  margin-top: var(--sp-3); padding-top: var(--sp-2); border-top: 1px dashed var(--line);
+}
+.kind-handoff span { font-size: 12px; color: var(--muted); }
+.kind-handoff .chip b { font-family: var(--font-kr); font-weight: 600; }
+.pager-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.trace-tools { display: flex; gap: 6px; flex-wrap: wrap; }
+.trace-score { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.trace-score b { font-size: 13px; color: var(--accent); }
+.trace-score.idle { color: var(--muted); }
+.trace-bestline { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+.mastery-track { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; margin: var(--sp-2) 0 var(--sp-3); }
+.mastery-track i { display: block; height: 100%; background: var(--accent); opacity: 0.65; }
+.chip-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+@media (max-width: 359px) {
+  .pager-actions { gap: 4px; }
+  .pager-actions .btn { padding: 0 8px; }
+  .strip-meter { left: 48px; right: 48px; }
+}
+/* 进度线跟字母条留出 6px，别贴着 chip 下沿 */
+.letternav { padding-bottom: 8px; }
+.strip-meter { bottom: 2px; }
+/* 启动骨架：2MB 内联脚本解析前先给个牌子，桌面/低端机不至于白屏 */
+.boot-shell {
+  position: fixed; inset: 0; z-index: 60;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  background: var(--paper, #f4efe5); color: var(--ink, #2f2a24);
+}
+.boot-shell .boot-brand { font-family: var(--font-kr, serif); font-size: 26px; font-weight: 600; letter-spacing: 0.02em; }
+.boot-shell .boot-note { font-size: 12px; color: var(--muted, #7a7266); }
+.boot-shell .boot-line { width: 96px; height: 2px; border-radius: 2px; background: rgba(143, 47, 37, 0.14); overflow: hidden; margin-top: 4px; }
+.boot-shell .boot-line i { display: block; width: 36%; height: 100%; background: var(--accent, #8f2f25); animation: boot-sweep 900ms ease-in-out infinite; }
+@keyframes boot-sweep { 0% { transform: translateX(-100%); } 100% { transform: translateX(280%); } }
+@media (prefers-reduced-motion: reduce) { .boot-shell .boot-line i { animation: none; width: 100%; opacity: 0.4; } }.boot-shell.boot-out { opacity: 0; transition: opacity 220ms ease-out; pointer-events: none; }
