@@ -585,3 +585,10 @@
 - 改动：新增 `content/method.yaml`（10 模块）与 `#/method` 四 tab 方法课（发音三队 7 代表音 + 三关 15 题、主宾谓造句、8×5 包装纸、助词对比 + 6 题、易混音 7 组、螺旋复习 5 拆步例、4 个生活句型包、礼貌三档、节奏提示与阶段自检）；`scripts/build.mjs` 加 10 模块完整性校验；`app/web/app.js` 加 `methodView`、`state.method.gates` 持久化、动作处理、今日主快捷 7 项、地图第 2 阶段（5 阶段 27 卡）、四页 `method-inline` 入口与返回今日；`app/web/styles.css` 追加 `method-*` 样式。
 - 验收：`npm run check` / `npm run build:web` / `node --check app\web\app.js` 通过；`smoke-method` 58/58、0 error，390/1280 无横向溢出；`verify-025/026/027-nav` 全部通过；截图自查，未派独立子 Agent 评审。
 - 版本与产物：0.29.0 / versionCode 59；Web 内核 2,474,134 bytes / `2348a6dc…`；四包 30,352,061 / 155,931,433 / 17,440,608 / 17,699,226；详见 `docs/05-platforms.md` 五十四与 `docs/38-method-course-0.29.0.md`。
+
+## 0.30.0 交互逻辑与页面层级全面治理执行状态（2026-12-29，个人非商用）
+
+- 依据：全量源码审计 + Playwright 基线实测确认的 13 类交互/层级根因；不改学习数据契约，个人非商用边界不变。
+- 改动：导航收敛为浏览器 history 单一时间线（`h30Pos`/`h30Return` 状态标记 + `popstate` 同步分发），统一 `parseRouteTarget` 斜杠路由解析与 `isSelectParamChange` 筛选 replace 规则；返回按「弹层 → 页内临时态 → 确认 → 明确文案 → 上下文来源 → 规范父级」执行；修复写作句型 chip 假死、拆读来源返回、`skip-link` 路由劫持、搜索词丢失与强制聚焦、表单保存历史回环、确认弹窗快捷键穿透与 Esc 连带后退、答题 Enter 下一题、屏幕键盘自动双弹/重绘丢失、下拉隐藏 listbox 屏蔽 tooltip；Android 原生返回先收输入法再调 `h30HandleBack`。
+- 验收：`npm run check` / `npm run test:srs` / `npm run build:web` 通过；新增 `npm run verify:interaction` 桌面与手机共 **93/93** 通过、44 路由横向溢出 0、0 pageerror。
+- 版本与产物：0.30.0 / versionCode 60；Web 内核 2,497,046 bytes / `6d0ba9ff…`；四包 30,366,637 / 155,946,637 / 17,446,941 / 17,704,188；详见 `docs/05-platforms.md` 五十五与 `docs/39-interaction-hierarchy-fixes-0.30.0.md`。

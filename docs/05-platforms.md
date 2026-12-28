@@ -752,3 +752,13 @@ M6 若换 SQLite，可改为 zip：`progress.json` + `recordings/` + `manifest.j
 - **音频边界**：发音模块的字母音、7 代表音例词、音变拆步例词复用已有离线 MP3；新增句型包例句与少数未内置音轨词走 `speak()` 系统韩语语音兜底，不新增/不搬运音频文件。
 - **验收**：`node --check app/web/app.js` / `npm run check` / `npm run build:web` 通过（方法课 10 模块校验通过，387 卡，展示句缺失 0，音频 1633 条 / 1439 文件 / 20.0 MB）；`smoke-method` 58/58、0 error，390/1280 溢出 0 并截图自查；`verify-025`、`verify-026`、`verify-027-nav` 全通过；未派独立子 Agent 视觉评审。
 - **版本与四包**：0.29.0 / versionCode 59；Web 内核 2,474,134 bytes / SHA256 `2348a6dc11026ff86e91c8a358612c8e7e169e373a69f9412d60d517d8f907ea`；轻量 APK 30,352,061 / `14e975e3…`；完整 APK 155,931,433 / `2d595caa…`；便携 ZIP 17,440,608 / `e50ac4da…`；安装包 17,699,226 / `7c450e31…`；两版 APK 签名通过、内置 index 同 SHA；`dist/SHA256SUMS-0.29.0.txt`。详见 `docs/38-method-course-0.29.0.md`。
+
+---
+
+## 五十五、0.30.0 交互逻辑与页面层级全面治理（2026-12-29，个人非商用）
+
+- **起因**：全面检查交互逻辑与层级合理性；审计发现路由斜杠参数未解析、浏览器 `history` 与自建 `navStack` 双轨并行、筛选 chip 误 push 历史、返回文案与目标不一致等结构性问题。
+- **导航契约**：删除 `navStack`，浏览器 `history` 作为唯一时间线（`history.state` 记录 `h30` / `h30Pos` / `h30Return`，`histByPos` 精确映射历史位置）；统一 `parseRouteTarget` 解析 `page/param`；区分筛选/互切 `replaceState` 与列表→详情 `pushState`；返回优先级统一为「弹层 → 页内临时态 → 脏表单/活跃测验确认 → 明确文案目标 → 上下文来源（3 分钟上手 / 搜索结果）→ 规范父级 / 今日」。底栏只对 6 个一级标签高亮，工具子页不再假亮「今日」。
+- **专项修复**：写作带参 URL 句型 chip 真切换与草稿隔离、跨页前草稿立即落盘（`flushDrafts`）；拆读按结构化上下文返回阅读/对话/句型/场景原句页并移除重复返回按钮；搜索返回保留关键词且不自动弹键盘；`skip-link` 不劫持路由；保存表单/结束会话后不污染浏览器返回；确认框防并发覆盖、`stopImmediatePropagation` 阻断 Esc 连带退页与背景 Space 穿透；答题键盘 Enter 下一题；HKB 不再聚焦自动双弹且重绘保持状态；下拉隐藏 listbox 不再屏蔽 tooltip；Android 原生返回先收系统软键盘，确认框/下拉框打开时先关弹层而非退出 App。
+- **验收**：新增常驻脚本 `scripts/verify-interaction.cjs`（`npm run verify:interaction`），桌面 1280×800 与手机 390×844 各 46 项 + 全局 1 项共 **93/93 通过**；`npm run check`、`npm run test:srs`、`npm run build:web` 全通过；44 条路由无横向溢出、顶栏与页头返回文案一致、0 pageerror。
+- **版本与四包**：0.30.0 / versionCode 60；Web 内核 2,497,046 bytes / SHA256 `6d0ba9ff300e62eca6071d03dac4ba64d0820c4de90281668d1e5e23fe512c14`；轻量 APK 30,366,637 / `b87223b2…`；完整 APK 155,946,637 / `086f0998…`；便携 ZIP 17,446,941 / `4bdf65b7…`；安装包 17,704,188 / `e02344ae…`；两版 APK 签名通过、内置 index 同 SHA；`dist/SHA256SUMS-0.30.0.txt`。详见 `docs/39-interaction-hierarchy-fixes-0.30.0.md`。

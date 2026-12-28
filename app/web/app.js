@@ -513,8 +513,17 @@
   // 转场来路只认「这次导航动作」，render() 消费一次即清空；
   // 不再用全局布尔等下一次渲染来读，避免一次没渲染就把后续切换全染成返回。
   var pendingBack = false
-  var navStack = []
-  var suppressNavPush = false
+  // 0.30.0：浏览器 history.state（h30Pos）是唯一历史时间线；histByPos 只是本页已创建条目的索引。
+  // 不再维护第二套 navStack，避免浏览器返回与应用内返回互相弹回。
+  var histPos = 0
+  var histByPos = {}
+  var histReturnByPos = {}
+  var bypassNextPos = null
+  var revertingPop = false
+  var popBusy = false
+  var popQueued = null
+  var backBusy = null
+  var searchQuery = ''
   var pageScrollTimer = null
   try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual' } catch (e) {}
 
@@ -2098,15 +2107,16 @@
     })
     document.addEventListener('keydown', function (e) {
       if (!askEl || askEl.hidden) return
-      if (e.key === 'Escape') { e.preventDefault(); closeAsk(false) }
+      if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); closeAsk(false) }
       else if (e.key === 'Enter') {
         // 焦点在按钮上时交给按钮自己响应（Enter 在“取消”上就该取消）；
         // 只有焦点落在卡片空白处时才默认确认。
         var ae = document.activeElement
-        if (!ae || !/^(BUTTON|A)$/.test(ae.tagName)) { e.preventDefault(); closeAsk(true) }
+        if (!ae || !/^(BUTTON|A)$/.test(ae.tagName)) { e.preventDefault(); e.stopImmediatePropagation(); closeAsk(true) }
       }
       else if (e.key === 'Tab') {
         // 两个按钮之间转圈，别让 Tab 跑到后面的页面里
+        e.stopImmediatePropagation()
         var btns = askEl.querySelectorAll('button')
         var first = btns[0]
         var last = btns[btns.length - 1]
@@ -2128,6 +2138,8 @@
     if (back && back.isConnected) { try { back.focus() } catch (e) {} }
   }
   function ask(msg) {
+    // 弹窗打开期间不覆盖前一次的 resolver，避免连点返回/双击链接让前一个 Promise 永不结束。
+    if (askEl && !askEl.hidden) return Promise.resolve(false)
     ensureAsk()
     askReturnFocus = document.activeElement
     askEl.querySelector('.ask-msg').textContent = msg
@@ -2136,9 +2148,6 @@
     return new Promise(function (res) { askResolve = res })
   }
 
-  function routeKey() {
-    return location.hash || '#/today'
-  }
 
   // 进度从 0 起步时也给一条可见的红笔起点，避免“1/388 却像没开始”
   function fillWidth(pct) {
@@ -2181,35 +2190,204 @@
     return true
   }
 
-  // 明确写出的返回目标必须真的到达目标，不能被历史栈带到别的页（例如字母详情“回到字母表”回到场景）。
-  function backNav(name, param) {
-    // 显式返回后清掉 navStack 里对应的来路，避免下一次无目标返回跳到已离开的页。
-    var found = -1
-    for (var bi = navStack.length - 1; bi >= 0; bi--) {
-      if (navStack[bi].name === name && (navStack[bi].param || null) === (param || null)) { found = bi; break }
+  var KNOWN_ROUTE_NAMES = [
+    'today', 'cards', 'letters', 'phrases', 'speak', 'stats', 'review', 'practice', 'drill',
+    'check', 'spell', 'grammar', 'phonology', 'intro', 'library', 'numbers', 'quiz', 'final',
+    'oral', 'dialogue', 'radio', 'map', 'method', 'decode', 'typing', 'journal', 'writing',
+    'wordbook', 'reading', 'post30', 'search', 'start'
+  ]
+
+  function isNavName(name) {
+    for (var i = 0; i < NAV.length; i++) if (NAV[i][0] === name) return true
+    return false
+  }
+
+  function decodeParamSafe(s) {
+    try { return decodeURIComponent(s) } catch (e) { return s }
+  }
+
+  // 兼容 data-nav="page/param" 与分开传入 (name, param)：统一拆成标准路由，斜杠只在第一个处分割。
+  function parseRouteTarget(rawName, param) {
+    var name = String(rawName || 'today').trim()
+    if (name.indexOf('#/') === 0) name = name.slice(2)
+    else if (name.indexOf('#') === 0) name = name.slice(1)
+    if ((param === undefined || param === null || param === '') && name.indexOf('/') >= 0) {
+      var idx = name.indexOf('/')
+      var rest = name.slice(idx + 1)
+      param = rest ? decodeParamSafe(rest) : null
+      name = name.slice(0, idx)
     }
-    if (found >= 0) navStack = navStack.slice(0, found)
-    else if (!param && NAV.some(function (n) { return n[0] === name })) navStack = []
-    suppressNavPush = true
-    pendingBack = true
-    navigate(name, param, null, true, true)
-    pendingBack = false
-    suppressNavPush = false
+    name = name || 'today'
+    param = (param === undefined || param === null || param === '') ? null : String(param)
+    return { name: name, param: param }
   }
 
-  // 仅“未标注目标”的上下文返回（如拆读来源的「← 返回」、系统返回键）才优先回到上一页。
+  function routeFromHash(hash) {
+    var h = String(hash || '')
+    if (h.indexOf('#/') !== 0) return null
+    var raw = h.slice(2)
+    var slash = raw.indexOf('/')
+    var name = slash >= 0 ? raw.slice(0, slash) : raw
+    var param = slash >= 0 && raw.slice(slash + 1) ? decodeParamSafe(raw.slice(slash + 1)) : null
+    if (KNOWN_ROUTE_NAMES.indexOf(name) < 0) return { name: 'today', param: null, invalidName: name }
+    return { name: name, param: param }
+  }
+
+  function formatRouteHash(name, param) {
+    var t = parseRouteTarget(name, param)
+    return '#/' + t.name + (t.param !== null ? '/' + encodeURIComponent(t.param) : '')
+  }
+
+  function currentRouteHash() {
+    var r = routeFromHash(location.hash)
+    if (r && !r.invalidName) return location.hash
+    if (r && r.invalidName) return '#/today'
+    if (lastRender.name) return formatRouteHash(lastRender.name, lastRender.param)
+    return '#/today'
+  }
+
+  function route() {
+    var r = routeFromHash(location.hash)
+    if (r) return { name: r.name, param: r.param }
+    // 非路由锚点（如 #main）不再被当成页面名；保持当前已渲染页面。
+    if (lastRender.name) return { name: lastRender.name, param: lastRender.param }
+    return { name: 'today', param: null }
+  }
+
+  function canonicalParentRoute(r) {
+    if (!r || !r.name) return null
+    if (r.name === 'letters' && r.param) return { name: 'letters', param: null }
+    if (r.name === 'cards' && r.param) return { name: 'cards', param: null }
+    if (isNavName(r.name)) return null
+    if (r.name === 'drill') return { name: 'practice', param: null }
+    if (r.name === 'quiz') {
+      var pm = r.param || ''
+      return { name: quizParent(pm), param: null }
+    }
+    if (r.name === 'grammar' && r.param === 'quiz') return { name: 'grammar', param: null }
+    if (r.name === 'library' && r.param) return { name: 'library', param: null }
+    if (r.name === 'dialogue' && r.param) return { name: 'dialogue', param: null }
+    if (r.name === 'radio' && r.param) return { name: 'radio', param: null }
+    if (r.name === 'journal' && r.param) return { name: 'journal', param: null }
+    if (r.name === 'reading' && r.param) return { name: 'reading', param: null }
+    if (r.name === 'oral') return { name: 'final', param: null }
+    return { name: 'today', param: null }
+  }
+
+  // 参数切换属于「同层页内选择」还是「跨层级」：
+  // - 筛选 / 分类 tab（场景、方法课、规则、写作、回顾日期、句型选择）：replaceState，不压历史、不出子页返回；
+  // - 详情页之间换同类项（字母之间、手账历史日之间、阅读上下篇、拆读上下句）：replaceState；
+  // - 列表/根页 → 详情：pushState，浏览器/系统返回能回到列表。
+  function isSelectParamChange(fromR, toR) {
+    if (!fromR || !toR || fromR.name !== toR.name) return false
+    var n = toR.name
+    if (n === 'phrases' || n === 'method' || n === 'phonology' || n === 'writing' || n === 'review' || n === 'decode') return true
+    if (n === 'grammar') return fromR.param !== 'quiz' && toR.param !== 'quiz'
+    if (n === 'letters' || n === 'reading') return fromR.param !== null && toR.param !== null
+    if (n === 'journal') return true
+    return false
+  }
+
+
+  // 层级深度用于转场方向：底部标签根页为 0，其余沿 canonicalParentRoute 逐级累加。
+  function pageDepth(r) {
+    var depth = 0
+    var cur = r
+    var seen = {}
+    while (cur && depth < 6) {
+      var key = cur.name + '|' + (cur.param || '')
+      if (seen[key]) break
+      seen[key] = 1
+      var p = canonicalParentRoute(cur)
+      if (!p) break
+      depth++
+      cur = p
+    }
+    return depth
+  }
+
+  function syncHistState(replaceExisting) {
+    var st = {}
+    try { st = Object.assign({}, history.state || {}) } catch (e) { st = {} }
+    st.h30 = location.hash || currentRouteHash()
+    if (typeof st.h30Pos !== 'number') st.h30Pos = histPos
+    if (!Object.prototype.hasOwnProperty.call(st, 'h30Return')) st.h30Return = navReturn || null
+    histPos = st.h30Pos
+    try {
+      if (replaceExisting === false) history.pushState(st, '', st.h30)
+      else history.replaceState(st, '', st.h30)
+    } catch (e) {}
+    histByPos[histPos] = st.h30
+    histReturnByPos[histPos] = st.h30Return || null
+  }
+
+  function initHistory() {
+    var st = history.state || {}
+    histPos = typeof st.h30Pos === 'number' ? st.h30Pos : 0
+    var h = currentRouteHash()
+    try { history.replaceState({ h30: h, h30Pos: histPos, h30Return: st.h30Return || null }, '', h) } catch (e) {}
+    histByPos[histPos] = h
+    histReturnByPos[histPos] = st.h30Return || null
+    navReturn = histReturnByPos[histPos] || null
+  }
+
+  function pruneForwardHist() {
+    Object.keys(histByPos).forEach(function (k) {
+      if (Number(k) > histPos) { delete histByPos[k]; delete histReturnByPos[k] }
+    })
+  }
+
+  function findEarlierPos(hash) {
+    var best = -1
+    Object.keys(histByPos).forEach(function (k) {
+      var p = Number(k)
+      if (p < histPos && histByPos[k] === hash && p > best) best = p
+    })
+    return best
+  }
+
+  function goHistoryTo(targetPos) {
+    if (targetPos === histPos || targetPos < 0) return false
+    bypassNextPos = targetPos
+    try { history.go(targetPos - histPos); return true } catch (e) { bypassNextPos = null; return false }
+  }
+
+  function backNavTarget(t) {
+    if (!t) return
+    backNav(t.name, t.param)
+  }
+
+  // 明确写出的返回目标必须真的到达目标（例如字母详情“字母表”不能回到场景）：
+  // 目标已在更早的浏览器历史里就 history.go 回去，否则 replace 当前条目，绝不 push 出「回列表又返回详情」的环。
+  function backNav(name, param) {
+    var t = parseRouteTarget(name, param)
+    if (KNOWN_ROUTE_NAMES.indexOf(t.name) < 0) t = { name: 'today', param: null }
+    var hash = formatRouteHash(t.name, t.param)
+    var earlier = findEarlierPos(hash)
+    if (earlier >= 0) {
+      pendingBack = true
+      if (goHistoryTo(earlier)) return
+      pendingBack = false
+    }
+    if (location.hash === hash) {
+      navReturn = null
+      render(true)
+      return
+    }
+    goRoute(t.name, t.param, { replace: true, returnTo: null })
+  }
+
+  // 上下文返回（无明确目标文案、来源拆读、硬件/系统返回）：优先回浏览器上一页，再退到默认父级。
   function historyBack(fallbackName, fallbackParam) {
-    suppressNavPush = true
-    pendingBack = true
-    var prev = navStack.length ? navStack.pop() : null
-    if (prev) navigate(prev.name, prev.param, null, true, true)
-    else navigate(fallbackName || 'today', fallbackParam || null, null, true, true)
-    pendingBack = false
-    suppressNavPush = false
+    if (histByPos[histPos - 1]) {
+      pendingBack = true
+      if (goHistoryTo(histPos - 1)) return
+      pendingBack = false
+    }
+    var fb = fallbackName ? parseRouteTarget(fallbackName, fallbackParam) : { name: 'today', param: null }
+    backNav(fb.name, fb.param)
   }
 
-  // 页内切换（场景 tab、字母详情、换卡片）：整页不动，只有换掉的那块内容走一次入场。
-  // 方向和页面级转场同一套：往后走从右侧进，往回走从左侧进；没有方向就纯淡入。
   var swapDir = ''
   function requestSwap(dir) { swapDir = dir === 'next' || dir === 'prev' ? dir : 'in' }
   function sceneSwapDir(fromId, toId) {
@@ -2224,58 +2402,113 @@
     return to > from ? 'next' : 'prev'
   }
 
-  // 带参但参数只是「页内选择」、不该升层级的页面：不进返回键、不切顶栏。
-  // 场景筛选属于这种；字母详情仍是子页（要顶栏返回），但换字母时走内容层 swap。
+  // 仅场景 tab 参数不改变底部一级层级；其余子页即使参数是页内筛选，也仍是今日下面的子页。
   var IN_PAGE_PARAM = { phrases: 1 }
-  // 这类页换参时只走内容层 swap，整页不重放转场
-  var IN_PAGE_SWAP = { phrases: 1, letters: 1, method: 1 }
 
-  // 页面层级：底部标签页是 0，其余（详情、会话、测验、带参页）是 1。
-  // 转场方向按层级差判断，而不是按「两边是否都在 NAV 里」——
-  // 从子页点底部标签回顶层，层级是降的，就该像返回一样从左侧进。
-  function pageDepth(r) {
-    if (!r || !r.name) return 0
-    if (IN_PAGE_PARAM[r.name]) return 0
-    if (r.param) return 1
-    for (var i = 0; i < NAV.length; i++) if (NAV[i][0] === r.name) return 0
-    return 1
+  function hasContextReturn(r) {
+    if (!r || !navReturn) return false
+    if (navReturn === 'start' && r.name !== 'start') return true
+    if (navReturn === 'search' && r.name !== 'search') return true
+    return false
   }
 
-  function navUser(name, param, returnTo) {
-    navigate(name, param, returnTo, true)
+  function contextBackSpec(r) {
+    if (!hasContextReturn(r)) return null
+    if (navReturn === 'start') return { label: '3 分钟上手', target: 'start' }
+    if (navReturn === 'search') return { label: '搜索结果', target: 'search' }
+    return null
   }
 
-  function navigate(name, param, returnTo, record, replaceHistory) {
-    if (returnTo) navReturn = returnTo
-    else if (route().name !== name) navReturn = null
-    if (name !== 'speak' && name !== 'intro') resetRecording()
-    var hash = '#/' + name + (param ? '/' + encodeURIComponent(param) : '')
-    // 页内换参（场景 tab、字母详情）：只换地址、不压历史，返回键直接离开本页
-    if (route().name === name && IN_PAGE_SWAP[name]) {
-      if (location.hash !== hash) { try { history.replaceState({ h30: hash }, '', hash) } catch (e) { } }
-      render()
-      return
-    }
-    if (location.hash === hash) render()
-    else {
-      if (!suppressNavPush && record && lastRender.name) {
-        navStack.push({ name: route().name, param: route().param || null })
-        navStack = navStack.slice(-30)
-      } else if (!record && navStack.length) {
-        // 保存/删除后回到上一层列表时，把刚离开的列表也出栈，避免下一次返回原地打转
-        var top = navStack[navStack.length - 1]
-        if (top.name === name && (top.param || null) === (param || null)) navStack.pop()
-      }
-      // pushState 不触发 popstate；只有系统/浏览器返回才走 popstate
-      try {
-        // 应用内返回只替换当前历史条目，浏览器/安卓再按一次「返回」不会又跳回刚离开的子页。
-        if (replaceHistory) history.replaceState({ h30: hash }, '', hash)
-        else history.pushState({ h30: hash }, '', hash)
+  function activeTabFor(r) {
+    if (!r || !r.name) return null
+    if (r.name === 'letters' || r.name === 'cards' || r.name === 'phrases' || r.name === 'speak' || r.name === 'today' || r.name === 'stats') return r.name
+    return null
+  }
+
+  function isSelectOnlyRoute(r) {
+    return !!(r && IN_PAGE_PARAM[r.name])
+  }
+
+  function isSubPage(r) {
+    var cardSession = !!r && r.name === 'cards' && session && session.queue && session.idx < session.queue.length
+    if (!r) return false
+    if (hasContextReturn(r)) return true
+    if (cardSession) return false
+    if (isSelectOnlyRoute(r)) return false
+    if (r.name === 'cards' || r.name === 'letters') return !!r.param
+    if (isNavName(r.name)) return false
+    return true
+  }
+
+  function goRoute(name, param, opts) {
+    opts = opts || {}
+    var cur = route()
+    var target = parseRouteTarget(name, param)
+    if (KNOWN_ROUTE_NAMES.indexOf(target.name) < 0) target = { name: 'today', param: null }
+    var sameName = cur.name === target.name
+    var returnVal = opts.returnTo !== undefined ? (opts.returnTo || null) : (sameName ? navReturn : null)
+    navReturn = returnVal
+    if (target.name !== 'speak' && target.name !== 'intro' && target.name !== 'oral' && target.name !== 'dialogue') resetRecording()
+    var hash = formatRouteHash(target.name, target.param)
+    if (location.hash === hash) { render(!!opts.forceTop); return }
+    var replace = opts.replace === true || (!opts.forcePush && isSelectParamChange(cur, target))
+    try {
+      if (replace) {
+        try { history.replaceState({ h30: hash, h30Pos: histPos, h30Return: returnVal }, '', hash) } catch (e2) { history.replaceState(null, '', hash) }
+        histByPos[histPos] = hash
+        histReturnByPos[histPos] = returnVal
         render()
-      } catch (e) {
-        location.hash = hash
+      } else {
+        pruneForwardHist()
+        var nextPos = histPos + 1
+        try { history.pushState({ h30: hash, h30Pos: nextPos, h30Return: returnVal }, '', hash) } catch (e3) { location.hash = hash; return }
+        histPos = nextPos
+        histByPos[histPos] = hash
+        histReturnByPos[histPos] = returnVal
+        render()
       }
+    } catch (e) {
+      location.hash = hash
     }
+  }
+
+  // 链接 / 底部标签跳转：与「返回」区分开——离开未保存表单或不可挂起的计时测验前先确认，其余草稿先落盘再跳。
+  async function guardUserLeave(cur, toR) {
+    var leavesExact = cur.name !== toR.name || (cur.param || null) !== (toR.param || null)
+    if (leavesExact && hasUnsavedForm(cur) && !(await ask('表单还没保存，离开会丢弃这次填写。继续离开？'))) return false
+    if ((recording || (cur.name === 'oral' && recUrl)) && !(await ask('这段录音还没保存，离开会丢失。继续离开？'))) return false
+    if (cur.name === 'check' && toR.name !== 'check' && checkRun && !checkRun.done) {
+      if (!(await ask('退出这次拼读自测？已答的题不会保存。'))) return false
+      checkRun = null
+    }
+    if (cur.name === 'spell' && toR.name !== 'spell' && spellQuiz && !spellQuiz.done) {
+      if (!(await ask('退出这次盲拼？已答的题不会保存。'))) return false
+      spellQuiz = null
+    }
+    if (cur.name === 'grammar' && cur.param === 'quiz' && (toR.name !== 'grammar' || toR.param !== 'quiz') && grammarQuiz && !grammarQuiz.done) {
+      if (!(await ask('退出句意配对？已答的题不会保存。'))) return false
+      grammarQuiz = null
+    }
+    if (cur.name === 'quiz' && toR.name !== 'quiz' && quizRun && !quizRun.done) {
+      if (!(await ask('退出这次测验？已答的题不会保存。'))) return false
+      quizRun = null
+    }
+    resetRecording()
+    return true
+  }
+
+  function navUser(name, param, returnTo, opts) {
+    var t = parseRouteTarget(name, param)
+    if (KNOWN_ROUTE_NAMES.indexOf(t.name) < 0) t = { name: 'today', param: null }
+    var o = opts || {}
+    var toReturn = o.fromTab ? null : (returnTo || null)
+    return guardUserLeave(route(), t).then(function (ok) {
+      if (!ok) return false
+      flushDrafts()
+      hkbCommit()
+      goRoute(t.name, t.param, { returnTo: toReturn, forcePush: !!o.forcePush })
+      return true
+    })
   }
 
   function stashSession() {
@@ -2299,12 +2532,11 @@
 
   function endSession() {
     var hadReviews = stashSession()
-    if (hadReviews) navigate('review')
-    else navigate('cards')
+    backNav(hadReviews ? 'review' : 'cards')
   }
 
-  function hasUnsavedForm() {
-    var r = route()
+  function hasUnsavedForm(currentRoute) {
+    var r = currentRoute || route()
     var val = function (id) { var e = document.getElementById(id); return e ? e.value.trim() : '' }
     if (r.name === 'cards' && r.param) {
       if (r.param === 'new') return !!(val('cardFront') || val('cardBack') || val('cardSource'))
@@ -2323,126 +2555,222 @@
     return false
   }
 
-  async function appBack(target, useHistory) {
+  function finishAppBack(cb) {
+    flushDrafts()
+    hkbCommit()
+    cb()
+  }
+
+  function appBack(target, useHistory) {
+    if (backBusy) return backBusy
+    backBusy = doAppBack(target, useHistory).then(function (v) { backBusy = null; return v }, function (e) { backBusy = null; throw e })
+    return backBusy
+  }
+
+  async function doAppBack(target, useHistory) {
     var r = route()
-    var explicit = String(target || '')
-    var exParts = explicit.split('/')
-    var explicitName = exParts[0]
-    var explicitParam = exParts.length > 1 ? exParts.slice(1).join('/') : null
-    if (r.name === 'letters' || r.name === 'letter') stopSpeech()
-    if (recording) {
-      if (!(await ask('这段录音还没保存，返回会丢失。继续返回？'))) return
-      resetRecording()
+    var hasExplicit = !!target
+    var exTarget = hasExplicit ? parseRouteTarget(target, null) : null
+    if (r.name === 'letters') stopSpeech()
+
+    // 1. 弹层优先于页面返回
+    if (askEl && !askEl.hidden) { if (!hasExplicit) closeAsk(false); return }
+    if (document.querySelector('.picker.open')) { closePickers(); return }
+
+    // 2. 页内临时覆盖状态：系统返回逐层剥开；明确写名的页内返回（如生词本/打字练习）也先退状态。
+    var peelInPage = !hasExplicit || (exTarget.name === r.name && !useHistory)
+    if (r.name === 'wordbook' && wbQuiz && peelInPage) {
+      wbQuiz = null; render(true); return
     }
-    if (hasUnsavedForm() && !(await ask('表单还没保存，返回会丢弃这次填写。继续返回？'))) return
-    // 页内的临时练习/自测状态：返回文案写的是列表名时，先回到本页列表，而不是跳到别的页。
-    if (r.name === 'wordbook' && wbQuiz && (!explicit || explicit === 'wordbook')) {
-      wbQuiz = null
-      render(true)
-      return
+    if (r.name === 'practice' && mistakeRedo && peelInPage) {
+      mistakeRedo = null; render(true); return
     }
-    if (r.name === 'practice' && mistakeRedo && (!explicit || explicit === 'practice')) {
-      mistakeRedo = null
-      render(true)
-      return
-    }
-    if (r.name === 'typing' && typingRun && (!explicit || explicit === 'typing' || explicit === 'today')) {
-      if (typingRun.done) {
+    if (r.name === 'typing' && typingRun && (peelInPage || exTarget.name === 'typing')) {
+      finishAppBack(function () {
+        if (typingTimer) { clearTimeout(typingTimer); typingTimer = null }
         typingRun = null
         render(true)
-      } else {
-        typingRun = null
-        historyBack('today')
-      }
+      })
       return
     }
-    if (r.name === 'drill' && (!explicit || explicit === 'practice')) {
-      drillRun = null
-      backNav('practice')
+    if (r.name === 'method' && methodUI.run && !hasExplicit) {
+      methodUI.run = null; render(); methodScrollTo('#method-gates'); return
+    }
+    if (r.name === 'phonology' && phonoQuiz && (peelInPage || (exTarget.name === 'phonology'))) {
+      if (!phonoQuiz.done && !(await ask('退出这次音变自测？已答的题不会保存。'))) return
+      finishAppBack(function () { phonoQuiz = null; render(true) })
       return
     }
-    if (r.name === 'cards') {
-      if (session && session.queue && session.idx >= session.queue.length) {
-        session = null
-        backNav('today')
-      } else if (session) {
-        var had = stashSession()
-        if (had) toast('已保存这一轮，回来可以接着学')
-        backNav('today')
-      }
-      else if (r.param) backNav('cards')
-      else backNav('today')
+
+    // 3. 表单与录音离开确认
+    if (hasUnsavedForm(r) && !(await ask('表单还没保存，返回会丢弃这次填写。继续返回？'))) return
+    if (recording && !(await ask('这段录音还没保存，返回会丢失。继续返回？'))) return
+    if (r.name === 'oral' && recUrl && !recording && !(await ask('这段口述录音还没导出，返回前确定不保留这次试听？'))) return
+
+    // 4. 会话与测验状态清理；带明确文案的按钮严格去文案对应的目标
+    if (r.name === 'cards' && session) {
+      var summaryDone = !!(session.queue && session.idx >= session.queue.length)
+      finishAppBack(function () {
+        if (summaryDone) { session = null; clearLastSession() }
+        else {
+          var had = stashSession()
+          if (had) toast('已保存这一轮，回来可以接着学')
+        }
+        if (hasExplicit) backNavTarget(exTarget)
+        else historyBack('cards')
+      })
       return
     }
     if (r.name === 'check' && checkRun && !checkRun.done) {
-      if (!await ask('退出这次拼读自测？已答的题不会保存。')) return
-      checkRun = null
-      backNav('today')
+      if (!(await ask('退出这次拼读自测？已答的题不会保存。'))) return
+      finishAppBack(function () {
+        checkRun = null
+        if (hasExplicit) backNavTarget(exTarget)
+        else historyBack('today')
+      })
       return
     }
     if (r.name === 'spell' && spellQuiz && !spellQuiz.done) {
-      if (!await ask('退出这次盲拼？已答的题不会保存。')) return
-      spellQuiz = null
-      backNav('today')
+      if (!(await ask('退出这次盲拼？已答的题不会保存。'))) return
+      finishAppBack(function () {
+        spellQuiz = null
+        if (hasExplicit) backNavTarget(exTarget)
+        else render(true)
+      })
       return
     }
-    if (r.name === 'grammar' && grammarQuiz && !grammarQuiz.done) {
-      if (!await ask('退出句意配对？已答的题不会保存。')) return
-      grammarQuiz = null
-    }
-    if (r.name === 'phonology' && phonoQuiz) {
-      if (!phonoQuiz.done && !await ask('退出这次音变自测？已答的题不会保存。')) return
-      phonoQuiz = null
-      backNav('phonology')
+    if (r.name === 'grammar' && (r.param === 'quiz' || grammarQuiz)) {
+      if (grammarQuiz && !grammarQuiz.done && !(await ask('退出句意配对？已答的题不会保存。'))) return
+      finishAppBack(function () {
+        grammarQuiz = null
+        if (hasExplicit) backNavTarget(exTarget)
+        else backNav('grammar')
+      })
       return
     }
     if (r.name === 'quiz' && quizRun && !quizRun.done) {
-      if (!await ask('退出这次测验？已答的题不会保存。')) return
-      quizRun = null
-      backNav(navReturn || quizParent(r.param))
+      if (!(await ask('退出这次测验？已答的题不会保存。'))) return
+      finishAppBack(function () {
+        quizRun = null
+        if (hasExplicit) backNavTarget(exTarget)
+        else backNav(navReturn || quizParent(r.param))
+      })
       return
     }
-    if (r.name === 'oral' && (recording || recUrl)) {
-      if (!await ask('这段口述还没保存，返回会丢失。继续返回？')) return
-      resetRecording()
-      backNav('final')
-      return
-    }
-    if (r.name === 'dialogue' && dialogueRun && !dialogueRun.done) {
-      if (!await ask('退出这段对话？进度不会保存。')) return
+    if (r.name === 'dialogue' && dialogueRun) {
+      if (!dialogueRun.done) {
+        if (!(await ask('退出这段对话？进度不会保存。'))) return
+        finishAppBack(function () {
+          dialogueRun = null
+          persistDialogueRun()
+          if (hasExplicit) backNavTarget(exTarget)
+          else render(true)
+        })
+        return
+      }
       dialogueRun = null
       persistDialogueRun()
-      backNav('dialogue')
+    }
+
+    // 5. 常规页面：明确目标优先（data-back-history 优先走真实上一页，显式目标兜底）
+    if (useHistory) {
+      var fbName = exTarget ? exTarget.name : (r.name === 'decode' ? 'phrases' : 'today')
+      var fbParam = exTarget ? exTarget.param : null
+      finishAppBack(function () { historyBack(fbName, fbParam) })
       return
     }
-    if (useHistory) { historyBack(explicitName || 'today', explicitParam); return }
-    if (explicit) { backNav(explicitName, explicitParam); return }
-    if (r.name === 'dialogue') { backNav(r.param ? 'dialogue' : 'today'); return }
-    if (r.name === 'radio') { backNav(r.param ? 'radio' : 'today'); return }
-    if (r.name === 'map') { backNav('today'); return }
-    if (r.name === 'method') { backNav('today'); return }
-    if (r.name === 'final') { backNav('today'); return }
-    if (r.name === 'quiz') { backNav(navReturn || quizParent(r.param)); return }
-    if (r.name === 'oral') { backNav('final'); return }
-    if (r.name === 'reading' && r.param) { backNav('reading'); return }
-    if (r.name === 'journal' && r.param) { backNav('journal'); return }
-    if (r.name === 'phonology' && r.param) { backNav('phonology'); return }
-    if (r.name === 'phrases' && r.param) { backNav('phrases'); return }
-    if (r.name === 'grammar' && r.param) { backNav('grammar'); return }
-    if (r.name === 'library' && r.param) { backNav('library'); return }
-    if (r.name === 'letters' && r.param) { backNav('letters'); return }
-    // 顶部返回 / 系统返回：上下文返回优先，没有历史再回今日。
-    historyBack('today')
+    if (hasExplicit) {
+      finishAppBack(function () { backNavTarget(exTarget) })
+      return
+    }
+
+    // 6. 系统 / 硬件 / Esc 无目标返回：先回上下文来源，再按默认父级；一级非今日标签回今日，今日由壳层决定退出。
+    if (hasContextReturn(r)) {
+      var cbs = contextBackSpec(r)
+      finishAppBack(function () { backNav(cbs.target) })
+      return
+    }
+    var parentR = canonicalParentRoute(r)
+    finishAppBack(function () {
+      if (isNavName(r.name) || !parentR) {
+        if (r.name !== 'today') backNav('today')
+        else render(true)
+        return
+      }
+      // 有更早的应用内浏览器条目时交给 history，否则回默认父级（如字母详情回字母表、drill 回练习中心）。
+      if (r.name === 'letters' || r.name === 'reading' || r.name === 'journal' || r.name === 'dialogue' || r.name === 'radio') historyBack(parentR.name, parentR.param)
+      else backNav(parentR.name, parentR.param)
+    })
   }
 
-  function route() {
-    var raw = location.hash.replace(/^#\/?/, '')
-    var parts = raw.split('/')
-    var param = null
-    if (parts[1]) {
-      try { param = decodeURIComponent(parts[1]) } catch (e) { param = null }
+  // 原生浏览器 Back / Forward（popstate）：在重绘前检查 DOM 中的脏表单与未结束测验；取消则退回原历史位置。
+  async function handleNativePop(evState, destHash) {
+    if (popBusy) { popQueued = { state: evState, hash: destHash }; return }
+    popBusy = true
+    var fromR = { name: lastRender.name || 'today', param: lastRender.param }
+    var toR = routeFromHash(destHash) || { name: 'today', param: null }
+    var destPos = evState && typeof evState.h30Pos === 'number' ? evState.h30Pos : null
+    var destReturn = evState && Object.prototype.hasOwnProperty.call(evState, 'h30Return') ? (evState.h30Return || null) : null
+    var ok = true
+
+    if (hasUnsavedForm(fromR)) ok = await ask('表单还没保存，离开会丢弃这次填写。继续离开？')
+    if (ok && (recording || (fromR.name === 'oral' && recUrl))) {
+      ok = await ask('这段录音还没保存，离开会丢失。继续离开？')
+      if (ok) resetRecording()
     }
-    return { name: parts[0] || 'today', param: param }
+    if (ok && fromR.name === 'check' && toR.name !== 'check' && checkRun && !checkRun.done) {
+      ok = await ask('退出这次拼读自测？已答的题不会保存。')
+      if (ok) checkRun = null
+    }
+    if (ok && fromR.name === 'spell' && toR.name !== 'spell' && spellQuiz && !spellQuiz.done) {
+      ok = await ask('退出这次盲拼？已答的题不会保存。')
+      if (ok) spellQuiz = null
+    }
+    if (ok && fromR.name === 'grammar' && fromR.param === 'quiz' && (toR.name !== 'grammar' || toR.param !== 'quiz') && grammarQuiz && !grammarQuiz.done) {
+      ok = await ask('退出句意配对？已答的题不会保存。')
+      if (ok) grammarQuiz = null
+    }
+    if (ok && fromR.name === 'quiz' && toR.name !== 'quiz' && quizRun && !quizRun.done) {
+      ok = await ask('退出这次测验？已答的题不会保存。')
+      if (ok) quizRun = null
+    }
+
+    if (!ok) {
+      // DOM 仍是原页面，只把地址和历史位置退回去；下一次 popstate 由 revertingPop 直接消费。
+      popQueued = null
+      revertingPop = true
+      try {
+        if (destPos !== null) history.go(histPos - destPos)
+        else history.forward()
+      } catch (e) { revertingPop = false; location.hash = formatRouteHash(fromR.name, fromR.param) }
+      popBusy = false
+      return
+    }
+
+    flushDrafts()
+    hkbCommit()
+    histPos = destPos
+    histByPos[histPos] = destHash
+    histReturnByPos[histPos] = destReturn
+    navReturn = destReturn
+    render()
+    popBusy = false
+    if (popQueued) { var q = popQueued; popQueued = null; handleNativePop(q.state, q.hash) }
+  }
+
+  // location.hash 直接赋值产生的未标记条目：同步认领为时间线的下一条位置并落盘当前草稿，绝不与异步 popstate 处理交叉改写 histByPos。
+  function adoptHashEntry(destHash) {
+    if (!destHash || destHash.indexOf('#/') !== 0) return
+    flushDrafts()
+    hkbCommit()
+    var nextPos = histPos + 1
+    pruneForwardHist()
+    try { history.replaceState({ h30: destHash, h30Pos: nextPos, h30Return: null }, '', destHash) } catch (e) {}
+    histPos = nextPos
+    histByPos[histPos] = destHash
+    histReturnByPos[histPos] = null
+    navReturn = null
+    render()
   }
 
   /* ---------- D7 拼读自测 ---------- */
@@ -2710,13 +3038,6 @@
 
   /* ---------- 顶栏 / 底栏 ---------- */
   // 顶栏是否需要返回键：标签页以外的页面，以及带参的详情页
-  function isSubPage(r) {
-    var cardSession = !!r && r.name === 'cards' && session && session.queue && session.idx < session.queue.length
-    if (!r) return false
-    if (IN_PAGE_PARAM[r.name]) return false
-    return !cardSession && (!NAV.some(function (n) { return n[0] === r.name }) || !!r.param)
-  }
-
   function topbarHTML() {
     return '<header class="topbar"><div class="topbar-inner">' +
       '<button type="button" class="top-back" data-action="app-back" aria-label="返回" hidden><span aria-hidden="true">←</span></button>' +
@@ -2787,10 +3108,10 @@
   }
 
   function syncTabbar(active) {
-    var on = NAV.some(function (n) { return n[0] === active }) ? active : 'today'
+    var on = active && NAV.some(function (n) { return n[0] === active }) ? active : null
     var tabs = chrome.tabbar.querySelectorAll('.tab')
     for (var i = 0; i < tabs.length; i++) {
-      var is = tabs[i].getAttribute('data-nav') === on
+      var is = on !== null && tabs[i].getAttribute('data-nav') === on
       tabs[i].classList.toggle('on', is)
       if (is) tabs[i].setAttribute('aria-current', 'page')
       else tabs[i].removeAttribute('aria-current')
@@ -2839,18 +3160,30 @@
     setTimeout(function () { if (cell.classList) cell.classList.remove('is-flash') }, 900)
   }
 
-  // 页头返回文案与目标保持一致：写的是哪一页，就回到哪一页。
+  // 页头返回文案与目标保持一致：写的是哪一页，就回到哪一页；上下文返回（搜索结果/上手）统一改写两处。
   var BACK_LABEL_TARGET = {
     '今日': 'today', '今日手账': 'journal', '今日卡片': 'cards', '规则页': 'phonology', '学习素材': 'library',
     '练习中心': 'practice', '生词本': 'wordbook', '微阅读': 'reading', '精听电台': 'radio',
-    '分支对话': 'dialogue', '结营测试': 'final', '字母表': 'letters', '打字': 'typing', '退出': 'typing',
-    '音变规则': 'phonology', '场景句': 'phrases'
+    '分支对话': 'dialogue', '结营测试': 'final', '字母表': 'letters', '打字': 'typing', '打字练习': 'typing',
+    '音变规则': 'phonology', '场景句': 'phrases', '搜索结果': 'search', '3 分钟上手': 'start',
+    '48 句型': 'grammar'
   }
   function pageHead(o) {
     o = o || {}
-    var backTarget = o.backTarget || BACK_LABEL_TARGET[o.back] || (o.back === PATTERN_COUNT + ' 句型' ? 'grammar' : '')
+    var label = o.back || ''
+    var backTarget = o.backTarget || BACK_LABEL_TARGET[label] || (label === PATTERN_COUNT + ' 句型' ? 'grammar' : '')
+    var backHistory = !!o.backHistory
+    var cb = o.ignoreContext ? null : contextBackSpec(route())
+    if (cb) {
+      label = cb.label
+      backTarget = cb.target
+      backHistory = false
+    }
     return '<header class="page-head">' +
-      (o.back ? '<button type="button" class="back-link" data-action="app-back"' + (backTarget ? ' data-back-target="' + esc(backTarget) + '"' : '') + '><span aria-hidden="true">←</span>' + esc(o.back) + '</button>' : '') +
+      (label ? '<button type="button" class="back-link" data-action="app-back"' +
+        (backTarget ? ' data-back-target="' + esc(backTarget) + '"' : '') +
+        (backHistory ? ' data-back-history="1"' : '') + '>' +
+        '<span aria-hidden="true">←</span>' + esc(label) + '</button>' : '') +
       '<div class="page-head-copy">' +
         '<div class="eyebrow">' + esc(o.eyebrow) + '</div>' +
         '<div class="page-head-title"><h1>' + esc(o.title) + '</h1>' +
@@ -3460,7 +3793,7 @@
     save()
     session = null
     toast(old ? '卡片已更新' : '卡片已加入新卡队列')
-    navigate('cards')
+    backNav('cards')
   }
 
   async function deleteCustomCard(id) {
@@ -3469,7 +3802,7 @@
     if (!(await ask('删除自制卡「' + card.front + '」？'))) return
     state.customCards = (state.customCards || []).filter(function (c) { return c.id !== id })
     delete state.seen[id]
-    save(); toast('自制卡已删除'); navigate('cards')
+    save(); toast('自制卡已删除'); backNav('cards')
   }
 
   function draftToCard(id) {
@@ -3491,7 +3824,7 @@
     state.library.drafts = state.library.drafts.filter(function (x) { return x.id !== id })
     save()
     toast(old ? '草稿已更新到自制卡' : '草稿已转为自制卡，进入新卡队列')
-    navigate('cards')
+    backNav('cards')
   }
 
   /* ---------- D7 拼读自测 ---------- */
@@ -4211,7 +4544,7 @@
     spellQuiz = { items: items, idx: 0, marks: [], done: false, feedback: null, result: null }
     state.spell.out = ''
     save()
-    navigate('spell')
+    goRoute('spell', null, { returnTo: null })
   }
 
   function spellSubmit() {
@@ -4360,7 +4693,7 @@
       }
     }).filter(Boolean)
     grammarQuiz = { items: items, all: !!all, idx: 0, marks: [], done: false, result: null, feedback: null }
-    navUser('grammar', 'quiz')
+    goRoute('grammar', 'quiz', { returnTo: null })
   }
 
   function grammarQuizAnswer(choice) {
@@ -4668,7 +5001,7 @@
         }).join('')
         return '<div class="page">' +
           pageHead({
-            back: '规则页',
+            back: '音变规则',
             eyebrow: 'Phonology ' + (isFinal ? 'final sounds' : isListen ? 'listening' : 'reading') + ' · ' + r.total,
             title: r.accuracy + '% 正确',
             desc: r.total + (isFinal ? ' 个代表音中 ' : ' 例中 ') + r.correct + (isFinal ? ' 个选对。' : ' 例选对。') +
@@ -4754,7 +5087,7 @@
 
     return '<div class="page">' +
       pageHead({
-        back: selected ? '规则页' : '今日',
+        back: '今日',
         eyebrow: 'Phonology · 7 rules',
         title: '音变规则',
         desc: '先看「写法 → 实际发音」，再按规则读。7 条规则共 32 例；每题都能点 ♪ 听实际读音。',
@@ -5015,7 +5348,7 @@
     }
     save()
     toast(old ? '素材已更新' : '素材已保存')
-    navigate('library')
+    backNav('library')
   }
 
   function makeLibDraft(id) {
@@ -5785,6 +6118,24 @@
   var writingFilter = 'week'
   var writingDraftTimer = null
   var journalSaveTimer = null
+  function flushJournalDraft() {
+    var el = document.getElementById('journalNote')
+    if (!el) return
+    if (journalSaveTimer) { clearTimeout(journalSaveTimer); journalSaveTimer = null }
+    var jd = el.dataset.date || dateKey()
+    var val = String(el.value || '')
+    var curVal = (state.journal.notes && state.journal.notes[jd]) || ''
+    if (val === curVal) return
+    if (!state.journal.notes) state.journal.notes = {}
+    if (!state.journal.savedAt || typeof state.journal.savedAt !== 'object') state.journal.savedAt = {}
+    if (val.trim()) { state.journal.notes[jd] = val; state.journal.savedAt[jd] = new Date().toISOString() }
+    else { delete state.journal.notes[jd]; delete state.journal.savedAt[jd] }
+    save()
+  }
+  function flushDrafts() {
+    flushJournalDraft()
+    flushWritingDraft()
+  }
   var wbQuiz = null
 
   function journalTodayWords(day) {
@@ -5887,6 +6238,16 @@
       else delete state.writing.drafts[writingPattern]
       save()
     }, 350)
+  }
+  function flushWritingDraft() {
+    if (writingDraftTimer) { clearTimeout(writingDraftTimer); writingDraftTimer = null }
+    var el = document.getElementById('writingInput')
+    if (!el || !writingPattern) return
+    writingText = el.value
+    if (!state.writing.drafts || typeof state.writing.drafts !== 'object' || Array.isArray(state.writing.drafts)) state.writing.drafts = {}
+    if (writingText) state.writing.drafts[writingPattern] = writingText
+    else delete state.writing.drafts[writingPattern]
+    save()
   }
   function captureWritingInput() {
     var el = document.getElementById('writingInput')
@@ -6233,7 +6594,7 @@
     if (!hits.length) return '<p class="muted small" style="margin-top:var(--sp-4)">没有找到「' + esc(q) + '」。试试字母、韩语词或中文意思。</p>'
     return '<div class="search-list">' + hits.map(function (x) {
       var main = x.kind === 'vocab'
-        ? '<button class="search-row" data-nav="' + esc(decodeHref(x.title, x.sub, '词汇')) + '"><span class="search-kind">词汇</span><b class="korean">' + esc(x.title) + '</b><small>' + esc(x.sub) + '</small></button>'
+        ? '<button class="search-row" data-nav="' + esc(decodeHref(x.title, x.sub, '词汇')) + '" data-return="search"><span class="search-kind">词汇</span><b class="korean">' + esc(x.title) + '</b><small>' + esc(x.sub) + '</small></button>'
         : x.name
         ? '<button class="search-row" data-action="search-open" data-name="' + esc(x.name) + '" data-param="' + esc(x.param) + '"><span class="search-kind">' + esc({ letter: '字母', phrase: '场景', grammar: '句型', library: '素材' }[x.kind] || '内容') + '</span><b class="' + (/[ㄱ-ㅎㅏ-ㅣ가-힣]/.test(x.title) ? 'korean' : '') + '">' + esc(x.title) + '</b><small>' + esc(x.sub) + '</small></button>'
         : '<div class="search-row is-static"><span class="search-kind">词汇</span><b class="korean">' + esc(x.title) + '</b><small>' + esc(x.sub) + '</small></div>'
@@ -6241,11 +6602,12 @@
     }).join('') + '</div>'
   }
   function searchView() {
+    var q = searchQuery
     return '<div class="page">' +
       pageHead({ back: '今日', eyebrow: 'Search · 本机', title: '搜索', desc: '搜字母、场景句、句型、词汇和学习素材；只查这台设备里的内容。' }) +
       '<label class="sr-only" for="searchInput">搜索本机内容</label>' +
-      '<input id="searchInput" class="drill-input search-input" type="search" autocomplete="off" placeholder="输入 ㄱ、안녕、或者「是……」">' +
-      '<div id="searchResults" class="search-results" role="status" aria-live="polite"><p class="tiny muted">输入关键词开始；中文和韩语都能搜。</p></div>' +
+      '<input id="searchInput" class="drill-input search-input" type="search" autocomplete="off" value="' + esc(q) + '" placeholder="输入 ㄱ、안녕、或者「是……」">' +
+      '<div id="searchResults" class="search-results" role="status" aria-live="polite">' + (q.trim() ? searchRows(q) : '<p class="tiny muted">输入关键词开始；中文和韩语都能搜。</p>') + '</div>' +
       '</div>'
   }
 
@@ -7266,7 +7628,7 @@
           format: 'hangul30.h30',
           version: 2,
           schemaVersion: 2,
-          app: '0.29.0',
+          app: '0.30.0',
           exportedAt: new Date().toISOString(),
           checksum: bundleChecksum(state, recordings),
           progress: state,
@@ -8036,7 +8398,7 @@
     if (count) items = items.slice(0, Math.max(1, Number(count) || 2))
     quizRun = { mode: mode, items: items, idx: 0, marks: [], done: false, result: null, feedback: null }
     quizAutoKey = ''
-    navigate('quiz', mode)
+    goRoute('quiz', mode, { returnTo: navReturn })
   }
 
   function quizAnswer(choice) {
@@ -8541,9 +8903,28 @@
     return { custom: false, scene: scene, idx: idx, item: scene.items[idx], tag: '' }
   }
 
+  // 拆读返回信息：有结构化来源（微阅读、对话、句型、场景）明确回来源详情；搜索词汇等回搜索；其余回真实上一页。
+  function decodeBackSpec(cur) {
+    if (!cur) return { label: '场景句', target: 'phrases' }
+    if (!cur.custom) {
+      if (navReturn === 'today') return { label: '今日', target: 'today' }
+      return { label: '场景句', target: 'phrases' }
+    }
+    var cb = contextBackSpec(route())
+    if (cb) return cb
+    if (cur.ctx && cur.ctx.id) {
+      var ck = String(cur.ctx.k || '')
+      if (ck === 'reading') return { label: '阅读原句', backTarget: 'reading/' + cur.ctx.id, backHistory: true }
+      if (ck === 'dialogue' || ck === 'dialogue-ok') return { label: '对话原句', backTarget: 'dialogue/' + cur.ctx.id, backHistory: true }
+      if (ck === 'grammar') return { label: PATTERN_COUNT + ' 句型', backTarget: 'grammar/' + cur.ctx.id, backHistory: true }
+      if (ck === 'scene') return { label: '场景句', backTarget: 'phrases/' + cur.ctx.id, backHistory: true }
+    }
+    return { label: '上一页', backHistory: true }
+  }
+
   function decodeView() {
     var cur = decodeCurrent()
-    if (!cur) return '<div class="page">' + pageHead({ back: '今日', eyebrow: 'Decode', title: '拆读', desc: '场景句为空。' }) + '</div>'
+    if (!cur) return '<div class="page">' + pageHead({ back: '场景句', eyebrow: 'Decode', title: '拆读', desc: '场景句为空。' }) + '</div>'
     var scenes = C.phrases.scenes
     var scene = cur.scene
     var item = cur.item
@@ -8575,14 +8956,8 @@
               mk(nx, ci + 1) + '下一句 →' + (nx ? '</button>' : '</button>') +
               '</div>'
           }
-          var backRoute = ''
-          if (cur.ctx && cur.ctx.id) {
-            var ck = String(cur.ctx.k || '')
-            var baseRoute = ck === 'reading' ? 'reading' : (ck === 'dialogue' || ck === 'dialogue-ok') ? 'dialogue' : ck === 'grammar' ? 'grammar' : ck === 'scene' ? 'phrases' : ''
-            if (baseRoute) backRoute = baseRoute + '/' + cur.ctx.id
-          }
-          var backAttr = backRoute ? ' data-back-target="' + esc(backRoute) + '"' : ' data-back-history="1"'
-          return '<div class="between" style="margin-top:var(--sp-3)"><span class="chip">来源 · ' + esc(cur.ctxList ? cur.ctxList.label : cur.tag) + '</span><span class="row"><button class="btn ghost small" data-action="app-back"' + backAttr + '>← 返回</button><button class="btn ghost small" data-nav="phrases">去场景句</button></span></div>' + nav
+          var srcChip = cur.ctxList ? cur.ctxList.label : cur.tag
+          return '<div class="between wrap" style="margin-top:var(--sp-3)"><span class="chip">来源 · ' + esc(srcChip) + '</span><button class="btn ghost small" data-nav="phrases">去场景句</button></div>' + nav
         })()
       : ''
 
@@ -8616,13 +8991,17 @@
       '</div>'
     }).join('')
 
+    var dBack = decodeBackSpec(cur)
     return '<div class="page decode-page">' +
       pageHead({
-        back: '今日',
+        back: dBack.label,
+        backTarget: dBack.backTarget || '',
+        backHistory: !!dBack.backHistory,
+        ignoreContext: true,
         eyebrow: 'Decode · 逐层拆读',
         title: '拆读',
         desc: '一句韩语拆四层：整句 → 词 → 音节 → 字母。点词查义，朗读时词会跟着声音亮起来。',
-        right: '<button class="btn small ghost" data-nav="phrases">场景句</button>'
+        right: ''
       }) +
       '<div class="scenechips">' + sceneChips + '</div>' +
       (isCustom ? '' : '<p class="tiny muted" style="margin:8px 0 4px">左右滑动选场景 · 共 ' + scenes.length + ' 个</p>' +
@@ -8843,6 +9222,7 @@
   /* 0.25.0 通用韩语屏幕键盘：写作 / 手账 / 句子听写共用一套 2-set 键位，直接把拼好的韩文写进当前输入框 */
   var HKB_FIELDS = { writingInput: 1, journalNote: 1, dictationInput: 1 }
   var hkbTargetId = ''
+  var hkbOpenId = ''
   var hkbKeys = []
   var hkbBase = ''
   var hkbInternal = false
@@ -8855,7 +9235,7 @@
     }).join('')
   }
   function hkbHtml(forId) {
-    return '<div class="h30-kbd" data-for="' + esc(forId) + '" hidden onmousedown="return false" role="group" aria-label="韩语屏幕键盘">' +
+    return '<div class="h30-kbd" id="hkbPanel-' + esc(forId) + '" data-for="' + esc(forId) + '"' + (hkbOpenId === forId ? '' : ' hidden') + ' onmousedown="return false" role="group" aria-label="韩语屏幕键盘">' +
       '<div class="h30-kbd-head"><span class="tiny muted">2-set 韩语键盘 · 点键帽输入</span><button type="button" class="btn ghost small" data-action="hkb-hide">收起</button></div>' +
       hkbRowsHtml() +
       '<div class="typing-kb-row typing-kb-tools">' +
@@ -8869,6 +9249,13 @@
     if (el) hkbBase = el.value
     hkbKeys = []
   }
+  function hkbSyncUi() {
+    Array.prototype.forEach.call(document.querySelectorAll('.h30-kbd'), function (p) { p.hidden = p.dataset.for !== hkbOpenId })
+    Array.prototype.forEach.call(document.querySelectorAll('[data-action="hkb-toggle"]'), function (b) {
+      b.setAttribute('aria-expanded', b.dataset.for === hkbOpenId ? 'true' : 'false')
+      b.setAttribute('aria-controls', 'hkbPanel-' + b.dataset.for)
+    })
+  }
   function hkbOpenFor(id) {
     if (!HKB_FIELDS[id]) return
     if (hkbTargetId && hkbTargetId !== id) hkbCommit()
@@ -8879,7 +9266,13 @@
       hkbBase = el.value
       hkbKeys = []
     }
-    Array.prototype.forEach.call(document.querySelectorAll('.h30-kbd'), function (p) { p.hidden = p.dataset.for !== id })
+    hkbOpenId = id
+    hkbSyncUi()
+  }
+  function hkbCloseFor(id) {
+    hkbCommit()
+    if (!id || hkbOpenId === id) hkbOpenId = ''
+    hkbSyncUi()
   }
   function hkbFind() {
     var el = hkbTargetId ? document.getElementById(hkbTargetId) : null
@@ -9011,7 +9404,7 @@
       var weakList = results.filter(function (r) { return r.ok && !r.firstTry }).map(function (r) { return r.kr }).join(' / ')
       var passCount = Object.keys(state.typing.passed || {}).length
       var head = done
-        ? pageHead({ back: '打字', eyebrow: 'Typing · Result', title: (done.items.length ? Math.round(correct / done.items.length * 100) : 0) + '% 一次打对', desc: '这一轮 ' + correct + ' / ' + done.items.length + ' 个词一次打对；用时 ' + Math.max(1, Math.round((Date.now() - done.startedAt) / 1000)) + ' 秒（估算）。' })
+        ? pageHead({ back: '打字练习', eyebrow: 'Typing · Result', title: (done.items.length ? Math.round(correct / done.items.length * 100) : 0) + '% 一次打对', desc: '这一轮 ' + correct + ' / ' + done.items.length + ' 个词一次打对；用时 ' + Math.max(1, Math.round((Date.now() - done.startedAt) / 1000)) + ' 秒（估算）。' })
         : pageHead({ back: '今日', eyebrow: 'Typing · 2-set', title: '韩语打字', desc: '按 2-set 键盘把听到/看到的韩语单词打出来；同一键位和电脑韩文输入法一致。' })
       return '<div class="page typing-page">' + head +
         '<section class="soft typing-intro">' +
@@ -9051,7 +9444,7 @@
     }).join('')
     return '<div class="page typing-page">' +
       pageHead({
-        back: '退出',
+        back: '打字练习',
         eyebrow: 'Typing · ' + (run.idx + 1) + ' / ' + run.items.length,
         title: '韩语打字',
         desc: '按提示把单词打出来。一次打对计入正确率；打错可以退格重来。',
@@ -9079,15 +9472,19 @@
 
   /* ---------- 渲染 ---------- */
   function render(forceTop) {
+    var expectedHash = currentRouteHash()
+    if (location.hash !== expectedHash) {
+      try { history.replaceState({ h30: expectedHash, h30Pos: histPos, h30Return: navReturn || null }, '', expectedHash) } catch (e0) {}
+    }
+    histByPos[histPos] = expectedHash
     var r = route()
-    var incomingKey = routeKey()
+    var incomingKey = expectedHash
     if (lastRender.key && lastRender.name) pageMemory[lastRender.key] = capturePageMemory()
     var mem = pageMemory[incomingKey]
     var y = window.scrollY
     var samePage = lastRender.name === r.name && lastRender.param === (r.param || null)
-    // 同名换参（场景筛选、字母详情、换卡片）：算页内切换，整页不重放入场，
-    // 只让换掉的内容块走一次 swap，方向和页面级转场同一套。
-    var inPageSwap = !!lastRender.name && lastRender.name === r.name && !samePage && !!IN_PAGE_SWAP[r.name]
+    // 同层换参（筛选、字母详情互切、句型/规则/写作选项、拆读换句）：内容层 swap，不整页重放、不跳顶。
+    var inPageSwap = !!lastRender.name && lastRender.name === r.name && !samePage && isSelectParamChange({ name: lastRender.name, param: lastRender.param }, r)
     var motion = ''
     if (!lastRender.name) motion = 'first'
     else if (!samePage && !inPageSwap) {
@@ -9144,13 +9541,17 @@
     syncTopbar(r)
     c.main.className = 'shell'
     c.main.innerHTML = view.replace(/♪/g, icon('play', 'icon-inline'))
-    // 顶栏返回键与页头返回链接共用同一语义：有明确文案目标就按目标走，不靠历史栈猜。
+    hkbSyncUi()
+    // 顶栏返回键与页头返回链接共用同一语义；一级标签上的上下文来源（上手/搜索）也走同一目标。
     var headBack = c.main.querySelector('.page-head .back-link[data-action="app-back"]')
+    var cbTop = contextBackSpec(r)
     if (headBack && headBack.dataset.backTarget) c.back.dataset.backTarget = headBack.dataset.backTarget
+    else if (!headBack && cbTop) c.back.dataset.backTarget = cbTop.target
     else delete c.back.dataset.backTarget
     if (headBack && headBack.dataset.backHistory === '1') c.back.dataset.backHistory = '1'
     else delete c.back.dataset.backHistory
-    c.back.setAttribute('aria-label', headBack ? '返回：' + headBack.textContent.replace('←', '').trim() : '返回')
+    var topBackText = headBack ? headBack.textContent.replace('←', '').trim() : (cbTop ? cbTop.label : '')
+    c.back.setAttribute('aria-label', topBackText ? '返回：' + topBackText : '返回')
     if (swap) {
       var swaps = c.main.querySelectorAll('[data-swap]')
       for (var si = 0; si < swaps.length; si++) swaps[si].classList.add('swap-' + swap)
@@ -9160,7 +9561,7 @@
       void c.main.offsetWidth
       c.main.classList.add('page-' + motion)
     }
-    syncTabbar(r.name)
+    syncTabbar(activeTabFor(r))
     // 整块 innerHTML 换成新页面时，读屏不会自己“看到”换页；
     // 用一个 status 区把新页标题念一遍，只有真的换页才播报。
     if (!samePage) {
@@ -9183,7 +9584,10 @@
     }
     if (currentAudio) setTimeout(updatePlayerBar, 0)
     lastRender = { name: r.name, param: r.param || null, key: incomingKey }
-    if (forceTop) window.scrollTo(0, 0)
+    if (inPageSwap && !forceTop) {
+      var swapMaxY = Math.max(0, document.body.scrollHeight - window.innerHeight)
+      window.scrollTo(0, Math.min(y, swapMaxY))
+    } else if (forceTop) window.scrollTo(0, 0)
     else if (!restorePageMemory(mem)) {
       if (samePage) {
         var maxY = Math.max(0, document.body.scrollHeight - window.innerHeight)
@@ -9212,11 +9616,7 @@
     if (r.name === 'search') setTimeout(function () {
       var si = document.getElementById('searchInput')
       if (!si) return
-      si.oninput = function () {
-        var box = document.getElementById('searchResults')
-        if (box) box.innerHTML = searchRows(si.value)
-      }
-      si.focus()
+      if (motion !== 'back') si.focus()
     }, 0)
     requestAnimationFrame(function () { revealActiveSceneChip(); updateTopBack() })
     if (r.name === 'phonology' && phonoQuiz && !phonoQuiz.done && (phonoQuiz.mode === 'listen' || phonoQuiz.mode === 'final')) {
@@ -9255,6 +9655,17 @@
 
   /* ---------- 事件 ---------- */
   app.addEventListener('click', async function (e) {
+    var skip = e.target.closest && e.target.closest('.skip-link')
+    if (skip) {
+      // 不让 href="#main" 改写路由 hash；只移动焦点并滚到主内容。
+      e.preventDefault()
+      var mainEl = document.getElementById('main')
+      if (mainEl) {
+        try { mainEl.focus({ preventScroll: true }) } catch (e2) { mainEl.focus() }
+        mainEl.scrollIntoView({ block: 'start' })
+      }
+      return
+    }
     if (!e.target.closest('.picker')) closePickers()
     var t = e.target.closest('[data-nav],[data-action],[data-grade],[data-say],[data-letter-audio],[data-file]')
     if (!t) return
@@ -9264,13 +9675,14 @@
         var rdec = String(t.dataset.readDecode).split('|')
         if (rdec[0]) readingMark(rdec[0], rdec[1], 'decoded')
       }
-      if (t.classList.contains('tab')) navReturn = null
       var backTo = t.dataset.return || ''
       if (!backTo) {
         var returnScope = t.closest('[data-return]')
         if (returnScope) backTo = returnScope.dataset.return || ''
       }
-      navUser(t.dataset.nav, null, backTo || null)
+      var isTab = t.classList.contains('tab')
+      var explicitParam = t.dataset.param !== undefined ? t.dataset.param : null
+      navUser(t.dataset.nav, explicitParam, backTo || null, { fromTab: isTab })
       return
     }
     if (t.dataset.grade) { grade(t.dataset.grade); return }
@@ -9360,22 +9772,16 @@
     }
     if (action === 'hkb-toggle') {
       var hfid = t.dataset.for
-      var hpanel = document.querySelector('.h30-kbd[data-for="' + hfid + '"]')
-      if (!hpanel) return
-      var hcode = document.getElementById(hfid)
-      if (hpanel.hidden) {
+      if (!HKB_FIELDS[hfid]) return
+      if (hkbOpenId !== hfid) {
         hkbOpenFor(hfid)
+        var hcode = document.getElementById(hfid)
         if (hcode) hcode.focus()
-      } else {
-        hkbCommit()
-        hpanel.hidden = true
-      }
+      } else hkbCloseFor(hfid)
       return
     }
     if (action === 'hkb-hide') {
-      hkbCommit()
-      var hp2 = t.closest('.h30-kbd')
-      if (hp2) hp2.hidden = true
+      hkbCloseFor(t.closest('.h30-kbd') && t.closest('.h30-kbd').dataset.for)
       return
     }
     if (action === 'hkb-key') { hkbKey(t.dataset.jamo); return }
@@ -9621,15 +10027,18 @@
     }
     if (action === 'writing-pattern') {
       captureWritingInput()
-      if (writingPattern) {
-        if (!state.writing.drafts || typeof state.writing.drafts !== 'object' || Array.isArray(state.writing.drafts)) state.writing.drafts = {}
-        if (writingText) state.writing.drafts[writingPattern] = writingText
-        else delete state.writing.drafts[writingPattern]
+      flushWritingDraft()
+      hkbCommit()
+      var nextWritingId = t.dataset.pattern
+      if (nextWritingId && nextWritingId !== writingPattern) {
+        writingPattern = nextWritingId
+        writingPick = null
+        writingText = writingDraftOf(writingPattern)
       }
-      writingPattern = t.dataset.pattern
-      writingPick = null
-      writingText = writingDraftOf(writingPattern)
-      save(); render(); return
+      hkbOpenId = ''
+      save()
+      goRoute('writing', writingPattern, { replace: true, returnTo: navReturn })
+      return
     }
     if (action === 'writing-pick') {
       captureWritingInput()
@@ -10162,8 +10571,9 @@
   app.addEventListener('input', function (e) {
     var tid = e.target && e.target.id
     if (tid === 'searchInput') {
+      searchQuery = e.target.value
       var box = document.getElementById('searchResults')
-      if (box) box.innerHTML = searchRows(e.target.value)
+      if (box) box.innerHTML = searchRows(searchQuery)
       return
     }
     if (tid === 'writingInput') {
@@ -10205,7 +10615,13 @@
   })
   app.addEventListener('focusin', function (e) {
     var fid = e.target && e.target.id
-    if (fid && HKB_FIELDS[fid]) hkbOpenFor(fid)
+    // 只有键盘已显式展开时才同步目标输入框；普通聚焦不再自动弹出屏幕键盘，避免与系统输入法叠两层。
+    if (fid && HKB_FIELDS[fid] && hkbOpenId === fid) {
+      hkbTargetId = fid
+      var el = document.getElementById(fid)
+      if (el) hkbBase = el.value
+      hkbKeys = []
+    }
   })
   window.addEventListener('beforeunload', function () {
     var jn = document.getElementById('journalNote')
@@ -10265,27 +10681,69 @@
   })
 
   document.addEventListener('keydown', function (e) {
-    if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) {
+    var askOpen = !!(askEl && !askEl.hidden)
+    if (askOpen) {
+      // Escape / Enter / Tab 由 ensureAsk 的焦点陷阱统一处理；其余按键阻止默认行为，防止背景滚动或快捷键穿透。
+      if (e.key !== 'Escape' && e.key !== 'Enter' && e.key !== 'Tab') e.preventDefault()
+      return
+    }
+    if (e.isComposing || e.keyCode === 229) return
+
+    // 自绘下拉键盘：按钮上方向键展开，面板内上下循环移动。
+    if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && e.target && e.target.classList && e.target.classList.contains('picker-btn')) {
+      var pbPicker = e.target.closest('.picker')
+      if (pbPicker && !pbPicker.classList.contains('open')) {
+        e.preventDefault(); e.target.click()
+        setTimeout(function () {
+          var opt = pbPicker.querySelector('.picker-option.on') || pbPicker.querySelector('.picker-option')
+          if (opt) opt.focus()
+        }, 0)
+        return
+      }
+    }
+    var openPick = document.querySelector('.picker.open')
+    if (openPick && openPick.contains(e.target)) {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        var popts = openPick.querySelectorAll('.picker-option:not(:disabled)')
+        if (popts.length) {
+          var curIdx = Array.prototype.indexOf.call(popts, document.activeElement)
+          var nextIdx = e.key === 'ArrowDown' ? (curIdx + 1) % popts.length : (curIdx <= 0 ? popts.length - 1 : curIdx - 1)
+          e.preventDefault(); popts[nextIdx].focus()
+        }
+        return
+      }
+    }
+
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'k' || e.key === 'K')) {
       e.preventDefault()
-      navUser('search')
+      if (route().name !== 'search') navUser('search')
       return
     }
     if (e.key === 'Escape') {
       if (document.querySelector('.picker.open')) {
+        var pickerBtn = document.querySelector('.picker.open .picker-btn')
         closePickers()
+        if (pickerBtn) pickerBtn.focus()
         e.preventDefault()
         return
       }
       var er = route()
-      if (er.name !== 'today' || navStack.length) { e.preventDefault(); appBack() }
+      var hasPeelable = (er.name === 'wordbook' && wbQuiz) || (er.name === 'practice' && mistakeRedo) ||
+        (er.name === 'typing' && typingRun) || (er.name === 'method' && methodUI.run) || (er.name === 'phonology' && phonoQuiz)
+      if (hasPeelable || er.name !== 'today' || hasContextReturn(er)) {
+        // 一级非今日标签根页不绑 Esc（不误把浏览中的用户踢回今日）；其余子页/页内态按 Esc 返回。
+        if (isNavName(er.name) && !hasPeelable && !hasContextReturn(er) && !(er.name === 'cards' && session)) return
+        e.preventDefault()
+        appBack()
+      }
       return
     }
+    if (e.ctrlKey || e.metaKey || e.altKey) return
     var er2 = route()
     // 字母详情：← → 切上一个 / 下一个，首尾循环。输入框里不抢方向键。
     if (er2.name === 'letters' && er2.param && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
       var kbT = e.target
       if (kbT && (kbT.tagName === 'INPUT' || kbT.tagName === 'TEXTAREA' || kbT.tagName === 'SELECT' || kbT.isContentEditable)) return
-      if (e.ctrlKey || e.metaKey || e.altKey) return
       var kbDir = e.key === 'ArrowRight' ? 'next' : 'prev'
       var kbL = letterNeighbor(er2.param, kbDir)
       if (!kbL) return
@@ -10295,30 +10753,40 @@
       return
     }
     if (er2.name === 'drill' && drillRun && !drillRun.done) {
-      if (e.target && e.target.tagName === 'INPUT') {
-        if (e.key === 'Enter') { e.preventDefault(); drillSubmitDictation() }
-        return
-      }
       if (e.key === 'Enter') {
         e.preventDefault()
-        if (drillRun.mode === 'order') drillSubmitOrder()
-        else if (drillRun.mode === 'dictation') drillSubmitDictation()
+        if (drillRun.feedback) drillNext()
+        else if (drillRun.mode === 'order') drillSubmitOrder()
+        else drillSubmitDictation()
         return
       }
-      if (/^[1-4]$/.test(e.key)) {
+      if (!drillRun.feedback && /^[1-4]$/.test(e.key)) {
         var dch = document.querySelectorAll('[data-action="drill-choice"]')[Number(e.key) - 1]
         if (dch) dch.click()
       }
       return
     }
-    if (er2.name === 'quiz' && quizRun && !quizRun.done && /^[1-4]$/.test(e.key)) {
-      var qch = document.querySelectorAll('[data-action="quiz-answer"]')[Number(e.key) - 1]
-      if (qch) qch.click()
+    if (er2.name === 'quiz' && quizRun && !quizRun.done) {
+      if (e.key === 'Enter' && quizRun.feedback) {
+        e.preventDefault(); quizNext(); return
+      }
+      if (/^[1-4]$/.test(e.key) && !quizRun.feedback) {
+        var qch = document.querySelectorAll('[data-action="quiz-answer"]')[Number(e.key) - 1]
+        if (qch) qch.click()
+      }
       return
     }
-    if (er2.name === 'grammar' && grammarQuiz && !grammarQuiz.done && /^[1-4]$/.test(e.key)) {
-      var gch = document.querySelectorAll('[data-action="grammar-quiz-answer"]')[Number(e.key) - 1]
-      if (gch) gch.click()
+    if (er2.name === 'grammar' && grammarQuiz && !grammarQuiz.done) {
+      if (e.key === 'Enter' && grammarQuiz.feedback) {
+        e.preventDefault()
+        var gnext = document.querySelector('[data-action="grammar-quiz-next"]')
+        if (gnext) gnext.click()
+        return
+      }
+      if (/^[1-4]$/.test(e.key) && !grammarQuiz.feedback) {
+        var gch = document.querySelectorAll('[data-action="grammar-quiz-answer"]')[Number(e.key) - 1]
+        if (gch) gch.click()
+      }
       return
     }
     if (er2.name === 'phonology' && phonoQuiz && !phonoQuiz.done && /^[1-4]$/.test(e.key)) {
@@ -10327,7 +10795,6 @@
       return
     }
     if (er2.name === 'typing' && typingRun && !typingRun.done) {
-      if (e.ctrlKey || e.metaKey || e.altKey) return
       if (e.key === 'Backspace') { e.preventDefault(); typingBack(); return }
       if (e.key === 'Enter') {
         e.preventDefault()
@@ -10340,33 +10807,74 @@
       return
     }
     if (route().name !== 'cards' || !session || session.idx >= session.queue.length) return
-    if (e.code === 'Space') {
+    var ktag = e.target && e.target.tagName
+    var onInteractive = ktag === 'BUTTON' || ktag === 'A' || ktag === 'INPUT' || ktag === 'TEXTAREA' || ktag === 'SELECT'
+    if (e.code === 'Space' && !onInteractive) {
       e.preventDefault()
       if (!session.flipped) { session.flipped = true; render() }
       return
     }
-    if (!session.flipped) return
+    if (!session.flipped || onInteractive) return
     if (e.key === '1') grade('again')
     if (e.key === '2') grade('hard')
     if (e.key === '3') grade('good')
     if (e.key === '4') grade('easy')
   })
 
-  // Android 硬件返回：交给 Web 层判断，根页返回 false 让原生退出。
+  // Android 硬件返回 / 预测性返回：先关弹层与页内态；只有今日一级根页且无上下文来源时交回原生退出。
   window.h30HandleBack = function () {
+    if (askEl && !askEl.hidden) { closeAsk(false); return true }
+    if (document.querySelector('.picker.open')) { closePickers(); return true }
     var r = route()
-    if (r.name === 'today' && !navStack.length) return false
+    var hasPeelable = (r.name === 'wordbook' && wbQuiz) || (r.name === 'practice' && mistakeRedo) ||
+      (r.name === 'typing' && typingRun) || (r.name === 'method' && methodUI.run) || (r.name === 'phonology' && phonoQuiz) ||
+      (r.name === 'cards' && session)
+    if (r.name === 'today' && !r.param && !hasContextReturn(r) && !hasPeelable) return false
     appBack()
     return true
   }
 
-  // 系统/浏览器的返回不带「来路」，交给 render() 按层级差判断方向：
-  // 回顶层会从左侧进，往深里走从右侧进，同层只淡入。
-  window.addEventListener('hashchange', function () { render() })
-  // 浏览器返回键走 popstate（pushState 不触发 hashchange）；同步退回上一页并重绘。
-  window.addEventListener('popstate', function () {
-    if (navStack.length) navStack.pop()
-    render()
+  // 浏览器 Back/Forward、手势返回：统一在 popstate 同步处理；hashchange 仅作无 popstate 环境的兜底。
+  window.addEventListener('hashchange', function () {
+    if (revertingPop || bypassNextPos !== null) return
+    if (!location.hash || location.hash.indexOf('#/') !== 0) return
+    if (location.hash !== lastRender.key) adoptHashEntry(location.hash)
+  })
+  window.addEventListener('popstate', function (e) {
+    if (revertingPop) {
+      revertingPop = false
+      popBusy = false
+      popQueued = null
+      bypassNextPos = null
+      try {
+        var curSt = Object.assign({}, history.state || {}, { h30: location.hash })
+        if (typeof curSt.h30Pos !== 'number') curSt.h30Pos = histPos
+        history.replaceState(curSt, '', location.hash)
+      } catch (e0) {}
+      return
+    }
+    var destHash = location.hash || '#/today'
+    if (destHash.indexOf('#/') !== 0) return // 忽略非路由锚点 hash 穿越
+    var destPos = e.state && typeof e.state.h30Pos === 'number' ? e.state.h30Pos : null
+    if (bypassNextPos !== null) {
+      if (destPos !== bypassNextPos) return
+      bypassNextPos = null
+      popBusy = false
+      popQueued = null
+      histPos = destPos
+      histByPos[histPos] = destHash
+      navReturn = (e.state && e.state.h30Return) || null
+      histReturnByPos[histPos] = navReturn
+      if (lastRender.key !== destHash) render()
+      return
+    }
+    if (destPos === null) {
+      // 外部 location.hash 导航创建的条目（或跨出本应用标记范围的历史条目）：认领为本时间线新位置。
+      adoptHashEntry(destHash)
+      return
+    }
+    if (destPos === histPos && location.hash === lastRender.key) return
+    handleNativePop(e.state || null, destHash)
   })
   window.addEventListener('scroll', updateTopBack, { passive: true })
   window.addEventListener('resize', updateTopBack)
@@ -10376,9 +10884,7 @@
     if (t && t.classList && t.classList.contains('scenechips')) syncStripFade(t)
   }, { capture: true, passive: true })
 
-  if (!location.hash) {
-    try { history.replaceState(null, '', '#/today') } catch (e) { location.hash = '#/today' }
-  }
+  initHistory()
   loadSessionSnapshot()
   loadLastSessionSnapshot()
   refreshClips().then(function () {
@@ -10387,7 +10893,7 @@
   ensureToast()
   render()
   if (!state.onboardedAt && route().name === 'today' && !Object.keys(state.seen).length) {
-    navigate('start', null, null, false)
+    goRoute('start', null, { forcePush: true, returnTo: null })
   }
   setTimeout(function () {
     restoreFromDbIfNeeded()

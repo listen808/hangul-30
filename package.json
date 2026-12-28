@@ -1,6 +1,6 @@
 {
   "name": "hangul-30",
-  "version": "0.29.0",
+  "version": "0.30.0",
   "private": true,
   "type": "module",
   "description": "30 天韩语发音训练包：内容数据与双端学习器",
@@ -8,6 +8,7 @@
     "build": "node scripts/build.mjs",
     "check": "node scripts/build.mjs --check",
     "test:srs": "node scripts/simulate-srs.mjs",
+    "verify:interaction": "node scripts/verify-interaction.cjs",
     "build:web": "node scripts/build.mjs && node scripts/build-web.mjs",
     "build:android": "npm run build:web && npx cap sync android && cd android && gradlew.bat assembleDebug"
   },

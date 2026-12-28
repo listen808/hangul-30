@@ -75,7 +75,13 @@
     var now = performance.now()
     if (now - popupAt > 150) {
       popupAt = now
-      popupOpen = !!document.querySelector(POPUP)
+      popupOpen = false
+      // 自绘下拉收起时 role=listbox 仍在 DOM 里，只排除「可见」弹层，避免有下拉框的页面提示层全灭。
+      var nodes = document.querySelectorAll(POPUP)
+      for (var i = 0; i < nodes.length; i++) {
+        var n = nodes[i]
+        if (!n.hidden && n.getClientRects && n.getClientRects().length > 0) { popupOpen = true; break }
+      }
     }
     return popupOpen
   }
