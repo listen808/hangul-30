@@ -2165,12 +2165,29 @@
     return true
   }
 
+  // 明确写出的返回目标必须真的到达目标，不能被历史栈带到别的页（例如字母详情“回到字母表”回到场景）。
   function backNav(name, param) {
+    // 显式返回后清掉 navStack 里对应的来路，避免下一次无目标返回跳到已离开的页。
+    var found = -1
+    for (var bi = navStack.length - 1; bi >= 0; bi--) {
+      if (navStack[bi].name === name && (navStack[bi].param || null) === (param || null)) { found = bi; break }
+    }
+    if (found >= 0) navStack = navStack.slice(0, found)
+    else if (!param && NAV.some(function (n) { return n[0] === name })) navStack = []
+    suppressNavPush = true
+    pendingBack = true
+    navigate(name, param, null, true, true)
+    pendingBack = false
+    suppressNavPush = false
+  }
+
+  // 仅“未标注目标”的上下文返回（如拆读来源的「← 返回」、系统返回键）才优先回到上一页。
+  function historyBack(fallbackName, fallbackParam) {
     suppressNavPush = true
     pendingBack = true
     var prev = navStack.length ? navStack.pop() : null
-    if (prev) navigate(prev.name, prev.param)
-    else navigate(name, param)
+    if (prev) navigate(prev.name, prev.param, null, true, true)
+    else navigate(fallbackName || 'today', fallbackParam || null, null, true, true)
     pendingBack = false
     suppressNavPush = false
   }
@@ -2212,7 +2229,7 @@
     navigate(name, param, returnTo, true)
   }
 
-  function navigate(name, param, returnTo, record) {
+  function navigate(name, param, returnTo, record, replaceHistory) {
     if (returnTo) navReturn = returnTo
     else if (route().name !== name) navReturn = null
     if (name !== 'speak' && name !== 'intro') resetRecording()
@@ -2235,7 +2252,9 @@
       }
       // pushState 不触发 popstate；只有系统/浏览器返回才走 popstate
       try {
-        history.pushState({ h30: hash }, '', hash)
+        // 应用内返回只替换当前历史条目，浏览器/安卓再按一次「返回」不会又跳回刚离开的子页。
+        if (replaceHistory) history.replaceState({ h30: hash }, '', hash)
+        else history.pushState({ h30: hash }, '', hash)
         render()
       } catch (e) {
         location.hash = hash
@@ -2288,14 +2307,44 @@
     return false
   }
 
-  async function appBack() {
+  async function appBack(target, useHistory) {
     var r = route()
+    var explicit = String(target || '')
+    var exParts = explicit.split('/')
+    var explicitName = exParts[0]
+    var explicitParam = exParts.length > 1 ? exParts.slice(1).join('/') : null
     if (r.name === 'letters' || r.name === 'letter') stopSpeech()
     if (recording) {
       if (!(await ask('这段录音还没保存，返回会丢失。继续返回？'))) return
       resetRecording()
     }
     if (hasUnsavedForm() && !(await ask('表单还没保存，返回会丢弃这次填写。继续返回？'))) return
+    // 页内的临时练习/自测状态：返回文案写的是列表名时，先回到本页列表，而不是跳到别的页。
+    if (r.name === 'wordbook' && wbQuiz && (!explicit || explicit === 'wordbook')) {
+      wbQuiz = null
+      render(true)
+      return
+    }
+    if (r.name === 'practice' && mistakeRedo && (!explicit || explicit === 'practice')) {
+      mistakeRedo = null
+      render(true)
+      return
+    }
+    if (r.name === 'typing' && typingRun && (!explicit || explicit === 'typing' || explicit === 'today')) {
+      if (typingRun.done) {
+        typingRun = null
+        render(true)
+      } else {
+        typingRun = null
+        historyBack('today')
+      }
+      return
+    }
+    if (r.name === 'drill' && (!explicit || explicit === 'practice')) {
+      drillRun = null
+      backNav('practice')
+      return
+    }
     if (r.name === 'cards') {
       if (session && session.queue && session.idx >= session.queue.length) {
         session = null
@@ -2350,18 +2399,23 @@
       backNav('dialogue')
       return
     }
+    if (useHistory) { historyBack(explicitName || 'today', explicitParam); return }
+    if (explicit) { backNav(explicitName, explicitParam); return }
     if (r.name === 'dialogue') { backNav(r.param ? 'dialogue' : 'today'); return }
     if (r.name === 'radio') { backNav(r.param ? 'radio' : 'today'); return }
     if (r.name === 'map') { backNav('today'); return }
     if (r.name === 'final') { backNav('today'); return }
     if (r.name === 'quiz') { backNav(navReturn || quizParent(r.param)); return }
     if (r.name === 'oral') { backNav('final'); return }
+    if (r.name === 'reading' && r.param) { backNav('reading'); return }
+    if (r.name === 'journal' && r.param) { backNav('journal'); return }
     if (r.name === 'phonology' && r.param) { backNav('phonology'); return }
     if (r.name === 'phrases' && r.param) { backNav('phrases'); return }
     if (r.name === 'grammar' && r.param) { backNav('grammar'); return }
     if (r.name === 'library' && r.param) { backNav('library'); return }
     if (r.name === 'letters' && r.param) { backNav('letters'); return }
-    backNav('today')
+    // 顶部返回 / 系统返回：上下文返回优先，没有历史再回今日。
+    historyBack('today')
   }
 
   function route() {
@@ -2768,10 +2822,18 @@
     setTimeout(function () { if (cell.classList) cell.classList.remove('is-flash') }, 900)
   }
 
+  // 页头返回文案与目标保持一致：写的是哪一页，就回到哪一页。
+  var BACK_LABEL_TARGET = {
+    '今日': 'today', '今日手账': 'journal', '今日卡片': 'cards', '规则页': 'phonology', '学习素材': 'library',
+    '练习中心': 'practice', '生词本': 'wordbook', '微阅读': 'reading', '精听电台': 'radio',
+    '分支对话': 'dialogue', '结营测试': 'final', '字母表': 'letters', '打字': 'typing', '退出': 'typing',
+    '音变规则': 'phonology', '场景句': 'phrases'
+  }
   function pageHead(o) {
     o = o || {}
+    var backTarget = o.backTarget || BACK_LABEL_TARGET[o.back] || (o.back === PATTERN_COUNT + ' 句型' ? 'grammar' : '')
     return '<header class="page-head">' +
-      (o.back ? '<button type="button" class="back-link" data-action="app-back"><span aria-hidden="true">←</span>' + esc(o.back) + '</button>' : '') +
+      (o.back ? '<button type="button" class="back-link" data-action="app-back"' + (backTarget ? ' data-back-target="' + esc(backTarget) + '"' : '') + '><span aria-hidden="true">←</span>' + esc(o.back) + '</button>' : '') +
       '<div class="page-head-copy">' +
         '<div class="eyebrow">' + esc(o.eyebrow) + '</div>' +
         '<div class="page-head-title"><h1>' + esc(o.title) + '</h1>' +
@@ -4025,7 +4087,7 @@
           '</button>' +
         '</div>' +
         handoff +
-        '<div class="pager-foot"><button type="button" class="btn ghost small" data-action="app-back">← 回到字母表</button>' +
+        '<div class="pager-foot"><button type="button" class="btn ghost small" data-action="app-back" data-back-target="letters">← 回到字母表</button>' +
           '<div class="pager-actions">' +
             '<button type="button" class="btn ghost small" data-action="letter-playall">▶ 连播 ' + seq.length + '</button>' +
             '<button type="button" class="btn ghost small" data-action="letter-kind" data-kind="' + (sel.kind === 'consonant' ? 'vowel' : 'consonant') + '">' + (sel.kind === 'consonant' ? '看元音' : '看辅音') + '</button>' +
@@ -6766,7 +6828,7 @@
           format: 'hangul30.h30',
           version: 2,
           schemaVersion: 2,
-          app: '0.26.0',
+          app: '0.27.0',
           exportedAt: new Date().toISOString(),
           checksum: bundleChecksum(state, recordings),
           progress: state,
@@ -8074,7 +8136,14 @@
               mk(nx, ci + 1) + '下一句 →' + (nx ? '</button>' : '</button>') +
               '</div>'
           }
-          return '<div class="between" style="margin-top:var(--sp-3)"><span class="chip">来源 · ' + esc(cur.ctxList ? cur.ctxList.label : cur.tag) + '</span><span class="row"><button class="btn ghost small" data-action="app-back">← 返回</button><button class="btn ghost small" data-nav="phrases">去场景句</button></span></div>' + nav
+          var backRoute = ''
+          if (cur.ctx && cur.ctx.id) {
+            var ck = String(cur.ctx.k || '')
+            var baseRoute = ck === 'reading' ? 'reading' : (ck === 'dialogue' || ck === 'dialogue-ok') ? 'dialogue' : ck === 'grammar' ? 'grammar' : ck === 'scene' ? 'phrases' : ''
+            if (baseRoute) backRoute = baseRoute + '/' + cur.ctx.id
+          }
+          var backAttr = backRoute ? ' data-back-target="' + esc(backRoute) + '"' : ' data-back-history="1"'
+          return '<div class="between" style="margin-top:var(--sp-3)"><span class="chip">来源 · ' + esc(cur.ctxList ? cur.ctxList.label : cur.tag) + '</span><span class="row"><button class="btn ghost small" data-action="app-back"' + backAttr + '>← 返回</button><button class="btn ghost small" data-nav="phrases">去场景句</button></span></div>' + nav
         })()
       : ''
 
@@ -8635,6 +8704,13 @@
     syncTopbar(r)
     c.main.className = 'shell'
     c.main.innerHTML = view.replace(/♪/g, icon('play', 'icon-inline'))
+    // 顶栏返回键与页头返回链接共用同一语义：有明确文案目标就按目标走，不靠历史栈猜。
+    var headBack = c.main.querySelector('.page-head .back-link[data-action="app-back"]')
+    if (headBack && headBack.dataset.backTarget) c.back.dataset.backTarget = headBack.dataset.backTarget
+    else delete c.back.dataset.backTarget
+    if (headBack && headBack.dataset.backHistory === '1') c.back.dataset.backHistory = '1'
+    else delete c.back.dataset.backHistory
+    c.back.setAttribute('aria-label', headBack ? '返回：' + headBack.textContent.replace('←', '').trim() : '返回')
     if (swap) {
       var swaps = c.main.querySelectorAll('[data-swap]')
       for (var si = 0; si < swaps.length; si++) swaps[si].classList.add('swap-' + swap)
@@ -8901,7 +8977,7 @@
     if (action === 'onboard-back') { onboardStep = Math.max(0, onboardStep - 1); render(); return }
     if (action === 'onboard-finish') { finishOnboarding(false); return }
     if (action === 'onboard-skip') { finishOnboarding(true); return }
-    if (action === 'app-back') { appBack(); return }
+    if (action === 'app-back') { appBack(t.dataset.backTarget || '', t.dataset.backHistory === '1'); return }
     if (action === 'trace-clear') { clearLetterTrace(); return }
     if (action === 'trace-guide') {
       var tp = document.getElementById('tracePad')
@@ -9776,6 +9852,11 @@
   // 系统/浏览器的返回不带「来路」，交给 render() 按层级差判断方向：
   // 回顶层会从左侧进，往深里走从右侧进，同层只淡入。
   window.addEventListener('hashchange', function () { render() })
+  // 浏览器返回键走 popstate（pushState 不触发 hashchange）；同步退回上一页并重绘。
+  window.addEventListener('popstate', function () {
+    if (navStack.length) navStack.pop()
+    render()
+  })
   window.addEventListener('scroll', updateTopBack, { passive: true })
   window.addEventListener('resize', updateTopBack)
   // 横向 chip 条滚动时同步左淡出（冒泡到 window，用捕获拿子元素滚动）

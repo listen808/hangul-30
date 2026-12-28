@@ -564,3 +564,10 @@
 - 新增：精听电台（`#/radio`，9 场景 90 句，盲听/原文/中文/跳句/整段连听，`state.radio.heard` 持久化）；学习地图（`#/map`，4 阶段 23 入口自动进度）；故事贴纸馆（8 篇微阅读贴纸图鉴）；今日页更多专项 26 项。
 - 验收：`npm run check` / `build:web` 通过；`verify-026` 全过 + `verify-025` 全量回归；320/390/430 新页面 0 溢出、0 pageerror。
 - 版本与产物：0.26.0 / versionCode 56；Web 内核 2,366,696 bytes / `fa48aac1…`；四包 30,298,089 / 155,877,461 / 17,414,573 / 17,679,982；lite 含 1670 MP3；详见 `docs/05-platforms.md` 五十一与 `docs/34-app-ideas-0.26.0.md`。
+
+## 0.27.0 返回语义与交互一致性修复执行状态（2026-12-29，个人非商用）
+
+- 根因：旧 `appBack()` 只按 `navStack` 历史 pop，忽略按钮/页头目标；顶栏返回键没有目标；`pushState` 后未监听 `popstate`；应用内返回也 pushState 污染历史；拆读来源返回会被内部切句压栈干扰。
+- 修复：显式目标 `backNav`（`replaceState` + 清理 `navStack`）；页头标签 `BACK_LABEL_TARGET` 全量映射并同步顶栏返回键；`appBack` 先清生词本闪卡/错题重做/专项练习/打字进行中与结果；浏览器 `popstate` 重绘；拆读来源返回按 ctx 回真实来源页；手账历史页回今日手账。
+- 验收：`npm run check` / `build:web` 通过；`verify-027-nav` 全通过 + `verify-025/026` 全量回归通过；320/390/430 溢出 0、0 pageerror。
+- 版本与产物：0.27.0 / versionCode 57；Web 内核 2,371,604 bytes / `5346ecf6…`；四包 30,301,517 / 155,880,889 / 17,416,092 / 17,681,480；lite 含 1670 MP3；详见 `docs/05-platforms.md` 五十二与 `docs/35-navigation-fixes-0.27.0.md`。
