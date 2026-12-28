@@ -134,6 +134,21 @@ torikorean 首页是长滚动官网，用「11:00 学会一句话 → 16:30 和�
 - 未做：B 轨（男声）仍为 TTS；最小对立 15 组仍待真人。
 - 许可提醒：版权归 torikorean 作者；仅个人非商用学习，勿再分发；若将来公开发布须换自录或取得授权。
 
+### 5.7 落地记录（2026-12-28，0.23.17）：P0/P1 差异全部补齐
+
+> 只学结构与机制，例句、讲解、题库、文案全部自写；新增音频仅用内置离线原声或系统 TTS，不新增任何 torikorean 音频。
+
+- **P0-1 音节拆读 + P1-7 滚动解构 + P1-8 句内点词查义**：新页 `#/decode`（`decodeView/decodePlay/setupDecode/showDecodeLookup`）。四层 `.decode-layer` 用 IntersectionObserver 逐层揭示（reduced-motion 直接显示）；整句按词可点，点词查义（`DECODE_EXTRA` 补充表 + vocab/passive/letter-examples/grammar examples，剥两层助词/词尾后回查原形）；音节卡用 `jamoOf` 拆 初/中/终 并标注音（终声标代表音）；朗读时按音节权重与音频时长逐词切换 `.is-speaking` 高亮。入口：今日「更多专项练习」、场景句页头「逐层拆读」、今日手账卡「拆开读懂」。词覆盖：230 句 603 个词，补充表补齐后 600/603（99.5%）可查义，余下提示按音节读。
+- **P0-2 语体三档**：`scripts/apply-content-024.mjs` 给 `content/grammar.yaml` 48 句型各写 `register:{formal,polite,casual,note}`，句型页渲染 `.register-grid` 三行对照（正式 합니다체 / 礼貌 해요체 / 半语 반말）并可逐条播放；`npm run check` 48/48 通过。
+- **P0-3 今日一句 / 30 天生活线 + P1-10 每日手账**：`plan.yaml` 30 天各加 `takeaway:{kr,zh}`，全部在 `audioMap` 有离线音频（30/30）；今日页三段计划下新增 `.takeaway-card`，带朗读按钮、「拆开读懂 / 跟读这句」入口，三段全勾后盖「今日已带走 · Dn」章。
+- **P0-4 随声高亮跟读**：`playSequence(texts, rate, gap, onIndex)` 增加逐句回调（不影响字母、影子跟读等旧调用）；场景句「连播」时当前句 `.phrase.is-speaking` 高亮并写入 `speak.heard`，单句 ♪ 播放也同步高亮所在句。
+- **P0-5 韩语打字**：新页 `#/typing`（`typingView/typingCompose/startTypingRun`）。2-set 键位（qㅂ wㅈ eㄷ rㄱ tㅅ …，Shift 大写或连按两次出紧音，复合元音 `ㅗ+ㅐ=ㅙ` 等 7 组、双收音 `ㄳㄵㄶㄺㄻㄼㄽㄾㄿㅀㅄ` 合并/拆分、收音遇元音自动移作下一音节初声）；屏幕键盘 + 电脑键盘映射 + 退格/回车；词库取 vocab 中有离线音的 2–4 音节词 210 个，每轮 10 词；`state.typing{passed,runs,last}` 已加入 `defaultState/normalize` 白名单；`typingCompose` 对 210 词全量往返测试 210/210 通过。
+- **P0-6 收藏册 / 成就**：进度页新增「30 天图鉴」16 枚徽章（启程/40 音/描红/连学 3·7·15·30 天/百卡/250 卡/句型/开口/听力/拼读/测验/对话/打字）与「场景收藏册」20 张场景卡（听过即收录，整组听完盖「全收」；点卡片直达场景句）。
+- **P1-9 预置对话剧本**：`DIALOGUES` 由 4 场景扩到 9 场景，新增 cafe / taxi / airport / shopping / return，每场景 3 轮、3 选项；对话列表与今日入口文案改为动态场景数。
+- **状态字段**：`defaultState/normalize` 新增 `typing`、`ui.decodeScene/decodeIdx`，并补回 `speak.heard` 的持久化（此前 `markHeard` 写入后会在重载时被 normalize 丢弃）。
+- **测试**：Playwright（本机 Chrome）跑 today/decode/typing/grammar/phrases/dialogue/stats 等路由：0 pageerror、0 console error；今日手账勾选盖章、拆读四层 + 点词 + 朗读高亮、场景句连播高亮、g-01 三档、打字正确/退格/自动下一词、对话 9 场景、图鉴 16 枚 + 收藏册 20 张全部通过；390/320/430 三宽度无横向溢出；刷新后 `typing.passed` 与 `speak.heard` 仍在。
+- **打包（0.23.17，2026-12-28）**：`scripts/release.ps1 -Version 0.23.17` 通过；Web 内核 2,205,014 bytes / `dcd3559e…`；完整 APK 145,777,892 / `7905d447…`，轻量 APK 20,198,520 / `76fbeddc…`，setup 11,858,862 / `47290911…`，便携 ZIP 10,388,070 / `641b138c…`；两版 APK 签名通过、内置内核与源同 SHA。打包前 `dist\release-0.23.17.log` 已核对 40 个 `letters-human` MP3 照常打入 setup。
+
 ---
 
 ## 六、版权红线（与 README 第 10 节一致）

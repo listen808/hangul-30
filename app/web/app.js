@@ -194,13 +194,14 @@
       lastFreezeAt: null,
       mistakes: [],
       drills: { runs: [], last: {} },
-      speak: { count: 0, scene: 'greeting', idx: 0, ratings: {}, lastAt: null },
+      speak: { count: 0, scene: 'greeting', idx: 0, ratings: {}, heard: {}, lastAt: null },
       check: { runs: [], last: null },
       checkpoints: {},
       quizzes: {},
       final: { runs: [], last: null },
       oral: { attempts: [], last: null },
       dialogue: { best: {}, runs: [] },
+      typing: { runs: [], last: null, passed: {} },
       grammar: { practiced: {}, correct: {}, wrong: {}, quizRuns: [], quizLast: null },
       spell: { cho: 'ㄱ', jung: 'ㅏ', jong: '', out: '', runs: [], last: null },
       phonology: { runs: [], last: null, listenRuns: [], listenLast: null, finalRuns: [], finalLast: null },
@@ -285,7 +286,9 @@
         letterTab: s.ui && s.ui.letterTab === 'vowel' ? 'vowel' : 'consonant',
         phraseRole: s.ui && ['A', 'B'].indexOf(s.ui.phraseRole) >= 0 ? s.ui.phraseRole : 'off',
         reviewWrong: !!(s.ui && s.ui.reviewWrong),
-        lastLetter: s.ui && typeof s.ui.lastLetter === 'string' ? s.ui.lastLetter : ''
+        lastLetter: s.ui && typeof s.ui.lastLetter === 'string' ? s.ui.lastLetter : '',
+        decodeScene: s.ui && typeof s.ui.decodeScene === 'string' ? s.ui.decodeScene : '',
+        decodeIdx: Math.max(0, Number(s.ui && s.ui.decodeIdx) || 0)
       },
       // 字母层掌握度：seen 记看过的时间，traceBest 记描红最好分（0–100）
       letters: {
@@ -297,6 +300,7 @@
         scene: s.speak && typeof s.speak.scene === 'string' ? s.speak.scene : 'greeting',
         idx: Math.max(0, Number(s.speak && s.speak.idx) || 0),
         ratings: s.speak && s.speak.ratings && typeof s.speak.ratings === 'object' ? s.speak.ratings : {},
+        heard: s.speak && s.speak.heard && typeof s.speak.heard === 'object' ? s.speak.heard : {},
         lastAt: s.speak && typeof s.speak.lastAt === 'string' ? s.speak.lastAt : null
       },
       check: {
@@ -316,6 +320,11 @@
       dialogue: {
         best: s.dialogue && s.dialogue.best && typeof s.dialogue.best === 'object' ? s.dialogue.best : {},
         runs: s.dialogue && Array.isArray(s.dialogue.runs) ? s.dialogue.runs.slice(-12) : []
+      },
+      typing: {
+        runs: s.typing && Array.isArray(s.typing.runs) ? s.typing.runs.slice(-12) : [],
+        last: s.typing && s.typing.last && typeof s.typing.last === 'object' ? s.typing.last : null,
+        passed: s.typing && s.typing.passed && typeof s.typing.passed === 'object' ? s.typing.passed : {}
       },
       grammar: {
         practiced: s.grammar && s.grammar.practiced && typeof s.grammar.practiced === 'object' ? s.grammar.practiced : {},
@@ -1565,12 +1574,13 @@
     return speak(letter, voice, onDone)
   }
 
-  function playSequence(texts, rate, gap) {
+  function playSequence(texts, rate, gap, onIndex) {
     stopSpeech()
     var token = speechToken
     var between = gap == null ? 280 : gap
     function next(i) {
       if (token !== speechToken || i >= texts.length) return
+      if (onIndex) { try { onIndex(i) } catch (e) {} }
       playOne(texts[i], function () {
         if (token !== speechToken) return
         setTimeout(function () { if (token === speechToken) next(i + 1) }, between)
@@ -2738,7 +2748,7 @@
       : '今日新卡与到期已清 · 评分目标 ' + todayDone + '/' + goal
     var startLabel = activeSession ? '继续学习 · ' + activeLeft + ' 项'
       : todo ? (todayDone ? '继续学习 · ' + todo + ' 项' : '开始今日学习') : doneLabel
-    var moreCount = 14 - (day >= 28 ? 1 : 0)
+    var moreCount = 18 - (day >= 28 ? 1 : 0)
     var goalPct = goal ? Math.min(100, todayDone / goal * 100) : 0
     var reminderOn = state.settings.reminderOn && todayDone < goal && new Date().getHours() >= 18
     var dayCourse = courseNewList(day)
@@ -2804,6 +2814,25 @@
           '</div>'
         }).join('') +
       '</div>' +
+      (function () {
+        var tk = p && p.takeaway
+        if (!tk) return ''
+        var taken = planCount >= 3
+        var hasTkAudio = !!(C.audioMap && C.audioMap[tk.kr])
+        return '<section class="takeaway-card' + (taken ? ' is-taken' : '') + '">' +
+          '<div class="between"><div class="takeaway-copy">' +
+            '<div class="eyebrow">今日手账 · 带走一句</div>' +
+            '<div class="takeaway-kr korean">' + esc(tk.kr) + '</div>' +
+            '<div class="small muted">' + esc(tk.zh) + '</div>' +
+          '</div>' +
+          (hasTkAudio ? '<button class="play big" data-say="' + esc(tk.kr) + '" aria-label="播放今日一句">♪</button>' : '') +
+          '</div>' +
+          '<div class="takeaway-foot">' +
+            '<span class="takeaway-stamp">' + (taken ? '今日已带走 · D' + day : '勾完三段计划 · 盖今日章') + '</span>' +
+            '<span class="row"><button class="btn ghost small" data-nav="decode">拆开读懂</button><button class="btn ghost small" data-nav="speak">跟读这句</button></span>' +
+          '</div>' +
+        '</section>'
+      })() +
       '<section class="weekstrip"><div class="between"><h2>30 天卡片覆盖</h2><span class="small muted">已学 ' + learned + ' 张</span></div>' +
         '<div class="dots">' + dots + '</div><div class="small muted" style="margin-top:var(--sp-2)">点 = 当天课程卡至少评过一次</div></section>' +
       '<div class="quickgrid main-quick" data-return="today">' +
@@ -2822,6 +2851,8 @@
           '<button class="quick" data-nav="search"><div class="t">' + icon('review') + '<span>搜索本机</span></div><div class="d">字母 · 场景 · 句型 · 词汇</div></button>' +
           '<button class="quick" data-nav="start"><div class="t">' + icon('intro') + '<span>3 分钟上手</span></div><div class="d">目标 · 三件事 · 开始</div></button>' +
           '<button class="quick" data-nav="spell"><div class="t">' + icon('spell') + '<span>拼块与盲拼</span></div><div class="d">三选择拼块 · 软键盘 · 盲拼</div></button>' +
+          '<button class="quick" data-nav="decode"><div class="t">' + icon('phrases') + '<span>逐层拆读</span></div><div class="d">整句 → 词 → 音节 → 字母 · 点词查义</div></button>' +
+          '<button class="quick" data-nav="typing"><div class="t">' + icon('spell') + '<span>韩语打字</span></div><div class="d">2-set 键盘 · 拼出单词 · 看正确率</div></button>' +
           '<button class="quick" data-nav="grammar"><div class="t">' + icon('grammar') + '<span>' + PATTERN_COUNT + ' 句型</span></div><div class="d">5 例句 + ' + (PATTERN_COUNT * 3) + ' 槽 · 全量配对</div></button>' +
           '<button class="quick" data-nav="phonology"><div class="t">' + icon('phonology') + '<span>音变规则</span></div><div class="d">7 规则 · 32 例 · 15 组对立</div></button>' +
           '<button class="quick" data-nav="numbers"><div class="t">' + icon('numbers') + '<span>数字 / 时间</span></div><div class="d">两套数词 · 量词 · 报时间价格</div></button>' +
@@ -2831,7 +2862,7 @@
           '<button class="quick" data-nav="quiz/listen"><div class="t">' + icon('listen') + '<span>场景听力</span></div><div class="d">' + C.stats.phrases + ' 句 · 听音选义 20 题</div></button>' +
           '<button class="quick" data-nav="quiz/pairs"><div class="t">' + icon('pairs') + '<span>最小对立</span></div><div class="d">15 组 · 听音选词</div></button>' +
           (day < 28 ? '<button class="quick" data-nav="final"><div class="t">' + icon('final') + '<span>结营综合测试</span></div><div class="d">六项综合 + 100 词口述</div></button>' : '') +
-          '<button class="quick" data-nav="dialogue"><div class="t">' + icon('dialogue') + '<span>分支对话</span></div><div class="d">酒店/医院/银行/求助 · 选回应</div></button>' +
+          '<button class="quick" data-nav="dialogue"><div class="t">' + icon('dialogue') + '<span>分支对话</span></div><div class="d">' + Object.keys(DIALOGUES).length + ' 场景 · 酒店/咖啡/打车/机场…</div></button>' +
           '<button class="quick" data-nav="intro"><div class="t">' + icon('intro') + '<span>1 分钟自介</span></div><div class="d">60 秒 · 录音 · 自评</div></button>' +
           '<button class="quick" data-nav="library"><div class="t">' + icon('library') + '<span>学习素材</span></div><div class="d">来源链接 · 卡片草稿</div></button>' +
         '</div>' +
@@ -4206,6 +4237,26 @@
         '</div>'
       : '<p class="small muted" style="margin-top:var(--sp-3)">点上面一个替换词，开始 3 次口头替换。先做「按公式换词」，不做自由造句。</p>'
 
+    var registerHTML = ''
+    if (p.register) {
+      var regRows = [
+        { key: 'formal', tag: '正式 · 합니다체' },
+        { key: 'polite', tag: '礼貌 · 해요체' },
+        { key: 'casual', tag: '半语 · 반말' }
+      ].map(function (row) {
+        var kr = p.register[row.key] || ''
+        return '<div class="register-row ' + row.key + '">' +
+          '<span class="register-tag">' + row.tag + '</span>' +
+          '<span class="register-kr korean">' + esc(kr) + '</span>' +
+          '<button class="icon-btn" data-say="' + esc(kr) + '" aria-label="播放' + row.tag + '">♪</button>' +
+        '</div>'
+      }).join('')
+      registerHTML = '<h3 style="margin-top:var(--sp-4)">语体三档</h3>' +
+        '<div class="register-grid">' + regRows + '</div>' +
+        (p.register.note ? '<p class="tiny muted" style="margin-top:var(--sp-2)">' + esc(p.register.note) + '</p>' : '') +
+        '<p class="tiny muted" style="margin-top:var(--sp-2)">正式体用于书面、广播、致辞；礼貌体是日常对陌生人或长辈的默认说法；半语只对亲密朋友或晚辈。通常只换句尾，助词和连接词尾不变。</p>'
+    }
+
     return '<div class="page">' +
       pageHead({
         back: '今日',
@@ -4230,6 +4281,7 @@
           '<div class="muted">' + esc(p.zh) + '</div>' +
         '</div><span class="chip">已练 ' + done + '/3</span></div>' +
         '<div class="formula">' + esc(p.formula) + '</div>' +
+        registerHTML +
         '<h3 style="margin-top:var(--sp-4)">替换槽</h3>' +
         '<div class="example-chips">' + subs + '</div>' +
         practice +
@@ -4733,15 +4785,16 @@
 
     var items = scene.items.map(function (it, i) {
       var side = i % 2 === 0 ? 'A' : 'B'
+      var task = scene.id + '-' + pad(i + 1)
       var body = '<div><div class="kr">' + esc(it.kr) + '</div>' +
         (showZh ? '<div class="zh">' + esc(it.zh) + '</div>' : '') + '</div>' +
-        '<button class="play" data-say="' + esc(it.kr) + '" data-voice="' + side + '" aria-label="播放">♪</button>'
+        '<button class="play" data-say="' + esc(it.kr) + '" data-voice="' + side + '" data-hear="' + esc(task) + '" aria-label="播放">♪</button>'
       if (role !== 'off' && side !== role) {
-        return '<details class="phrase fold"><summary><span class="role ' + side + '">' + side + '</span>' +
+        return '<details class="phrase fold" data-phrase-idx="' + i + '"><summary><span class="role ' + side + '">' + side + '</span>' +
           '对方台词 · 点开对照</summary><div class="foldbody">' +
           '<span class="role ' + side + '">' + side + '</span>' + body + '</div></details>'
       }
-      return '<div class="phrase"><span class="role ' + side + '">' + side + '</span>' + body + '</div>'
+      return '<div class="phrase" data-phrase-idx="' + i + '"><span class="role ' + side + '">' + side + '</span>' + body + '</div>'
     }).join('')
 
     var roleBtns = ['off', 'A', 'B'].map(function (r) {
@@ -4753,8 +4806,8 @@
       pageHead({
         eyebrow: 'Phrases · ' + phraseCount,
         title: '场景句',
-        desc: '按场景听、跟读、分角色练。A/B 按句子顺序交替，点 ♪ 可逐句播放。',
-        right: '<button class="btn small ghost" data-action="toggle-zh">' + (showZh ? '隐藏中文' : '显示中文') + '</button>'
+        desc: '按场景听、跟读、分角色练。A/B 按句子顺序交替，点 ♪ 可逐句播放；连播时会跟着当前句高亮。',
+        right: '<span class="row"><button class="btn small ghost" data-nav="decode">逐层拆读</button><button class="btn small ghost" data-action="toggle-zh">' + (showZh ? '隐藏中文' : '显示中文') + '</button></span>'
       }) +
       '<div class="scenechips">' + chips + '</div>' +
       '<p class="tiny muted" style="margin:8px 0 0">左右滑动看全部 ' + C.phrases.scenes.length + ' 个场景</p>' +
@@ -5495,6 +5548,43 @@
     var weeklyForecastRows = weeklyForecast.map(function (x) {
       return '<div class="load-col"><span class="load-bar"><i style="height:' + Math.round(Math.max(2, x.count / weeklyMax * 46)) + 'px"></i></span><b>' + x.count + '</b><small>' + x.label + '</small></div>'
     }).join('')
+    var heardCount = Object.keys(state.speak.heard || {}).length
+    var dlgKeys = Object.keys(DIALOGUES)
+    var dlgDone = dlgKeys.filter(function (k) { return Number(state.dialogue.best[k] || 0) >= DIALOGUES[k].steps.length }).length
+    var quizKinds = ['sound', 'vocab', 'passive', 'listen', 'pairs'].filter(function (k) { return state.quizzes && state.quizzes[k] }).length
+    var badges = [
+      { icon: '启', name: '启程', desc: '开始 30 天', got: !!state.onboardedAt || learned > 0 || lm.seen > 0 },
+      { icon: '40', name: '看全 40 音', desc: lm.seen + ' / ' + lm.total, got: lm.total > 0 && lm.seen >= lm.total },
+      { icon: '描', name: '描红全通', desc: lm.traced + ' / ' + lm.total, got: lm.total > 0 && lm.traced >= lm.total },
+      { icon: '3', name: '连学 3 天', desc: '连续 ' + streak + ' 天', got: streak >= 3 },
+      { icon: '7', name: '连学 7 天', desc: '连续 ' + streak + ' 天', got: streak >= 7 },
+      { icon: '15', name: '连学 15 天', desc: '连续 ' + streak + ' 天', got: streak >= 15 },
+      { icon: '30', name: '连学 30 天', desc: '连续 ' + streak + ' 天', got: streak >= 30 },
+      { icon: '百', name: '百卡入门', desc: learned + ' / 100', got: learned >= 100 },
+      { icon: '250', name: '二百五', desc: learned + ' / 250', got: learned >= 250 },
+      { icon: '文', name: '句型练手', desc: grammarDone + ' / 12 槽', got: grammarDone >= 12 },
+      { icon: '声', name: '开口 10 次', desc: (state.speak.count || 0) + ' / 10', got: (state.speak.count || 0) >= 10 },
+      { icon: '耳', name: '听过 30 句', desc: heardCount + ' / 30', got: heardCount >= 30 },
+      { icon: '拼', name: '拼读 90%', desc: state.check.last ? '最近 ' + state.check.last.accuracy + '%' : '还没测', got: !!(state.check.last && state.check.last.accuracy >= 90) },
+      { icon: '测', name: '测验全碰', desc: quizKinds + ' / 5 类', got: quizKinds >= 5 },
+      { icon: '话', name: '对话通关', desc: dlgDone + ' / ' + dlgKeys.length + ' 场景', got: dlgKeys.length > 0 && dlgDone >= dlgKeys.length },
+      { icon: '打', name: '打字 90%', desc: state.typing.last ? '最近 ' + state.typing.last.accuracy + '%' : '还没打', got: !!(state.typing.last && state.typing.last.accuracy >= 90) }
+    ]
+    var badgeGot = badges.filter(function (b) { return b.got }).length
+    var badgeRows = badges.map(function (b) {
+      return '<div class="badge' + (b.got ? ' got' : '') + '"><span class="badge-medal" aria-hidden="true">' + esc(b.icon) + '</span><b>' + esc(b.name) + '</b><small>' + esc(b.desc) + '</small></div>'
+    }).join('')
+    var heardMapForCollect = state.speak.heard || {}
+    var collectRows = C.phrases.scenes.map(function (sc, si) {
+      var heardN = sc.items.filter(function (it, j) { return !!heardMapForCollect[sc.id + '-' + pad(j + 1)] }).length
+      var gotSc = heardN > 0
+      var fullSc = heardN >= sc.items.length
+      return '<button type="button" class="collect-card' + (gotSc ? ' got' : '') + (fullSc ? ' full' : '') + '" data-action="collect-scene" data-scene="' + esc(sc.id) + '">' +
+        '<span class="collect-no">' + (si + 1) + '</span>' +
+        '<b>' + esc(sc.zh) + '</b>' +
+        '<small>' + (fullSc ? '全收 ' + heardN + '/' + sc.items.length : gotSc ? '已收 ' + heardN + '/' + sc.items.length : '未收') + '</small>' +
+      '</button>'
+    }).join('')
 
     return '<div class="page">' +
       pageHead({
@@ -5521,6 +5611,14 @@
           '<button type="button" class="btn ghost small" data-nav="letters">字母表</button>' +
         '</div>' +
         '<p class="tiny muted" style="margin-top:var(--sp-2)">「看过」是打开过字母详情；描红分按覆盖率与越界率算，<65% 的字母会出现在上面，方便回去再描一遍。</p>' +
+      '</section>' +
+      '<section class="soft" style="margin-top:var(--sp-4)">' +
+        '<div class="between"><h2>30 天图鉴</h2><span class="chip">' + badgeGot + ' / ' + badges.length + ' 枚</span></div>' +
+        '<p class="tiny muted" style="margin:4px 0 8px">按本机学习记录自动点亮；灰色是还没达成的下一枚。</p>' +
+        '<div class="badge-grid">' + badgeRows + '</div>' +
+        '<div class="between" style="margin-top:var(--sp-4)"><h3>场景收藏册</h3><span class="tiny muted">' + C.phrases.scenes.filter(function (sc) { return sc.items.some(function (it, j) { return !!heardMapForCollect[sc.id + '-' + pad(j + 1)] }) }).length + ' / ' + C.phrases.scenes.length + '</span></div>' +
+        '<p class="tiny muted" style="margin:4px 0 8px">在「场景句」点 ♪ 或「连播」听过一句，就收录对应场景；整组听完盖「全收」。点卡片直接去练。</p>' +
+        '<div class="collect-grid">' + collectRows + '</div>' +
       '</section>' +
       '<section class="soft" style="margin-top:var(--sp-4)">' +
         '<h2>检查点</h2>' +
@@ -6746,6 +6844,106 @@
           { kr: '내일 다시 올게요.', zh: '我明天再来。' }
         ] }
       ]
+    },
+    cafe: {
+      title: '咖啡店点单', scene: 'cafe',
+      steps: [
+        { a: '어서 오세요. 주문하시겠어요?', zh: '欢迎光临。要点单吗？', options: [
+          { kr: '네, 커피 한 잔 주세요.', zh: '好的，请给我一杯咖啡。', ok: true },
+          { kr: '네, 서울역까지 가 주세요.', zh: '好，请去首尔站。' },
+          { kr: '아니요, 여권을 보여 주세요.', zh: '不，请出示护照。' }
+        ] },
+        { a: '따뜻한 거로 드릴까요?', zh: '给您热的可以吗？', options: [
+          { kr: '네, 따뜻한 거로 주세요.', zh: '好的，请给我热的。', ok: true },
+          { kr: '짐을 부치고 싶어요.', zh: '我想托运行李。' },
+          { kr: '비행기가 연착됐어요.', zh: '飞机延误了。' }
+        ] },
+        { a: '여기서 드실래요, 포장해 드릴까요?', zh: '在这里喝还是打包？', options: [
+          { kr: '여기서 먹을게요.', zh: '我在这里吃。', ok: true },
+          { kr: '카드로 계산할게요.', zh: '我刷卡结账。' },
+          { kr: '와이파이 비밀번호가 뭐예요?', zh: 'Wi-Fi 密码是什么？' }
+        ] }
+      ]
+    },
+    taxi: {
+      title: '打车与下车', scene: 'taxi',
+      steps: [
+        { a: '어디까지 가세요?', zh: '您到哪里？', options: [
+          { kr: '서울역까지 가 주세요.', zh: '请去首尔站。', ok: true },
+          { kr: '요금이 얼마예요?', zh: '车费多少钱？' },
+          { kr: '영수증을 주세요.', zh: '请给我收据。' }
+        ] },
+        { a: '여기서 세워 드릴까요?', zh: '要在这里停吗？', options: [
+          { kr: '네, 여기서 세워 주세요.', zh: '是的，请在这里停。', ok: true },
+          { kr: '아니요, 케이크도 주세요.', zh: '不，也请给我蛋糕。' },
+          { kr: '네, 여기서 먹을게요.', zh: '好，我在这里吃。' }
+        ] },
+        { a: '카드로 계산하시겠어요?', zh: '要刷卡结账吗？', options: [
+          { kr: '네, 카드로 결제할게요.', zh: '好，我刷卡。', ok: true },
+          { kr: '길이 막혀요.', zh: '堵车了。' },
+          { kr: '십 분쯤 걸려요.', zh: '大约要十分钟。' }
+        ] }
+      ]
+    },
+    airport: {
+      title: '机场值机', scene: 'airport',
+      steps: [
+        { a: '여권과 표를 보여 주세요.', zh: '请出示护照和机票。', options: [
+          { kr: '네, 여기 있습니다.', zh: '好的，给您。', ok: true },
+          { kr: '창가 자리로 주세요.', zh: '请给我靠窗座位。' },
+          { kr: '공항버스는 어디에서 타요?', zh: '机场巴士在哪里坐？' }
+        ] },
+        { a: '짐을 부치시겠어요?', zh: '要托运行李吗？', options: [
+          { kr: '네, 짐을 부치고 싶어요.', zh: '是的，我想托运行李。', ok: true },
+          { kr: '아니요, 커피 한 잔 주세요.', zh: '不，请给我一杯咖啡。' },
+          { kr: '비행기가 연착됐어요.', zh: '飞机延误了。' }
+        ] },
+        { a: '창가 자리로 드릴까요?', zh: '给您靠窗的座位吗？', options: [
+          { kr: '네, 창가 자리로 주세요.', zh: '好的，请给我靠窗座位。', ok: true },
+          { kr: '아니요, 지도 한 장 주세요.', zh: '不，请给我一张地图。' },
+          { kr: '입국장이 어디에 있어요?', zh: '入境大厅在哪里？' }
+        ] }
+      ]
+    },
+    shopping: {
+      title: '买东西', scene: 'shopping',
+      steps: [
+        { a: '어서 오세요. 뭘 찾으세요?', zh: '欢迎光临。您要找什么？', options: [
+          { kr: '이거 있어요?', zh: '有这个吗？', ok: true },
+          { kr: '요금이 얼마예요?', zh: '车费多少钱？' },
+          { kr: '잠시만 기다려 주세요.', zh: '请稍等。' }
+        ] },
+        { a: '이거 오천 원이에요.', zh: '这个五千韩元。', options: [
+          { kr: '네, 이거 주세요.', zh: '好的，请给我这个。', ok: true },
+          { kr: '전화로 주문해요.', zh: '用电话订购。' },
+          { kr: '짐을 부치고 싶어요.', zh: '我想托运行李。' }
+        ] },
+        { a: '봉투 드릴까요?', zh: '需要袋子吗？', options: [
+          { kr: '네, 봉투 주세요.', zh: '好的，请给我袋子。', ok: true },
+          { kr: '아니요, 얼음은 빼 주세요.', zh: '不，请去掉冰。' },
+          { kr: '네, 여기서 세워 주세요.', zh: '好，请在这里停。' }
+        ] }
+      ]
+    },
+    return: {
+      title: '退换与投诉', scene: 'return',
+      steps: [
+        { a: '무엇을 도와 드릴까요?', zh: '有什么可以帮您？', options: [
+          { kr: '이거 다른 사이즈로 바꿔 주세요.', zh: '请给我换另一个尺码。', ok: true },
+          { kr: '커피 한 잔 주세요.', zh: '请给我一杯咖啡。' },
+          { kr: '서울역까지 가 주세요.', zh: '请去首尔站。' }
+        ] },
+        { a: '영수증이 있으세요?', zh: '您有收据吗？', options: [
+          { kr: '네, 여기 있습니다.', zh: '有的，在这里。', ok: true },
+          { kr: '아니요, 길이 막혀요.', zh: '不，堵车了。' },
+          { kr: '네, 창가 자리로 주세요.', zh: '好，请给我靠窗座位。' }
+        ] },
+        { a: '환불해 드릴까요, 교환해 드릴까요?', zh: '给您退款还是换货？', options: [
+          { kr: '교환해 주세요.', zh: '请帮我换货。', ok: true },
+          { kr: '여기서 먹을게요.', zh: '我在这里吃。' },
+          { kr: '표를 사고 싶어요.', zh: '我想买票。' }
+        ] }
+      ]
     }
   }
   var dialogueRun = null
@@ -6759,7 +6957,7 @@
           var x = DIALOGUES[k]; var best = state.dialogue.best[k]
           return '<button class="quick" data-nav="dialogue/' + k + '"><div class="t">' + esc(x.title) + '</div><div class="d">' + x.steps.length + ' 轮 · ' + (best ? '最佳 ' + best + '/' + x.steps.length : '未完成') + '</div></button>'
         }).join('') + '</div>' +
-        '<div class="footer-note">对话文本按 4 个场景编写，覆盖酒店、医院、银行、求助；音频用 TTS，离线可用。</div>' +
+        '<div class="footer-note">对话文本按 ' + Object.keys(DIALOGUES).length + ' 个场景编写，覆盖酒店、医院、银行、求助、咖啡、打车、机场、购物、退换；音频优先用离线原声，缺的用系统 TTS。</div>' +
         '</div>'
     }
     if (!dialogueRun || dialogueRun.scene !== sceneId) {
@@ -6839,6 +7037,527 @@
     render()
   }
 
+  /* ---------- 逐层拆读：整句 → 词 → 音节 → 字母 ---------- */
+  var DECODE_DICT = null
+  var decodeObserver = null
+  var decodeHighlightTimer = null
+  // 内置常用口语词补充表：覆盖场景句里变位后的动词/形容词、数词、量词与专有名词
+  var DECODE_EXTRA = {
+    '걸려요': '需要（时间）· 걸리다', '싶어요': '想（-고 싶어요）', '한국어': '韩语', '뭐': '什么',
+    '좋아해요': '喜欢（좋아하다）', '세': '三（固有数词，接量词）', '봐요': '看（보다）', '표': '票',
+    '짐': '行李', '잃어버렸어요': '弄丢了（잃어버리다）', '왕리': '王丽（人名）', '말해': '说（말하다）',
+    '지금': '现在', '아홉': '九（固有数词）', '시작해요': '开始（시작하다）', '스물두': '二十二（固有数词）',
+    '계산해': '结账、计算（계산하다）', '가까워요': '近（가깝다）', '얼마나': '多久、多少', '십': '十（汉字数词）',
+    '분': '分（时间单位）', '쯤': '大约、左右', '다른': '别的、其他', '좀': '稍微、一点', '호선': '号线（地铁）',
+    '갈': '要去的（가다 定语形）', '고맙습니다': '谢谢（고맙다）', '서울': '首尔', '배워요': '学（배우다）',
+    '한': '一（冠形词）', '출발해요': '出发（출발하다）', '저쪽': '那边', '제': '我的（저의 缩写）',
+    '와이파이': 'Wi-Fi', '비밀번호': '密码', '바꿔': '换（바꾸다）', '아팠어요': '疼了（아프다）', '여권': '护照',
+    '보여': '给看、出示（보이다）', '불러': '叫、召唤（부르다）', '여기서': '在这里（여기 + 에서）', '포장해': '打包（포장하다）',
+    '안': '不（否定副词）', '만': '万（汉字数词）；也作助词「只」', '만나서': '见面后（만나다 + 아서）', '반가워요': '很高兴（반갑다）',
+    '어느': '哪个', '하루에': '一天（하루 + 에）', '일곱': '七（固有数词）', '열한': '十一（固有数词）', '마셔요': '喝（마시다）',
+    '쉬어요': '休息（쉬다）', '매워요': '辣（맵다）', '내려요': '下车（내리다）', '오천': '五千（汉字数词）', '잠시만': '请稍等一会儿',
+    '기다려': '等（기다리다）', '어서': '快、赶紧（어서 오세요 欢迎光临）', '뭐가': '什么（뭐 + 가）', '잠깐만': '等一下',
+    '이천': '两千（汉字数词）', '할게요': '我来做（하다 + ㄹ게요）', '먹었습니다': '吃了（먹다 过去正式体）', '안녕히': '安宁地（参见 안녕히 가세요）',
+    '실례합니다': '失礼了、打扰一下', '서울역': '首尔站', '쭉': '一直、径直', '갈아타세요': '请换乘（갈아타다）', '이십': '二十（汉字数词）',
+    '걸어서': '步行（걷다 + 어서）', '금방': '马上、很快', '씨세요': '…女士吗？（씨 + 이세요）', '맞아요': '对、没错（맞다）',
+    '통화': '通话', '만날': '要见面的（만나다 定语形）', '어때요': '怎么样（어떻다）', '앞에서': '在前面（앞 + 에서）',
+    '알겠어요': '明白了（알다）', '전화할게요': '我会打电话（전화하다）', '끊을게요': '我挂了（끊다）', '마실래요': '要喝吗（마시다 + ㄹ래요）',
+    '배우고': '学（배우다 + 고）', '왜': '为什么', '사고': '买（사다 + 고）', '서울행': '去首尔的（행）', '장': '张（量词）',
+    '언제': '什么时候', '맡길': '要寄存的（맡기다）', '맡기세요': '请寄存（맡기다）', '저쪽이에요': '在那边',
+    '도와주셔서': '谢谢您帮忙（돕다 + 아 주시다）', '왔어요': '来了（오다 过去时）', '한국어가': '韩语（+主格）', '어려워요': '难（어렵다）',
+    '그래도': '尽管如此', '열심히': '努力地', '공부할': '要学习的（공부하다）', '부탁드립니다': '拜托了、麻烦您',
+    '성함': '贵姓、姓名（敬语）', '어떻게': '怎么、如何', '남았어요': '剩下（남다 过去时）', '이틀': '两天',
+    '묵을': '要住的（묵다 定语形）', '수건': '毛巾', '체크아웃해요': '退房（체크아웃하다）', '맡아': '保管（맡다）',
+    '계산서': '账单', '아파요': '疼（아프다）', '아프고': '疼而且（아프다 + 고）', '언제부터': '从什么时候', '하루': '一天',
+    '먹으세요': '请吃（먹다 + 으세요）', '감기약': '感冒药', '식후에': '饭后', '아프면': '如果疼（아프다 + 면）',
+    '환전하고': '换钱（환전하다 + 고）', '환율': '汇率', '송금해': '汇款（송금하다）', '계좌': '账户', '알려': '告诉（알리다）',
+    '만들': '制作（만들다 定语形）', '편지': '信', '보내고': '寄、发送（보내다 + 고）', '택배': '快递', '보내려고': '打算寄（보내다 + 려고）',
+    '도와주세요': '请帮我（돕다 + 아 주세요）', '경찰서': '警察局', '찾아': '寻找（찾다）', '대사관': '大使馆',
+    '연락하고': '联系（연락하다 + 고）', '타고': '乘坐（타다 + 고）', '서울역까지': '到首尔站', '요금': '费用、车费', '세워': '停（세우다）',
+    '계산할': '要结账的（계산하다）', '막혀요': '堵（막히다）', '내려': '下车（내리다）', '잔': '杯（量词）',
+    '따뜻한': '热的（따뜻하다）', '얼음': '冰', '빼': '去掉、减（빼다）', '디카페인': '低因（咖啡）', '케이크': '蛋糕',
+    '먹을게요': '我要吃（먹다 + ㄹ게요）', '결제할게요': '我来付款（결제하다）', '잠깐': '一会儿', '앉아도': '坐下也可以（앉다 + 아도）',
+    '체크인': '值机、入住', '카운터': '柜台', '중국행': '飞中国的', '비행기': '飞机', '어디서': '在哪里（어디 + 에서）',
+    '여권과': '护照和（여권 + 과）', '창가': '窗边', '자리': '座位', '부치고': '托运（부치다 + 고）', '게이트': '登机口',
+    '연착됐어요': '延误了（연착되다）', '입국장': '入境大厅', '환전소': '兑换处', '공항버스': '机场巴士', '환불하고': '退款（환불하다）',
+    '필요해요': '需要（필요하다）', '마음에': '心里、中意（마음 + 에）', '들어요': '满意、喜欢（마음에 들어요）', '이게': '这个（이것 + 이）',
+    '깨졌어요': '碎了、坏了（깨지다）', '환불': '退款', '교환할': '要换货的（교환하다）', '사장님': '老板（敬语）',
+    '환불은': '退款（+主题）', '받을게요': '我会收下、领取（받다）'
+  }
+
+  function decodeDict() {
+    if (DECODE_DICT) return DECODE_DICT
+    var dict = {}
+    function add(kr, zh) {
+      if (!kr || !zh) return
+      if (!dict[kr]) dict[kr] = zh
+    }
+    Object.keys(DECODE_EXTRA).forEach(function (k) { add(k, DECODE_EXTRA[k]) })
+    ;(((C.passive && C.passive.words) || [])).forEach(function (w) { add(w.kr, w.zh) })
+    ;(((C.vocab && C.vocab.words) || [])).forEach(function (w) { add(w.kr, w.zh) })
+    ;(((C.letters) || [])).forEach(function (l) {
+      (l.examples || []).forEach(function (ex) { add(ex, '例词 · ' + l.id + ' ' + (l.romanization || '')) })
+    })
+    ;(((C.grammar && C.grammar.patterns) || [])).forEach(function (p) {
+      ;(p.examples || []).forEach(function (ex) { add(ex.kr, ex.zh) })
+    })
+    DECODE_DICT = dict
+    return dict
+  }
+
+  function decodeLookup(raw) {
+    var dict = decodeDict()
+    var w = String(raw || '').replace(/[^가-힣A-Za-z0-9]/g, '')
+    if (!w) return null
+    if (dict[w]) return { kr: w, zh: dict[w], exact: true }
+    var tails = ['이에요', '예요', '이었어요', '했어요', '해요', '어요', '아요', '세요', '으로', '에서', '에게', '한테', '부터', '까지', '쯤', '은', '는', '이', '가', '을', '를', '에', '로', '와', '과', '도', '만', '의', '야', '요']
+    for (var t = 0; t < 2; t++) {
+      var cut = null
+      for (var i = 0; i < tails.length; i++) {
+        var tail = tails[i]
+        if (w.length > tail.length && w.slice(-tail.length) === tail) { cut = w.slice(0, -tail.length); break }
+      }
+      if (!cut) break
+      if (dict[cut]) return { kr: cut, zh: dict[cut], exact: false, from: w }
+      w = cut
+    }
+    return null
+  }
+
+  function decodeTokens(kr) {
+    return String(kr || '').split(/\s+/).filter(Boolean).map(function (raw) {
+      var core = raw.replace(/^[^가-힣A-Za-z0-9]+|[^가-힣A-Za-z0-9]+$/g, '')
+      return { raw: raw, core: core, info: decodeLookup(core) }
+    })
+  }
+
+  function decodeSyllables(kr) {
+    var out = []
+    String(kr || '').split('').forEach(function (ch) {
+      var code = ch.charCodeAt(0)
+      if (code < 0xAC00 || code > 0xD7A3) { out.push({ ch: ch, none: true }); return }
+      var i = code - 0xAC00
+      var cho = JAMO_CHO[Math.floor(i / 588)]
+      var jung = JAMO_JUNG[Math.floor((i % 588) / 28)]
+      var jong = JAMO_JONG[i % 28]
+      out.push({ ch: ch, cho: cho, jung: jung, jong: jong || '', rep: jong ? repJong(jong) : '' })
+    })
+    return out
+  }
+
+  function decodeLetterMap() {
+    var m = {}
+    ;(C.letters || []).forEach(function (l) { m[l.id] = l })
+    return m
+  }
+
+  function decodeCurrent() {
+    var scenes = C.phrases.scenes || []
+    if (!scenes.length) return null
+    var scene = scenes.filter(function (s) { return s.id === state.ui.decodeScene })[0] || scenes[0]
+    var idx = Math.max(0, Math.min(scene.items.length - 1, Number(state.ui.decodeIdx) || 0))
+    return { scene: scene, idx: idx, item: scene.items[idx] }
+  }
+
+  function decodeView() {
+    var cur = decodeCurrent()
+    if (!cur) return '<div class="page">' + pageHead({ back: '今日', eyebrow: 'Decode', title: '拆读', desc: '场景句为空。' }) + '</div>'
+    var scenes = C.phrases.scenes
+    var scene = cur.scene
+    var item = cur.item
+    var tokens = decodeTokens(item.kr)
+    var sylls = decodeSyllables(item.kr)
+    var lmap = decodeLetterMap()
+
+    var sceneChips = scenes.map(function (s) {
+      return '<button type="button" class="chip' + (s.id === scene.id ? ' on' : '') + '" data-action="decode-scene" data-scene="' + esc(s.id) + '">' + esc(s.zh) + '<span class="tiny">D' + s.day + '</span></button>'
+    }).join('')
+    var sentenceChips = scene.items.map(function (it, i) {
+      return '<button type="button" class="chip' + (i === cur.idx ? ' on' : '') + '" data-action="decode-sentence" data-i="' + i + '">' + esc(it.kr.length > 16 ? it.kr.slice(0, 15) + '…' : it.kr) + '</button>'
+    }).join('')
+
+    var sentenceWords = tokens.map(function (t, i) {
+      return '<button type="button" class="decode-word" data-action="decode-word" data-idx="' + i + '">' + esc(t.raw) + '</button>'
+    }).join(' ')
+
+    var wordList = tokens.map(function (t, i) {
+      return '<li><button type="button" class="decode-wordchip" data-action="decode-word" data-idx="' + i + '">' +
+        '<b class="korean">' + esc(t.raw) + '</b>' +
+        '<span>' + (t.info ? esc(t.info.zh) + (t.info.exact === false ? ' · 原形 ' + esc(t.info.kr) : '') : '点一下查义') + '</span>' +
+        '</button></li>'
+    }).join('')
+
+    var syllHtml = sylls.map(function (s) {
+      if (s.none) return '<span class="decode-syll punct">' + esc(s.ch) + '</span>'
+      var lCho = lmap[s.cho] || {}, lJung = lmap[s.jung] || {}, lJong = lmap[s.rep] || {}
+      var choTxt = '初 · ' + (lCho.romanization || lCho.initial_sound || '')
+      var jungTxt = '中 · ' + (lJung.romanization || lJung.medial_sound || '')
+      var jongTxt = s.jong ? '终 · ' + (lJong.final_sound || lJong.romanization || '') : '无收音'
+      var reading = (lCho.initial_sound || '') + (lJung.romanization || '') + (s.jong ? (lJong.final_sound || '') : '')
+      return '<div class="decode-syll">' +
+        '<div class="decode-syll-ch korean">' + esc(s.ch) + '</div>' +
+        '<div class="decode-jamos">' +
+          '<span class="decode-jamo cho"><b class="korean">' + esc(s.cho) + '</b><small>' + esc(choTxt) + '</small></span>' +
+          '<span class="decode-jamo jung"><b class="korean">' + esc(s.jung) + '</b><small>' + esc(jungTxt) + '</small></span>' +
+          '<span class="decode-jamo jong' + (s.jong ? '' : ' none') + '"><b class="korean">' + esc(s.jong || '—') + '</b><small>' + esc(jongTxt) + '</small></span>' +
+          (s.jong && s.rep !== s.jong ? '<span class="decode-rep">收音代表音 ' + esc(s.rep) + '</span>' : '') +
+        '</div>' +
+        '<div class="decode-roman">≈ [' + esc(reading || '·') + ']</div>' +
+      '</div>'
+    }).join('')
+
+    return '<div class="page decode-page">' +
+      pageHead({
+        back: '今日',
+        eyebrow: 'Decode · 逐层拆读',
+        title: '拆读',
+        desc: '一句韩语拆四层：整句 → 词 → 音节 → 字母。点词查义，朗读时词会跟着声音亮起来。',
+        right: '<button class="btn small ghost" data-nav="phrases">场景句</button>'
+      }) +
+      '<div class="scenechips">' + sceneChips + '</div>' +
+      '<p class="tiny muted" style="margin:8px 0 4px">左右滑动选场景 · 共 ' + scenes.length + ' 个</p>' +
+      '<div class="scenechips decode-sentences">' + sentenceChips + '</div>' +
+      '<div class="between" style="margin-top:var(--sp-3)">' +
+        '<span class="chip">第 ' + (cur.idx + 1) + ' / ' + scene.items.length + ' 句</span>' +
+        '<span class="row"><button class="btn ghost small" data-action="decode-move" data-step="-1" aria-label="上一句">← 上一句</button>' +
+        '<button class="btn ghost small" data-action="decode-move" data-step="1" aria-label="下一句">下一句 →</button></span>' +
+      '</div>' +
+      '<section class="soft decode-layer" data-layer="1" style="margin-top:var(--sp-3)">' +
+        '<div class="eyebrow">① 整句 · 听声音跟着词走</div>' +
+        '<div class="decode-sentence korean" id="decodeSentence">' + sentenceWords + '</div>' +
+        '<div class="row wrap" style="margin-top:var(--sp-3)">' +
+          '<button class="btn primary small" data-action="decode-play">▶ 整句朗读</button>' +
+          '<span class="small muted">' + esc(item.zh) + '</span>' +
+        '</div>' +
+      '</section>' +
+      '<section class="soft decode-layer" data-layer="2">' +
+        '<div class="eyebrow">② 拆词 · 点词查义</div>' +
+        '<ul class="decode-wordlist">' + wordList + '</ul>' +
+        '<div class="decode-lookup" id="decodeLookup" aria-live="polite">点整句或列表里的词，这里显示释义、原形和发音。</div>' +
+      '</section>' +
+      '<section class="soft decode-layer" data-layer="3">' +
+        '<div class="eyebrow">③ 拆音节 · 初 / 中 / 终</div>' +
+        '<div class="decode-sylls">' + syllHtml + '</div>' +
+        '<p class="tiny muted" style="margin-top:var(--sp-2)">每个韩文音节 = 初声辅音 + 中声元音 +（可选）收音辅音。收音只有 7 个代表音，写法与读音不同时上面会标出代表音。</p>' +
+      '</section>' +
+      '<section class="soft decode-layer" data-layer="4">' +
+        '<div class="eyebrow">④ 带走</div>' +
+        '<p class="small" style="margin:8px 0 0">再听一遍，试着看着拆好的音节把整句读完整；然后去「场景句」或「跟读」把声音录下来对比。</p>' +
+        '<div class="row wrap" style="margin-top:var(--sp-3)">' +
+          '<button class="btn primary small" data-action="decode-play">▶ 再听一遍</button>' +
+          '<button class="btn ghost small" data-nav="speak">去跟读</button>' +
+        '</div>' +
+      '</section>' +
+      '<div class="footer-note">拆读只在本机完成：词义来自内置词表与例句，不做逐词机翻；查不到的词会提示按音节读。</div>' +
+      '</div>'
+  }
+
+  function decodeClearHighlight() {
+    if (decodeHighlightTimer) { clearInterval(decodeHighlightTimer); decodeHighlightTimer = null }
+    Array.prototype.forEach.call(document.querySelectorAll('.decode-word.is-speaking'), function (el) { el.classList.remove('is-speaking') })
+  }
+
+  function setupDecode() {
+    if (decodeObserver) { try { decodeObserver.disconnect() } catch (e) {} decodeObserver = null }
+    var layers = document.querySelectorAll('.decode-layer')
+    if (!layers.length) return
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (reduce || typeof IntersectionObserver === 'undefined') {
+      Array.prototype.forEach.call(layers, function (el) { el.classList.add('in') })
+      return
+    }
+    decodeObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { en.target.classList.add('in'); decodeObserver.unobserve(en.target) }
+      })
+    }, { threshold: 0.12 })
+    Array.prototype.forEach.call(layers, function (el) { decodeObserver.observe(el) })
+    // 首屏第一层立刻显示
+    layers[0].classList.add('in')
+  }
+
+  function showDecodeLookup(idx) {
+    var cur = decodeCurrent()
+    if (!cur) return
+    var tokens = decodeTokens(cur.item.kr)
+    var t = tokens[idx]
+    if (!t) return
+    var box = document.getElementById('decodeLookup')
+    if (!box) return
+    Array.prototype.forEach.call(document.querySelectorAll('.decode-word.on, .decode-wordchip.on'), function (el) { el.classList.remove('on') })
+    Array.prototype.forEach.call(document.querySelectorAll('[data-action="decode-word"][data-idx="' + idx + '"]'), function (el) { el.classList.add('on') })
+    var info = t.info
+    var sayKr = info && info.kr ? info.kr : t.core
+    var hasWordAudio = !!(C.audioMap && C.audioMap[sayKr])
+    var hasPhraseAudio = !!(C.audioMap && C.audioMap[cur.item.kr])
+    box.innerHTML = '<div class="between"><div>' +
+      '<b class="korean" style="font-size:22px">' + esc(t.raw) + '</b>' +
+      (info
+        ? '<div class="small muted">' + esc(info.zh) + (info.exact === false ? ' · 原形 ' + esc(info.kr) : '') + '</div>'
+        : '<div class="small muted">词库里没收录这个词；先按音节拆开读，再整句听一遍。</div>') +
+      '</div><span class="row">' +
+      (hasWordAudio ? '<button class="play" data-say="' + esc(sayKr) + '" aria-label="播放这个词">♪</button>' : '') +
+      (hasPhraseAudio ? '<button class="btn ghost small" data-action="decode-play">听整句</button>' : '') +
+      '</span></div>' +
+      '<div class="tiny muted" style="margin-top:6px">' + tokens.length + ' 个词 · 第 ' + (idx + 1) + ' 个</div>'
+  }
+
+  function decodePlay() {
+    var cur = decodeCurrent()
+    if (!cur) return
+    var text = cur.item.kr
+    decodeClearHighlight()
+    var ok = speak(text, 'A', function () { decodeClearHighlight() })
+    if (!ok) return
+    var words = Array.prototype.slice.call(document.querySelectorAll('#decodeSentence .decode-word'))
+    if (!words.length) return
+    var weights = words.map(function (el) { return Math.max(1, jamoOf(el.textContent).length) })
+    var total = weights.reduce(function (a, b) { return a + b }, 0)
+    var start = Date.now()
+    audioDuration((C.audioMap && C.audioMap[text]) || '').then(function (dur) {
+      var ms = dur && dur > 0.4 ? dur * 1000 : Math.max(900, total * 240)
+      function paint() {
+        if (!document.getElementById('decodeSentence') || route().name !== 'decode') { decodeClearHighlight(); return }
+        var ratio = Math.min(0.999, Math.max(0, (Date.now() - start) / ms))
+        var acc = 0, active = 0
+        for (var i = 0; i < weights.length; i++) {
+          acc += weights[i] / total
+          active = i
+          if (ratio <= acc) break
+        }
+        for (var j = 0; j < words.length; j++) words[j].classList.toggle('is-speaking', j === active)
+        if (Date.now() - start > ms + 180) decodeClearHighlight()
+      }
+      paint()
+      if (decodeHighlightTimer) clearInterval(decodeHighlightTimer)
+      decodeHighlightTimer = setInterval(paint, 60)
+    })
+  }
+
+  /* ---------- 韩语打字：2-set 键盘 ---------- */
+  var TYPING_ROWS = [
+    [['ㅂ', 'q'], ['ㅈ', 'w'], ['ㄷ', 'e'], ['ㄱ', 'r'], ['ㅅ', 't']],
+    [['ㅃ', 'Q'], ['ㅉ', 'W'], ['ㄸ', 'E'], ['ㄲ', 'R'], ['ㅆ', 'T']],
+    [['ㅁ', 'a'], ['ㄴ', 's'], ['ㅇ', 'd'], ['ㄹ', 'f'], ['ㅎ', 'g']],
+    [['ㅋ', 'z'], ['ㅌ', 'x'], ['ㅊ', 'c'], ['ㅍ', 'v']],
+    [['ㅏ', 'k'], ['ㅓ', 'j'], ['ㅗ', 'h'], ['ㅜ', 'n'], ['ㅡ', 'm'], ['ㅣ', 'l']],
+    [['ㅐ', 'o'], ['ㅔ', 'p'], ['ㅑ', 'i'], ['ㅕ', 'u'], ['ㅛ', 'y'], ['ㅠ', 'b'], ['ㅒ', 'O'], ['ㅖ', 'P']]
+  ]
+  var TYPING_KEYMAP = {}
+  TYPING_ROWS.forEach(function (row) { row.forEach(function (k) { TYPING_KEYMAP[k[1]] = k[0] }) })
+  var TYPING_VOWEL_JOIN = {
+    'ㅗㅏ': 'ㅘ', 'ㅗㅐ': 'ㅙ', 'ㅗㅣ': 'ㅚ', 'ㅜㅓ': 'ㅝ', 'ㅜㅔ': 'ㅞ', 'ㅜㅣ': 'ㅟ', 'ㅡㅣ': 'ㅢ'
+  }
+  var TYPING_JONG_SPLIT = {
+    'ㄳ': ['ㄱ', 'ㅅ'], 'ㄵ': ['ㄴ', 'ㅈ'], 'ㄶ': ['ㄴ', 'ㅎ'], 'ㄺ': ['ㄹ', 'ㄱ'], 'ㄻ': ['ㄹ', 'ㅁ'],
+    'ㄼ': ['ㄹ', 'ㅂ'], 'ㄽ': ['ㄹ', 'ㅅ'], 'ㄾ': ['ㄹ', 'ㅌ'], 'ㄿ': ['ㄹ', 'ㅍ'], 'ㅀ': ['ㄹ', 'ㅎ'], 'ㅄ': ['ㅂ', 'ㅅ']
+  }
+  var TYPING_JONG_JOIN = {
+    'ㄱㅅ': 'ㄳ', 'ㄴㅈ': 'ㄵ', 'ㄴㅎ': 'ㄶ', 'ㄹㄱ': 'ㄺ', 'ㄹㅁ': 'ㄻ',
+    'ㄹㅂ': 'ㄼ', 'ㄹㅅ': 'ㄽ', 'ㄹㅌ': 'ㄾ', 'ㄹㅍ': 'ㄿ', 'ㄹㅎ': 'ㅀ', 'ㅂㅅ': 'ㅄ'
+  }
+  var TYPING_DOUBLE = { 'ㄱ': 'ㄲ', 'ㄷ': 'ㄸ', 'ㅂ': 'ㅃ', 'ㅅ': 'ㅆ', 'ㅈ': 'ㅉ' }
+  var typingRun = null
+  var typingTimer = null
+
+  function typingPool() {
+    return ((C.vocab && C.vocab.words) || []).filter(function (w) {
+      return w && w.kr && C.audioMap && C.audioMap[w.kr] && /^[가-힣]{2,4}$/.test(w.kr)
+    })
+  }
+
+  function typingCompose(keys) {
+    var out = '', cho = -1, jung = -1, jong = -1
+    function flush() {
+      if (cho >= 0 && jung >= 0) out += composeSyllable(JAMO_CHO[cho], JAMO_JUNG[jung], jong >= 0 ? JAMO_JONG[jong] : '')
+      else if (cho >= 0) out += JAMO_CHO[cho]
+      cho = -1; jung = -1; jong = -1
+    }
+    for (var i = 0; i < keys.length; i++) {
+      var j = keys[i]
+      var ci = JAMO_CHO.indexOf(j)
+      var vi = JAMO_JUNG.indexOf(j)
+      if (ci >= 0) {
+        if (cho < 0) { cho = ci }
+        else if (jung < 0) {
+          var dbl = TYPING_DOUBLE[JAMO_CHO[cho]]
+          if (dbl && dbl === j) cho = ci
+          else { flush(); cho = ci }
+        } else if (jong < 0 && JAMO_JONG.indexOf(j) >= 0) { jong = JAMO_JONG.indexOf(j) }
+        else if (jong >= 0 && TYPING_JONG_JOIN[JAMO_JONG[jong] + j]) { jong = JAMO_JONG.indexOf(TYPING_JONG_JOIN[JAMO_JONG[jong] + j]) }
+        else { flush(); cho = ci }
+      } else if (vi >= 0) {
+        if (cho >= 0 && jung < 0) { jung = vi }
+        else if (cho >= 0 && jung >= 0 && jong < 0) {
+          var joined = TYPING_VOWEL_JOIN[JAMO_JUNG[jung] + j]
+          if (joined) jung = JAMO_JUNG.indexOf(joined)
+          else { flush(); cho = JAMO_CHO.indexOf('ㅇ'); jung = vi }
+        } else if (jong >= 0) {
+          var curJong = JAMO_JONG[jong]
+          var pair = TYPING_JONG_SPLIT[curJong]
+          var moveCho = pair ? pair[1] : curJong
+          jong = pair ? JAMO_JONG.indexOf(pair[0]) : -1
+          flush()
+          cho = JAMO_CHO.indexOf(moveCho)
+          if (cho < 0) cho = JAMO_CHO.indexOf('ㅇ')
+          jung = vi
+        } else { cho = JAMO_CHO.indexOf('ㅇ'); jung = vi }
+      }
+    }
+    flush()
+    return out
+  }
+
+  function startTypingRun() {
+    if (typingTimer) { clearTimeout(typingTimer); typingTimer = null }
+    var pool = typingPool()
+    if (!pool.length) { toast('词库为空'); return }
+    var passed = state.typing.passed || {}
+    var fresh = shuffle(pool.filter(function (w) { return !passed[w.kr] }))
+    var review = shuffle(pool.filter(function (w) { return !!passed[w.kr] }))
+    var items = fresh.concat(review).slice(0, 10)
+    typingRun = { items: items, idx: 0, keys: [], done: false, feedback: null, wrongFlag: false, startedAt: Date.now(), results: [] }
+    render(true)
+  }
+
+  function typingNext() {
+    if (typingTimer) { clearTimeout(typingTimer); typingTimer = null }
+    if (!typingRun) return
+    var run = typingRun
+    run.idx++
+    run.keys = []
+    run.feedback = null
+    run.wrongFlag = false
+    if (run.idx >= run.items.length) {
+      run.done = true
+      var results = run.results || []
+      var correct = results.filter(function (r) { return r.ok && r.firstTry }).length
+      var total = run.items.length
+      var seconds = Math.max(1, Math.round((Date.now() - run.startedAt) / 1000))
+      var summary = { at: new Date().toISOString(), total: total, correct: correct, accuracy: total ? Math.round(correct / total * 100) : 0, seconds: seconds }
+      state.typing.runs = (state.typing.runs || []).concat([summary]).slice(-12)
+      state.typing.last = summary
+      save()
+      render(true)
+      return
+    }
+    render()
+  }
+
+  function typingEvaluate() {
+    if (!typingRun || typingRun.done || typingRun.feedback === 'ok') return
+    var item = typingRun.items[typingRun.idx]
+    var input = typingCompose(typingRun.keys)
+    if (input === item.kr) {
+      var firstTry = !typingRun.wrongFlag
+      typingRun.results.push({ kr: item.kr, ok: true, firstTry: firstTry })
+      state.typing.passed[item.kr] = (Number(state.typing.passed[item.kr]) || 0) + 1
+      typingRun.feedback = 'ok'
+      save()
+      var runRef = typingRun
+      if (typingTimer) clearTimeout(typingTimer)
+      typingTimer = setTimeout(function () { typingTimer = null; if (typingRun === runRef && runRef.feedback === 'ok') typingNext() }, 650)
+      render()
+    } else {
+      typingRun.wrongFlag = true
+      typingRun.feedback = 'bad'
+      render()
+    }
+  }
+
+  function typingKey(jamo) {
+    if (!typingRun || typingRun.done || typingRun.feedback === 'ok') return
+    typingRun.keys.push(jamo)
+    var item = typingRun.items[typingRun.idx]
+    var input = typingCompose(typingRun.keys)
+    if (input.length >= item.kr.length) typingEvaluate()
+    else { typingRun.feedback = null; render() }
+  }
+
+  function typingBack() {
+    if (!typingRun || typingRun.done || typingRun.feedback === 'ok') return
+    if (!typingRun.keys.length) return
+    typingRun.keys.pop()
+    typingRun.feedback = null
+    render()
+  }
+
+  function typingView() {
+    var pool = typingPool()
+    if (!typingRun || typingRun.done) {
+      var done = typingRun && typingRun.done ? typingRun : null
+      var last = state.typing.last
+      var results = done ? (done.results || []) : []
+      var correct = results.filter(function (r) { return r.ok && r.firstTry }).length
+      var weakList = results.filter(function (r) { return r.ok && !r.firstTry }).map(function (r) { return r.kr }).join(' / ')
+      var passCount = Object.keys(state.typing.passed || {}).length
+      var head = done
+        ? pageHead({ back: '打字', eyebrow: 'Typing · Result', title: (done.items.length ? Math.round(correct / done.items.length * 100) : 0) + '% 一次打对', desc: '这一轮 ' + correct + ' / ' + done.items.length + ' 个词一次打对；用时 ' + Math.max(1, Math.round((Date.now() - done.startedAt) / 1000)) + ' 秒（估算）。' })
+        : pageHead({ back: '今日', eyebrow: 'Typing · 2-set', title: '韩语打字', desc: '按 2-set 键盘把听到/看到的韩语单词打出来；同一键位和电脑韩文输入法一致。' })
+      return '<div class="page typing-page">' + head +
+        '<section class="soft typing-intro">' +
+          '<div class="statgrid">' +
+            '<div class="stat"><div class="n">' + pool.length + '</div><div class="k">可打词库</div></div>' +
+            '<div class="stat"><div class="n">' + passCount + '</div><div class="k">已打对过的词</div></div>' +
+            '<div class="stat"><div class="n">' + (last ? last.accuracy + '%' : '—') + '</div><div class="k">最近一次</div></div>' +
+          '</div>' +
+          (done ? '<p class="small" style="margin-top:var(--sp-3)">' + (weakList ? '不是一次打对的词：<b class="korean">' + esc(weakList) + '</b>' : '全部一次打对，漂亮。') + '</p>' : '') +
+          '<div class="typing-layout">' +
+            '<div><b>辅音</b><span>ㅂ=q ㅈ=w ㄷ=e ㄱ=r ㅅ=t</span><span>ㅁ=a ㄴ=s ㅇ=d ㄹ=f ㅎ=g</span><span>ㅋ=z ㅌ=x ㅊ=c ㅍ=v</span><span>紧音：Shift 或连按两次（ㄱㄱ=ㄲ）</span></div>' +
+            '<div><b>元音</b><span>ㅏ=k ㅓ=j ㅗ=h ㅜ=n ㅡ=m ㅣ=l</span><span>ㅐ=o ㅔ=p ㅑ=i ㅕ=u ㅛ=y ㅠ=b</span><span>复合元音按顺序连按：ㅗ+ㅐ=ㅙ，ㅜ+ㅓ=ㅝ</span></div>' +
+          '</div>' +
+          '<div class="row wrap" style="margin-top:var(--sp-4)">' +
+            '<button class="btn primary" data-action="typing-start">开始打字 · 10 词</button>' +
+            '<button class="btn ghost" data-nav="today">回今日</button>' +
+          '</div>' +
+          '<p class="tiny muted" style="margin-top:var(--sp-3)">也可以用电脑键盘直接打：字母键按 2-set 映射；退格删一个字母笔画，回车检查。</p>' +
+        '</section>' +
+        '<div class="footer-note">只练拼写键位，不联网、不记录击键内容；打对的词会记在本机进度里。</div>' +
+        '</div>'
+    }
+    var run = typingRun
+    var item = run.items[run.idx]
+    var input = typingCompose(run.keys)
+    var targetChars = item.kr.split('')
+    var targetHtml = targetChars.map(function (ch, i) {
+      var cls = i < input.length ? (input[i] === ch ? 'ok' : 'bad') : 'pending'
+      if (run.feedback === 'ok') cls = 'ok'
+      return '<span class="typing-ch ' + cls + '">' + esc(ch) + '</span>'
+    }).join('')
+    var doneCount = run.results.filter(function (r) { return r.ok && r.firstTry }).length
+    var kbRows = TYPING_ROWS.map(function (row) {
+      return '<div class="typing-kb-row">' + row.map(function (k) {
+        return '<button type="button" class="typing-key korean" data-action="typing-key" data-jamo="' + k[0] + '"><b>' + k[0] + '</b><small>' + k[1] + '</small></button>'
+      }).join('') + '</div>'
+    }).join('')
+    return '<div class="page typing-page">' +
+      pageHead({
+        back: '退出',
+        eyebrow: 'Typing · ' + (run.idx + 1) + ' / ' + run.items.length,
+        title: '韩语打字',
+        desc: '按提示把单词打出来。一次打对计入正确率；打错可以退格重来。',
+        right: '<span class="chip">一次打对 ' + doneCount + '</span>'
+      }) +
+      '<section class="soft typing-card">' +
+        '<div class="between"><span class="tiny muted">第 ' + (run.idx + 1) + ' / ' + run.items.length + ' 词 · ' + item.kr.length + ' 个音节</span>' +
+          '<button class="play" data-say="' + esc(item.kr) + '" aria-label="听单词发音">♪</button></div>' +
+        '<div class="typing-zh">' + esc(item.zh) + '</div>' +
+        '<div class="typing-target korean" aria-label="目标单词">' + targetHtml + '</div>' +
+        '<div class="typing-input-line"><span class="tiny muted">你打的</span><span class="typing-typed korean">' + (input ? esc(input) : '—') + '</span></div>' +
+        (run.feedback === 'ok' ? '<div class="practice-box feedback ok" style="margin-top:var(--sp-2)"><b>✓ 正确</b> 下一词马上来…</div>' : '') +
+        (run.feedback === 'bad' ? '<div class="practice-box feedback bad" style="margin-top:var(--sp-2)"><b>✗ 还不对</b> 对照目标，退格改一改再试。</div>' : '') +
+      '</section>' +
+      '<section class="typing-pad" aria-label="2-set 韩文键盘">' + kbRows +
+        '<div class="typing-kb-row typing-kb-tools">' +
+          '<button type="button" class="typing-tool" data-action="typing-back">⌫ 退格</button>' +
+          '<button type="button" class="typing-tool" data-action="typing-submit">检查 / 下一词</button>' +
+          '<button type="button" class="typing-tool ghost" data-action="typing-skip">跳过这个词</button>' +
+        '</div>' +
+      '</section>' +
+      '<div class="footer-note">键帽下方小字是对应电脑键位；复合元音（ㅘ ㅙ ㅚ ㅝ ㅞ ㅟ ㅢ）与双收音按顺序连按即可。Esc 退出。</div>' +
+      '</div>'
+  }
+
   /* ---------- 渲染 ---------- */
   function render(forceTop) {
     var r = route()
@@ -6890,6 +7609,8 @@
       : r.name === 'final' ? finalView()
       : r.name === 'oral' ? oralView()
       : r.name === 'dialogue' ? dialogueView(r.param)
+      : r.name === 'decode' ? decodeView()
+      : r.name === 'typing' ? typingView()
       : todayView()
 
     var c = ensureChrome()
@@ -6945,6 +7666,12 @@
       }
     }
     if (r.name === 'check' && checkRun && !checkRun.done) startCheckClock()
+    if (r.name !== 'decode') {
+      if (decodeHighlightTimer) { clearInterval(decodeHighlightTimer); decodeHighlightTimer = null }
+      if (decodeObserver) { try { decodeObserver.disconnect() } catch (e) {} decodeObserver = null }
+    }
+    if (r.name !== 'typing' && typingTimer) { clearTimeout(typingTimer); typingTimer = null }
+    if (r.name === 'decode') setTimeout(setupDecode, 0)
     if (r.name === 'letters' && r.param) setTimeout(function () { setupLetterTrace(r.param) }, 0)
     if (r.name === 'letters' && !r.param) setTimeout(revealLetterCell, 0)
     if (r.name === 'speak') setTimeout(paintVoiceCompare, 0)
@@ -7011,8 +7738,15 @@
     if (t.dataset.grade) { grade(t.dataset.grade); return }
     if (t.dataset.say) {
       var sayBtn = t
-      var speaking = speak(t.dataset.say, t.dataset.voice, function () { sayBtn.classList.remove('is-speaking') })
-      if (speaking) sayBtn.classList.add('is-speaking')
+      var sayPhrase = sayBtn.closest('.phrase')
+      var speaking = speak(t.dataset.say, t.dataset.voice, function () {
+        sayBtn.classList.remove('is-speaking')
+        if (sayPhrase) sayPhrase.classList.remove('is-speaking')
+      })
+      if (speaking) {
+        sayBtn.classList.add('is-speaking')
+        if (sayPhrase) sayPhrase.classList.add('is-speaking')
+      }
       if (t.dataset.hear) markHeard(t.dataset.hear)
       return
     }
@@ -7390,10 +8124,58 @@
       save(); render(); return
     }
     if (action === 'toggle-zh') { state.settings.showZh = !state.settings.showZh; save(); render(); return }
-    if (action === 'go-phrases') { navUser('phrases'); return }
+        if (action === 'go-phrases') { navUser('phrases'); return }
+    if (action === 'decode-scene') {
+      stopSpeech()
+      state.ui.decodeScene = t.dataset.scene || ''
+      state.ui.decodeIdx = 0
+      save(); render(); return
+    }
+    if (action === 'decode-sentence') {
+      stopSpeech()
+      state.ui.decodeIdx = Math.max(0, Number(t.dataset.i) || 0)
+      save(); render(); return
+    }
+    if (action === 'decode-move') {
+      var dcur = decodeCurrent()
+      if (!dcur) return
+      stopSpeech()
+      state.ui.decodeScene = dcur.scene.id
+      state.ui.decodeIdx = Math.max(0, Math.min(dcur.scene.items.length - 1, dcur.idx + (Number(t.dataset.step) || 0)))
+      save(); render(); return
+    }
+    if (action === 'decode-word') { showDecodeLookup(Number(t.dataset.idx) || 0); return }
+    if (action === 'decode-play') { decodePlay(); return }
+    if (action === 'typing-start') { startTypingRun(); return }
+    if (action === 'typing-key') { typingKey(t.dataset.jamo); return }
+    if (action === 'typing-back') { typingBack(); return }
+    if (action === 'typing-submit') {
+      if (!typingRun || typingRun.done) return
+      if (typingRun.feedback === 'ok') typingNext()
+      else if (typingRun.items[typingRun.idx] && typingCompose(typingRun.keys).length >= typingRun.items[typingRun.idx].kr.length) typingEvaluate()
+      else toast('还没打满这个词')
+      return
+    }
+    if (action === 'typing-skip') {
+      if (!typingRun || typingRun.done) return
+      if (typingTimer) { clearTimeout(typingTimer); typingTimer = null }
+      typingRun.results.push({ kr: typingRun.items[typingRun.idx].kr, ok: false, firstTry: false })
+      typingRun.feedback = null
+      typingNext(); return
+    }
+    if (action === 'collect-scene') { navUser('phrases', t.dataset.scene); return }
     if (action === 'play-scene') {
       var scene = C.phrases.scenes.filter(function (s) { return s.id === t.dataset.scene })[0]
-      if (scene) playSequence(scene.items.map(function (it) { return it.kr }))
+      if (scene) {
+        var sceneIdPlay = scene.id
+        playSequence(scene.items.map(function (it) { return it.kr }), null, null, function (i) {
+          var curPhraseRoute = route()
+          if (curPhraseRoute.name !== 'phrases') return
+          var phraseNodes = document.querySelectorAll('.phrase-list [data-phrase-idx]')
+          Array.prototype.forEach.call(phraseNodes, function (el, j) { el.classList.toggle('is-speaking', j === i) })
+          if (scene.items[i]) markHeard(sceneIdPlay + '-' + pad(i + 1))
+        })
+      }
       return
     }
     if (action === 'export') { exportState(); return }
@@ -7419,6 +8201,8 @@
         quizRun = null
         drillRun = null
         dialogueRun = null
+        typingRun = null
+        if (typingTimer) { clearTimeout(typingTimer); typingTimer = null }
         try { localStorage.removeItem(SESSION_KEY) } catch (e) {}
         introDeadline = 0
         clipCache = []
@@ -7533,6 +8317,19 @@
     if (er2.name === 'phonology' && phonoQuiz && !phonoQuiz.done && /^[1-4]$/.test(e.key)) {
       var pch = document.querySelectorAll('[data-action="phono-answer"]')[Number(e.key) - 1]
       if (pch) pch.click()
+      return
+    }
+    if (er2.name === 'typing' && typingRun && !typingRun.done) {
+      if (e.ctrlKey || e.metaKey || e.altKey) return
+      if (e.key === 'Backspace') { e.preventDefault(); typingBack(); return }
+      if (e.key === 'Enter') {
+        e.preventDefault()
+        var tsub = document.querySelector('[data-action="typing-submit"]')
+        if (tsub) tsub.click()
+        return
+      }
+      var tj = TYPING_KEYMAP[e.key]
+      if (tj) { e.preventDefault(); typingKey(tj); return }
       return
     }
     if (route().name !== 'cards' || !session || session.idx >= session.queue.length) return

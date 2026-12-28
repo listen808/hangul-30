@@ -19,177 +19,267 @@ days:
     input: ㄱ ㄴ ㄷ ㄹ ㅁ + ㅏ ㅓ ㅗ ㅜ ㅡ ㅣ
     output: 拼读 30 个无收音音节
     review: 40 音抽样 20 题
+    takeaway:
+      kr: 가
+      zh: ㄱ + ㅏ = 가，第一个自己拼出来的音节。
   - day: 2
     week: 1
     title: 9 个辅音：紧音 5 + 送气 4
     input: ㄲ ㄸ ㅃ ㅆ ㅉ + ㅋ ㅌ ㅍ ㅊ
     output: 15 组最小对立听辨
     review: D1 字母音
+    takeaway:
+      kr: 까
+      zh: ㄲ + ㅏ = 까，紧音要干脆。
   - day: 3
     week: 1
     title: 9 个字母：剩余辅音 5 + y 元音 4
     input: ㅂ ㅅ ㅇ ㅈ ㅎ + ㅑ ㅕ ㅛ ㅠ
     output: 词首略送气 10 句
     review: D2 紧音/送气
+    takeaway:
+      kr: 바
+      zh: ㅂ + ㅏ = 바，词首略送气。
   - day: 4
     week: 1
     title: 11 个元音：ㅐ/ㅔ 与 w 行
     input: ㅐ ㅒ ㅔ ㅖ ㅘ ㅙ ㅚ ㅝ ㅞ ㅟ ㅢ
     output: 12 组元音对比
     review: D2 对立对
+    takeaway:
+      kr: 왜
+      zh: ㅗ + ㅐ = 왜，w 行复合元音。
   - day: 5
     week: 1
     title: 收音 27 → 7 代表音
     input: k n t l m p ng + 겹받침 代表音
     output: 7 张代表音卡 + 30 个收音词
     review: D3–D4 元音
+    takeaway:
+      kr: 밥
+      zh: 收音 ㅂ 收住，读 [p]，不要拖成 바。
   - day: 6
     week: 1
     title: 音变一：4 条主规则
     input: 连音 / 鼻音化 / 紧音化 / ㅎ 弱化
     output: 20 个音变例词
     review: D5 收音
+    takeaway:
+      kr: 한국어
+      zh: 连音：한국어 → [한구거]。
   - day: 7
     week: 1
     title: 音变二：3 条补强 + 对立复盘
     input: 送气化 / 流音化 / 口盖音化
     output: 12 个音变例词 + 15 组对立
     review: W1 欠账
+    takeaway:
+      kr: 같이
+      zh: 口盖音化：같이 → [가치]。
   - day: 8
     week: 2
     title: 自介与问候 + 职业
     input: 저 / 나 / 우리 / 이름 / 사람 / 중국 / 한국 …
     output: 30 秒自介（姓名、国籍）
     review: W1 最弱 5 音
+    takeaway:
+      kr: 안녕하세요, 저는 왕리예요.
+      zh: 您好，我是王丽。
   - day: 9
     week: 2
     title: 数字双系统 + 时间
     input: 하나–열 / 일–십 / 11–99 / 100·1000·10000；시/분/살/개/명/권
     output: 报时间、价格、年龄、电话
     review: D8 词 + 数字专项
+    takeaway:
+      kr: 지금 몇 시예요?
+      zh: 现在几点？
   - day: 10
     week: 2
     title: 日常动作
     input: 일어나다 / 먹다 / 가다 / 자다 / 아침 / 저녁 …
     output: 说自己的日程 8 句
     review: D9 数字与时间
+    takeaway:
+      kr: 저는 아침 일곱 시에 일어나요.
+      zh: 我早上七点起床。
   - day: 11
     week: 2
     title: 饮食
     input: 밥 / 물 / 김치 / 비빔밥 / 식당 / 맛있다 …
     output: 点一份餐（含这个/那个）
     review: D10 动词
+    takeaway:
+      kr: 비빔밥이에요.
+      zh: 是拌饭。
   - day: 12
     week: 2
     title: 位置交通 + 打车
     input: 여기 / 저기 / 역 / 버스 / 지하철 / 기차 / 출구 …
     output: 问路 5 组问答
     review: D11 饮食词
+    takeaway:
+      kr: 화장실이 어디예요?
+      zh: 洗手间在哪？
   - day: 13
     week: 2
     title: 买东西 + 衣服颜色
     input: 얼마 / 비싸다 / 카드 / 현금 / 영수증 / 색 …
     output: 便利店对话 + 一通电话
     review: D12 位置词
+    takeaway:
+      kr: 이거 얼마예요?
+      zh: 这个多少钱？
   - day: 14
     week: 2
     title: 整合日：场景对话
     input: 无新词，复盘 8 个场景
     output: 任选 3 个场景不看稿对话
     review: 8 场景 80 句
+    takeaway:
+      kr: 택시를 타고 가요.
+      zh: 打车去。
   - day: 15
     week: 3
     title: 语序 + 은/는 vs 이/가 + 8 句型
     input: 主题/主语助词；아니다；와/과/하고；-(으)시-；보다
     output: 10 句「我 + 宾语 + 动词」
     review: W2 词抽测
+    takeaway:
+      kr: 저는 중국 사람이에요.
+      zh: 我是中国人。
   - day: 16
     week: 3
     title: 을/를 + 이에요/예요 + 8 句型
     input: 宾语助词；判断句；도；-(으)ㄴ/는；만
     output: 10 句「这是 X / 我是 Y」
     review: D15 助词
+    takeaway:
+      kr: 이거 뭐예요?
+      zh: 这是什么？
   - day: 17
     week: 3
     title: -아요/어요 + 情绪程度 + 8 句型
     input: 해요体；-세요 / -아/어 주세요；의/(으)로；-(으)러；-아/어 보다
     output: 10 句陈述 + 10 句疑问
     review: D16 判断句
+    takeaway:
+      kr: 커피 한 잔 주세요.
+      zh: 请给我一杯咖啡。
   - day: 18
     week: 3
     title: 过去 -았/었어요 + 天气 + 8 句型
     input: 过去；있/없；-고 싶다；-(으)면；한테/에게；-(으)려고；부터/까지
     output: 10 句「昨天我做了什么」
     review: D17 现在时
+    takeaway:
+      kr: 오늘 날씨가 좋아요.
+      zh: 今天天气好。
   - day: 19
     week: 3
     title: 否定 안 / -지 않다 + 身体 + 8 句型
     input: 短否定 vs 长否定；能不能；-(으)ㄹ까요；-아/어도 돼요；-아/어야 해요；처럼；-(으)ㄹ게요
     output: 10 句「我不…」+ 5 句「有/没有」
     review: D18 过去时
+    takeaway:
+      kr: 도와주세요!
+      zh: 请帮帮我！
   - day: 20
     week: 3
     title: 连接 + 未来/进行 + 8 句型
     input: -고 / -아서 / -지만；-(으)ㄹ 거예요；-고 있어요；-(으)ㄹ래요?；-네요
     output: 10 句「我想…因为…」
     review: D19 否定
+    takeaway:
+      kr: 주말에 뭐 해요?
+      zh: 周末做什么？
   - day: 21
     week: 3
     title: 整合日：写十句日记
     input: 无新卡，48 句型全量过
     output: 写 10 句日记（今天做了什么）
     review: 48 句型全量
+    takeaway:
+      kr: 이거 주세요.
+      zh: 请给我这个。
   - day: 22
     week: 4
     title: 自介脚本 v1（6 句）+ 酒店词
     input: 姓名 / 国籍 / 年龄 / 身份 / 住处 / 爱好；호텔/예약
     output: 写稿并标音变
     review: 弱项卡
+    takeaway:
+      kr: 중국에서 왔어요.
+      zh: 我从中国来。
   - day: 23
     week: 4
     title: 脚本打磨 + 影子跟读
     input: 逐句跟读，删超纲词
     output: 每句能脱口
     review: D22 稿
+    takeaway:
+      kr: 표를 사고 싶어요.
+      zh: 我想买票。
   - day: 24
     week: 4
     title: 角色对话 A：点餐 + 酒店
     input: 几位 / 菜单 / 这个两个 / 刷卡 / 发票；入住/退房
     output: 录音 1 遍
     review: 场景句
+    takeaway:
+      kr: 예약했어요.
+      zh: 我预订了。
   - day: 25
     week: 4
     title: 角色对话 B：问路 + 医院
     input: 怎么走 / 几号线 / 换乘 / 症状 / 买药
     output: 手机练，含付款方式
     review: D24 点餐
+    takeaway:
+      kr: 서울역이 어디예요?
+      zh: 首尔站在哪？
   - day: 26
     week: 4
     title: 银行/邮局/机场 + 录 1 分钟自介 v1
     input: 换钱 / 汇款 / 寄件 / 机场值机；自介 6 句
     output: 听回放，写 3 条改进
     review: 36 句型抽测
+    takeaway:
+      kr: 환전하고 싶어요.
+      zh: 我想换钱。
   - day: 27
     week: 4
     title: 求助/遗失 + 退换 + 一次真实对话
     input: 丢钱包/护照 / 警察 / 大使馆 / 退换；只用已学场景
     output: 话术卡 + 复盘 3 句
     review: 场景句
+    takeaway:
+      kr: 이거 다른 사이즈로 바꿔 주세요.
+      zh: 请给我换另一个尺码。
   - day: 28
     week: 4
     title: 弱项回补
     input: 错题本出现 ≥2 次的卡
     output: 重做并录音
     review: 错题本
+    takeaway:
+      kr: 친구와 영화를 봐요.
+      zh: 和朋友看电影。
   - day: 29
     week: 4
     title: 录 v2 + 与 v1 对比
     input: 同一稿，再录一遍
     output: 卡壳数、语速、连音三项对比
     review: D26 录音
+    takeaway:
+      kr: 만나서 반가워요.
+      zh: 很高兴见到你。
   - day: 30
     week: 4
     title: 结营测试
     input: 40 音抽样 + 音变 + 词汇 + 听力 + 句型 + 100 词口述
     output: 1 分钟自介 + 综合报告
     review: 全部
+    takeaway:
+      kr: 감사합니다.
+      zh: 谢谢。

@@ -532,3 +532,13 @@
 - 内容：`content/hangul.yaml` 40 条 `audio_source: human`；构建自动优先 `letters-human`，`audioMap[字母]` 全指向真人音；字母页脚注区分「A 真人录音 / B 离线合成男声」。
 - 构建：`npm run check` 40 字母 / 387 卡 / 1021 条音频 / 缺失 0；Web 内核 2,133,210 bytes / SHA256 `693b024a…`。
 - 四包：APK 145,737,156 / 20,157,784；setup 11,845,688；ZIP 10,369,792；versionCode 52 / 0.23.16；两包 apksigner 通过、包内 index 与源同 SHA；四包均含 40 个 `letters-human` MP3。详见 `docs/30-torikorean-study.md` 5.6。
+
+## 0.23.17 torikorean P0/P1 差异补齐执行状态（2026-12-28，个人非商用）
+
+- 内容：`scripts/apply-content-024.mjs` → `grammar.yaml` 48/48 `register`（正式/礼貌/半语 + note）、`plan.yaml` 30/30 `takeaway`（均有离线音频）；`npm run check` 通过。
+- 新页：`#/decode` 逐层拆读（四层滚动揭示、整句/列表点词查义、音节初/中/终+代表音、朗读逐词高亮；内置补充词表使 230 句词覆盖 99.5%）；`#/typing` 韩语打字（2-set 屏幕+电脑键盘、紧音/复合元音/双收音、210 词库、210/210 往返测试、进度持久化）。
+- 旧页增强：48 句型语体三档对照与播放；今日页「今日手账 · 带走一句」+ 三段计划盖章；场景句连播/单句随声高亮（`playSequence` onIndex，写 `speak.heard`）；进度页「30 天图鉴」16 枚 + 「场景收藏册」20 张；分支对话 9 场景（新增 cafe/taxi/airport/shopping/return）；`moreCount` 18。
+- 状态：`defaultState/normalize` 增 `typing`、`ui.decodeScene/decodeIdx`，补 `speak.heard` 持久化。
+- 构建：`npm run build:web` 通过，Web 内核 2,205,014 bytes / SHA256 `dcd3559e…`；`npm run check` 40 字母 / 387 卡 / 1021 条音频 / 缺失 0。
+- 实测：Playwright（Chrome）全路由 0 error，390/320/430 无横向溢出；手账/拆读/高亮/三档/打字/对话/图鉴/收藏/刷新持久化全部通过。
+- 四包：APK 145,777,892 / 20,198,520；setup 11,858,862；ZIP 10,388,070；versionCode 53 / 0.23.17；两包 apksigner 与包内 index 同 SHA 校验通过。详见 `docs/30-torikorean-study.md` 5.7。

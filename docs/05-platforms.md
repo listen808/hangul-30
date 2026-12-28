@@ -664,3 +664,16 @@ M6 若换 SQLite，可改为 zip：`progress.json` + `recordings/` + `manifest.j
 - **接入**：`content/hangul.yaml` 40 条 `audio_source: human`、`audio_note` 注明来源与个人非商用；`build.mjs` 真人音优先，字母卡 `a-<字母>` 与 `audioMap[<字母>]` 全部指向 `letters-human`；字母页脚注改「A 为真人录音（读字母名），B 为离线合成男声」。
 - **边界**：B 轨 `audio/letters-b/` 仍为 TTS；例字走 `audio/letter-examples/`（113 条）；最小对立 15 组仍待真人。音频版权归 torikorean 作者，`*.mp3` 被 `.gitignore` 忽略不入库，仅个人学习使用，对外发布前须换自录或取得授权。
 - **版本 / 四包**：`package.json` 0.23.16；Android `versionCode 52` / 0.23.16（轻量版 0.23.16-novosk）；Windows setup 0.23.16。完整 APK 145,737,156 / `6c006437…`；轻量 APK 20,157,784 / `c386022c…`；setup 11,845,688 / `351b0cf7…`；ZIP 10,369,792 / `c42c0cdb…`；Web 内核 2,133,210 bytes / `693b024a…`。两版 APK `apksigner verify` 通过，包内 `assets/public/index.html` 与源文件同 SHA；四包均含 40 个 `audio/letters-human/*.mp3`。详见 `docs/29-human-audio-sources.md`、`docs/30-torikorean-study.md` 5.6。
+
+## 四十八、0.23.17 torikorean P0/P1 差异补齐（2026-12-28，个人非商用）
+
+- **内容**：`scripts/apply-content-024.mjs` 给 `content/grammar.yaml` 48 句型各写 `register:{formal,polite,casual,note}`（正式 합니다체 / 礼貌 해요체 / 半语 반말 + 说明）；`content/plan.yaml` 30 天各写 `takeaway:{kr,zh}`（今日带走一句，30/30 在 `audioMap` 有离线音频）。`npm run check` 通过（48/48 句型、30/30 计划）。
+- **拆读页** `#/decode`：整句按词点击 + 点词查义（`DECODE_EXTRA` 补充 160+ 口语变位/数词/量词/专名 + 词表回查；230 句 603 词覆盖 99.5%）→ 音节卡初/中/终拆解 + 代表音 → 四层 `.decode-layer` 用 IntersectionObserver 滚动揭示；朗读按音节权重逐词高亮（`decodePlay`）。入口：今日更多专项、场景句页头、今日手账。
+- **语体三档 UI**：句型页公式下新增 `.register-grid` 三行对照与可播放按钮、用法说明。
+- **今日手账 · 带走一句**：今日页三段计划下新增 `.takeaway-card`，带原声播放、拆读/跟读入口、三段勾完盖「今日已带走 · Dn」章；今日页更多专项卡数 `moreCount` 18（day≥28 为 17）。
+- **随声高亮**：`playSequence(texts, rate, gap, onIndex)` 增加逐句回调；场景句连播当前句 `.phrase.is-speaking` 高亮并写 `speak.heard`；单句 ♪ 同步高亮所在句。`speak.heard` 补进 `normalize` 白名单。
+- **韩语打字** `#/typing`：2-set 键位（屏幕键盘 + 电脑键盘映射），支持紧音（Shift 大写 / 连按两次）、复合元音 7 组叠加、双收音 11 组合并、收音遇元音移作下一音节初声、元音遇新元音补 `ㅇ`；词库 210 词（vocab 中有离线音的 2–4 音节词），每轮 10 词，记录 `state.typing{passed,runs,last}`（已进 defaultState/normalize）；`typingCompose` 210 词全量往返测试 210/210。
+- **图鉴与收藏册**：进度页新增「30 天图鉴」16 枚徽章与「场景收藏册」20 张场景卡（听一句即收录、整组听完盖全收、点卡直达场景句）。
+- **分支对话**：`DIALOGUES` 4 → 9 场景（新增 cafe/taxi/airport/shopping/return），每场景 3 轮 3 选项。
+- **实测**：Playwright 本机 Chrome 全路由 0 pageerror / 0 console error；今日手账盖章、拆读点词/朗读高亮、场景句连播高亮、g-01 三档、打字一次打对/退格/自动下一词/刷新持久化、9 场景对话、16 徽章 + 20 收藏卡全部通过；390/320/430 无横向溢出。
+- **版本 / 四包**：`package.json` 0.23.17；Android `versionCode 53` / 0.23.17（轻量版 0.23.17-novosk）；Windows setup 0.23.17。Web 内核 2,205,014 bytes / `dcd3559e…`；完整 APK 145,777,892 / `7905d447…`；轻量 APK 20,198,520 / `76fbeddc…`；setup 11,858,862 / `47290911…`；ZIP 10,388,070 / `641b138c…`。两版 APK 签名通过、内置 `assets/public/index.html` 与源文件同 SHA；setup 日志确认 40 个 `audio/letters-human/*.mp3` 仍被打入。
