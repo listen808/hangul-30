@@ -161,6 +161,11 @@
     d = d || new Date()
     return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate())
   }
+  function dateKeyOfDay(n) {
+    var base = state && state.startDate ? new Date(state.startDate + 'T00:00:00') : new Date()
+    var d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + (Math.max(1, Number(n) || 1) - 1))
+    return dateKey(d)
+  }
   function normalizeReviewLog(raw) {
     var out = {}
     if (!raw || typeof raw !== 'object') return out
@@ -201,11 +206,11 @@
       final: { runs: [], last: null },
       oral: { attempts: [], last: null },
       dialogue: { best: {}, runs: [], ratings: {} },
-      journal: { notes: {}, taken: {} },
-      writing: { drafts: [], runs: [] },
+      journal: { notes: {}, taken: {}, savedAt: {} },
+      writing: { drafts: {}, runs: [] },
       wordbook: [],
-      reading: { read: {}, last: null },
-      extension: { done: {} },
+      reading: { read: {}, last: null, progress: {}, quiz: {} },
+      extension: { done: {}, manual: {} },
       typing: { runs: [], last: null, passed: {} },
       grammar: { practiced: {}, correct: {}, wrong: {}, quizRuns: [], quizLast: null },
       spell: { cho: 'ㄱ', jung: 'ㅏ', jong: '', out: '', runs: [], last: null },
@@ -329,10 +334,11 @@
       },
       journal: {
         notes: s.journal && s.journal.notes && typeof s.journal.notes === 'object' ? s.journal.notes : {},
-        taken: s.journal && s.journal.taken && typeof s.journal.taken === 'object' ? s.journal.taken : {}
+        taken: s.journal && s.journal.taken && typeof s.journal.taken === 'object' ? s.journal.taken : {},
+        savedAt: s.journal && s.journal.savedAt && typeof s.journal.savedAt === 'object' ? s.journal.savedAt : {}
       },
       writing: {
-        drafts: s.writing && Array.isArray(s.writing.drafts) ? s.writing.drafts.slice(-80) : [],
+        drafts: s.writing && s.writing.drafts && typeof s.writing.drafts === 'object' && !Array.isArray(s.writing.drafts) ? s.writing.drafts : {},
         runs: s.writing && Array.isArray(s.writing.runs) ? s.writing.runs.slice(-20) : []
       },
       wordbook: (Array.isArray(s.wordbook) ? s.wordbook : []).filter(function (w) {
@@ -340,10 +346,13 @@
       }).slice(-300),
       reading: {
         read: s.reading && s.reading.read && typeof s.reading.read === 'object' ? s.reading.read : {},
-        last: s.reading && typeof s.reading.last === 'string' ? s.reading.last : null
+        last: s.reading && typeof s.reading.last === 'string' ? s.reading.last : null,
+        progress: s.reading && s.reading.progress && typeof s.reading.progress === 'object' ? s.reading.progress : {},
+        quiz: s.reading && s.reading.quiz && typeof s.reading.quiz === 'object' ? s.reading.quiz : {}
       },
       extension: {
-        done: s.extension && s.extension.done && typeof s.extension.done === 'object' ? s.extension.done : {}
+        done: s.extension && s.extension.done && typeof s.extension.done === 'object' ? s.extension.done : {},
+        manual: s.extension && s.extension.manual && typeof s.extension.manual === 'object' ? s.extension.manual : {}
       },
       typing: {
         runs: s.typing && Array.isArray(s.typing.runs) ? s.typing.runs.slice(-12) : [],
@@ -466,6 +475,8 @@
   var spellQuiz = null
   var phonoQuiz = null
   var drillRun = null
+  var dictHint = 'first'
+  var dictDraft = ''
   var phonoAutoKey = ''
   var introDeadline = 0
   var lan = null
@@ -1907,21 +1918,99 @@
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;')
   }
   function korean(s) { return '<span class="korean">' + esc(s) + '</span>' }
-  function decodeHref(kr, zh, tag) {
-    try { return 'decode/' + encodeURIComponent(JSON.stringify({ kr: String(kr || ''), zh: String(zh || ''), tag: String(tag || '') })) } catch (e) { return 'decode' }
+  function decodeHref(kr, zh, tag, ctx) {
+    try {
+      var o = { kr: String(kr || ''), zh: String(zh || ''), tag: String(tag || '') }
+      if (ctx && ctx.k) o.ctx = ctx
+      return 'decode/' + encodeURIComponent(JSON.stringify(o))
+    } catch (e) { return 'decode' }
+  }
+  function decodeCtxList(ctx) {
+    if (!ctx || !ctx.k) return null
+    var kind = String(ctx.k)
+    if (kind === 'reading') {
+      var story = ((C.reading && C.reading.stories) || []).filter(function (s) { return s.id === ctx.id })[0]
+      if (!story) return null
+      return { label: '微阅读 · ' + story.title, items: (story.sentences || []).map(function (x) { return { kr: x.kr, zh: x.zh } }) }
+    }
+    if (kind === 'dialogue' || kind === 'dialogue-ok') {
+      var d = (C.dialogue || {})[ctx.id]
+      if (!d) return null
+      var items = []
+      ;(d.steps || []).forEach(function (st) {
+        if (kind === 'dialogue') { items.push({ kr: st.a, zh: st.zh }); return }
+        var ok = (st.options || []).filter(function (o) { return o.ok })[0]
+        if (ok) items.push({ kr: ok.kr, zh: ok.zh })
+      })
+      return { label: (kind === 'dialogue' ? '对话 A · ' : '对话回应 · ') + d.title, items: items }
+    }
+    if (kind === 'grammar') {
+      var p = ((C.grammar && C.grammar.patterns) || []).filter(function (x) { return x.id === ctx.id })[0]
+      if (!p) return null
+      return { label: '句型 · ' + p.pattern, items: (p.examples || []).map(function (x) { return { kr: x.kr, zh: x.zh } }) }
+    }
+    if (kind === 'scene') {
+      var sc = ((C.phrases && C.phrases.scenes) || []).filter(function (s) { return s.id === ctx.id })[0]
+      if (!sc) return null
+      return { label: '场景 · ' + sc.zh, items: (sc.items || []).map(function (x) { return { kr: x.kr, zh: x.zh } }) }
+    }
+    return null
   }
   function icon(name, cls) {
     return '<svg class="icon' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + (ICONS[name] || ICONS.today) + '</svg>'
   }
   function deckName(c) { return DECK[c.deck] || c.deck }
   // 自绘 SVG 小贴纸：不依赖外部图片，原创几何图形，用在徽章 / 收藏册 / 手账 / 阅读
-  function stickerSvg(kind, seed) {
+  function stickerSvg(kind, seed, theme) {
     var n = Math.abs(Number(seed) || 0)
     var pal = ['#e8a87c', '#7fa99b', '#c38d9e', '#e2b04a', '#7d9cc0', '#b08968']
     var c = pal[n % pal.length]
     var c2 = pal[(n + 2) % pal.length]
     var inner = ''
-    if (kind === 'badge') {
+    if (kind === 'story') {
+      var key = String(theme || '')
+      var hs = 0
+      for (var qi = 0; qi < key.length; qi++) hs = (hs * 31 + key.charCodeAt(qi)) % 997
+      c = pal[hs % pal.length]
+      c2 = pal[(hs + 2) % pal.length]
+      if (key === 'market') {
+        inner = '<path d="M12 27h40l-5 23H17z" fill="' + c + '" stroke="#4a3f35" stroke-width="1.6" stroke-linejoin="round"/>' +
+          '<path d="M22 28c0-9 4-14 10-14s10 5 10 14" fill="none" stroke="' + c2 + '" stroke-width="3" stroke-linecap="round"/>' +
+          '<path d="M25 34v9M32 34v9M39 34v9" stroke="#fff6ea" stroke-width="2" stroke-linecap="round"/>'
+      } else if (key === 'rain') {
+        inner = '<path d="M8 31c4-13 15-19 24-19s20 6 24 19z" fill="' + c + '" stroke="#4a3f35" stroke-width="1.6" stroke-linejoin="round"/>' +
+          '<path d="M32 30v18c0 4 3 6 6 6s5-2 5-5" fill="none" stroke="' + c2 + '" stroke-width="3" stroke-linecap="round"/>' +
+          '<path d="M18 44l-2 5M24 48l-2 5M46 44l-2 5" stroke="' + c + '" stroke-width="2.4" stroke-linecap="round"/>'
+      } else if (key === 'cafe') {
+        inner = '<path d="M14 25h29v13a10 10 0 0 1-10 10H24a10 10 0 0 1-10-10z" fill="' + c + '" stroke="#4a3f35" stroke-width="1.6"/>' +
+          '<path d="M43 29h5a6 6 0 0 1 0 12h-5" fill="none" stroke="' + c2 + '" stroke-width="3"/>' +
+          '<path d="M24 19c-3-4 3-5 0-9M33 19c-3-4 3-5 0-9" fill="none" stroke="' + c2 + '" stroke-width="2.4" stroke-linecap="round"/>' +
+          '<path d="M16 52h34" stroke="' + c + '" stroke-width="3" stroke-linecap="round"/>'
+      } else if (key === 'subway') {
+        inner = '<rect x="13" y="10" width="38" height="36" rx="8" fill="' + c + '" stroke="#4a3f35" stroke-width="1.6"/>' +
+          '<rect x="19" y="16" width="11" height="10" rx="2" fill="#fff6ea"/><rect x="34" y="16" width="11" height="10" rx="2" fill="#fff6ea"/>' +
+          '<circle cx="22" cy="52" r="4" fill="#4a3f35"/><circle cx="42" cy="52" r="4" fill="#4a3f35"/>' +
+          '<path d="M22 38h20" stroke="' + c2 + '" stroke-width="3" stroke-linecap="round"/>'
+      } else if (key === 'park') {
+        inner = '<rect x="29" y="34" width="6" height="20" rx="2" fill="#b08968"/>' +
+          '<circle cx="32" cy="24" r="14" fill="' + c + '" opacity=".9"/><circle cx="21" cy="31" r="8" fill="' + c + '" opacity=".85"/><circle cx="43" cy="31" r="8" fill="' + c + '" opacity=".85"/>' +
+          '<circle cx="27" cy="20" r="2.2" fill="#fff6ea"/><circle cx="37" cy="24" r="2.2" fill="' + c2 + '"/>'
+      } else if (key === 'birthday') {
+        inner = '<rect x="12" y="33" width="40" height="20" rx="5" fill="' + c + '" stroke="#4a3f35" stroke-width="1.6"/>' +
+          '<rect x="16" y="25" width="32" height="10" rx="4" fill="#fff6ea" stroke="' + c + '" stroke-width="2"/>' +
+          '<rect x="30" y="13" width="4" height="12" rx="1" fill="' + c2 + '"/><circle cx="32" cy="11" r="3" fill="#e2b04a"/>' +
+          '<path d="M18 42h28" stroke="#fff6ea" stroke-width="2.2" stroke-dasharray="3 4"/>'
+      } else if (key === 'pharmacy') {
+        inner = '<rect x="12" y="12" width="40" height="40" rx="10" fill="#fff6ea" stroke="' + c + '" stroke-width="3"/>' +
+          '<path d="M27 19h10v8h8v10h-8v8H27v-8h-8V27h8z" fill="' + c + '" stroke="' + c2 + '" stroke-width="1.2"/>'
+      } else if (key === 'busan') {
+        inner = '<circle cx="44" cy="18" r="8" fill="' + c + '"/>' +
+          '<path d="M8 37c6-6 12-6 18 0s12 6 18 0 12-6 18 0" fill="none" stroke="' + c + '" stroke-width="4" stroke-linecap="round"/>' +
+          '<path d="M8 48c6-6 12-6 18 0s12 6 18 0 12-6 18 0" fill="none" stroke="' + c2 + '" stroke-width="3" stroke-linecap="round" opacity=".85"/>'
+      } else {
+        inner = '<circle cx="32" cy="32" r="24" fill="' + c + '" opacity=".18"/><circle cx="32" cy="24" r="11" fill="' + c + '" opacity=".9"/><circle cx="27.5" cy="22" r="2" fill="#fff6ea"/><circle cx="36.5" cy="22" r="2" fill="#fff6ea"/>'
+      }
+    } else if (kind === 'badge') {
       inner = '<path d="M32 9l6.5 14.2 15.5 2.1-11.3 10.8 2.8 15.4L32 43.8 18.5 51.5l2.8-15.4L10 25.3l15.5-2.1z" fill="' + c + '" stroke="#4a3f35" stroke-width="1.6" stroke-linejoin="round"/>' +
         '<circle cx="32" cy="30" r="5.5" fill="#fff6ea" opacity=".9"/>'
     } else if (kind === 'journal') {
@@ -2246,6 +2335,7 @@
     if (r.name === 'dialogue' && dialogueRun && !dialogueRun.done) {
       if (!await ask('退出这段对话？进度不会保存。')) return
       dialogueRun = null
+      persistDialogueRun()
       backNav('dialogue')
       return
     }
@@ -2761,6 +2851,10 @@
     var arr = planDoneFor(key).slice()
     arr[i] = !arr[i]
     state.planDone[key] = arr
+    if (!state.journal.taken) state.journal.taken = {}
+    var todayN = dayIndex()
+    if (arr.filter(Boolean).length >= 3) state.journal.taken[todayN] = 1
+    else delete state.journal.taken[todayN]
     save()
     render()
   }
@@ -2797,13 +2891,58 @@
       : '今日新卡与到期已清 · 评分目标 ' + todayDone + '/' + goal
     var startLabel = activeSession ? '继续学习 · ' + activeLeft + ' 项'
       : todo ? (todayDone ? '继续学习 · ' + todo + ' 项' : '开始今日学习') : doneLabel
-    var moreCount = 23 - (day >= 28 ? 1 : 0)
     var goalPct = goal ? Math.min(100, todayDone / goal * 100) : 0
     var reminderOn = state.settings.reminderOn && todayDone < goal && new Date().getHours() >= 18
     var dayCourse = courseNewList(day)
     var dayLeft = Math.min(dayCourse.length, allowedNew(day)) + customNewList(day).length
     var nextCards = nextDayCards()
     var aheadReady = !aheadOn && day < 30 && nextCards.length && dayLeft === 0 && allowedNew(day + 1) > 0
+    var todayPattern = (((C.grammar && C.grammar.patterns) || []).filter(function (x) { return x.id === writingDefaultPatternId() })[0]) || (((C.grammar && C.grammar.patterns) || [])[0]) || null
+    var todayStories = (C.reading && C.reading.stories) || []
+    var todayStory = todayStories.length ? todayStories[(day - 1) % todayStories.length] : null
+    var moreGroups = [
+      {
+        title: '发音与输入', items: [
+          { nav: 'letters', ic: 'letters', t: '字母表', d: '40 音 + 口型 + 例词' },
+          { nav: 'spell', ic: 'spell', t: '拼块与盲拼', d: '三选择拼块 · 软键盘 · 盲拼' },
+          { nav: 'phonology', ic: 'phonology', t: '音变规则', d: '7 规则 · 32 例 · 15 组对立' },
+          { nav: 'numbers', ic: 'numbers', t: '数字 / 时间', d: '两套数词 · 量词 · 报时间价格' },
+          { nav: 'typing', ic: 'spell', t: '韩语打字', d: '2-set 键盘 · 拼出单词 · 看正确率' }
+        ]
+      },
+      {
+        title: '句型与写作', items: [
+          { nav: 'grammar', ic: 'grammar', t: PATTERN_COUNT + ' 句型', d: '5 例句 + ' + (PATTERN_COUNT * 3) + ' 槽 · 全量配对' },
+          { nav: 'writing', ic: 'grammar', t: '写作练习', d: '48 句型 · 选词写句 · 草稿自动保存' },
+          { nav: 'decode', ic: 'phrases', t: '逐层拆读', d: '整句 → 词 → 音节 → 字母 · 点词查义' },
+          { nav: 'wordbook', ic: 'vocab', t: '生词本', d: (state.wordbook || []).length + ' 词 · 乱序闪卡 / 一键转卡' }
+        ]
+      },
+      {
+        title: '听说与情景', items: [
+          { nav: 'speak', ic: 'speak', t: '跟读录音', d: '原声 / 我的，AB 对比' },
+          { nav: 'dialogue', ic: 'dialogue', t: '分支对话', d: Object.keys(DIALOGUES).length + ' 场景 · 回应录音自评' },
+          { nav: 'post30', ic: 'final', t: '30 天后延展', d: '31–60 天 · 4 周路线' },
+          { nav: 'intro', ic: 'intro', t: '1 分钟自介', d: '60 秒 · 录音 · 自评' }
+        ]
+      },
+      {
+        title: '测验与工具', items: [
+          { nav: 'check', ic: 'check', t: '拼读自测', d: '20 词 · 3 秒 · 最弱 5 音' },
+          { nav: 'review', ic: 'review', t: '学习回顾', d: '逐卡答案 · 最近 30 天 · 错题筛选' },
+          { nav: 'quiz/sound', ic: 'sound', t: '40 音抽样', d: '从 40 音里抽 20 题' },
+          { nav: 'quiz/vocab', ic: 'vocab', t: '词汇抽测', d: C.stats.words + ' 词 · 韩→中 20 题' },
+          { nav: 'quiz/passive', ic: 'passive', t: '只读词认义', d: C.stats.passive + ' 个只读词 · 不计入复习进度' },
+          { nav: 'quiz/listen', ic: 'listen', t: '场景听力', d: C.stats.phrases + ' 句 · 听音选义 20 题' },
+          { nav: 'quiz/pairs', ic: 'pairs', t: '最小对立', d: '15 组 · 听音选词' },
+          { nav: 'final', ic: 'final', t: day >= 28 ? 'D30 结营' : '结营综合测试', d: '六项综合 + 100 词口述' },
+          { nav: 'search', ic: 'review', t: '搜索本机', d: '字母 · 场景 · 句型 · 词汇' },
+          { nav: 'library', ic: 'library', t: '学习素材', d: '来源链接 · 卡片草稿' },
+          { nav: 'start', ic: 'intro', t: '3 分钟上手', d: '目标 · 三件事 · 开始' }
+        ]
+      }
+    ]
+    var moreCount = moreGroups.reduce(function (n, g) { return n + g.items.length }, 0)
     var planRows = [
       { k: '新内容 · 20 分钟', v: p.input, go: '去学', link: planLinks[0] },
       { k: '开口产出 · 12 分钟', v: p.output, go: '去练', link: planLinks[1] },
@@ -2870,15 +3009,15 @@
         var hasTkAudio = !!(C.audioMap && C.audioMap[tk.kr])
         return '<section class="takeaway-card' + (taken ? ' is-taken' : '') + '">' +
           '<div class="between"><div class="takeaway-copy">' +
-            '<div class="eyebrow">今日手账 · 带走一句</div>' +
+            '<div class="eyebrow">今日一句 · D' + day + '</div>' +
             '<div class="takeaway-kr korean">' + esc(tk.kr) + '</div>' +
             '<div class="small muted">' + esc(tk.zh) + '</div>' +
           '</div>' +
           (hasTkAudio ? '<button class="play big" data-say="' + esc(tk.kr) + '" aria-label="播放今日一句">♪</button>' : '') +
           '</div>' +
           '<div class="takeaway-foot">' +
-            '<span class="takeaway-stamp">' + (taken ? '今日已带走 · D' + day : '勾完三段计划 · 盖今日章') + '</span>' +
-            '<span class="row"><button class="btn ghost small" data-nav="' + esc(decodeHref(tk.kr, tk.zh, '今日手账')) + '">拆开读懂</button><button class="btn ghost small" data-nav="journal">今日手账</button><button class="btn ghost small" data-nav="speak">跟读这句</button></span>' +
+            '<span class="takeaway-stamp">' + (taken ? '今日已盖章 · D' + day : '勾完三段计划 · 盖今日章') + '</span>' +
+            '<span class="row"><button class="btn ghost small" data-nav="' + esc(decodeHref(tk.kr, tk.zh, '今日一句')) + '">拆开读懂</button><button class="btn ghost small" data-nav="journal">今日手账</button><button class="btn ghost small" data-nav="speak">跟读这句</button></span>' +
           '</div>' +
         '</section>'
       })() +
@@ -2886,40 +3025,20 @@
         '<div class="dots">' + dots + '</div><div class="small muted" style="margin-top:var(--sp-2)">点 = 当天课程卡至少评过一次</div></section>' +
       '<div class="quickgrid main-quick" data-return="today">' +
         '<button class="quick wide" data-nav="cards"><div class="t">' + icon('cards') + '<span>间隔复习卡</span></div><div class="d">到期复习 + 今日新卡</div></button>' +
+        (todayPattern ? '<button class="quick" data-nav="writing/' + esc(todayPattern.id) + '"><div class="t">' + icon('grammar') + '<span>今日写作 · D' + todayPattern.day + '</span></div><div class="d">' + esc(todayPattern.pattern) + ' · 选词写一句</div></button>' : '') +
+        (todayStory ? '<button class="quick" data-nav="reading/' + esc(todayStory.id) + '"><div class="t">' + icon('library') + '<span>今日微阅读</span></div><div class="d">' + esc(todayStory.titleZh) + ' · ' + todayStory.sentences.length + ' 句</div></button>' : '') +
+        '<button class="quick" data-nav="journal"><div class="t">' + icon('review') + '<span>今日手账</span></div><div class="d">3 个词 · 今日一句 · 写一句</div></button>' +
         '<button class="quick" data-nav="phrases"><div class="t">' + icon('phrases') + '<span>' + C.phrases.scenes.length + ' 个场景</span></div><div class="d">' + C.stats.phrases + ' 句，可跟读连播</div></button>' +
-        '<button class="quick" data-nav="journal"><div class="t">' + icon('review') + '<span>今日手账</span></div><div class="d">3 个新词 · 今日一句 · 写一句</div></button>' +
-        '<button class="quick" data-nav="speak"><div class="t">' + icon('speak') + '<span>跟读录音</span></div><div class="d">原声 / 我的，AB 对比</div></button>' +
-        '<button class="quick" data-nav="check"><div class="t">' + icon('check') + '<span>拼读自测</span></div><div class="d">20 词 · 3 秒 · 最弱 5 音</div></button>' +
-        '<button class="quick" data-nav="review"><div class="t">' + icon('review') + '<span>学习回顾</span></div><div class="d">逐卡答案 · 最近 30 天 · 错题筛选</div></button>' +
         '<button class="quick" data-nav="practice"><div class="t">' + icon('review') + '<span>练习中心</span></div><div class="d">错题 · 薄弱卡 · 5/10/20 分钟</div></button>' +
-        (day >= 28 ? '<button class="quick" data-nav="final"><div class="t">' + icon('final') + '<span>D30 结营</span></div><div class="d">六项综合 · 100 词口述</div></button>' : '') +
       '</div>' +
       '<details class="more-tools">' +
-        '<summary>更多专项练习<span class="count">' + moreCount + ' 项</span></summary>' +
-        '<div class="quickgrid" data-return="today">' +
-          '<button class="quick" data-nav="letters"><div class="t">' + icon('letters') + '<span>字母表</span></div><div class="d">40 音 + 口型 + 例词</div></button>' +
-          '<button class="quick" data-nav="search"><div class="t">' + icon('review') + '<span>搜索本机</span></div><div class="d">字母 · 场景 · 句型 · 词汇</div></button>' +
-          '<button class="quick" data-nav="start"><div class="t">' + icon('intro') + '<span>3 分钟上手</span></div><div class="d">目标 · 三件事 · 开始</div></button>' +
-          '<button class="quick" data-nav="spell"><div class="t">' + icon('spell') + '<span>拼块与盲拼</span></div><div class="d">三选择拼块 · 软键盘 · 盲拼</div></button>' +
-          '<button class="quick" data-nav="decode"><div class="t">' + icon('phrases') + '<span>逐层拆读</span></div><div class="d">整句 → 词 → 音节 → 字母 · 点词查义</div></button>' +
-          '<button class="quick" data-nav="writing"><div class="t">' + icon('grammar') + '<span>写作练习</span></div><div class="d">48 句型 · 选词写句 · 参考句对照</div></button>' +
-          '<button class="quick" data-nav="wordbook"><div class="t">' + icon('vocab') + '<span>生词本</span></div><div class="d">' + (state.wordbook || []).length + ' 词 · 收藏 / 闪卡自测</div></button>' +
-          '<button class="quick" data-nav="reading"><div class="t">' + icon('library') + '<span>微阅读</span></div><div class="d">' + ((C.reading && C.reading.stories) || []).length + ' 篇短故事 · 逐句听 + 拆读</div></button>' +
-          '<button class="quick" data-nav="post30"><div class="t">' + icon('final') + '<span>30 天后延展</span></div><div class="d">31–60 天 · 4 周路线</div></button>' +
-          '<button class="quick" data-nav="typing"><div class="t">' + icon('spell') + '<span>韩语打字</span></div><div class="d">2-set 键盘 · 拼出单词 · 看正确率</div></button>' +
-          '<button class="quick" data-nav="grammar"><div class="t">' + icon('grammar') + '<span>' + PATTERN_COUNT + ' 句型</span></div><div class="d">5 例句 + ' + (PATTERN_COUNT * 3) + ' 槽 · 全量配对</div></button>' +
-          '<button class="quick" data-nav="phonology"><div class="t">' + icon('phonology') + '<span>音变规则</span></div><div class="d">7 规则 · 32 例 · 15 组对立</div></button>' +
-          '<button class="quick" data-nav="numbers"><div class="t">' + icon('numbers') + '<span>数字 / 时间</span></div><div class="d">两套数词 · 量词 · 报时间价格</div></button>' +
-          '<button class="quick" data-nav="quiz/sound"><div class="t">' + icon('sound') + '<span>40 音抽样</span></div><div class="d">从 40 音里抽 20 题</div></button>' +
-          '<button class="quick" data-nav="quiz/vocab"><div class="t">' + icon('vocab') + '<span>词汇抽测</span></div><div class="d">' + C.stats.words + ' 词 · 韩→中 20 题</div></button>' +
-          '<button class="quick" data-nav="quiz/passive"><div class="t">' + icon('passive') + '<span>只读词认义</span></div><div class="d">' + C.stats.passive + ' 个只读词 · 不计入复习进度</div></button>' +
-          '<button class="quick" data-nav="quiz/listen"><div class="t">' + icon('listen') + '<span>场景听力</span></div><div class="d">' + C.stats.phrases + ' 句 · 听音选义 20 题</div></button>' +
-          '<button class="quick" data-nav="quiz/pairs"><div class="t">' + icon('pairs') + '<span>最小对立</span></div><div class="d">15 组 · 听音选词</div></button>' +
-          (day < 28 ? '<button class="quick" data-nav="final"><div class="t">' + icon('final') + '<span>结营综合测试</span></div><div class="d">六项综合 + 100 词口述</div></button>' : '') +
-          '<button class="quick" data-nav="dialogue"><div class="t">' + icon('dialogue') + '<span>分支对话</span></div><div class="d">' + Object.keys(DIALOGUES).length + ' 场景 · 酒店/咖啡/打车/机场…</div></button>' +
-          '<button class="quick" data-nav="intro"><div class="t">' + icon('intro') + '<span>1 分钟自介</span></div><div class="d">60 秒 · 录音 · 自评</div></button>' +
-          '<button class="quick" data-nav="library"><div class="t">' + icon('library') + '<span>学习素材</span></div><div class="d">来源链接 · 卡片草稿</div></button>' +
-        '</div>' +
+        '<summary>更多专项练习<span class="count">' + moreCount + ' 项 · ' + moreGroups.length + ' 类</span></summary>' +
+        moreGroups.map(function (g) {
+          return '<div class="more-group"><h3>' + esc(g.title) + '</h3><div class="quickgrid" data-return="today">' +
+            g.items.map(function (it) {
+              return '<button class="quick" data-nav="' + esc(it.nav) + '"><div class="t">' + icon(it.ic) + '<span>' + esc(it.t) + '</span></div><div class="d">' + esc(it.d) + '</div></button>'
+            }).join('') + '</div></div>'
+        }).join('') +
       '</details>' +
       '<div class="footer-note">单词卡用间隔复习（FSRS 6）调度：目标留存 90%，忘记 / 模糊 / 记住三档，最长间隔 60 天。旧版固定间隔记录会在首次评分时自动迁移。' +
         '<br>键盘：空格翻面 · 1–4 评分 · Ctrl/⌘K 搜索 · Esc 返回。</div>' +
@@ -4270,7 +4389,7 @@
     var examples = (p.examples || []).map(function (ex, i) {
       return '<li><span class="tiny muted">' + (i + 1) + '</span><span class="k korean">' + esc(ex.kr) + '</span>' +
         '<span class="z">' + esc(ex.zh) + '</span>' +
-        '<span class="row tight"><button type="button" class="chip" data-nav="' + esc(decodeHref(ex.kr, ex.zh, p.pattern)) + '">拆读</button>' +
+        '<span class="row tight"><button type="button" class="chip" data-nav="' + esc(decodeHref(ex.kr, ex.zh, p.pattern, { k: 'grammar', id: p.id, i: i })) + '">拆读</button>' +
         '<button class="icon-btn" data-say="' + esc(ex.kr) + '" aria-label="播放">♪</button></span></li>'
     }).join('')
 
@@ -4844,7 +4963,7 @@
       var task = scene.id + '-' + pad(i + 1)
       var body = '<div><div class="kr">' + esc(it.kr) + '</div>' +
         (showZh ? '<div class="zh">' + esc(it.zh) + '</div>' : '') + '</div>' +
-        '<span class="row tight"><button class="chip phrase-decode" data-nav="' + esc(decodeHref(it.kr, it.zh, scene.zh)) + '" aria-label="拆读这句">拆读</button>' +
+        '<span class="row tight"><button class="chip phrase-decode" data-nav="' + esc(decodeHref(it.kr, it.zh, scene.zh, { k: 'scene', id: scene.id, i: i })) + '" aria-label="拆读这句">拆读</button>' +
         '<button class="play" data-say="' + esc(it.kr) + '" data-voice="' + side + '" data-hear="' + esc(task) + '" aria-label="播放">♪</button></span>'
       if (role !== 'off' && side !== role) {
         return '<details class="phrase fold" data-phrase-idx="' + i + '"><summary><span class="role ' + side + '">' + side + '</span>' +
@@ -5152,6 +5271,8 @@
   function startDrill(mode, count) {
     if (!DRILL_META[mode]) { toast('没有这个题型'); return }
     drillRun = { mode: mode, items: buildDrill(mode).slice(0, count || DRILL_META[mode].count), idx: 0, feedback: null, picked: [], marks: [], done: false }
+    dictHint = 'first'
+    dictDraft = ''
     drillAutoKey = ''
     navUser('drill', mode)
   }
@@ -5208,6 +5329,8 @@
     drillRun.feedback = null
     drillRun.picked = []
     drillRun.idx++
+    dictHint = 'first'
+    dictDraft = ''
     if (drillRun.idx >= drillRun.items.length) {
       var correct = drillRun.marks.filter(function (m) { return m.ok }).length
       var result = {
@@ -5263,11 +5386,26 @@
     var prompt = ''
     if (q) {
       if (mode === 'dictation' || mode === 'dictation-sentence') {
+        var hLevel = dictHint || 'first'
+        var hintTxt = ''
+        if (mode === 'dictation-sentence') {
+          if (hLevel === 'full') hintTxt = '提示：共 ' + q.words + ' 个词，第一个词是 ' + esc(q.first) + '；中文：' + esc(q.zh)
+          else if (hLevel === 'first') hintTxt = '提示：共 ' + q.words + ' 个词，第一个词是 ' + esc(q.first)
+          else hintTxt = '提示：仅听录音，写出完整韩语（' + q.words + ' 个词）'
+        } else {
+          if (hLevel === 'full') hintTxt = '提示：' + esc(q.zh || '') + (q.pronounced && q.pronounced !== q.answer ? ' · 实际读法 ' + esc(q.pronounced) : '')
+          else if (hLevel === 'first') hintTxt = '提示：共 1 个词' + (q.first ? '，开头是 ' + esc(q.first) : '')
+          else hintTxt = '提示：仅听读音，写出韩语'
+        }
         prompt = '<div class="drill-listen"><button class="btn primary" data-say="' + esc(q.audio) + '">▶ 听读音</button>' +
           '<span class="tiny muted">' + (mode === 'dictation-sentence' ? '听整句，写完整韩语（' + q.words + ' 个词）' : '听实际读法，写韩语') + '</span></div>' +
+          '<div class="example-chips dict-hints" role="group" aria-label="听写提示档位">' + [['full', '中文+首词'], ['first', '仅首词'], ['audio', '仅听']].map(function (x) {
+            return '<button type="button" class="chip' + (hLevel === x[0] ? ' on' : '') + '" data-action="dict-hint" data-level="' + x[0] + '" aria-pressed="' + (hLevel === x[0] ? 'true' : 'false') + '">' + x[1] + '</button>'
+          }).join('') + '</div>' +
           '<label class="sr-only" for="dictationInput">听写答案</label>' +
-          '<input id="dictationInput" class="drill-input korean" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="在这里写韩语">' +
-          '<div class="drill-hint">' + (mode === 'dictation-sentence' ? '提示：共 ' + q.words + ' 个词，第一个词是 ' + esc(q.first) + '；中文：' + esc(q.zh) : '提示：' + esc(String(q.pronounced || '') === String(q.answer) ? '和写法相同' : '实际读法 ' + q.pronounced)) + '</div>' +
+          '<input id="dictationInput" class="drill-input korean" value="' + esc(dictDraft) + '" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="在这里写韩语">' +
+          '<div class="row wrap" style="margin-top:var(--sp-2)"><button class="btn ghost small" data-action="hkb-toggle" data-for="dictationInput">⌨ 韩语屏幕键盘</button></div>' + hkbHtml('dictationInput') +
+          '<div class="drill-hint">' + hintTxt + '</div>' +
           '<button class="btn primary" style="width:100%;margin-top:var(--sp-3)" data-action="drill-dictation-submit">提交</button>'
       } else if (mode === 'cloze') {
         prompt = '<div class="drill-sentence korean">' + esc(q.before) + ' <span class="blank">____</span> ' + esc(q.after) + '</div>' +
@@ -5302,7 +5440,8 @@
         : '正确字母：' + esc(q.answer) + ' · ' + esc(q.zh)
       fbHtml = '<div class="quizfb ' + (fb.ok ? 'ok' : 'bad') + '" style="margin-top:var(--sp-3)"><b>' + (fb.ok ? '答对了' : '再看一眼') + '</b>' +
         '<p>' + explain + '</p>' +
-        (fb.ok ? '' : '<button class="btn small ghost" data-action="drill-retry" data-mode="' + mode + '">再练 2 题</button>') +
+        (fb.ok ? '' : ((mode === 'dictation' || mode === 'dictation-sentence') ? '<button class="btn small primary" data-action="drill-retry-same" data-mode="' + mode + '">↺ 重听重写本题</button>' : '') +
+          '<button class="btn small ghost" data-action="drill-retry" data-mode="' + mode + '">再练 2 题</button>') +
         '<button class="btn primary small" style="margin-top:var(--sp-2);width:100%" data-action="drill-next">' + (drillRun.idx + 1 >= drillRun.items.length ? '看结果' : '下一题') + '</button></div>'
     }
     return '<div class="page">' +
@@ -5342,7 +5481,95 @@
     navUser('cards')
   }
 
+  var mistakeRedo = null
+  function startMistakeRedo() {
+    var list = (state.mistakes || []).filter(function (m) { return m && m.answer })
+    if (mistakeFilter !== 'all') list = list.filter(function (m) { return m.mode === mistakeFilter })
+    if (!list.length) { toast('没有可重做的错题'); return }
+    mistakeRedo = { items: list.slice(), idx: 0, fb: null, correct: 0, done: false }
+    render()
+  }
+  function mistakeRedoOptions(m, all) {
+    var opts = [m.answer]
+    if (m.choice && m.choice !== m.answer) opts.push(m.choice)
+    var pool = []
+    ;(all || []).forEach(function (x) {
+      if (x.mode === m.mode && x.answer && opts.indexOf(x.answer) < 0 && pool.indexOf(x.answer) < 0) pool.push(x.answer)
+    })
+    pool = shuffle(pool).slice(0, 2)
+    opts = opts.concat(pool)
+    if (opts.length < 2) return []
+    return shuffle(opts)
+  }
+  function mistakeRedoView() {
+    var run = mistakeRedo
+    var total = run.items.length
+    if (run.done) {
+      return '<div class="page">' +
+        pageHead({ back: '练习中心', eyebrow: 'Mistakes · 错题重做', title: '这轮错题重做完成', desc: '连续答对 2 次的原题会自动归档；答错的题保留在最近错题里。' }) +
+        '<section class="soft practice-card"><div class="result-head"><div class="big">' + run.correct + ' / ' + total + '</div><div><b>本轮答对</b><p class="tiny muted">原题队列</p></div></div>' +
+        '<div class="row wrap" style="margin-top:var(--sp-3)"><button class="btn primary small" data-action="mistake-redo-exit">回练习中心</button>' +
+        ((state.mistakes || []).length ? '<button class="btn ghost small" data-action="mistake-redo">再重做还在的错题</button>' : '<span class="chip">最近错题已清空</span>') + '</div></section></div>'
+    }
+    var m = run.items[run.idx]
+    if (!m) { run.done = true; return mistakeRedoView() }
+    var opts = mistakeRedoOptions(m, state.mistakes || [])
+    var fb = run.fb
+    var promptBg = ''
+    if (m.audio && C.audioMap && C.audioMap[m.audio]) promptBg += '<button class="btn ghost small" data-say="' + esc(m.audio) + '">♪ 听原题音频</button>'
+    if (m.prompt) promptBg += '<p class="small" style="margin:10px 0 0">' + esc(m.prompt) + '</p>'
+    var answerArea = ''
+    if (fb) {
+      answerArea = '<div class="practice-box writing-result" style="margin-top:var(--sp-3)">' +
+        '<b>' + (fb.ok ? '答对了' : '答错了') + '</b>' + (fb.archived ? ' · 已连续答对 2 次，归档' : '') +
+        '<div class="small" style="margin-top:6px">正确答案：<b class="korean">' + esc(m.answer) + '</b></div>' +
+        (m.zh ? '<div class="tiny muted">' + esc(m.zh) + '</div>' : '') +
+        '<button class="btn primary small" style="margin-top:var(--sp-3)" data-action="mistake-redo-next">' + (run.idx + 1 >= total ? '看结果' : '下一题') + '</button></div>'
+    } else if (opts.length >= 2) {
+      answerArea = '<div class="example-chips" style="margin-top:var(--sp-3)">' + opts.map(function (o) {
+        return '<button type="button" class="chip" data-action="mistake-redo-pick" data-val="' + esc(o) + '">' + esc(o) + '</button>'
+      }).join('') + '</div>'
+    } else {
+      answerArea = '<div class="row wrap" style="margin-top:var(--sp-3)"><input id="mistakeRedoInput" class="drill-input" style="flex:1;min-width:180px" autocomplete="off" placeholder="写出原题的正确答案"><button class="btn primary small" data-action="mistake-redo-submit">对答案</button></div>'
+    }
+    return '<div class="page">' +
+      pageHead({ back: '练习中心', eyebrow: 'Mistakes · 原题重练', title: mistakeModeLabel(m.mode), desc: '第 ' + (run.idx + 1) + ' / ' + total + ' 题 · 当前已答对 ' + run.correct + ' · 连续答对 2 次归档' }) +
+      '<div class="sessionbar"><span>' + (run.idx + 1) + ' / ' + total + '</span><div class="bar"><i style="width:' + Math.round(run.idx / total * 100) + '%"></i></div><span>错题重做</span></div>' +
+      '<section class="card flash drill-card">' +
+        '<div class="meta"><span class="chip">' + esc(mistakeModeLabel(m.mode)) + '</span><span class="chip">错题重做</span></div>' +
+        '<div class="drill-target korean" style="font-size:26px;font-weight:700;margin:12px 0 6px">' + esc(m.target || m.prompt || '原题') + '</div>' +
+        (m.zh ? '<div class="small muted">' + esc(m.zh) + '</div>' : '') +
+        promptBg + answerArea +
+        '<div class="row wrap" style="margin-top:var(--sp-3)"><button class="btn ghost small" data-action="mistake-redo-exit">退出重做</button></div>' +
+      '</section></div>'
+  }
+  function finishMistakeRedo(ok, picked) {
+    var run = mistakeRedo
+    if (!run || run.fb) return
+    var m = run.items[run.idx]
+    if (!m) return
+    var archived = false
+    if (ok) {
+      run.correct++
+      var live = (state.mistakes || []).filter(function (x) { return x.key === m.key })[0]
+      if (live) {
+        live.streak = (Number(live.streak) || 0) + 1
+        if (live.streak >= 2) {
+          state.mistakes = (state.mistakes || []).filter(function (x) { return x.key !== m.key })
+          archived = true
+        }
+      }
+      if (archived) toast('连续答对 2 次，这道错题已归档')
+    } else {
+      var liveWrong = (state.mistakes || []).filter(function (x) { return x.key === m.key })[0]
+      if (liveWrong) liveWrong.streak = 0
+    }
+    run.fb = { ok: !!ok, picked: String(picked || ''), archived: archived }
+    save(); render()
+  }
+
   function practiceView() {
+    if (mistakeRedo) return mistakeRedoView()
     var dueTotal = dueUnservedTotal()
     var dueToday = dueForSession().length
     var cap = reviewCap()
@@ -5370,10 +5597,22 @@
           '<div class="small muted">' + esc(mistakeModeLabel(m.mode)) + ' · 你选 ' + esc(m.choice || '—') + ' · 正确 ' + esc(m.answer) + '</div>' +
           (m.zh ? '<div class="tiny muted">' + esc(m.zh) + '</div>' : '') +
         '</div>' +
-        '<span class="chip">' + (m.count > 1 ? '×' + m.count : '错') + '</span>' +
+        '<span class="row tight"><span class="chip">' + (m.count > 1 ? '×' + m.count : '错') + (m.streak ? ' · 已连对 ' + m.streak + '/2' : '') + '</span>' +
         (m.audio ? '<button class="icon-btn" data-say="' + esc(m.audio) + '" aria-label="播放">♪</button>' : '') +
+        '<button class="icon-btn" data-action="mistake-remove" data-key="' + esc(m.key) + '" aria-label="移除这条错题">✕</button></span>' +
       '</div>'
     }).join('')
+    var mistakeSection = '<section class="soft" style="margin-top:var(--sp-4)">' +
+      '<div class="between"><h2>最近错题</h2><span class="small muted">' + allMistakes.length + ' 条' + (mistakeFilter !== 'all' ? ' · 当前 ' + filteredMistakes.length + ' 条' : '') + '</span></div>' +
+      (allMistakes.length ? '<div class="example-chips" style="margin-top:var(--sp-2)">' + mistakeFilterChips + '</div>' +
+        '<div class="row wrap" style="margin-top:var(--sp-3)">' +
+          '<button class="btn primary small" data-action="mistake-redo">重做这些错题（' + filteredMistakes.length + '）</button>' +
+          '<button class="btn ghost small" data-action="mistake-clear">清空错题</button>' +
+          '<span class="tiny muted">按原题队列重练；连续答对 2 次归档，答错重新计数</span>' +
+        '</div>' : '') +
+      (mistakeRows || '<p class="muted small" style="margin:8px 0 0">测验或专项练习里的错题会自动收进这里；点「重做这些错题」按原题队列重练。</p>') +
+      (allMistakes.length ? '<p class="tiny muted">单条可用 ✕ 移除；只在本机保存。</p>' : '') +
+    '</section>'
     var leechRows = leeches.slice(0, 6).map(function (c) {
       return '<div class="mistake-row"><div class="mistake-copy"><div class="k' + (c.deck === 'hangul.letters' ? ' korean' : '') + '">' + esc(c.prompt) + '</div>' +
         '<div class="tiny muted">忘记 ' + Number(state.seen[c.id].lapses) + ' 次 · 下次 ' + esc(String(state.seen[c.id].due || '').slice(0, 10)) + '</div></div>' +
@@ -5408,6 +5647,7 @@
         '<p class="tiny muted">优先到期卡，再补忘记 2 次以上的薄弱卡；不加入新卡。' +
           (carry ? '今天到期 ' + dueTotal + ' 张，超过每日上限 ' + cap + ' 张，已顺延 ' + carry + ' 张到明天。' : '') + '</p>' +
       '</section>' +
+      mistakeSection +
       '<section class="soft" style="margin-top:var(--sp-4)">' +
         '<div class="between"><h2>专项题型</h2><span class="small muted">不计复习进度</span></div>' +
         '<div class="drill-grid">' +
@@ -5432,18 +5672,7 @@
         '<div class="between"><h2>薄弱卡</h2><span class="small muted">' + leeches.length + ' 张</span></div>' +
         (leechRows || '<p class="muted small" style="margin:8px 0 0">还没有反复忘记的卡。</p>') +
       '</section>' +
-      '<section class="soft" style="margin-top:var(--sp-4)">' +
-        '<div class="between"><h2>最近错题</h2><span class="small muted">' + allMistakes.length + ' 条' + (mistakeFilter !== 'all' ? ' · 当前 ' + filteredMistakes.length + ' 条' : '') + '</span></div>' +
-        (allMistakes.length ? '<div class="example-chips" style="margin-top:var(--sp-2)">' + mistakeFilterChips + '</div>' +
-          '<div class="row wrap" style="margin-top:var(--sp-3)">' +
-            '<button class="btn primary small" data-action="mistake-redo" data-mode="' + esc(mistakeFilter) + '"' + (mistakeFilter === 'all' ? ' disabled' : '') + '>重练当前题型</button>' +
-            '<button class="btn ghost small" data-action="mistake-clear">清空错题</button>' +
-            '<span class="tiny muted">' + (mistakeFilter === 'all' ? '先点上面的题型筛选，再重练' : '将按该题型新开一组练习') + '</span>' +
-          '</div>' : '') +
-        (mistakeRows || '<p class="muted small" style="margin:8px 0 0">测验里的错题会自动收进这里。</p>') +
-        (allMistakes.length ? '<p class="tiny muted">只在本机保存；答对同一题不会自动删除，方便反复看。</p>' : '') +
-      '</section>' +
-      '<div class="footer-note">练习中心不替代新课：先勾完今日三段计划，再用它补漏洞。</div>' +
+      '<div class="footer-note">练习中心不替代新课：先勾完今日三段计划，再用它补漏洞。错题区固定在最上方专项之前，做完测验回来先清错题。</div>' +
       '</div>'
   }
 
@@ -5452,138 +5681,279 @@
   var writingPattern = null
   var writingPick = null
   var writingText = ''
+  var writingFilter = 'week'
+  var writingDraftTimer = null
+  var journalSaveTimer = null
   var wbQuiz = null
 
   function journalTodayWords(day) {
     var out = [], seen = {}
-    function push(c) {
+    function push(c, isNew) {
       var kr = c.prompt
       if (!kr || seen[kr]) return
       seen[kr] = 1
-      out.push({ kr: kr, zh: (c.answer && c.answer.zh) || '', audio: !!(C.audioMap && C.audioMap[kr]) })
+      out.push({ kr: kr, zh: (c.answer && c.answer.zh) || '', audio: !!(C.audioMap && C.audioMap[kr]), isNew: !!isNew })
     }
-    ;(CARDS || []).filter(function (c) { return c.day === day && /^vocab/.test(c.deck || '') }).forEach(push)
+    ;(CARDS || []).filter(function (c) { return c.day === day && /^vocab/.test(c.deck || '') }).forEach(function (c) { push(c, true) })
     if (out.length < 3) {
-      ;(CARDS || []).filter(function (c) { return /^vocab/.test(c.deck || '') && c.day <= day }).forEach(function (c) { if (out.length < 3) push(c) })
+      ;(CARDS || []).filter(function (c) { return /^vocab/.test(c.deck || '') && c.day < day }).forEach(function (c) { if (out.length < 3) push(c, false) })
     }
     return out.slice(0, 3)
   }
 
-  function journalView() {
-    var day = dayIndex()
+  function journalView(dayParam) {
+    var todayN = dayIndex()
+    var req = Number(dayParam)
+    var day = req >= 1 && req <= 30 ? Math.min(req, todayN) : todayN
+    var isToday = day === todayN
+    var dk = dateKeyOfDay(day)
     var p = PLAN[day - 1] || {}
-    var planDone = planDoneFor(dateKey())
+    var planDone = planDoneFor(dk)
     var doneCount = planDone.filter(Boolean).length
     var words = journalTodayWords(day)
     var dlgKeys = Object.keys(DIALOGUES)
     var dlgKey = dlgKeys.length ? dlgKeys[(day - 1) % dlgKeys.length] : ''
     var dlg = DIALOGUES[dlgKey]
-    var note = (state.journal.notes && state.journal.notes[dateKey()]) || ''
-    var taken = !!(state.journal.taken && state.journal.taken[day])
-    var tk = p.takeaway || null
+    var notes = state.journal.notes || {}
+    var saveMap = state.journal.savedAt && typeof state.journal.savedAt === 'object' ? state.journal.savedAt : {}
+    var note = notes[dk] || ''
+    var savedAt = saveMap[dk] || ''
+    var taken = !!((state.journal.taken || {})[day])
+    // 今日盖章只由「三段计划 3/3」决定；历史日期沿用已写入的盖章记录
+    if (isToday) taken = doneCount >= 3
     var dots = ''
     for (var d = 1; d <= 30; d++) {
-      dots += '<span class="dot' + (state.journal.taken && state.journal.taken[d] ? ' done' : '') + (d === day ? ' now' : '') + '" title="D' + d + '"></span>'
+      var ddk = dateKeyOfDay(d)
+      var hasNote = !!notes[ddk]
+      var stamped = d === todayN ? (doneCount >= 3) : !!((state.journal.taken || {})[d])
+      var dcls = 'dot' + (stamped ? ' done' : '') + (d === day ? ' now' : '')
+      if (d <= todayN) {
+        dots += '<button type="button" class="dot jdot' + (stamped ? ' done' : '') + (d === day ? ' now' : '') + (hasNote ? ' has-note' : '') + '" data-nav="journal/' + d + '" aria-label="第 ' + d + ' 天' + (stamped ? '，已盖章' : '') + (hasNote ? '，有笔记' : '') + '" title="D' + d + (hasNote ? ' · 有笔记' : '') + '">' + (hasNote ? '✎' : d) + '</button>'
+      } else {
+        dots += '<span class="' + dcls + '" title="D' + d + ' 未解锁" aria-hidden="true"></span>'
+      }
     }
+    var hasKb = true
     return '<div class="page journal-page">' +
-      pageHead({ back: '今日', eyebrow: 'Journal · 第 ' + day + ' 天', title: '今日手账', desc: '今日 3 个新词、今日一句、一段对话和一句自己写的话；勾完三段计划后盖章。', right: '<span class="chip">' + (taken ? '已盖章 · D' + day : doneCount + '/3 计划') + '</span>' }) +
+      pageHead({ back: isToday ? '今日' : '今日手账', eyebrow: 'Journal · 第 ' + day + ' 天' + (isToday ? ' · 今天' : ' · 历史'), title: isToday ? '今日手账' : '手账 · D' + day, desc: isToday ? '今日 3 个词、今日一句、一段对话和一句自己写的话；三段计划 3/3 才盖章。' : '回看或补写第 ' + day + ' 天的手账；笔记自动保存在本机，不会改变当天的盖章。', right: '<span class="chip">' + (taken ? '已盖章 · D' + day : (isToday ? doneCount + '/3 计划' : '未盖章')) + '</span>' }) +
       '<section class="soft journal-head">' +
         '<div class="between"><div><div class="eyebrow">' + esc(p.title || '') + '</div><div class="small muted">' + esc((C.plan.weeks[p.week - 1] || {}).goal || '') + '</div></div>' + stickerSvg('journal', day) + '</div>' +
         '<div class="example-chips" style="margin-top:var(--sp-3)"><span class="chip">新内容 · ' + esc(p.input || '') + '</span><span class="chip">开口 · ' + esc(p.output || '') + '</span></div>' +
       '</section>' +
-      '<section class="soft" style="margin-top:var(--sp-3)"><div class="between"><h2>今日 3 个新词</h2><span class="tiny muted">点 ♪ 听，点词卡拆读</span></div>' +
+      '<section class="soft" style="margin-top:var(--sp-3)"><div class="between"><h2>' + (isToday ? '今日 3 个词' : '当天 3 个词') + '</h2><span class="tiny muted">今日新词优先，不足从已学词补位；点词卡拆读</span></div>' +
         (words.length ? '<div class="journal-words">' + words.map(function (w) {
-          return '<div class="journal-word"><button class="jword-main" data-nav="' + esc(decodeHref(w.kr, w.zh, '今日新词')) + '"><b class="korean">' + esc(w.kr) + '</b><span>' + esc(w.zh) + '</span></button>' +
-            '<span class="row tight">' + (w.audio ? '<button class="icon-btn" data-say="' + esc(w.kr) + '" aria-label="播放">♪</button>' : '') + '<button class="icon-btn" data-action="wordbook-add" data-kr="' + esc(w.kr) + '" data-zh="' + esc(w.zh) + '" aria-label="收进生词本">' + (wordbookHas(w.kr) ? '★' : '☆') + '</button></span></div>'
-        }).join('') + '</div>' : '<p class="small muted">今天没有词汇卡，去场景句里找 3 个词收进生词本。</p>') +
+          return '<div class="journal-word"><button class="jword-main" data-nav="' + esc(decodeHref(w.kr, w.zh, '今日手账')) + '"><b class="korean">' + esc(w.kr) + '</b><span>' + esc(w.zh) + (w.isNew ? '' : ' · 复习') + '</span></button>' +
+            '<span class="row tight">' + (w.audio ? '<button class="icon-btn" data-say="' + esc(w.kr) + '" aria-label="播放">♪</button>' : '') + wordbookStar(w.kr, w.zh) + '</span></div>'
+        }).join('') + '</div>' : '<p class="small muted">这一天没有词汇卡，去场景句里找 3 个词收进生词本。</p>') +
       '</section>' +
-      (tk ? '<section class="takeaway-card' + (doneCount >= 3 ? ' is-taken' : '') + '" style="margin-top:var(--sp-3)"><div class="between"><div><div class="eyebrow">今日一句</div><div class="takeaway-kr korean">' + esc(tk.kr) + '</div><div class="small muted">' + esc(tk.zh) + '</div></div>' +
-        '<span class="row tight">' + (C.audioMap && C.audioMap[tk.kr] ? '<button class="play" data-say="' + esc(tk.kr) + '" aria-label="播放">♪</button>' : '') + '<button class="btn ghost small" data-nav="' + esc(decodeHref(tk.kr, tk.zh, '今日一句')) + '">拆读</button></span></div>' +
-        '<div class="takeaway-foot"><span class="takeaway-stamp">' + (doneCount >= 3 ? '今日已带走 · D' + day : '勾完三段计划 · 盖今日章') + '</span><button class="btn ghost small" data-nav="speak">跟读</button></div></section>' : '') +
-      (dlg ? '<section class="soft" style="margin-top:var(--sp-3)"><div class="between"><div><div class="eyebrow">今日对话</div><h3 style="margin-top:2px">' + esc(dlg.title) + '</h3><div class="tiny muted">' + dlg.steps.length + ' 轮 · 跟着说一遍</div></div><button class="btn primary small" data-nav="dialogue/' + esc(dlgKey) + '">去对话</button></div></section>' : '') +
-      '<section class="soft" style="margin-top:var(--sp-3)"><div class="between"><h2>自己写一句</h2><span class="tiny muted">本地保存 · 不联网</span></div>' +
-        '<p class="small muted" style="margin:8px 0">用今天学到的句型或场景句，写一句你想说的话。</p>' +
-        '<label class="sr-only" for="journalNote">今日手账：自己写一句</label>' +
-        '<textarea id="journalNote" class="drill-input journal-note" rows="3" placeholder="예: 저는 오늘 커피를 마셨어요.">' + esc(note) + '</textarea>' +
-        '<div class="row wrap" style="margin-top:var(--sp-2)"><button class="btn primary small" data-action="journal-save">保存今日手账</button><button class="btn ghost small" data-nav="writing">去写作练习</button><span class="tiny muted">' + (note ? '上次保存 ' + esc(String(state.journal.savedAt || '').slice(0, 16).replace('T', ' ')) : '还没写') + '</span></div>' +
+      (p.takeaway ? '<section class="takeaway-card' + (taken ? ' is-taken' : '') + '" style="margin-top:var(--sp-3)"><div class="between"><div><div class="eyebrow">今日一句 · D' + day + '</div><div class="takeaway-kr korean">' + esc(p.takeaway.kr) + '</div><div class="small muted">' + esc(p.takeaway.zh) + '</div></div>' +
+        '<span class="row tight">' + (C.audioMap && C.audioMap[p.takeaway.kr] ? '<button class="play" data-say="' + esc(p.takeaway.kr) + '" aria-label="播放">♪</button>' : '') + '<button class="btn ghost small" data-nav="' + esc(decodeHref(p.takeaway.kr, p.takeaway.zh, '今日手账')) + '">拆读</button></span></div>' +
+        '<div class="takeaway-foot"><span class="takeaway-stamp">' + (taken ? '已盖章 · D' + day : (isToday ? '勾完三段计划 · 盖今日章' : '当天未完成三段计划')) + '</span><button class="btn ghost small" data-nav="speak">跟读</button></div></section>' : '') +
+      (dlg ? '<section class="soft" style="margin-top:var(--sp-3)"><div class="between"><div><div class="eyebrow">当天对话</div><h3 style="margin-top:2px">' + esc(dlg.title) + '</h3><div class="tiny muted">' + dlg.steps.length + ' 轮 · 跟着说一遍</div></div><button class="btn primary small" data-nav="dialogue/' + esc(dlgKey) + '">去对话</button></div></section>' : '') +
+      '<section class="soft" style="margin-top:var(--sp-3)"><div class="between"><h2>手账笔记</h2><span class="tiny muted">自动保存 · 只在本机</span></div>' +
+        '<p class="small muted" style="margin:8px 0">用当天学到的句型或场景句，写一句你想说的话；输入时自动保存，也可以手动保存。</p>' +
+        '<label class="sr-only" for="journalNote">手账笔记：自己写一句</label>' +
+        '<textarea id="journalNote" class="drill-input journal-note" data-date="' + esc(dk) + '" data-day="' + day + '" rows="3" placeholder="예: 저는 오늘 커피를 마셨어요.">' + esc(note) + '</textarea>' +
+        (hasKb ? '<div class="row wrap" style="margin-top:var(--sp-2)"><button class="btn ghost small" data-action="hkb-toggle" data-for="journalNote">⌨ 韩语屏幕键盘</button></div>' + hkbHtml('journalNote') : '') +
+        '<div class="row wrap" style="margin-top:var(--sp-2)"><button class="btn primary small" data-action="journal-save" data-date="' + esc(dk) + '" data-day="' + day + '">保存这条笔记</button><button class="btn ghost small" data-nav="writing/' + esc(writingDefaultPatternId()) + '">去写作练习</button>' +
+          '<span class="tiny muted" id="journalSaveState">' + (note ? '已保存' + (savedAt ? ' ' + esc(String(savedAt).slice(11, 16)) : '') : '还没写 · 输入时自动保存') + '</span></div>' +
       '</section>' +
-      '<section class="weekstrip" style="margin-top:var(--sp-3)"><div class="between"><h2>30 天手账</h2><span class="small muted">已盖 ' + Object.keys(state.journal.taken || {}).filter(function (k) { return state.journal.taken[k] }).length + ' / 30</span></div><div class="dots">' + dots + '</div></section>' +
-      '<div class="footer-note">手账只在本机保存；换机前导出 .h30 一起带走。</div>' +
+      '<section class="weekstrip" style="margin-top:var(--sp-3)"><div class="between"><h2>30 天手账</h2><span class="small muted">已盖 ' + Object.keys(state.journal.taken || {}).filter(function (k) { return state.journal.taken[k] }).length + ' / 30 · 点日期回看</span></div><div class="dots jdots">' + dots + '</div></section>' +
+      '<div class="footer-note">手账只在本机保存；换机前导出 .h30 一起带走。点已过的日期可回看或补写笔记，盖章只由当天三段计划 3/3 决定。</div>' +
       '</div>'
+  }
+
+  function writingDefaultPatternId() {
+    var pats = (C.grammar && C.grammar.patterns) || []
+    if (!pats.length) return ''
+    var day = dayIndex()
+    var exact = pats.filter(function (x) { return x.day === day })[0]
+    if (exact) return exact.id
+    var upto = pats.filter(function (x) { return x.day <= day })
+    return (upto.length ? upto[upto.length - 1] : pats[0]).id
+  }
+  function writingDraftOf(id) {
+    var d = state.writing && state.writing.drafts
+    return d && typeof d === 'object' && !Array.isArray(d) && typeof d[id] === 'string' ? d[id] : ''
+  }
+  function saveWritingDraftSoon() {
+    if (writingDraftTimer) clearTimeout(writingDraftTimer)
+    writingDraftTimer = setTimeout(function () {
+      writingDraftTimer = null
+      if (!writingPattern) return
+      if (!state.writing.drafts || typeof state.writing.drafts !== 'object' || Array.isArray(state.writing.drafts)) state.writing.drafts = {}
+      if (writingText) state.writing.drafts[writingPattern] = writingText
+      else delete state.writing.drafts[writingPattern]
+      save()
+    }, 350)
+  }
+  function captureWritingInput() {
+    var el = document.getElementById('writingInput')
+    if (el) writingText = el.value
+    return writingText
   }
 
   function writingView(patternId) {
     var patterns = (C.grammar && C.grammar.patterns) || []
     if (!patterns.length) return '<div class="page">' + pageHead({ back: '练习中心', title: '写作练习', desc: '句库为空。' }) + '</div>'
-    var p = patterns.filter(function (x) { return x.id === (patternId || writingPattern) })[0] || patterns[0]
-    if (writingPattern !== p.id) { writingPattern = p.id; writingPick = null; writingText = '' }
+    var day = dayIndex()
+    var want = patternId || writingPattern || writingDefaultPatternId()
+    var p = patterns.filter(function (x) { return x.id === want })[0] || patterns.filter(function (x) { return x.id === writingDefaultPatternId() })[0] || patterns[0]
+    if (writingPattern !== p.id) {
+      writingPattern = p.id
+      writingPick = null
+      writingText = writingDraftOf(p.id)
+    }
     var picked = writingPick
     var last = (state.writing.runs || []).filter(function (r) { return r.pattern === p.id }).slice(-1)[0]
+    var wkStart = Math.floor((day - 1) / 7) * 7 + 1
+    var wkEnd = wkStart + 6
+    var learnedN = patterns.filter(function (x) { return x.day <= day }).length
+    var weekN = patterns.filter(function (x) { return x.day >= wkStart && x.day <= wkEnd }).length
+    var filters = [
+      { k: 'week', label: '本周 ' + weekN },
+      { k: 'learned', label: '已学 ' + learnedN },
+      { k: 'all', label: '全部 ' + patterns.length }
+    ]
+    var filterBar = filters.map(function (f) {
+      return '<button type="button" class="chip' + (writingFilter === f.k ? ' on' : '') + '" data-action="writing-filter" data-filter="' + f.k + '" aria-pressed="' + (writingFilter === f.k ? 'true' : 'false') + '">' + esc(f.label) + '</button>'
+    }).join('')
+    var list = patterns.filter(function (x) {
+      if (writingFilter === 'all') return true
+      if (writingFilter === 'learned') return x.day <= day
+      return x.day >= wkStart && x.day <= wkEnd
+    })
+    if (!list.some(function (x) { return x.id === p.id })) list = [p].concat(list)
+    var patChips = list.map(function (x) {
+      return '<button type="button" class="chip' + (x.id === p.id ? ' on' : '') + '" data-action="writing-pattern" data-pattern="' + esc(x.id) + '" aria-pressed="' + (x.id === p.id ? 'true' : 'false') + '">' + esc(x.pattern) + '<span class="tiny">D' + x.day + '</span></button>'
+    }).join('')
     var subs = (p.substitutions || []).map(function (w) {
       return '<button type="button" class="chip' + (picked === w ? ' on' : '') + '" data-action="writing-pick" data-word="' + esc(w) + '" aria-pressed="' + (picked === w ? 'true' : 'false') + '">' + esc(w) + '</button>'
     }).join('')
-    var refs = (p.examples || []).map(function (ex) {
+    var refs = (p.examples || []).map(function (ex, ei) {
       return '<li><span class="k korean">' + esc(ex.kr) + '</span><span class="z">' + esc(ex.zh) + '</span>' +
-        '<span class="row tight"><button class="chip" data-nav="' + esc(decodeHref(ex.kr, ex.zh, p.pattern)) + '">拆读</button>' +
+        '<span class="row tight"><button class="chip" data-nav="' + esc(decodeHref(ex.kr, ex.zh, p.pattern, { k: 'grammar', id: p.id, i: ei })) + '">拆读</button>' +
         '<button class="icon-btn" data-say="' + esc(ex.kr) + '" aria-label="播放">♪</button></span></li>'
     }).join('')
     var history = (state.writing.runs || []).filter(function (r) { return r.pattern === p.id }).slice(-4).reverse().map(function (r) {
-      return '<div class="mistake-row"><div class="mistake-copy"><div class="k korean">' + esc(r.text) + '</div><div class="tiny muted">' + esc(String(r.at).slice(0, 16).replace('T', ' ')) + (r.ok ? ' · 已用上替换词' : ' · 还没用上替换词') + '</div></div><span class="chip">' + (r.ok ? '✓' : '再试') + '</span></div>'
+      return '<div class="mistake-row"><div class="mistake-copy"><div class="k korean">' + esc(r.text) + '</div><div class="tiny muted">' + esc(String(r.at).slice(0, 16).replace('T', ' ')) + (r.ok ? ' · 句子里已出现替换词' : ' · 句子里还没出现替换词') + '</div></div><span class="chip">' + (r.ok ? '已含词' : '再对照') + '</span></div>'
     }).join('')
     return '<div class="page writing-page">' +
-      pageHead({ back: '今日', eyebrow: 'Writing · 句型造句', title: '写作练习', desc: '选一个替换词，套进公式写完整句；本地校验 + 参考句对照，不联网。', right: '<span class="chip">48 句型</span>' }) +
-      '<div class="scenechips">' + patterns.map(function (x) {
-        return '<button type="button" class="chip' + (x.id === p.id ? ' on' : '') + '" data-action="writing-pattern" data-pattern="' + esc(x.id) + '">' + esc(x.pattern) + '<span class="tiny">D' + x.day + '</span></button>'
-      }).join('') + '</div>' +
+      pageHead({ back: '今日', eyebrow: 'Writing · 句型造句', title: '写作练习', desc: '选一个替换词，套进公式写完整句；草稿自动保存；本地只检查是否用上替换词，不是语法评分。', right: '<span class="chip">' + patterns.length + ' 句型</span>' }) +
+      '<div class="row wrap" style="margin-bottom:var(--sp-2)">' + filterBar + '</div>' +
+      '<div class="scenechips" id="writingPatternStrip" aria-label="句型列表">' + patChips + '</div>' +
       '<section class="soft" style="margin-top:var(--sp-3)">' +
         '<div class="between"><div><div class="eyebrow">D' + p.day + ' · ' + esc(p.zh) + '</div><h2 class="korean" style="margin-top:2px">' + esc(p.pattern) + '</h2></div><span class="chip">' + esc(p.function || '') + '</span></div>' +
         '<div class="formula">' + esc(p.formula) + '</div>' +
         '<h3 style="margin-top:var(--sp-4)">选一个替换词</h3>' +
         '<div class="example-chips">' + subs + '</div>' +
-        '<p class="tiny muted" style="margin-top:var(--sp-2)">' + (picked ? '已选 <b class="korean">' + esc(picked) + '</b>：把它写进句子里，按公式变形成完整一句。' : '先点一个替换词，再在下面写句子。') + '</p>' +
+        '<p class="tiny muted" style="margin-top:var(--sp-2)">' + (picked ? '已选 <b class="korean">' + esc(picked) + '</b>：把它写进句子里，按公式变形成完整一句。' : '先点一个替换词，再在下面写句子；切句型会保留草稿。') + '</p>' +
         '<label class="sr-only" for="writingInput">写一句韩语</label>' +
-        '<textarea id="writingInput" class="drill-input journal-note" rows="3" placeholder="把想说的话写成一句韩语……">' + esc(writingText) + '</textarea>' +
-        '<div class="row wrap" style="margin-top:var(--sp-2)"><button class="btn primary small" data-action="writing-submit">提交这一句</button><button class="btn ghost small" data-action="writing-clear">清空</button>' +
-          (last ? '<span class="tiny muted">上次：' + (last.ok ? '已用上替换词' : '还没用上替换词') + '</span>' : '') + '</div>' +
-        (last ? '<div class="practice-box ' + (last.ok ? 'feedback ok' : 'feedback bad') + '" style="margin-top:var(--sp-3)"><b>' + (last.ok ? '✓ 已记录：句子里用上了替换词' : '✗ 句子里还没用上所选替换词') + '</b><p class="small">你写：<span class="korean">' + esc(last.text) + '</span></p><p class="tiny muted">对照下面的 5 个参考句，再读一遍；写作不自动判语法，先保证把词套进公式。</p></div>' : '') +
+        '<textarea id="writingInput" class="drill-input journal-note" data-pattern="' + esc(p.id) + '" rows="3" placeholder="把想说的话写成一句韩语……">' + esc(writingText) + '</textarea>' +
+        '<div class="row wrap" style="margin-top:var(--sp-2)"><button class="btn ghost small" data-action="hkb-toggle" data-for="writingInput">⌨ 韩语屏幕键盘</button></div>' + hkbHtml('writingInput') +
+        '<div class="row wrap" style="margin-top:var(--sp-2)"><button class="btn primary small" data-action="writing-submit">提交这一句</button><button class="btn ghost small" data-action="writing-clear">清空草稿</button>' +
+          (last ? '<span class="tiny muted">上次：' + (last.ok ? '已包含替换词' : '还没出现替换词') + '</span>' : '') + '</div>' +
+        (last ? '<div class="practice-box writing-result" style="margin-top:var(--sp-3)"><b>' + (last.ok ? '检查：句子里已包含所选替换词' : '检查：句子里还没出现所选替换词') + '</b><p class="small">你写：<span class="korean">' + esc(last.text) + '</span></p><p class="tiny muted">这只是「文本里是否出现替换词」的本地检查，不代表语法正确；请对照下面 5 个参考句再读一遍、改一改。</p></div>' : '') +
       '</section>' +
       '<section class="soft" style="margin-top:var(--sp-3)"><div class="between"><h2>参考句</h2><span class="tiny muted">点 ♪ 听，点拆读看词</span></div><ul class="examples grammar-examples">' + refs + '</ul></section>' +
       (history ? '<section class="soft" style="margin-top:var(--sp-3)"><div class="between"><h2>最近写的</h2><span class="tiny muted">' + (state.writing.runs || []).filter(function (r) { return r.pattern === p.id }).length + ' 条</span></div>' + history + '</section>' : '') +
-      '<div class="footer-note">写作练习只保存在本机；「用上替换词」是本地规则校验，不是自动语法评分。</div>' +
+      '<div class="footer-note">写作草稿和记录只保存在本机；切句型不丢草稿。一次只显示本周句型，可切到已学或全部。</div>' +
       '</div>'
   }
 
   function wordbookView() {
     var list = state.wordbook || []
+    var wbGradeText = { know: '认识', fuzzy: '模糊', unknown: '不认识' }
     if (wbQuiz) {
-      var wb = list[wbQuiz.idx]
+      if (wbQuiz.done) {
+        var st = wbQuiz.stats || { know: 0, fuzzy: 0, unknown: 0 }
+        return '<div class="page">' +
+          pageHead({ back: '生词本', eyebrow: 'Wordbook · 闪卡', title: '这一轮过完了', desc: '按三档标记：认识 / 模糊 / 不认识；乱序出卡，避免按列表顺序背。' }) +
+          '<section class="soft practice-card"><div class="result-head"><div class="big">' + (st.know || 0) + '</div><div><b>认识</b><p class="tiny muted">共 ' + wbQuiz.order.length + ' 张</p></div></div>' +
+          '<div class="row wrap" style="margin-top:var(--sp-3)"><span class="chip">模糊 ' + (st.fuzzy || 0) + '</span><span class="chip">不认识 ' + (st.unknown || 0) + '</span></div>' +
+          '<div class="row wrap" style="margin-top:var(--sp-3)">' +
+            ((wbQuiz.weak || []).length ? '<button class="btn primary small" data-action="wordbook-quiz-weak">再练模糊/不认识（' + wbQuiz.weak.length + '）</button>' : '') +
+            '<button class="btn ghost small" data-action="wordbook-quiz-start">再来一轮（乱序全部）</button>' +
+            '<button class="btn ghost small" data-action="wordbook-quiz-exit">回生词本</button>' +
+          '</div></section></div>'
+      }
+      var order = wbQuiz.order || []
+      var wb = list[order[wbQuiz.idx]]
       if (!wb) { wbQuiz = null; return wordbookView() }
       return '<div class="page">' +
-        pageHead({ back: '生词本', eyebrow: 'Wordbook · 闪卡', title: '生词本自测', desc: '看韩语回想中文；想不起来就翻面。' }) +
-        '<div class="sessionbar"><span>' + (wbQuiz.idx + 1) + ' / ' + list.length + '</span><div class="bar"><i style="width:' + fillWidth(Math.round((wbQuiz.idx + 1) / list.length * 100)) + '%"></i></div><span>生词本</span></div>' +
-        '<section class="card flash"><div class="meta"><span class="chip">生词本</span><span class="chip">' + (wbQuiz.reveal ? '已翻面' : '先回想') + '</span></div>' +
+        pageHead({ back: '生词本', eyebrow: 'Wordbook · 闪卡', title: '生词本自测', desc: '看韩语回想中文，翻面后按「认识 / 模糊 / 不认识」标记；下一张继续。' }) +
+        '<div class="sessionbar"><span>' + (wbQuiz.idx + 1) + ' / ' + order.length + '</span><div class="bar"><i style="width:' + fillWidth(Math.round((wbQuiz.idx + 1) / order.length * 100)) + '%"></i></div><span>生词本</span></div>' +
+        '<section class="card flash"><div class="meta"><span class="chip">生词本</span><span class="chip">' + (wbQuiz.reveal ? '已翻面 · 请标记' : '先回想') + '</span></div>' +
           '<div class="prompt korean">' + esc(wb.kr) + '</div>' +
           (wbQuiz.reveal ? '<div class="hint" style="font-size:18px;margin-top:var(--sp-3)">' + esc(wb.zh || '（未填释义）') + '</div>' : '') +
           '<div class="row wrap" style="margin-top:var(--sp-4)">' +
             (wb.audio !== false && C.audioMap && C.audioMap[wb.kr] ? '<button class="btn ghost small" data-say="' + esc(wb.kr) + '">♪ 听发音</button>' : '') +
-            (!wbQuiz.reveal ? '<button class="btn primary small" data-action="wordbook-reveal">翻面看释义</button>' : '<button class="btn primary small" data-action="wordbook-next">下一个 →</button>') +
+            (!wbQuiz.reveal ? '<button class="btn primary small" data-action="wordbook-reveal">翻面看释义</button>' : '') +
             '<button class="btn ghost small" data-action="wordbook-quiz-exit">退出</button>' +
           '</div>' +
+          (wbQuiz.reveal ? '<div class="wb-grade-row" role="group" aria-label="回忆程度">' +
+            '<button class="btn primary small" data-action="wordbook-grade" data-wb-grade="know">✓ 认识</button>' +
+            '<button class="btn ghost small" data-action="wordbook-grade" data-wb-grade="fuzzy">~ 模糊</button>' +
+            '<button class="btn ghost small" data-action="wordbook-grade" data-wb-grade="unknown">✕ 不认识</button>' +
+          '</div>' : '') +
         '</section></div>'
     }
     var rows = list.slice().reverse().map(function (w) {
       return '<div class="journal-word"><button class="jword-main" data-nav="' + esc(decodeHref(w.kr, w.zh, '生词本')) + '"><b class="korean">' + esc(w.kr) + '</b><span>' + esc(w.zh || '点开查义') + '</span></button>' +
         '<span class="row tight">' + (C.audioMap && C.audioMap[w.kr] ? '<button class="icon-btn" data-say="' + esc(w.kr) + '" aria-label="播放">♪</button>' : '') +
+        '<button class="icon-btn" data-action="wordbook-to-card" data-kr="' + esc(w.kr) + '" aria-label="转成自定义卡片" title="转成自定义卡片">＋</button>' +
         '<button class="icon-btn" data-action="wordbook-del" data-kr="' + esc(w.kr) + '" aria-label="移出生词本">×</button></span></div>'
     }).join('')
+    var cardCount = (state.customCards || []).filter(function (c) { return /^wordbook:/.test(String(c.refId || '')) }).length
     return '<div class="page">' +
       pageHead({ back: '今日', eyebrow: 'Wordbook · 本机', title: '生词本', desc: '从拆读、场景句、搜索和手账里点 ☆ 收藏的词；只在本机，不联网。', right: '<span class="chip">' + list.length + ' 词</span>' }) +
       (list.length
-        ? '<div class="row wrap" style="margin:0 0 var(--sp-3)"><button class="btn primary small" data-action="wordbook-quiz-start">开始闪卡自测</button><button class="btn ghost small" data-nav="typing">去打字练习</button><button class="btn ghost small" data-nav="cards">去卡片复习</button></div>' +
+        ? '<div class="row wrap" style="margin:0 0 var(--sp-3)"><button class="btn primary small" data-action="wordbook-quiz-start">开始闪卡自测（乱序·三档）</button>' +
+          '<button class="btn ghost small" data-action="wordbook-all-cards">一键转自定义卡片（' + list.length + ' 词' + (cardCount ? ' · 已有 ' + cardCount + ' 张' : '') + '）</button>' +
+          '<button class="btn ghost small" data-nav="typing">去打字练习</button><button class="btn ghost small" data-nav="cards">去卡片复习</button></div>' +
           '<div class="journal-words">' + rows + '</div>'
         : '<section class="soft empty-state"><h2>还没有生词</h2><p class="muted small">在拆读里点词查义后点「☆ 收进生词本」，或在搜索词汇时点 ☆。</p><div class="row wrap"><button class="btn primary small" data-nav="decode">去拆读</button><button class="btn ghost small" data-nav="search">去搜索</button></div></section>') +
-      '<div class="footer-note">生词本自测只做闪卡回想，不写入 SRS 进度；需要复习调度可把词做成自定义卡片。退出后保留列表。</div>' +
+      '<div class="footer-note">闪卡自测乱序出卡、三档标记（认识 / 模糊 / 不认识），不写入 SRS 进度；需要复习调度可一键转成自定义卡片（已转过的词不会重复添加）。</div>' +
       '</div>'
+  }
+
+  var readingZhHidden = true
+  function readingProgress(storyId) {
+    var all = state.reading.progress && typeof state.reading.progress === 'object' ? state.reading.progress : {}
+    var x = all[storyId] && typeof all[storyId] === 'object' ? all[storyId] : {}
+    return { heard: x.heard && typeof x.heard === 'object' ? x.heard : {}, decoded: x.decoded && typeof x.decoded === 'object' ? x.decoded : {} }
+  }
+  function readingMark(storyId, idx, type) {
+    if (!storyId || !state.reading) return
+    if (!state.reading.progress || typeof state.reading.progress !== 'object') state.reading.progress = {}
+    if (!state.reading.progress[storyId]) state.reading.progress[storyId] = { heard: {}, decoded: {} }
+    var p = state.reading.progress[storyId]
+    if (!p.heard) p.heard = {}
+    if (!p.decoded) p.decoded = {}
+    if (type === 'decoded') p.decoded[String(idx)] = 1
+    else p.heard[String(idx)] = 1
+    save()
+  }
+  function readingQuizData(story, stories) {
+    var sents = (story && story.sentences) || []
+    if (!sents.length) return null
+    var qi = sents.length - 1
+    var line = sents[qi]
+    var opts = [line.zh]
+    var pool = []
+    ;(stories || []).forEach(function (s) {
+      (s.sentences || []).forEach(function (x) {
+        if (x.zh && x.zh !== line.zh && pool.indexOf(x.zh) < 0) pool.push(x.zh)
+      })
+    })
+    var seed = String(story.id || '').length + sents.length
+    for (var k = 0; opts.length < 3 && k < pool.length; k++) {
+      var cand = pool[(seed + k * 3) % pool.length]
+      if (opts.indexOf(cand) < 0) opts.push(cand)
+    }
+    var rot = seed % opts.length
+    opts = opts.slice(rot).concat(opts.slice(0, rot))
+    return { qi: qi, line: line, options: opts, answer: line.zh }
   }
 
   function readingView(storyId) {
@@ -5595,62 +5965,136 @@
         pageHead({ back: '今日', eyebrow: 'Reading · 微阅读', title: '微阅读', desc: '8 篇 6 句短故事：逐句听、点词拆读、读完整篇；不是阅读器，只做短句输入。', right: '<span class="chip">' + stories.filter(function (s) { return state.reading.read[s.id] }).length + ' / ' + stories.length + ' 已读</span>' }) +
         '<div class="quickgrid reading-list">' + stories.map(function (s, i) {
           var read = !!state.reading.read[s.id]
-          return '<button class="quick reading-card' + (read ? ' is-read' : '') + '" data-nav="reading/' + esc(s.id) + '"><div class="t">' + stickerSvg('scene', i) + '<span class="korean">' + esc(s.title) + '</span></div><div class="d">' + esc(s.titleZh) + ' · ' + esc(s.level) + ' · ' + s.sentences.length + ' 句 · ' + (read ? '已读' : '未读') + '</div></button>'
+          var prog = readingProgress(s.id)
+          var heardN = Object.keys(prog.heard || {}).length
+          var qz = state.reading.quiz && state.reading.quiz[s.id]
+          return '<button class="quick reading-card' + (read ? ' is-read' : '') + '" data-nav="reading/' + esc(s.id) + '"><div class="t">' + stickerSvg('story', i, s.id) + '<span class="korean">' + esc(s.title) + '</span></div><div class="d">' + esc(s.titleZh) + ' · ' + esc(s.level) + ' · ' + s.sentences.length + ' 句 · ' + (read ? '已读' : '未读') + (qz && qz.ok ? ' · 已答对' : '') + (heardN ? ' · 已听 ' + heardN + '/' + s.sentences.length : '') + '</div></button>'
         }).join('') + '</div>' +
-        '<div class="footer-note">每篇 6 句 A1–A2 短文，句子音频已离线内置；读的时候先听，再拆，再跟着读。</div>' +
+        '<div class="footer-note">每篇 6 句 A1–A2 短文，句子音频已离线内置；默认先隐中文，点「显示中文」可对照；读的时候先听，再拆，再答题。</div>' +
         '</div>'
     }
     var idx = stories.indexOf(story)
     var prev = stories[(idx - 1 + stories.length) % stories.length]
     var next = stories[(idx + 1) % stories.length]
     var read = !!state.reading.read[story.id]
+    var prog = readingProgress(story.id)
+    var quiz = readingQuizData(story, stories)
+    var qz = (state.reading.quiz || {})[story.id] || null
+    var linesHtml = story.sentences.map(function (line, i) {
+      var heard = !!prog.heard[String(i)]
+      var decoded = !!prog.decoded[String(i)]
+      return '<div class="reading-line' + (heard ? ' is-heard' : '') + (decoded ? ' is-decoded' : '') + '" data-read-idx="' + esc(story.id) + '-' + i + '">' +
+        '<span class="reading-n" aria-label="第 ' + (i + 1) + ' 句' + (heard ? '，已听' : '') + (decoded ? '，已拆读' : '') + '">' + (heard ? '✓' : (i + 1)) + '</span>' +
+        '<div class="reading-copy"><div class="korean reading-kr">' + esc(line.kr) + '</div><div class="small muted reading-zh' + (readingZhHidden ? ' is-hidden' : '') + '">' + esc(line.zh) + '</div></div>' +
+        '<span class="row tight">' + (C.audioMap && C.audioMap[line.kr] ? '<button class="icon-btn" data-say="' + esc(line.kr) + '" data-read-hear="' + esc(story.id) + '|' + i + '" aria-label="播放第 ' + (i + 1) + ' 句">♪</button>' : '') +
+        '<button class="chip" data-nav="' + esc(decodeHref(line.kr, line.zh, story.title, { k: 'reading', id: story.id, i: i })) + '" data-read-decode="' + esc(story.id) + '|' + i + '">拆读</button></span></div>'
+    }).join('')
+    var quizHtml = ''
+    if (quiz) {
+      var answered = qz && qz.choice
+      var ok = qz && qz.ok
+      quizHtml = '<section class="soft reading-quiz" style="margin-top:var(--sp-3)">' +
+        '<div class="between"><h2>读懂了吗 · 1 题</h2><span class="chip">' + (ok ? '已答对' : (answered ? '再想想' : '未作答')) + '</span></div>' +
+        '<p class="small" style="margin:10px 0"><b class="korean">「' + esc(quiz.line.kr) + '」</b> 是什么意思？</p>' +
+        '<div class="reading-quiz-opts">' + quiz.options.map(function (opt) {
+          var on = answered && qz.choice === opt
+          var cls = 'chip' + (on ? (ok ? ' on' : ' wrong') : '')
+          return '<button type="button" class="' + cls + '" data-action="reading-quiz" data-id="' + esc(story.id) + '" data-choice="' + esc(opt) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(opt) + '</button>'
+        }).join('') + '</div>' +
+        (ok ? '<p class="small" style="margin:10px 0 0;color:var(--green)">答对了：这句话的意思就是「' + esc(quiz.answer) + '」。</p>' : (answered ? '<p class="small" style="margin:10px 0 0">还没对，点「显示中文」回看最后一句，再选一次。</p>' : '')) +
+        '</section>'
+    }
     return '<div class="page reading-page">' +
-      pageHead({ back: '微阅读', eyebrow: 'Reading · ' + esc(story.level) + ' · ' + (idx + 1) + ' / ' + stories.length, title: story.title, desc: story.titleZh + ' · 共 ' + story.sentences.length + ' 句', right: '<span class="chip">' + (read ? '已读' : '未读') + '</span>' }) +
-      '<section class="soft reading-lines">' + story.sentences.map(function (line, i) {
-        return '<div class="reading-line"><span class="reading-n">' + (i + 1) + '</span><div class="reading-copy"><div class="korean reading-kr">' + esc(line.kr) + '</div><div class="small muted">' + esc(line.zh) + '</div></div>' +
-          '<span class="row tight">' + (C.audioMap && C.audioMap[line.kr] ? '<button class="icon-btn" data-say="' + esc(line.kr) + '" aria-label="播放">♪</button>' : '') +
-          '<button class="chip" data-nav="' + esc(decodeHref(line.kr, line.zh, story.title)) + '">拆读</button></span></div>'
-      }).join('') + '</section>' +
-      '<div class="row wrap" style="margin-top:var(--sp-3)">' +
-        '<button class="btn primary small" data-action="reading-done" data-id="' + esc(story.id) + '">' + (read ? '✓ 已读，再读一遍' : '读完了，标记已读') + '</button>' +
+      pageHead({ back: '微阅读', eyebrow: 'Reading · ' + esc(story.level) + ' · ' + (idx + 1) + ' / ' + stories.length, title: story.title, desc: story.titleZh + ' · 共 ' + story.sentences.length + ' 句 · 已听 ' + Object.keys(prog.heard || {}).length + '/' + story.sentences.length, right: '<span class="chip">' + (read ? '已读' : '未读') + '</span>' }) +
+      '<div class="reading-toolbar">' +
+        '<button class="btn primary small" data-action="play-reading" data-id="' + esc(story.id) + '">▶ 整篇连播</button>' +
+        '<button class="btn ghost small" data-action="reading-zh-toggle" aria-pressed="' + (readingZhHidden ? 'true' : 'false') + '">' + (readingZhHidden ? '中文已隐藏 · 点按显示' : '中文显示中 · 点按隐藏') + '</button>' +
+        '<button class="btn ' + (read ? 'ghost' : 'primary') + ' small" data-action="reading-done" data-id="' + esc(story.id) + '">' + (read ? '✓ 已读，再读一遍' : '读完了，标记已读') + '</button>' +
         '<button class="btn ghost small" data-nav="reading/' + esc(prev.id) + '">← 上一篇</button>' +
         '<button class="btn ghost small" data-nav="reading/' + esc(next.id) + '">下一篇 →</button>' +
-        '<button class="btn ghost small" data-action="play-reading" data-id="' + esc(story.id) + '">▶ 整篇连播</button>' +
       '</div>' +
-      '<div class="footer-note">点每句的 ♪ 听原声，点「拆读」进入逐词/音节/字母四层拆解；读完整篇可标记已读。</div>' +
+      '<section class="soft reading-lines"' + (readingZhHidden ? ' data-zh-hidden="1"' : '') + '>' + linesHtml + '</section>' +
+      quizHtml +
+      '<div class="footer-note">点每句的 ♪ 听原声（听过句号会打 ✓），点「拆读」进入逐词/音节/字母四层拆解并记录已拆读；默认先隐中文，点「显示中文」再对照。读完整篇可在上方标记已读。</div>' +
       '</div>'
   }
 
+  function extEvidence(nav) {
+    var k = String(nav || '')
+    var q = state.quizzes || {}
+    var passQuiz = function (m, min) {
+      var r = q[m]
+      if (!r) return false
+      var acc = Number(r.accuracy != null ? r.accuracy : r.score)
+      return isNaN(acc) ? !!r : acc >= (min || 0)
+    }
+    if (k === 'cards') {
+      var today = state.reviewLog && state.reviewLog[dateKey()]
+      return Array.isArray(today) && today.length > 0
+    }
+    if (k === 'phonology') return !!(state.phonology && (state.phonology.last || state.phonology.listenLast || state.phonology.finalLast))
+    if (k === 'quiz/listen') return !!(state.phonology && (state.phonology.listenLast || passQuiz('listen')))
+    if (k === 'quiz/vocab') return passQuiz('vocab', 80)
+    if (k === 'grammar/quiz') return !!(state.grammar && ((state.grammar.quizRuns || []).length || state.grammar.quizLast))
+    if (k === 'writing') return !!(state.writing && (state.writing.runs || []).length)
+    if (k === 'phrases') return !!(state.speak && Object.keys(state.speak.heard || {}).length >= 3)
+    if (k === 'reading') return Object.keys(state.reading.read || {}).length >= 8
+    if (k === 'dialogue') {
+      var keys = Object.keys(C.dialogue || {})
+      return keys.length > 0 && keys.every(function (id) { return Number(state.dialogue.best[id] || 0) >= ((C.dialogue[id].steps || []).length) })
+    }
+    if (k === 'drill/dictation-sentence') return !!(state.drills && (state.drills.runs || []).some(function (r) { return r && (r.mode === 'dictation-sentence' || r.kind === 'dictation-sentence') }))
+    if (k === 'quiz/sound') return !!q.sound
+    if (k === 'practice') return !!(state.writing && (state.writing.runs || []).length && state.drills && (state.drills.runs || []).some(function (r) { return r && r.mode === 'dictation-sentence' }))
+    if (k === 'oral') return !!(state.oral && (state.oral.last || (state.oral.attempts || []).length))
+    if (k === 'final') return !!(state.final && (state.final.last || (state.final.runs || []).length))
+    return false
+  }
+  function extTaskDone(key, nav) {
+    var manual = state.extension && state.extension.manual && typeof state.extension.manual === 'object' ? state.extension.manual : null
+    if (manual && Object.prototype.hasOwnProperty.call(manual, key)) return !!manual[key]
+    var legacy = state.extension && state.extension.done && typeof state.extension.done === 'object' ? state.extension.done : {}
+    if (Object.prototype.hasOwnProperty.call(legacy, key)) return !!legacy[key]
+    return extEvidence(nav)
+  }
+  function extIsManual(key) {
+    var manual = state.extension && state.extension.manual && typeof state.extension.manual === 'object' ? state.extension.manual : {}
+    return Object.prototype.hasOwnProperty.call(manual, key)
+  }
   function post30View() {
     var weeks = (C.extension && C.extension.weeks) || []
     var total = 0, done = 0
     weeks.forEach(function (w) {
       total += w.tasks.length + 1
-      w.tasks.forEach(function (t, i) { if (state.extension.done['w' + w.id + '-t' + i]) done++ })
-      if (state.extension.done['w' + w.id + '-check']) done++
+      w.tasks.forEach(function (t, i) { if (extTaskDone('w' + w.id + '-t' + i, t.nav)) done++ })
+      if (extTaskDone('w' + w.id + '-check', w.check.nav)) done++
     })
+    var curWeek = Math.max(1, Math.min(weeks.length || 1, Math.floor(Math.max(0, dayIndex() - 30) / 7) + 1))
     return '<div class="page extension-page">' +
-      pageHead({ back: '今日', eyebrow: 'Post-30 · 31–60 天', title: '30 天后延展', desc: '4 周路线：复习回炉 → 句型进阶 → 情景应用 → 结业挑战。每天 10–20 分钟，仍在本机离线完成。', right: '<span class="chip">' + done + ' / ' + total + '</span>' }) +
+      pageHead({ back: '今日', eyebrow: 'Post-30 · 31–60 天', title: '30 天后延展', desc: '4 周路线：复习回炉 → 句型进阶 → 情景应用 → 结业挑战。默认展开本周，其他周点开看；完成对应模块会自动回写勾选，也可以手动改。', right: '<span class="chip">' + done + ' / ' + total + '</span>' }) +
       (weeks.map(function (w, wi) {
         var wdone = 0, wtotal = w.tasks.length + 1
-        w.tasks.forEach(function (t, i) { if (state.extension.done['w' + w.id + '-t' + i]) wdone++ })
-        if (state.extension.done['w' + w.id + '-check']) wdone++
-        return '<section class="soft ext-week' + (wdone === wtotal ? ' is-done' : '') + '" style="margin-top:var(--sp-3)">' +
-          '<div class="between"><div><div class="eyebrow">W' + w.id + ' · 第 ' + ((w.id - 1) * 7 + 1) + '–' + (w.id * 7) + ' 天</div><h2 style="margin-top:2px">' + esc(w.title) + '</h2><p class="small muted">' + esc(w.goal) + '</p></div>' + stickerSvg('badge', wi + 3) + '</div>' +
+        w.tasks.forEach(function (t, i) { if (extTaskDone('w' + w.id + '-t' + i, t.nav)) wdone++ })
+        if (extTaskDone('w' + w.id + '-check', w.check.nav)) wdone++
+        var isCur = w.id === curWeek
+        return '<details class="soft ext-week' + (wdone === wtotal ? ' is-done' : '') + (isCur ? ' is-current' : '') + '"' + (isCur ? ' open' : '') + ' style="margin-top:var(--sp-3)">' +
+          '<summary class="ext-summary"><div><div class="eyebrow">W' + w.id + ' · 第 ' + ((w.id - 1) * 7 + 1) + '–' + (w.id * 7) + ' 天' + (isCur ? ' · 本周' : '') + '</div><h2 style="margin-top:2px">' + esc(w.title) + '</h2><p class="small muted">' + esc(w.goal) + '</p></div>' +
+          '<div class="ext-sum-right">' + stickerSvg('badge', wi + 3) + '<span class="chip">' + wdone + ' / ' + wtotal + '</span></div></summary>' +
           '<div class="ext-tasks">' +
             w.tasks.map(function (t, i) {
               var key = 'w' + w.id + '-t' + i
-              var on = !!state.extension.done[key]
-              return '<div class="ext-row' + (on ? ' is-done' : '') + '"><button type="button" class="ext-check" data-action="ext-toggle" data-key="' + key + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="标记完成">' + (on ? '✓' : '') + '</button>' +
-                '<button class="ext-main" data-nav="' + esc(t.nav) + '"><b>' + esc(t.label) + '</b><span>' + esc(t.desc || '') + '</span></button></div>'
+              var on = extTaskDone(key, t.nav)
+              var auto = on && !extIsManual(key)
+              return '<div class="ext-row' + (on ? ' is-done' : '') + '"><button type="button" class="ext-check" data-action="ext-toggle" data-key="' + key + '" data-nav="' + esc(t.nav) + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="标记完成：' + esc(t.label) + '">' + (on ? '✓' : '') + '</button>' +
+                '<button class="ext-main" data-nav="' + esc(t.nav) + '"><b>' + esc(t.label) + (auto ? ' <span class="chip tiny">自动完成</span>' : '') + '</b><span>' + esc(t.desc || '') + '</span></button></div>'
             }).join('') +
-            '<div class="ext-row ext-checkrow' + (state.extension.done['w' + w.id + '-check'] ? ' is-done' : '') + '"><button type="button" class="ext-check" data-action="ext-toggle" data-key="w' + w.id + '-check" aria-pressed="' + (state.extension.done['w' + w.id + '-check'] ? 'true' : 'false') + '" aria-label="标记本周小测完成">' + (state.extension.done['w' + w.id + '-check'] ? '✓' : '') + '</button>' +
+            '<div class="ext-row ext-checkrow' + (extTaskDone('w' + w.id + '-check', w.check.nav) ? ' is-done' : '') + '"><button type="button" class="ext-check" data-action="ext-toggle" data-key="w' + w.id + '-check" data-nav="' + esc(w.check.nav) + '" aria-pressed="' + (extTaskDone('w' + w.id + '-check', w.check.nav) ? 'true' : 'false') + '" aria-label="标记本周小测完成">' + (extTaskDone('w' + w.id + '-check', w.check.nav) ? '✓' : '') + '</button>' +
               '<button class="ext-main" data-nav="' + esc(w.check.nav) + '"><b>' + esc(w.check.label) + '</b><span>目标正确率 ≥ ' + esc(String(w.check.pass)) + '%</span></button></div>' +
           '</div>' +
-          '<div class="tiny muted" style="margin-top:var(--sp-2)">本周进度 ' + wdone + ' / ' + wtotal + '</div>' +
-        '</section>'
+          '<div class="tiny muted" style="margin-top:var(--sp-2)">本周进度 ' + wdone + ' / ' + wtotal + (isCur ? ' · 当前周' : '') + '</div>' +
+        '</details>'
       }).join('')) +
-      '<div class="footer-note">延展路线复用本机已有卡片、场景、句型、对话、微阅读和测验；完成后仍按 SRS 继续复习到期卡。</div>' +
+      '<div class="footer-note">延展路线复用本机已有卡片、场景、句型、对话、微阅读和测验；完成对应模块会自动打勾（标注「自动完成」），手动点勾可覆盖；之后仍按 SRS 继续复习到期卡。</div>' +
       '</div>'
   }
 
@@ -5692,7 +6136,7 @@
         : x.name
         ? '<button class="search-row" data-action="search-open" data-name="' + esc(x.name) + '" data-param="' + esc(x.param) + '"><span class="search-kind">' + esc({ letter: '字母', phrase: '场景', grammar: '句型', library: '素材' }[x.kind] || '内容') + '</span><b class="' + (/[ㄱ-ㅎㅏ-ㅣ가-힣]/.test(x.title) ? 'korean' : '') + '">' + esc(x.title) + '</b><small>' + esc(x.sub) + '</small></button>'
         : '<div class="search-row is-static"><span class="search-kind">词汇</span><b class="korean">' + esc(x.title) + '</b><small>' + esc(x.sub) + '</small></div>'
-      return main + (x.say ? '<button class="icon-btn search-say" data-say="' + esc(x.say) + '" aria-label="播放">♪</button>' : '') + (x.kind === 'vocab' ? '<button class="icon-btn search-say" data-action="wordbook-add" data-kr="' + esc(x.title) + '" data-zh="' + esc(x.sub) + '" aria-label="收进生词本">' + (wordbookHas(x.title) ? '★' : '☆') + '</button>' : '')
+      return main + (x.say ? '<button class="icon-btn search-say" data-say="' + esc(x.say) + '" aria-label="播放">♪</button>' : '') + (x.kind === 'vocab' ? wordbookStar(x.title, x.sub, 'search-say') : '')
     }).join('') + '</div>'
   }
   function searchView() {
@@ -5759,8 +6203,10 @@
     var reviews = totalReviews()
     var streak = calcStreak()
     var started = state.startDate
-    var fixedAudio = (C.stats && C.stats.audio) || Object.keys(C.audioMap || {}).length
-    var tts = fixedAudio ? ('离线音频 ' + fixedAudio + ' 条；缺的用' + (ttsReady() ? '系统语音' : '系统语音（未就绪）')) : (ttsReady() ? '韩语语音已就绪' : nativeTts() ? '系统韩语语音未就绪' : '这台设备没有语音播放')
+    var fixedAudio = (C.stats && (C.stats.audioFiles || C.stats.audio)) || Object.keys(C.audioMap || {}).length
+    var audioBytes = Number(C.stats && C.stats.audioBytes) || 0
+    var audioSizeTxt = audioBytes ? ' / 约 ' + (audioBytes / 1048576).toFixed(1) + ' MB' : ''
+    var tts = fixedAudio ? ('离线音频 ' + fixedAudio + ' 条' + audioSizeTxt + '；缺的用' + (ttsReady() ? '系统语音' : '系统语音（未就绪）')) : (ttsReady() ? '韩语语音已就绪' : nativeTts() ? '系统韩语语音未就绪' : '这台设备没有语音播放')
     var asrEngine = speechEngine()
     var asrReady = speechReady()
     var asrText = asrEngine === 'vosk' ? '完整版 · 内置 Vosk 离线模型，系统语音可选'
@@ -5864,7 +6310,7 @@
     ]
     var badgeGot = badges.filter(function (b) { return b.got }).length
     var badgeRows = badges.map(function (b, bi) {
-      return '<div class="badge' + (b.got ? ' got' : '') + '">' + (b.got ? stickerSvg('badge', bi) : '<span class="badge-medal" aria-hidden="true">' + esc(b.icon) + '</span>') + '<b>' + esc(b.name) + '</b><small>' + esc(b.desc) + '</small></div>'
+      return '<div class="badge' + (b.got ? ' got' : '') + '">' + (b.got ? '<span class="badge-seal">' + stickerSvg('badge', bi) + '<span class="badge-glyph" aria-hidden="true">' + esc(b.icon) + '</span></span>' : '<span class="badge-medal" aria-hidden="true">' + esc(b.icon) + '</span>') + '<b>' + esc(b.name) + '</b><small>' + esc(b.desc) + '</small></div>'
     }).join('')
     var heardMapForCollect = state.speak.heard || {}
     var collectRows = C.phrases.scenes.map(function (sc, si) {
@@ -5949,6 +6395,7 @@
           '<button type="button" class="btn small toggle-switch" data-action="toggle-zh" role="switch" aria-checked="' + (state.settings.showZh ? 'true' : 'false') + '" aria-label="场景页显示中文，当前' + (state.settings.showZh ? '已开启' : '已关闭') + '"><span class="switch-track" aria-hidden="true"><i></i></span><span>' + (state.settings.showZh ? '已开启' : '已关闭') + '</span></button></div>' +
         '<div class="setting"><span>开始日期</span><span class="muted small">' + esc(started) + ' · 第 ' + dayIndex() + ' 天</span></div>' +
         '<div class="setting"><span>语音</span><span class="muted small">' + tts + '</span></div>' +
+        '<div class="setting"><span>离线音频</span><span class="muted small">' + fixedAudio + ' 条' + (audioBytes ? ' · 约 ' + (audioBytes / 1048576).toFixed(1) + ' MB' : '') + ' · 随包内置，不可清理</span></div>' +
         (window.H30Speech ? '<div class="setting"><span>安装包</span><span class="muted small">' + (asrEngine === 'vosk' ? '完整版 · 含 Vosk 离线模型' : '轻量版 · 不含 Vosk 模型') + '</span></div>' : '') +
         '<div class="setting"><span>语音识别</span><span class="muted small">' + esc(asrText) + (asrReady ? ' · <button type="button" class="btn ghost small" data-action="asr-test"' + (asrProbe && asrProbe.listening ? ' disabled' : '') + '>' + (asrProbe && asrProbe.listening ? '识别中…' : '测试') + '</button>' : '') + '</span></div>' +
         (asrProbe ? '<div class="asrline" aria-live="polite">' + (asrProbe.listening ? '<span class="pulse"></span>' : '') +
@@ -6094,7 +6541,7 @@
           format: 'hangul30.h30',
           version: 2,
           schemaVersion: 2,
-          app: '0.24.0',
+          app: '0.25.0',
           exportedAt: new Date().toISOString(),
           checksum: bundleChecksum(state, recordings),
           progress: state,
@@ -7058,6 +7505,38 @@
   /* ---------- 分支对话：A 说一句，你选 B 的回应 ---------- */
   var DIALOGUES = C.dialogue || {}
     var dialogueRun = null
+  var DIALOGUE_RUN_KEY = 'hangul30.dialogue.active.v1'
+  var DIALOGUE_RATE_LABELS = { 1: '很卡', 2: '断续', 3: '能跟上', 4: '基本顺', 5: '很自然' }
+  function dialogueRateLabel(n) { return DIALOGUE_RATE_LABELS[Number(n)] || '' }
+  function dialogueSceneRate(sceneId) {
+    var map = (state.dialogue && state.dialogue.ratings) || {}
+    var vals = []
+    Object.keys(map).forEach(function (k) {
+      if (k.indexOf(sceneId + ':') === 0) {
+        var v = Number(map[k]) || 0
+        if (v >= 1 && v <= 5) vals.push(v)
+      }
+    })
+    if (!vals.length) return null
+    var sum = vals.reduce(function (a, b) { return a + b }, 0)
+    var avg = sum / vals.length
+    return { avg: avg, n: vals.length, label: dialogueRateLabel(Math.round(avg)) }
+  }
+  function persistDialogueRun() {
+    try {
+      if (dialogueRun && !dialogueRun.done) sessionStorage.setItem(DIALOGUE_RUN_KEY, JSON.stringify(dialogueRun))
+      else sessionStorage.removeItem(DIALOGUE_RUN_KEY)
+    } catch (e) {}
+  }
+  function restoreDialogueRun() {
+    if (dialogueRun) return
+    try {
+      var raw = sessionStorage.getItem(DIALOGUE_RUN_KEY)
+      if (!raw) return
+      var x = JSON.parse(raw)
+      if (x && x.scene && DIALOGUES[x.scene] && !x.done && x.idx >= 0 && x.idx < DIALOGUES[x.scene].steps.length) dialogueRun = x
+    } catch (e) {}
+  }
 
   function dialogueView(sceneId) {
     var d = DIALOGUES[sceneId]
@@ -7066,16 +7545,19 @@
         pageHead({ back: '今日', eyebrow: 'Dialogue · Branching', title: '分支对话', desc: 'A 说一句，你从三个回应里选最合适的一句；选错会提示，不扣分但会记录。' }) +
         '<div class="quickgrid">' + Object.keys(DIALOGUES).map(function (k) {
           var x = DIALOGUES[k]; var best = state.dialogue.best[k]
-          return '<button class="quick" data-nav="dialogue/' + k + '"><div class="t">' + esc(x.title) + '</div><div class="d">' + x.steps.length + ' 轮 · ' + (best ? '最佳 ' + best + '/' + x.steps.length : '未完成') + '</div></button>'
+          var rate = dialogueSceneRate(k)
+          return '<button class="quick" data-nav="dialogue/' + k + '"><div class="t">' + esc(x.title) + '</div><div class="d">' + x.steps.length + ' 轮 · ' + (best ? '最佳 ' + best + '/' + x.steps.length : '未完成') + (rate ? ' · 自评 ' + rate.avg.toFixed(1) + ' 分（' + esc(rate.label) + '）' : ' · 未自评') + '</div></button>'
         }).join('') + '</div>' +
-        '<div class="footer-note">对话文本按 ' + Object.keys(DIALOGUES).length + ' 个场景编写，覆盖酒店、医院、银行、求助、咖啡、打车、机场、购物、退换；每个场景 5 轮，A 台词与选项均有离线音轨。</div>' +
+        '<div class="footer-note">对话文本按 ' + Object.keys(DIALOGUES).length + ' 个场景编写，覆盖酒店、医院、银行、求助、咖啡、打车、机场、购物、退换；每个场景 5 轮，A 台词与选项均有离线音轨。自评 1–5 分：1 很卡 / 2 断续 / 3 能跟上 / 4 基本顺 / 5 很自然。</div>' +
         '</div>'
     }
+    restoreDialogueRun()
     if (!dialogueRun || dialogueRun.scene !== sceneId) {
       var best = state.dialogue.best[sceneId]
+      var sceneRate = dialogueSceneRate(sceneId)
       return '<div class="page">' +
-        pageHead({ back: '分支对话', eyebrow: 'Dialogue · ' + d.steps.length + ' turns', title: d.title, desc: '先听 A 的话，再选你的回应。', right: '<span class="chip">' + (best ? '最佳 ' + best + '/' + d.steps.length : '未完成') + '</span>' }) +
-        '<section class="soft" ><div class="fact"><b>' + d.steps.length + '</b><span>轮 · 一问一答</span></div><p class="small muted">选错可重选，最后按一次选对计分。</p>' +
+        pageHead({ back: '分支对话', eyebrow: 'Dialogue · ' + d.steps.length + ' turns', title: d.title, desc: '先听 A 的话，再选你的回应；选对后跟读正确回应并录音自评。', right: '<span class="chip">' + (best ? '最佳 ' + best + '/' + d.steps.length : '未完成') + (sceneRate ? ' · 自评 ' + sceneRate.avg.toFixed(1) : '') + '</span>' }) +
+        '<section class="soft" ><div class="fact"><b>' + d.steps.length + '</b><span>轮 · 一问一答</span></div><p class="small muted">选错可重选，最后按一次选对计分；每轮选对后可跟读正确回应、录音并 1–5 自评。</p>' +
         '<div class="actions" style="margin-top:var(--sp-4)"><button class="btn primary" data-action="dialogue-start" data-scene="' + sceneId + '">开始对话</button>' +
         '<button class="btn ghost" data-nav="phrases">去练场景句</button></div></section>' +
         '<div class="footer-note">场景关键词：' + esc(d.scene) + '。所有句子都在 ' + C.stats.phrases + ' 句场景库内可找到同义表达。</div>' +
@@ -7092,33 +7574,39 @@
     }
     var step = d.steps[dialogueRun.idx]
     var okOpt = step.options.filter(function (o) { return o.ok })[0]
-    var dTask = 'dialogue-' + sceneId + '-' + dialogueRun.idx
+    var dTask = 'dialogue-' + sceneId + '-' + dialogueRun.idx + '-resp'
     var recReady = !!(recUrl && recMeta && recMeta.kind === 'dialogue' && recMeta.task === dTask)
     var dRate = state.dialogue.ratings[sceneId + ':' + dialogueRun.idx] || 0
+    var recSection = ''
+    if (dialogueRun.feedback && dialogueRun.feedback.ok && okOpt) {
+      recSection = '<section class="soft dialogue-rec" id="dialogueRec" style="margin-top:var(--sp-3)">' +
+        '<div class="between"><h3>跟读正确回应 · 录音自评</h3><span class="chip">' + (recording ? '录音中' : recReady ? '可回放' : '未录音') + '</span></div>' +
+        '<div class="korean" style="font-size:18px;font-weight:700;margin:8px 0 4px">' + esc(okOpt.kr) + '</div>' +
+        '<p class="small muted" style="margin:4px 0 10px">对象是答对的回应「' + esc(okOpt.kr) + '」：先听正确回应，再完整说一遍；停止后可回放，并按 1–5 自评。</p>' +
+        '<div class="row wrap">' +
+          '<button class="btn ghost small" data-say="' + esc(okOpt.kr) + '">♪ 听正确回应</button>' +
+          '<button class="btn ' + (recording ? 'primary' : 'ghost') + ' small" data-action="dialogue-rec" data-scene="' + sceneId + '">' + (recording ? '■ 停止录音' : recReady ? '↺ 重录' : '● 开始录音') + '</button>' +
+          (recReady ? '<button class="btn ghost small" data-action="play-mine">▶ 回放我的</button>' : '') +
+          '<span class="tiny muted">' + (recSupported() ? '录音只在本机保存' : '当前环境不支持录音，可直接自评') + '</span>' +
+        '</div>' +
+        '<div class="row wrap rating-anchor" style="margin-top:var(--sp-3)"><span class="tiny muted">自评</span>' + [1, 2, 3, 4, 5].map(function (n) {
+          return '<button class="score rate-anchor-btn' + (dRate === n ? ' on' : '') + '" data-action="dialogue-rate" data-scene="' + sceneId + '" data-step="' + dialogueRun.idx + '" data-score="' + n + '" aria-label="自评 ' + n + ' 分 · ' + dialogueRateLabel(n) + '" aria-pressed="' + (dRate === n ? 'true' : 'false') + '"><b>' + n + '</b><small>' + dialogueRateLabel(n) + '</small></button>'
+        }).join('') + '</div>' +
+      '</section>'
+    }
     return '<div class="page">' +
       pageHead({ back: '分支对话', eyebrow: 'Dialogue · Turn ' + (dialogueRun.idx + 1) + ' / ' + d.steps.length, title: d.title, desc: 'A 说：' + step.zh }) +
       '<div class="sessionbar"><span>' + (dialogueRun.idx + 1) + ' / ' + d.steps.length + '</span><div class="bar"><i style="width:' + fillWidth(Math.round((dialogueRun.idx + 1) / d.steps.length * 100)) + '"></i></div><span>' + Math.round((dialogueRun.idx + 1) / d.steps.length * 100) + '%</span></div>' +
-      '<section class="soft dialogue-a"><div class="between"><div class="tiny muted">A</div><span class="row"><button class="btn ghost small" data-nav="' + esc(decodeHref(step.a, step.zh, d.title)) + '">拆读这句</button><button class="listenbtn" data-say="' + esc(step.a) + '" aria-label="播放 A">♪</button></span></div><div class="korean bigline">' + esc(step.a) + '</div></section>' +
+      '<section class="soft dialogue-a"><div class="between"><div class="tiny muted">A</div><span class="row"><button class="btn ghost small" data-nav="' + esc(decodeHref(step.a, step.zh, d.title, { k: 'dialogue', id: sceneId, i: dialogueRun.idx })) + '">拆读这句</button><button class="listenbtn" data-say="' + esc(step.a) + '" aria-label="播放 A">♪</button></span></div><div class="korean bigline">' + esc(step.a) + '</div></section>' +
       '<p class="small muted" style="margin:12px 0 8px">你要怎么回应？</p>' +
       '<div class="quickgrid one">' + step.options.map(function (o, i) {
         return '<button class="quick" data-action="dialogue-answer" data-i="' + i + '"' + (dialogueRun.feedback && dialogueRun.feedback.ok ? ' disabled' : '') + '><div class="t korean">' + esc(o.kr) + '</div><div class="d">' + esc(o.zh) + '</div></button>'
       }).join('') + '</div>' +
       (dialogueRun.feedback ? '<div class="practice-box feedback ' + (dialogueRun.feedback.ok ? 'ok' : 'bad') + '" style="margin-top:var(--sp-3)"><b>' + (dialogueRun.feedback.ok ? '✓ 合适' : '✗ 这个回应不贴合场景，再选一次') + '</b>' +
-        (dialogueRun.feedback.ok && okOpt ? '<div class="row wrap" style="margin-top:var(--sp-2)"><button class="btn ghost small" data-say="' + esc(okOpt.kr) + '">♪ 听正确回应</button><button class="btn ghost small" data-nav="' + esc(decodeHref(okOpt.kr, okOpt.zh, d.title)) + '">拆读回应</button><button class="btn primary small" data-action="dialogue-next">下一轮</button></div>' : '') +
+        (dialogueRun.feedback.ok && okOpt ? '<div class="row wrap" style="margin-top:var(--sp-2)"><button class="btn ghost small" data-say="' + esc(okOpt.kr) + '">♪ 听正确回应</button><button class="btn ghost small" data-nav="' + esc(decodeHref(okOpt.kr, okOpt.zh, d.title, { k: 'dialogue-ok', id: sceneId, i: dialogueRun.idx })) + '">拆读回应</button><button class="btn primary small" data-action="dialogue-next">下一轮</button></div>' : '') +
         '</div>' : '') +
-      '<section class="soft" style="margin-top:var(--sp-4)">' +
-        '<div class="between"><h3>跟读 A 句 · 录音自评</h3><span class="chip">' + (recording ? '录音中' : recReady ? '可回放' : '未录音') + '</span></div>' +
-        '<p class="small muted" style="margin:8px 0 10px">先听 A 句，再按住节奏完整说一遍；停止后可回放，并按 1–5 自评。</p>' +
-        '<div class="row wrap">' +
-          '<button class="btn ' + (recording ? 'primary' : 'ghost') + ' small" data-action="dialogue-rec" data-scene="' + sceneId + '">' + (recording ? '■ 停止录音' : recReady ? '↺ 重录' : '● 开始录音') + '</button>' +
-          (recReady ? '<button class="btn ghost small" data-action="play-mine">▶ 回放我的</button>' : '') +
-          '<span class="tiny muted">' + (recSupported() ? '录音只在本机保存' : '当前环境不支持录音，可直接自评') + '</span>' +
-        '</div>' +
-        '<div class="row wrap" style="margin-top:var(--sp-3)"><span class="tiny muted">自评</span>' + [1, 2, 3, 4, 5].map(function (n) {
-          return '<button class="score' + (dRate === n ? ' on' : '') + '" data-action="dialogue-rate" data-scene="' + sceneId + '" data-step="' + dialogueRun.idx + '" data-score="' + n + '" aria-label="自评 ' + n + ' 分" aria-pressed="' + (dRate === n ? 'true' : 'false') + '">' + n + '</button>'
-        }).join('') + '</div>' +
-      '</section>' +
-      '<div class="footer-note">一次选对计 1 分；错选会记录，但可以继续选到对为止。对话句已接入拆读与离线音频。</div>' +
+      recSection +
+      '<div class="footer-note">一次选对计 1 分；错选会记录，但可以继续选到对为止。选中后录音对象是「答对的回应」，不再录 A 句；对话句与回应都接入拆读与离线音频。</div>' +
       '</div>'
   }
 
@@ -7126,6 +7614,7 @@
     var d = DIALOGUES[sceneId]
     if (!d) return
     dialogueRun = { scene: sceneId, idx: 0, score: 0, wrong: 0, log: [], done: false, feedback: null }
+    persistDialogueRun()
     navUser('dialogue', sceneId)
   }
 
@@ -7150,7 +7639,12 @@
       if (row) { row.choice = o.kr; row.wrong++ }
       else dialogueRun.log.push({ a: step.a, choice: o.kr, wrong: 1 })
     }
+    persistDialogueRun()
     render()
+    if (o.ok) setTimeout(function () {
+      var el = document.getElementById('dialogueRec')
+      if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+    }, 60)
   }
 
   function nextDialogue() {
@@ -7164,6 +7658,7 @@
       state.dialogue.runs = (state.dialogue.runs || []).concat([{ scene: dialogueRun.scene, score: dialogueRun.score, wrong: dialogueRun.wrong, at: new Date().toISOString() }]).slice(-12)
       save()
     }
+    persistDialogueRun()
     render()
   }
 
@@ -7304,7 +7799,12 @@
       try {
         var o = JSON.parse(r.param)
         if (o && o.kr) {
-          return { custom: true, scene: null, idx: 0, item: { kr: String(o.kr), zh: String(o.zh || '') }, tag: String(o.tag || '句子拆读') }
+          var ctx = o.ctx && o.ctx.k ? o.ctx : null
+          var ctxList = decodeCtxList(ctx)
+          var ci = ctx ? Math.max(0, Number(ctx.i) || 0) : 0
+          if (ctxList && ctxList.items.length) ci = Math.min(ctxList.items.length - 1, ci)
+          var curItem = ctxList && ctxList.items[ci] ? ctxList.items[ci] : { kr: String(o.kr), zh: String(o.zh || '') }
+          return { custom: true, scene: null, idx: ci, item: { kr: String(curItem.kr || o.kr), zh: String(curItem.zh || o.zh || '') }, tag: String(o.tag || '句子拆读'), ctx: ctx, ctxList: ctxList, ctxIdx: ci }
         }
       } catch (e) {}
     }
@@ -7333,7 +7833,24 @@
       return '<button type="button" class="chip' + (i === cur.idx ? ' on' : '') + '" data-action="decode-sentence" data-i="' + i + '">' + esc(it.kr.length > 16 ? it.kr.slice(0, 15) + '…' : it.kr) + '</button>'
     }).join('')
     var customLead = isCustom
-      ? '<div class="between" style="margin-top:var(--sp-3)"><span class="chip">来源 · ' + esc(cur.tag) + '</span><span class="row"><button class="btn ghost small" data-action="app-back">← 返回</button><button class="btn ghost small" data-nav="phrases">去场景句</button></span></div>'
+      ? (function () {
+          var nav = ''
+          if (cur.ctx && cur.ctxList && cur.ctxList.items.length) {
+            var ci = cur.ctxIdx || 0
+            var itemsC = cur.ctxList.items
+            var pv = ci > 0 ? itemsC[ci - 1] : null
+            var nx = ci < itemsC.length - 1 ? itemsC[ci + 1] : null
+            var mk = function (x, at) {
+              return x ? '<button class="btn ghost small" data-nav="' + esc(decodeHref(x.kr, x.zh, cur.ctxList.label, { k: cur.ctx.k, id: cur.ctx.id, i: at })) + '">' : '<button class="btn ghost small" disabled aria-disabled="true">'
+            }
+            nav = '<div class="row wrap" style="margin-top:var(--sp-2)">' +
+              mk(pv, ci - 1) + '← 上一句' + (pv ? '</button>' : '</button>') +
+              '<span class="chip">' + (ci + 1) + ' / ' + itemsC.length + '</span>' +
+              mk(nx, ci + 1) + '下一句 →' + (nx ? '</button>' : '</button>') +
+              '</div>'
+          }
+          return '<div class="between" style="margin-top:var(--sp-3)"><span class="chip">来源 · ' + esc(cur.ctxList ? cur.ctxList.label : cur.tag) + '</span><span class="row"><button class="btn ghost small" data-action="app-back">← 返回</button><button class="btn ghost small" data-nav="phrases">去场景句</button></span></div>' + nav
+        })()
       : ''
 
     var sentenceWords = tokens.map(function (t, i) {
@@ -7439,6 +7956,10 @@
 
   function wordbookHas(kr) {
     return (state.wordbook || []).some(function (w) { return w.kr === kr })
+  }
+  function wordbookStar(kr, zh, cls) {
+    var has = wordbookHas(kr)
+    return '<button class="icon-btn' + (cls ? ' ' + cls : '') + '" data-action="wordbook-add" data-kr="' + esc(kr) + '" data-zh="' + esc(zh || '') + '" aria-pressed="' + (has ? 'true' : 'false') + '" aria-label="' + (has ? '从生词本移除' : '收进生词本') + '">' + (has ? '★' : '☆') + '</button>'
   }
   function wordbookToggle(kr, zh) {
     kr = String(kr || '').trim()
@@ -7584,6 +8105,93 @@
     }
     flush()
     return out
+  }
+
+  /* 0.25.0 通用韩语屏幕键盘：写作 / 手账 / 句子听写共用一套 2-set 键位，直接把拼好的韩文写进当前输入框 */
+  var HKB_FIELDS = { writingInput: 1, journalNote: 1, dictationInput: 1 }
+  var hkbTargetId = ''
+  var hkbKeys = []
+  var hkbBase = ''
+  var hkbInternal = false
+  var hkbTimer = null
+  function hkbRowsHtml() {
+    return TYPING_ROWS.map(function (row) {
+      return '<div class="typing-kb-row">' + row.map(function (k) {
+        return '<button type="button" class="typing-key korean" data-action="hkb-key" data-jamo="' + esc(k[0]) + '"><b>' + esc(k[0]) + '</b><small>' + esc(k[1]) + '</small></button>'
+      }).join('') + '</div>'
+    }).join('')
+  }
+  function hkbHtml(forId) {
+    return '<div class="h30-kbd" data-for="' + esc(forId) + '" hidden onmousedown="return false" role="group" aria-label="韩语屏幕键盘">' +
+      '<div class="h30-kbd-head"><span class="tiny muted">2-set 韩语键盘 · 点键帽输入</span><button type="button" class="btn ghost small" data-action="hkb-hide">收起</button></div>' +
+      hkbRowsHtml() +
+      '<div class="typing-kb-row typing-kb-tools">' +
+        '<button type="button" class="typing-tool" data-action="hkb-space">空格</button>' +
+        '<button type="button" class="typing-tool" data-action="hkb-back">⌫ 退格</button>' +
+      '</div>' +
+    '</div>'
+  }
+  function hkbCommit() {
+    var el = hkbTargetId ? document.getElementById(hkbTargetId) : null
+    if (el) hkbBase = el.value
+    hkbKeys = []
+  }
+  function hkbOpenFor(id) {
+    if (!HKB_FIELDS[id]) return
+    if (hkbTargetId && hkbTargetId !== id) hkbCommit()
+    var el = document.getElementById(id)
+    if (!el) return
+    if (hkbTargetId !== id) {
+      hkbTargetId = id
+      hkbBase = el.value
+      hkbKeys = []
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('.h30-kbd'), function (p) { p.hidden = p.dataset.for !== id })
+  }
+  function hkbFind() {
+    var el = hkbTargetId ? document.getElementById(hkbTargetId) : null
+    if (el) return el
+    var panel = document.querySelector('.h30-kbd:not([hidden])')
+    if (!panel) return null
+    hkbTargetId = panel.dataset.for
+    el = document.getElementById(hkbTargetId)
+    if (el) { hkbBase = el.value; hkbKeys = [] }
+    return el
+  }
+  function hkbApply() {
+    var el = hkbFind()
+    if (!el) return
+    el.value = hkbBase + typingCompose(hkbKeys)
+    try { el.setSelectionRange(el.value.length, el.value.length) } catch (e) {}
+    hkbInternal = true
+    el.dispatchEvent(new Event('input', { bubbles: true }))
+    hkbInternal = false
+  }
+  function hkbKey(jamo) {
+    var el = hkbFind()
+    if (!el) return
+    hkbKeys.push(jamo)
+    hkbApply()
+  }
+  function hkbSpace() {
+    var el = hkbFind()
+    if (!el) return
+    hkbBase = hkbBase + typingCompose(hkbKeys) + ' '
+    hkbKeys = []
+    hkbApply()
+  }
+  function hkbBack() {
+    var el = hkbFind()
+    if (!el) return
+    if (hkbKeys.length) {
+      hkbKeys.pop()
+      hkbApply()
+      return
+    }
+    var chars = Array.from(hkbBase)
+    if (chars.length) chars.pop()
+    hkbBase = chars.join('')
+    hkbApply()
   }
 
   function startTypingRun() {
@@ -7789,7 +8397,7 @@
       : r.name === 'dialogue' ? dialogueView(r.param)
       : r.name === 'decode' ? decodeView()
       : r.name === 'typing' ? typingView()
-      : r.name === 'journal' ? journalView()
+      : r.name === 'journal' ? journalView(r.param)
       : r.name === 'writing' ? writingView(r.param)
       : r.name === 'wordbook' ? wordbookView()
       : r.name === 'reading' ? readingView(r.param)
@@ -7909,6 +8517,10 @@
     if (!t) return
 
     if (t.dataset.nav) {
+      if (t.dataset.readDecode) {
+        var rdec = String(t.dataset.readDecode).split('|')
+        if (rdec[0]) readingMark(rdec[0], rdec[1], 'decoded')
+      }
       if (t.classList.contains('tab')) navReturn = null
       var backTo = t.dataset.return || ''
       if (!backTo) {
@@ -7931,6 +8543,18 @@
         if (sayPhrase) sayPhrase.classList.add('is-speaking')
       }
       if (t.dataset.hear) markHeard(t.dataset.hear)
+      if (t.dataset.readHear) {
+        var rh = String(t.dataset.readHear).split('|')
+        if (rh[0]) {
+          readingMark(rh[0], rh[1], 'heard')
+          var rline = sayBtn.closest('.reading-line')
+          if (rline) {
+            rline.classList.add('is-heard')
+            var rn = rline.querySelector('.reading-n')
+            if (rn) rn.textContent = '✓'
+          }
+        }
+      }
       return
     }
     if (t.dataset.file) {
@@ -7945,6 +8569,29 @@
     }
 
     var action = t.dataset.action
+    if (action === 'hkb-toggle') {
+      var hfid = t.dataset.for
+      var hpanel = document.querySelector('.h30-kbd[data-for="' + hfid + '"]')
+      if (!hpanel) return
+      var hcode = document.getElementById(hfid)
+      if (hpanel.hidden) {
+        hkbOpenFor(hfid)
+        if (hcode) hcode.focus()
+      } else {
+        hkbCommit()
+        hpanel.hidden = true
+      }
+      return
+    }
+    if (action === 'hkb-hide') {
+      hkbCommit()
+      var hp2 = t.closest('.h30-kbd')
+      if (hp2) hp2.hidden = true
+      return
+    }
+    if (action === 'hkb-key') { hkbKey(t.dataset.jamo); return }
+    if (action === 'hkb-space') { hkbSpace(); return }
+    if (action === 'hkb-back') { hkbBack(); return }
     if (action === 'picker-toggle') {
       var pick = t.closest('.picker')
       if (!pick) return
@@ -8011,6 +8658,7 @@
     if (action === 'drill-start') { startDrill(t.dataset.mode, Number(t.dataset.count) || 0); return }
     if (action === 'drill-menu') { drillRun = null; navUser('practice'); return }
     if (action === 'drill-dictation-submit') { drillSubmitDictation(); return }
+    if (action === 'dict-hint') { dictHint = t.dataset.level || 'first'; render(); return }
     if (action === 'drill-choice') { drillPickChoice(t.dataset.choice); return }
     if (action === 'drill-token') { drillPickToken(Number(t.dataset.index)); return }
     if (action === 'drill-undo') { drillUndoToken(); return }
@@ -8020,6 +8668,20 @@
       var dmode = t.dataset.mode
       drillRun = null
       startDrill(dmode, 2)
+      return
+    }
+    if (action === 'drill-retry-same') {
+      if (!drillRun) return
+      drillRun.feedback = null
+      dictDraft = ''
+      var rq = currentDrill()
+      render()
+      if (rq) {
+        var ra = rq.audio || rq.target || rq.answer
+        if (ra) speak(ra)
+      }
+      var ri = document.getElementById('dictationInput')
+      if (ri) ri.focus()
       return
     }
     if (action === 'freeze-streak') { freezeStreak(); return }
@@ -8086,45 +8748,65 @@
     if (action === 'journal-save') {
       var jn = document.getElementById('journalNote')
       var jv = jn ? jn.value.trim() : ''
+      var jday = Number(t.dataset.day) || dayIndex()
+      var jdk = t.dataset.date || dateKeyOfDay(jday)
       if (!jv) { toast('先写一句再保存，手账会更有用'); return }
       if (!state.journal.notes) state.journal.notes = {}
-      if (!state.journal.taken) state.journal.taken = {}
-      state.journal.notes[dateKey()] = jv
-      state.journal.taken[dayIndex()] = 1
-      state.journal.savedAt = new Date().toISOString()
+      if (!state.journal.savedAt || typeof state.journal.savedAt !== 'object') state.journal.savedAt = {}
+      state.journal.notes[jdk] = jv
+      state.journal.savedAt[jdk] = new Date().toISOString()
       save()
-      toast('已保存今日手账 · 第 ' + dayIndex() + ' 天已盖章')
+      toast('已保存第 ' + jday + ' 天手账笔记（盖章仍由当天三段计划 3/3 决定）')
       render(); return
     }
     if (action === 'writing-pattern') {
-      var wp = document.getElementById('writingInput')
-      writingText = wp ? wp.value : ''
+      captureWritingInput()
+      if (writingPattern) {
+        if (!state.writing.drafts || typeof state.writing.drafts !== 'object' || Array.isArray(state.writing.drafts)) state.writing.drafts = {}
+        if (writingText) state.writing.drafts[writingPattern] = writingText
+        else delete state.writing.drafts[writingPattern]
+      }
       writingPattern = t.dataset.pattern
       writingPick = null
-      writingText = ''
-      render(); return
+      writingText = writingDraftOf(writingPattern)
+      save(); render(); return
     }
     if (action === 'writing-pick') {
-      var wi = document.getElementById('writingInput')
-      writingText = wi ? wi.value : ''
+      captureWritingInput()
       writingPick = t.dataset.word
       render(); return
     }
-    if (action === 'writing-clear') { writingText = ''; render(); return }
+    if (action === 'writing-filter') {
+      captureWritingInput()
+      if (writingPattern) {
+        if (!state.writing.drafts || typeof state.writing.drafts !== 'object' || Array.isArray(state.writing.drafts)) state.writing.drafts = {}
+        if (writingText) state.writing.drafts[writingPattern] = writingText
+        else delete state.writing.drafts[writingPattern]
+      }
+      writingFilter = t.dataset.filter || 'week'
+      save(); render(); return
+    }
+    if (action === 'writing-clear') {
+      writingText = ''
+      if (writingPattern && state.writing && state.writing.drafts && typeof state.writing.drafts === 'object') delete state.writing.drafts[writingPattern]
+      save(); toast('已清空当前句型草稿'); render(); return
+    }
     if (action === 'writing-submit') {
       var win = document.getElementById('writingInput')
       var wtext = win ? win.value.trim() : ''
       if (!wtext) { toast('先写一句韩语'); return }
       var pats = (C.grammar && C.grammar.patterns) || []
-      var cp = pats.filter(function (x) { return x.id === writingPattern })[0] || pats[0]
+      var cp = pats.filter(function (x) { return x.id === writingPattern })[0] || pats.filter(function (x) { return x.id === writingDefaultPatternId() })[0] || pats[0]
+      writingPattern = cp.id
       var used = writingPick ? wtext.indexOf(writingPick) >= 0 : (cp.substitutions || []).some(function (w) { return wtext.indexOf(w) >= 0 })
       var ok = used && normalizeKr(wtext).length >= 2
       var run = { pattern: cp.id, word: writingPick || '', text: wtext, ok: ok, at: new Date().toISOString() }
-      state.writing.drafts = (state.writing.drafts || []).concat([run]).slice(-80)
+      if (!state.writing.drafts || typeof state.writing.drafts !== 'object' || Array.isArray(state.writing.drafts)) state.writing.drafts = {}
+      state.writing.drafts[cp.id] = wtext
       state.writing.runs = (state.writing.runs || []).concat([run]).slice(-20)
       save()
       writingText = wtext
-      toast(ok ? '已记录：用上了替换词' : '已保存；句子里还没用上所选替换词')
+      toast(ok ? '已保存：句子里已包含所选替换词' : '已保存：句子里还没出现所选替换词')
       render(); return
     }
     if (action === 'wordbook-add') {
@@ -8133,6 +8815,8 @@
       Array.prototype.forEach.call(document.querySelectorAll('[data-action="wordbook-add"]'), function (el) {
         if (el.dataset.kr !== t.dataset.kr) return
         var has = wordbookHas(el.dataset.kr)
+        el.setAttribute('aria-pressed', has ? 'true' : 'false')
+        el.setAttribute('aria-label', has ? '从生词本移除' : '收进生词本')
         if (el.classList.contains('icon-btn')) el.textContent = has ? '★' : '☆'
         else el.textContent = has ? '★ 已在生词本' : '☆ 收进生词本'
       })
@@ -8142,12 +8826,63 @@
       state.wordbook = (state.wordbook || []).filter(function (w) { return w.kr !== t.dataset.kr })
       save(); toast('已移出生词本'); render(); return
     }
-    if (action === 'wordbook-quiz-start') { wbQuiz = { idx: 0, reveal: false }; render(); return }
+    if (action === 'wordbook-to-card') {
+      var wk = String(t.dataset.kr || '')
+      var ww = (state.wordbook || []).filter(function (w) { return w.kr === wk })[0]
+      if (!ww) return
+      var ref = 'wordbook:' + ww.kr
+      if ((state.customCards || []).some(function (c) { return c.refId === ref })) { toast('这个词已经转成卡片了'); return }
+      state.customCards = [{ id: 'card-' + Date.now() + '-' + Math.floor(Math.random() * 1000), front: ww.kr, back: ww.zh || '（待补释义）', source: '生词本', refId: ref, day: dayIndex(), createdAt: new Date().toISOString() }].concat(state.customCards || []).slice(0, 100)
+      save(); toast('已转成自定义卡片'); render(); return
+    }
+    if (action === 'wordbook-all-cards') {
+      var wbList = state.wordbook || []
+      var have = {}
+      ;(state.customCards || []).forEach(function (c) { if (c.refId) have[c.refId] = 1 })
+      var addN = 0
+      var fresh = []
+      wbList.forEach(function (w) {
+        var rf = 'wordbook:' + w.kr
+        if (have[rf]) return
+        var room = 100 - ((state.customCards || []).length + fresh.length)
+        if (room <= 0) return
+        have[rf] = 1
+        fresh.push({ id: 'card-' + Date.now() + '-' + addN, front: w.kr, back: w.zh || '（待补释义）', source: '生词本', refId: rf, day: dayIndex(), createdAt: new Date().toISOString() })
+        addN++
+      })
+      if (!addN) { toast('这些词都已经有自定义卡片了'); return }
+      state.customCards = fresh.concat(state.customCards || []).slice(0, 100)
+      save(); toast('已转成 ' + addN + ' 张自定义卡片' + ((state.customCards || []).length >= 100 ? '（上限 100 张）' : '')); render(); return
+    }
+    if (action === 'wordbook-quiz-start') {
+      var wbl = state.wordbook || []
+      if (!wbl.length) { toast('生词本还是空的'); return }
+      wbQuiz = { order: shuffle(wbl.map(function (_, i) { return i })), idx: 0, reveal: false, stats: { know: 0, fuzzy: 0, unknown: 0 }, weak: [], done: false }
+      render(); return
+    }
+    if (action === 'wordbook-quiz-weak') {
+      if (!wbQuiz || !(wbQuiz.weak || []).length) { toast('这一轮没有模糊/不认识的词'); return }
+      var weakIdx = wbQuiz.weak.slice()
+      wbQuiz = { order: shuffle(weakIdx), idx: 0, reveal: false, stats: { know: 0, fuzzy: 0, unknown: 0 }, weak: [], done: false }
+      render(); return
+    }
     if (action === 'wordbook-reveal') { if (wbQuiz) wbQuiz.reveal = true; render(); return }
+    if (action === 'wordbook-grade') {
+      if (!wbQuiz || wbQuiz.done) return
+      var g = String(t.dataset.wbGrade || '')
+      if (['know', 'fuzzy', 'unknown'].indexOf(g) < 0) return
+      wbQuiz.stats = wbQuiz.stats || { know: 0, fuzzy: 0, unknown: 0 }
+      wbQuiz.stats[g] = (wbQuiz.stats[g] || 0) + 1
+      if (g !== 'know' && wbQuiz.order[wbQuiz.idx] != null) wbQuiz.weak = (wbQuiz.weak || []).concat([wbQuiz.order[wbQuiz.idx]])
+      wbQuiz.idx++
+      wbQuiz.reveal = false
+      if (wbQuiz.idx >= wbQuiz.order.length) wbQuiz.done = true
+      render(); return
+    }
     if (action === 'wordbook-next') {
-      if (wbQuiz) {
+      if (wbQuiz && !wbQuiz.done) {
         wbQuiz.idx++; wbQuiz.reveal = false
-        if (wbQuiz.idx >= (state.wordbook || []).length) { wbQuiz = null; toast('生词本闪卡过完了') }
+        if (wbQuiz.idx >= wbQuiz.order.length) wbQuiz.done = true
       }
       render(); return
     }
@@ -8159,37 +8894,74 @@
       state.reading.last = rid
       save(); toast('已标记读完'); render(); return
     }
+    if (action === 'reading-zh-toggle') {
+      readingZhHidden = !readingZhHidden
+      render(); return
+    }
+    if (action === 'reading-quiz') {
+      var qid = t.dataset.id
+      var storyQ = ((C.reading && C.reading.stories) || []).filter(function (s) { return s.id === qid })[0]
+      if (!storyQ) return
+      var quizzes = ((C.reading && C.reading.stories) || [])
+      var qd = readingQuizData(storyQ, quizzes)
+      if (!qd) return
+      var choiceQ = String(t.dataset.choice || '')
+      var okQ = choiceQ === qd.answer
+      if (!state.reading.quiz) state.reading.quiz = {}
+      state.reading.quiz[qid] = { choice: choiceQ, ok: okQ, at: new Date().toISOString() }
+      save(); if (okQ) toast('答对了'); render(); return
+    }
     if (action === 'play-reading') {
       var rst = ((C.reading && C.reading.stories) || []).filter(function (s) { return s.id === t.dataset.id })[0]
-      if (rst) playSequence(rst.sentences.map(function (x) { return x.kr }), 1, 380)
+      if (rst) {
+        var rSid = rst.id
+        playSequence(rst.sentences.map(function (x) { return x.kr }), 1, 380, function (idx) {
+          readingMark(rSid, idx, 'heard')
+          var lineEl = document.querySelector('.reading-line[data-read-idx="' + rSid + '-' + idx + '"]')
+          if (lineEl) {
+            lineEl.classList.add('is-heard')
+            var nEl = lineEl.querySelector('.reading-n')
+            if (nEl) nEl.textContent = '✓'
+          }
+        })
+      }
       return
     }
     if (action === 'ext-toggle') {
       var ek = t.dataset.key
+      var curExt = extTaskDone(ek, t.dataset.nav)
+      if (!state.extension.manual) state.extension.manual = {}
+      state.extension.manual[ek] = curExt ? 0 : 1
       if (!state.extension.done) state.extension.done = {}
-      if (state.extension.done[ek]) delete state.extension.done[ek]
+      if (curExt) delete state.extension.done[ek]
       else state.extension.done[ek] = 1
       save(); render(); return
     }
     if (action === 'mistake-filter') { mistakeFilter = t.dataset.mode || 'all'; render(); return }
-    if (action === 'mistake-redo') {
-      var mm = t.dataset.mode
-      if (!mm || mm === 'all') { toast('先点一个题型筛选'); return }
-      if (/^drill-/.test(mm)) { startDrill(mm.replace('drill-', ''), 0); return }
-      if (mm === 'grammar') { startGrammarQuiz(false); return }
-      if (/^phono-/.test(mm)) {
-        var pm = mm.replace('phono-', '')
-        startPhonoQuiz(pm === 'read' ? 'read' : pm)
-        return
-      }
-      if (QUIZ_META[mm]) { startQuiz(mm, 0); return }
-      toast('这个题型暂时不能重练'); return
+    if (action === 'mistake-redo') { startMistakeRedo(); return }
+    if (action === 'mistake-remove') {
+      var mkey = t.dataset.key
+      state.mistakes = (state.mistakes || []).filter(function (x) { return x.key !== mkey })
+      save(); toast('已移除这条错题'); render(); return
     }
+    if (action === 'mistake-redo-pick') { finishMistakeRedo(String(t.dataset.val) === String((mistakeRedo && mistakeRedo.items[mistakeRedo.idx] || {}).answer || ''), t.dataset.val); return }
+    if (action === 'mistake-redo-submit') {
+      var mEl = document.getElementById('mistakeRedoInput')
+      var mm2 = mistakeRedo && mistakeRedo.items[mistakeRedo.idx]
+      if (!mm2) return
+      var typedM = mEl ? mEl.value : ''
+      if (!String(typedM || '').trim()) { toast('先写出答案'); return }
+      finishMistakeRedo(normalizeKr(typedM) === normalizeKr(mm2.answer) || String(typedM).trim() === String(mm2.answer).trim(), typedM)
+      return
+    }
+    if (action === 'mistake-redo-next') { if (mistakeRedo) { mistakeRedo.fb = null; mistakeRedo.idx++; if (mistakeRedo.idx >= mistakeRedo.items.length) mistakeRedo.done = true; render() } return }
+    if (action === 'mistake-redo-exit') { mistakeRedo = null; render(); return }
     if (action === 'mistake-clear') {
       if (!(state.mistakes || []).length) return
       if (await ask('清空全部错题？清空后不能恢复。')) {
         state.mistakes = []
         mistakeFilter = 'all'
+        mistakeRedo = null
         save(); toast('错题已清空'); render()
       }
       return
@@ -8202,7 +8974,10 @@
       else {
         var dr = DIALOGUES[t.dataset.scene]
         var dstep = dr && dialogueRun && dr.steps[dialogueRun.idx]
-        if (dstep) startRecording('dialogue-' + t.dataset.scene + '-' + dialogueRun.idx, { kind: 'dialogue', kr: dstep.a, scene: t.dataset.scene, task: 'dialogue-' + t.dataset.scene + '-' + dialogueRun.idx })
+        var dOk = dstep && (dstep.options || []).filter(function (o) { return o.ok })[0]
+        if (!dOk) { toast('先选出正确回应，再录这句回应'); return }
+        var dTask = 'dialogue-' + t.dataset.scene + '-' + dialogueRun.idx + '-resp'
+        startRecording(dTask, { kind: 'dialogue', kr: dOk.kr, scene: t.dataset.scene, task: dTask, step: dialogueRun.idx })
       }
       return
     }
@@ -8509,6 +9284,7 @@
         quizRun = null
         drillRun = null
         dialogueRun = null
+        persistDialogueRun()
         typingRun = null
         if (typingTimer) { clearTimeout(typingTimer); typingTimer = null }
         try { localStorage.removeItem(SESSION_KEY) } catch (e) {}
@@ -8524,10 +9300,73 @@
   })
 
   app.addEventListener('input', function (e) {
-    if (e.target.id === 'searchInput') {
+    var tid = e.target && e.target.id
+    if (tid === 'searchInput') {
       var box = document.getElementById('searchResults')
       if (box) box.innerHTML = searchRows(e.target.value)
+      return
     }
+    if (tid === 'writingInput') {
+      writingText = e.target.value
+      if (!hkbInternal) { hkbTargetId = tid; hkbBase = e.target.value; hkbKeys = [] }
+      saveWritingDraftSoon()
+      return
+    }
+    if (tid === 'journalNote') {
+      if (!hkbInternal) { hkbTargetId = tid; hkbBase = e.target.value; hkbKeys = [] }
+      var jVal = e.target.value
+      var jDate = e.target.dataset.date || dateKey()
+      var jDay = Number(e.target.dataset.day) || dayIndex()
+      var jState = document.getElementById('journalSaveState')
+      if (jState) jState.textContent = '正在保存…'
+      if (journalSaveTimer) clearTimeout(journalSaveTimer)
+      journalSaveTimer = setTimeout(function () {
+        journalSaveTimer = null
+        if (!state.journal.notes) state.journal.notes = {}
+        if (!state.journal.savedAt || typeof state.journal.savedAt !== 'object') state.journal.savedAt = {}
+        if (jVal.trim()) {
+          state.journal.notes[jDate] = jVal
+          state.journal.savedAt[jDate] = new Date().toISOString()
+        } else {
+          delete state.journal.notes[jDate]
+          delete state.journal.savedAt[jDate]
+        }
+        save()
+        var stEl = document.getElementById('journalSaveState')
+        if (stEl) stEl.textContent = jVal.trim() ? '已自动保存 ' + new Date().toTimeString().slice(0, 5) : '已清空 · 输入时自动保存'
+      }, 450)
+      return
+    }
+    if (tid === 'dictationInput') {
+      dictDraft = e.target.value || ''
+      if (!hkbInternal) { hkbTargetId = tid; hkbBase = e.target.value; hkbKeys = [] }
+      return
+    }
+  })
+  app.addEventListener('focusin', function (e) {
+    var fid = e.target && e.target.id
+    if (fid && HKB_FIELDS[fid]) hkbOpenFor(fid)
+  })
+  window.addEventListener('beforeunload', function () {
+    var jn = document.getElementById('journalNote')
+    if (jn) {
+      try {
+        var jd = jn.dataset.date || dateKey()
+        if (!state.journal.notes) state.journal.notes = {}
+        if (!state.journal.savedAt || typeof state.journal.savedAt !== 'object') state.journal.savedAt = {}
+        if (jn.value.trim()) { state.journal.notes[jd] = jn.value; state.journal.savedAt[jd] = new Date().toISOString() }
+        else { delete state.journal.notes[jd]; delete state.journal.savedAt[jd] }
+      } catch (err) {}
+    }
+    if (writingPattern) {
+      var wi = document.getElementById('writingInput')
+      if (wi) {
+        if (!state.writing.drafts || typeof state.writing.drafts !== 'object' || Array.isArray(state.writing.drafts)) state.writing.drafts = {}
+        if (wi.value) state.writing.drafts[writingPattern] = wi.value
+        else delete state.writing.drafts[writingPattern]
+      }
+    }
+    save()
   })
 
   app.addEventListener('change', function (e) {

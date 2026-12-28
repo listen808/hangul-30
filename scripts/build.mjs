@@ -601,6 +601,13 @@ for (const d of planDays ?? []) {
 }
 
 // ---------- 输出 ----------
+const audioFileSet = new Set()
+for (const rel of Object.values(audioMap)) if (rel) audioFileSet.add(rel)
+for (const rel of Object.values(audioBMap)) if (rel) audioFileSet.add(rel)
+let audioBytes = 0
+for (const rel of audioFileSet) {
+  try { audioBytes += fs.statSync(path.join(ROOT, rel)).size } catch (e) {}
+}
 const bundle = {
   version: 1,
   builtAt: new Date().toISOString(),
@@ -647,6 +654,8 @@ const bundle = {
     dialogueAudio: displayAudio.dialogue,
     readingAudio: displayAudio.reading,
     displayAudio: displayAudio.total,
+    audioFiles: audioFileSet.size,
+    audioBytes,
     cards: cards.length
   }
 }
@@ -655,7 +664,8 @@ const report = [
   `字母 ${bundle.stats.letters}/40  音变规则 ${bundle.stats.rules}/7  例词 ${rules.reduce((n, r) => n + (r.examples?.length ?? 0), 0)}/32  最小对立 ${pairsOut.length}/15`,
   `句型 ${bundle.stats.patterns}/48  主动词 ${bundle.stats.words}/260  只读词 ${bundle.stats.passive}/200  句 ${bundle.stats.phrases}/230  场景 ${scenes.length}/20`,
   `计划 ${bundle.stats.planDays}/30  卡片 ${bundle.stats.cards}/387  音频 ${bundle.stats.audio} 条（卡 ${bundle.stats.cardAudio} + 句 ${bundle.stats.phraseAudio} + 收音 ${bundle.stats.finalAudio} + 收音词 ${bundle.stats.finalWordAudio} + 对立 ${bundle.stats.pairAudio} + 例词 ${bundle.stats.exampleAudio} + 字母B音 ${bundle.stats.letterAudioB} + 句B音 ${bundle.stats.phraseAudioB} + 句型例句 ${bundle.stats.grammarExamplesAudio} + 语体 ${bundle.stats.registerAudio} + 对话 ${bundle.stats.dialogueAudio} + 阅读 ${bundle.stats.readingAudio}；展示句缺失 ${displayAudio.missing}）`,
-  `对话 ${dialogueIds.length} 场景 × ${dialogueIds.length ? dialogues[dialogueIds[0]].steps.length : 0} 轮  微阅读 ${stories.length} 篇/${stories.reduce((n, s) => n + (s.sentences?.length ?? 0), 0)} 句  延展 ${extWeeks.length} 周`
+  `对话 ${dialogueIds.length} 场景 × ${dialogueIds.length ? dialogues[dialogueIds[0]].steps.length : 0} 轮  微阅读 ${stories.length} 篇/${stories.reduce((n, s) => n + (s.sentences?.length ?? 0), 0)} 句  延展 ${extWeeks.length} 周`,
+  `离线音频文件 ${bundle.stats.audioFiles} 个 / ${(bundle.stats.audioBytes / 1048576).toFixed(1)} MB（随包内置）`
 ]
 console.log('— 构建报告 —')
 report.forEach((l) => console.log(l))

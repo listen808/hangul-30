@@ -689,3 +689,16 @@ M6 若换 SQLite，可改为 zip：`progress.json` + `recordings/` + `manifest.j
 - **实测**：`npm run check` 通过（40 字母 / 48 句型 / 387 卡 / 230 句 / 9×5 对话 / 8 篇 48 句 / 4 周延展；音频 1633 条、展示句缺失 0）；Playwright（本机 Chrome）新路由与交互 0 error，390/320/430 无横向溢出。
 - **版本 / 四包**：Web 内核 2,291,362 bytes / SHA256 `C9935DA4…`；完整 APK 155,831,553 / `dc629e42…`；轻量 APK 30,252,181 / `d69c0af9…`；setup 17,666,473 / `71d8710f…`；ZIP 17,395,960 / `f9fb3b90…`；两版 APK `assets/public/index.html` 与源文件同 SHA，lite 包内 1670 个 MP3；`dist/SHA256SUMS-0.24.0.txt`。
 - **边界**：40 条真人字母音来自 torikorean 公开音档，仅个人非商用、不入库；新增 612 条为 edge-tts 离线合成，对外发布前需自录或取得授权；未做 Android 真机逐条复跑。
+---
+
+## 五十、0.25.0 交互合理性全量修复（2026-12-29，个人非商用）
+
+- **依据**：`docs/32-interaction-rationality-0.24.0.md` 的 P0 → P1 → P2 共 14 项；详细逐项实现与验收见 `docs/33-interaction-fixes-0.25.0.md`。
+- **P0**：手账 `journal-save` 只写 `journal.notes[date]` 与 `journal.savedAt[date]`，盖章仅由三段计划 3/3 决定（`togglePlanDone` 同步 `taken`）；新增通用 2-set 韩语屏幕键盘（`HKB_FIELDS={writingInput,journalNote,dictationInput}`），写作/手账/句子听写均有开关与面板；写作草稿按 `state.writing.drafts[patternId]` 保留，切句型不丢，反馈改中性「检查：已包含 / 还没出现替换词」，新增本周/已学/全部筛选。
+- **P1**：对话录音对象改答对回应 `okOpt.kr`，自评区紧贴反馈并滚动可见，1–5 补文字锚点/场景均分/`sessionStorage` 恢复；手账输入 450ms 防抖自动保存 + `beforeunload` 兜底 + 30 天点阵可点回看补写；延展新增 `extension.manual` 手动覆盖与 `extEvidence(nav)` 模块证据自动打勾，本周 `<details>` 自动展开；错题区移到组卷卡下、新增 `mistakeRedo` 原题队列与单条移除、连对 2 次归档；生词本乱序三档评分 + 模糊/不认识再练 + 转自定义卡片（上限 100、`refId=wordbook:kr`）+ 星标 aria 同步；今日页主快捷 6 项，其余 24 项分四类，写作/阅读按天推荐，统一「今日一句」命名。
+- **P2**：已得徽章保留原字符 + `stickerSvg('badge')` 外框；`stickerSvg('story', seed, theme)` 按 8 个故事主题映射自绘 SVG；手账/阅读/延展/拆读词触控补到 ≥44px；阅读默认隐中文、页头工具栏连播、逐句 heard/decoded、每篇 1 道 3 选 1 理解题并落盘；听写三档提示（full/first/audio）+ `dictDraft` 保输入 + 「重听重写本题」；`build.mjs` 统计唯一音频 1439 个 / 20.0 MB，设置页展示占用且注明随包内置不可清理；`decodeHref` 携带 `ctx`，拆读支持来源与同来源上一句/下一句。
+- **验收补修**：听写页漏渲染 `hkbHtml('dictationInput')`；生词本评分按钮 `data-grade` 被全局闪卡评分拦截改 `data-wb-grade`；听写切提示重渲染丢输入补 `dictDraft` 回写。
+- **工程细节**：`package.json` / `package-lock.json` 0.25.0；Android `versionCode 55` / `versionName 0.25.0`；`installer/hangul30.iss` 0.25.0；`buildBundle()` app 0.25.0。
+- **实测**：`npm run check` 通过（40 字母 / 48 句型 / 387 卡 / 230 句 / 9×5 对话 / 8 篇 48 句 / 4 周延展；音频引用 1633 条、展示句缺失 0；离线音频文件 1439 个 / 20.0 MB）；`npm run build:web` 输出 2,344,082 bytes；Playwright 全项通过，320/390/430 共 11 路由横向溢出 0、0 pageerror。
+- **版本 / 四包**：Web 内核 2,344,082 bytes / SHA256 `d1e4d8384ca7bc4a49da3e1c8a840f3c3fea8dd0acedd4080b9602ee0cc2a8ef`；完整 APK 155,863,897 / `c2c89e5b…`；轻量 APK 30,284,525 / `f8463f1d…`；setup 17,676,464 / `d658bf43…`；ZIP 17,409,106 / `c17a09b7…`；两版 APK 签名通过、内置 `assets/public/index.html` 与源文件同 SHA，lite 包内 1670 个 MP3；`dist/SHA256SUMS-0.25.0.txt`。
+- **边界**：40 条真人字母音仍来自 torikorean 公开音档，仅个人非商用、不入库；其余为 edge-tts 离线合成；未做 Android 真机逐页复跑。

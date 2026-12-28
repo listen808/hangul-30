@@ -3072,3 +3072,51 @@ input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; marg
   .jword-main b { font-size: 16px; }
   .reading-kr { font-size: 17px; }
 }
+
+/* 0.25.0：交互合理性修复（键盘 / 手账历史 / 写作草稿 / 对话 / 阅读 / 触控 44px） */
+.h30-kbd { margin-top: 8px; padding: 8px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--paper-2); display: flex; flex-direction: column; gap: 5px; }
+.h30-kbd[hidden] { display: none !important; }
+.h30-kbd-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.h30-kbd .typing-key { min-height: 44px; }
+.jdots { grid-template-columns: repeat(10, 1fr); gap: 6px; }
+.jdot { min-height: 34px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--paper); display: inline-flex; align-items: center; justify-content: center; font-size: 11px; color: var(--ink); padding: 0; }
+.jdot.has-note { background: var(--paper-2); border-color: var(--accent); }
+.jdot.done { background: var(--ok-bg); border-color: var(--green); }
+.jdot.now { outline: 2px solid var(--accent); outline-offset: 1px; }
+.writing-result { border-left: 3px solid var(--line-strong); }
+.writing-result b { color: var(--ink); }
+.badge-seal { position: relative; width: 46px; height: 46px; display: inline-flex; align-items: center; justify-content: center; margin: 0 auto 2px; }
+.badge-seal .sticker-svg { position: absolute; inset: 0; width: 46px; height: 46px; margin: 0; }
+.badge-glyph { position: relative; z-index: 1; font-size: 13px; font-weight: 800; color: #4a3f35; transform: translateY(-1px); }
+.reading-toolbar { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 var(--sp-3); }
+.reading-toolbar .btn { min-height: 44px; }
+.reading-zh.is-hidden { display: none; }
+.reading-line.is-heard .reading-n { background: var(--ok-bg); color: var(--green); border: 1px solid var(--green); }
+.reading-line.is-decoded .reading-n { box-shadow: 0 0 0 1px var(--accent); }
+.reading-quiz-opts { display: flex; flex-direction: column; gap: 8px; }
+.reading-quiz-opts .chip { min-height: 44px; white-space: normal; text-align: left; justify-content: flex-start; }
+.reading-quiz-opts .chip.wrong { border-color: var(--danger, #b44); color: var(--danger, #b44); }
+.ext-summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+.ext-summary::-webkit-details-marker { display: none; }
+.ext-sum-right { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.ext-week.is-current { border-color: var(--accent); }
+.ext-week .ext-summary .sticker-svg { width: 38px; height: 38px; }
+.ext-check { flex: 0 0 44px; width: 44px; min-height: 44px; }
+.journal-word .icon-btn, .reading-line .icon-btn { min-width: 44px; min-height: 44px; width: 44px; height: 44px; flex: 0 0 44px; }
+.decode-word { min-width: 44px; min-height: 44px; padding: 4px 6px; }
+.wb-grade-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: var(--sp-3); }
+.wb-grade-row .btn { min-height: 44px; flex: 1 1 90px; }
+.rating-anchor { gap: 6px; align-items: stretch; }
+.rate-anchor-btn { width: auto; min-width: 54px; height: auto; min-height: 44px; padding: 4px 6px; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 10px; }
+.rate-anchor-btn b { font-size: 14px; line-height: 1.1; }
+.rate-anchor-btn small { font-size: 9px; line-height: 1.1; }
+.more-group { margin-top: var(--sp-3); }
+.more-group h3 { font-size: 13px; color: var(--muted); margin: 0 0 8px; }
+.more-tools summary { min-height: 44px; }
+.dict-hints { margin: 8px 0; }
+.dict-hints .chip { min-height: 38px; }
+.reading-line .chip, .journal-word .chip { min-height: 44px; }
+@media (max-width: 359px) {
+  .jdot { min-height: 32px; font-size: 10px; }
+  .rate-anchor-btn { min-width: 48px; }
+}
