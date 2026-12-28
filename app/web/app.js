@@ -210,6 +210,7 @@
       writing: { drafts: {}, runs: [] },
       wordbook: [],
       reading: { read: {}, last: null, progress: {}, quiz: {} },
+      radio: { heard: {} },
       extension: { done: {}, manual: {} },
       typing: { runs: [], last: null, passed: {} },
       grammar: { practiced: {}, correct: {}, wrong: {}, quizRuns: [], quizLast: null },
@@ -349,6 +350,16 @@
         last: s.reading && typeof s.reading.last === 'string' ? s.reading.last : null,
         progress: s.reading && s.reading.progress && typeof s.reading.progress === 'object' ? s.reading.progress : {},
         quiz: s.reading && s.reading.quiz && typeof s.reading.quiz === 'object' ? s.reading.quiz : {}
+      },
+      radio: {
+        heard: (function () {
+          var out = {}, raw = s.radio && s.radio.heard && typeof s.radio.heard === 'object' ? s.radio.heard : {}
+          Object.keys(raw).slice(0, 20).forEach(function (k) {
+            var arr = Array.isArray(raw[k]) ? raw[k] : []
+            out[k] = arr.map(Number).filter(function (n, i, a) { return isFinite(n) && n >= 0 && n < 20 && a.indexOf(n) === i }).sort(function (a, b) { return a - b })
+          })
+          return out
+        })()
       },
       extension: {
         done: s.extension && s.extension.done && typeof s.extension.done === 'object' ? s.extension.done : {},
@@ -2340,6 +2351,8 @@
       return
     }
     if (r.name === 'dialogue') { backNav(r.param ? 'dialogue' : 'today'); return }
+    if (r.name === 'radio') { backNav(r.param ? 'radio' : 'today'); return }
+    if (r.name === 'map') { backNav('today'); return }
     if (r.name === 'final') { backNav('today'); return }
     if (r.name === 'quiz') { backNav(navReturn || quizParent(r.param)); return }
     if (r.name === 'oral') { backNav('final'); return }
@@ -2922,12 +2935,14 @@
         title: '听说与情景', items: [
           { nav: 'speak', ic: 'speak', t: '跟读录音', d: '原声 / 我的，AB 对比' },
           { nav: 'dialogue', ic: 'dialogue', t: '分支对话', d: Object.keys(DIALOGUES).length + ' 场景 · 回应录音自评' },
+          { nav: 'radio', ic: 'listen', t: '精听电台', d: Object.keys(DIALOGUES).length + ' 场景 · 盲听 / 逐句 / 连听' },
           { nav: 'post30', ic: 'final', t: '30 天后延展', d: '31–60 天 · 4 周路线' },
           { nav: 'intro', ic: 'intro', t: '1 分钟自介', d: '60 秒 · 录音 · 自评' }
         ]
       },
       {
         title: '测验与工具', items: [
+          { nav: 'map', ic: 'intro', t: '学习地图', d: '全部入口 · 进度总览 · 下一步' },
           { nav: 'check', ic: 'check', t: '拼读自测', d: '20 词 · 3 秒 · 最弱 5 音' },
           { nav: 'review', ic: 'review', t: '学习回顾', d: '逐卡答案 · 最近 30 天 · 错题筛选' },
           { nav: 'quiz/sound', ic: 'sound', t: '40 音抽样', d: '从 40 音里抽 20 题' },
@@ -6196,6 +6211,204 @@
   }
 
   /* ---------- 进度 ---------- */
+  /* ---------- 0.26.0 精听电台 / 学习地图（离线应用体验） ---------- */
+  var radioState = { scene: null, idx: 0, hideKr: true, showZh: false }
+
+  function radioLines(sceneId) {
+    var d = DIALOGUES[sceneId]
+    if (!d) return []
+    var out = []
+    ;(d.steps || []).forEach(function (step, i) {
+      out.push({ who: 'A', kr: step.a, zh: step.zh || '', step: i })
+      var ok = (step.options || []).filter(function (o) { return o.ok })[0]
+      if (ok) out.push({ who: 'B', kr: ok.kr, zh: ok.zh || '', step: i })
+    })
+    return out
+  }
+
+  function radioHeardCount(sceneId) {
+    return ((state.radio.heard || {})[sceneId] || []).length
+  }
+
+  function radioMark(sceneId, idx) {
+    if (!sceneId || !isFinite(Number(idx))) return
+    var n = Number(idx)
+    if (!state.radio.heard) state.radio.heard = {}
+    var arr = state.radio.heard[sceneId] || []
+    if (arr.indexOf(n) < 0) {
+      arr.push(n)
+      arr.sort(function (a, b) { return a - b })
+      state.radio.heard[sceneId] = arr
+      save()
+    }
+  }
+
+  function radioView(sceneId) {
+    var keys = Object.keys(DIALOGUES || {})
+    if (!keys.length) return '<div class="page">' + pageHead({ back: '今日', title: '精听电台', desc: '对话内容为空。' }) + '</div>'
+    var totalHeard = 0
+    var totalLines = 0
+    keys.forEach(function (id) {
+      var n = radioLines(id).length
+      totalLines += n
+      totalHeard += Math.min(n, radioHeardCount(id))
+    })
+    if (!sceneId || !DIALOGUES[sceneId]) {
+      return '<div class="page radio-page">' +
+        pageHead({ back: '今日', eyebrow: 'Radio · 精听电台', title: '精听电台', desc: '把 9 段场景对话当精听材料：先盲听整体，再逐句对照，最后整段连听。音频全部随包离线内置。', right: '<span class="chip">已听 ' + totalHeard + ' / ' + totalLines + ' 句</span>' }) +
+        '<div class="quickgrid radio-list" data-return="today">' + keys.map(function (id, i) {
+          var d = DIALOGUES[id]
+          var ln = radioLines(id).length
+          var hc = radioHeardCount(id)
+          return '<button class="quick radio-card' + (hc >= ln ? ' is-done' : '') + '" data-nav="radio/' + esc(id) + '" data-radio-scene="' + esc(id) + '">' +
+            '<div class="t">' + icon('listen') + '<span class="korean">' + esc(d.title || id) + '</span></div>' +
+            '<div class="d">' + esc(d.scene || '场景对话') + ' · ' + ln + ' 句 · 已听 ' + hc + '/' + ln + '</div>' +
+            '</button>'
+        }).join('') + '</div>' +
+        '<div class="footer-note">精听不是背语法：第一遍先不看字，只听语气、停顿和连读；第二遍逐句对照原文；最后整段连听，把声音和意思接起来。</div>' +
+        '</div>'
+    }
+    if (radioState.scene !== sceneId) radioState = { scene: sceneId, idx: 0, hideKr: true, showZh: false }
+    var d = DIALOGUES[sceneId]
+    var lines = radioLines(sceneId)
+    if (!lines.length) return '<div class="page">' + pageHead({ back: '精听电台', title: d.title || sceneId, desc: '这个场景还没有句子。' }) + '</div>'
+    radioState.idx = Math.max(0, Math.min(lines.length - 1, Number(radioState.idx) || 0))
+    var idx = radioState.idx
+    var line = lines[idx]
+    var hc = radioHeardCount(sceneId)
+    var heard = ((state.radio.heard || {})[sceneId] || [])
+    var dots = lines.map(function (ln, i) {
+      return '<button type="button" class="radio-dot' + (i === idx ? ' now' : '') + (heard.indexOf(i) >= 0 ? ' heard' : '') + '" data-action="radio-jump" data-idx="' + i + '" aria-label="第 ' + (i + 1) + ' 句' + (heard.indexOf(i) >= 0 ? '，已听' : '') + '" aria-pressed="' + (i === idx ? 'true' : 'false') + '">' + (heard.indexOf(i) >= 0 ? '✓' : (i + 1)) + '</button>'
+    }).join('')
+    var script = lines.map(function (ln, i) {
+      return '<button type="button" class="radio-script-row' + (i === idx ? ' now' : '') + (heard.indexOf(i) >= 0 ? ' heard' : '') + '" data-action="radio-jump" data-idx="' + i + '">' +
+        '<span class="radio-script-n">' + (i + 1) + '</span>' +
+        '<span class="radio-script-copy"><b>' + (ln.who === 'A' ? '对方' : '回应') + '</b> <span class="korean">' + esc(ln.kr) + '</span><small>' + esc(ln.zh) + '</small></span>' +
+        '</button>'
+    }).join('')
+    var hasAudio = !!(C.audioMap && C.audioMap[line.kr])
+    return '<div class="page radio-page">' +
+      pageHead({
+        back: '精听电台',
+        eyebrow: 'Radio · ' + (d.scene || '场景对话'),
+        title: d.title || sceneId,
+        desc: '盲听整体 → 逐句对照 → 整段连听；听过的句子会记进本机进度。',
+        right: '<span class="chip" id="radioHeardCount">已听 ' + hc + ' / ' + lines.length + ' 句</span>'
+      }) +
+      '<section class="soft radio-stage">' +
+        '<div class="between"><span class="chip">第 ' + (idx + 1) + ' / ' + lines.length + ' 句 · ' + (line.who === 'A' ? '对方' : '回应') + '</span>' +
+          '<span class="chip">' + (radioState.hideKr ? '盲听模式' : (radioState.showZh ? '原文 + 中文' : '原文模式')) + '</span></div>' +
+        '<div class="radio-kr' + (radioState.hideKr ? ' radio-blind' : ' korean') + '">' + (radioState.hideKr ? '♪ 盲听中' : esc(line.kr)) + '</div>' +
+        (radioState.hideKr
+          ? '<p class="small muted radio-tip">先不看字，点「播放本句」或「整段连听」；听完再点「显示原文」对照。</p>'
+          : (radioState.showZh ? '<p class="radio-zh">' + esc(line.zh) + '</p>' : '<p class="small muted radio-tip">中文已隐藏，先试着自己听出意思。</p>')) +
+        '<div class="radio-controls">' +
+          (hasAudio ? '<button type="button" class="btn primary" data-say="' + esc(line.kr) + '" data-radio-hear="' + esc(sceneId) + '|' + idx + '" aria-label="播放当前句">♪ 播放本句</button>' : '') +
+          '<button type="button" class="btn" data-action="radio-play-all">▶ 整段连听</button>' +
+          '<button type="button" class="btn ghost" data-action="radio-toggle-kr">' + (radioState.hideKr ? '显示原文' : '收起原文') + '</button>' +
+          (!radioState.hideKr ? '<button type="button" class="btn ghost" data-action="radio-toggle-zh">' + (radioState.showZh ? '隐藏中文' : '显示中文') + '</button>' : '') +
+        '</div>' +
+        '<div class="row tight radio-nav">' +
+          '<button type="button" class="btn ghost small" data-action="radio-prev"' + (idx <= 0 ? ' disabled' : '') + '>← 上一句</button>' +
+          '<button type="button" class="btn ghost small" data-action="radio-restart">↺ 从第 1 句盲听</button>' +
+          '<button type="button" class="btn ghost small" data-action="radio-next"' + (idx >= lines.length - 1 ? ' disabled' : '') + '>下一句 →</button>' +
+        '</div>' +
+        '<div class="radio-dots" aria-label="句子进度">' + dots + '</div>' +
+      '</section>' +
+      '<details class="soft radio-script" style="margin-top:var(--sp-4)"><summary>原文脚本 · 点击句子跳转</summary><div class="radio-script-list">' + script + '</div></details>' +
+      '<div class="footer-note">想开口练？听完后去「分支对话」把整段场景走一遍，再回来整段连听检验耳朵。</div>' +
+      '</div>'
+  }
+
+  function mapView() {
+    var learned = learnCount()
+    var totalCardN = totalCards()
+    var lm = letterMastery()
+    var stories = (C.reading && C.reading.stories) || []
+    var readN = stories.filter(function (s) { return !!state.reading.read[s.id] }).length
+    var dlgKeys = Object.keys(DIALOGUES || {})
+    var dlgDone = dlgKeys.filter(function (k) { return Number(state.dialogue.best[k] || 0) >= (DIALOGUES[k].steps || []).length }).length
+    var radioTotal = 0
+    var radioHeard = 0
+    dlgKeys.forEach(function (id) {
+      var n = radioLines(id).length
+      radioTotal += n
+      radioHeard += Math.min(n, radioHeardCount(id))
+    })
+    var speakHeard = Object.keys(state.speak.heard || {}).length
+    var phraseTotal = C.stats.phrases || 0
+    var typingPassed = Object.keys(state.typing.passed || {}).length
+    var writingN = (state.writing.runs || []).length
+    var journalN = Object.keys(state.journal.notes || {}).length
+    var grammarSlots = Object.keys(state.grammar.practiced || {}).length
+    var grammarTotal = (C.grammar && C.grammar.patterns ? C.grammar.patterns.length * 3 : 48 * 3)
+    var stages = [
+      {
+        title: '从零开始', desc: '先看懂字、拼出音、打出来。', items: [
+          { nav: 'start', ic: 'intro', t: '3 分钟上手', d: '目标 · 三件事 · 从哪开始' },
+          { nav: 'letters', ic: 'letters', t: '40 音字母表', d: '元音 / 辅音 / 收音 + 口型例词', prog: lm.seen + ' / ' + lm.total + ' 已看', pct: lm.total ? lm.seen / lm.total * 100 : 0 },
+          { nav: 'spell', ic: 'spell', t: '拼块与盲拼', d: '三选择拼块 · 软键盘 · 盲拼', prog: '已跑 ' + (state.spell.runs || []).length + ' 轮', pct: null },
+          { nav: 'phonology', ic: 'phonology', t: '音变规则', d: '7 规则 · 例词 · 听辨对立', prog: '已测 ' + ((state.phonology.runs || []).length + (state.phonology.listenRuns || []).length) + ' 轮', pct: null },
+          { nav: 'numbers', ic: 'numbers', t: '数字 / 时间', d: '两套数词 · 量词 · 报时间价格' },
+          { nav: 'typing', ic: 'spell', t: '韩语打字', d: '2-set 键盘 · 拼出单词 · 正确率', prog: '已通过 ' + typingPassed + ' 词', pct: Math.min(100, typingPassed / 20 * 100) }
+        ]
+      },
+      {
+        title: '每天的主线', desc: '把新卡、手账和练习串成 30 天节奏。', items: [
+          { nav: 'cards', ic: 'cards', t: '间隔复习卡', d: '到期复习 + 今日新卡 · FSRS', prog: learned + ' / ' + totalCardN + ' 已学', pct: totalCardN ? learned / totalCardN * 100 : 0 },
+          { nav: 'journal', ic: 'review', t: '今日手账', d: '3 个词 · 今日一句 · 自动保存', prog: journalN + ' 天有笔记', pct: Math.min(100, journalN / 30 * 100) },
+          { nav: 'practice', ic: 'review', t: '练习中心', d: '错题重做 · 5/10/20 分钟短组', prog: (state.mistakes || []).length + ' 道待重做', pct: null },
+          { nav: 'post30', ic: 'final', t: '30 天后延展', d: '31–60 天 · 4 周路线自动打勾', prog: '已勾 ' + Object.keys(state.extension.manual || {}).length + ' 项', pct: null },
+          { nav: 'final', ic: 'final', t: '结营综合测试', d: '六项综合 + 100 词口述', prog: state.final && state.final.last ? '最近 ' + state.final.last.score + ' 分' : '还没测', pct: null }
+        ]
+      },
+      {
+        title: '把韩语用起来', desc: '听、说、读、写、拆，全部围绕真实场景。', items: [
+          { nav: 'phrases', ic: 'phrases', t: '场景句', d: '场景分类 · 跟读 · 整组连播', prog: speakHeard + ' / ' + phraseTotal + ' 已听', pct: phraseTotal ? speakHeard / phraseTotal * 100 : 0 },
+          { nav: 'dialogue', ic: 'dialogue', t: '分支对话', d: dlgKeys.length + ' 场景 · 回应录音自评', prog: dlgDone + ' / ' + dlgKeys.length + ' 走完', pct: dlgKeys.length ? dlgDone / dlgKeys.length * 100 : 0 },
+          { nav: 'radio', ic: 'listen', t: '精听电台', d: dlgKeys.length + ' 段对话 · 盲听 / 逐句 / 连听', prog: radioHeard + ' / ' + radioTotal + ' 句已听', pct: radioTotal ? radioHeard / radioTotal * 100 : 0 },
+          { nav: 'decode', ic: 'phrases', t: '逐层拆读', d: '整句 → 词 → 音节 → 字母', prog: '支持来源上下句', pct: null },
+          { nav: 'writing', ic: 'grammar', t: '写作练习', d: '48 句型 · 草稿按句型保存', prog: '已写 ' + writingN + ' 次 · ' + grammarSlots + '/' + grammarTotal + ' 槽', pct: grammarTotal ? grammarSlots / grammarTotal * 100 : 0 },
+          { nav: 'reading', ic: 'library', t: '微阅读', d: '8 篇 6 句 · 隐中文 / 理解题', prog: readN + ' / ' + stories.length + ' 篇读完', pct: stories.length ? readN / stories.length * 100 : 0 }
+        ]
+      },
+      {
+        title: '回看与收藏', desc: '把学过的东西找回来、收进去、带走。', items: [
+          { nav: 'review', ic: 'review', t: '学习回顾', d: '逐卡答案 · 最近 30 天 · 错题筛选' },
+          { nav: 'wordbook', ic: 'vocab', t: '生词本', d: '乱序三档 · 模糊再练 · 转自定义卡片', prog: (state.wordbook || []).length + ' 词已收', pct: null },
+          { nav: 'speak', ic: 'speak', t: '跟读录音', d: '原声 / 我的 · AB 对比 · 自评' },
+          { nav: 'search', ic: 'review', t: '搜索本机', d: '字母 · 场景 · 句型 · 词汇' },
+          { nav: 'library', ic: 'library', t: '学习素材', d: '来源链接 · 卡片草稿', prog: (state.library.refs || []).length + ' 条素材', pct: null },
+          { nav: 'stats', ic: 'stats', t: '进度与徽章', d: '图鉴 · 贴纸收藏 · 周报 · 备份', prog: '本机数据', pct: null }
+        ]
+      }
+    ]
+    function mapCard(it) {
+      var hasBar = typeof it.pct === 'number'
+      return '<button type="button" class="quick map-card" data-nav="' + esc(it.nav) + '">' +
+        '<div class="t">' + icon(it.ic) + '<span>' + esc(it.t) + '</span></div>' +
+        '<div class="d">' + esc(it.d) + '</div>' +
+        (hasBar ? '<div class="map-track"><i style="width:' + Math.max(0, Math.min(100, Math.round(it.pct))) + '%"></i></div>' : '') +
+        (it.prog ? '<div class="map-prog">' + esc(it.prog) + '</div>' : '') +
+        '</button>'
+    }
+    return '<div class="page map-page">' +
+      pageHead({ back: '今日', eyebrow: 'Guide · 学习地图', title: '学习地图', desc: '按「从零开始 → 每天主线 → 用起来 → 回看收藏」看清 30 天里所有入口，以及下一步该去哪。' }) +
+      '<div class="statrow map-stats">' +
+        '<div class="soft stat"><div class="n">' + learned + '</div><div class="k">已学卡 / ' + totalCardN + '</div></div>' +
+        '<div class="soft stat"><div class="n">' + lm.seen + '/' + lm.total + '</div><div class="k">40 音看过</div></div>' +
+        '<div class="soft stat"><div class="n">' + readN + '/' + stories.length + '</div><div class="k">微阅读读完</div></div>' +
+        '<div class="soft stat"><div class="n">' + radioHeard + '/' + radioTotal + '</div><div class="k">电台已听句</div></div>' +
+      '</div>' +
+      stages.map(function (st, si) {
+        return '<section class="map-stage"><div class="between"><h2><span class="map-step">' + (si + 1) + '</span>' + esc(st.title) + '</h2><span class="tiny muted">' + st.items.length + ' 个入口</span></div>' +
+          '<p class="small muted map-stage-desc">' + esc(st.desc) + '</p>' +
+          '<div class="quickgrid map-grid">' + st.items.map(mapCard).join('') + '</div></section>'
+      }).join('') +
+      '<div class="footer-note">这张地图只做导航，不新增打卡负担；每张卡片的进度都直接从本机已有学习记录算出。</div>' +
+      '</div>'
+  }
+
   function statsView() {
     var learned = learnCount()
     var due = dueUnservedTotal()
@@ -6323,6 +6536,15 @@
         '<small>' + (fullSc ? '全收 ' + heardN + '/' + sc.items.length : gotSc ? '已收 ' + heardN + '/' + sc.items.length : '未收') + '</small>' +
       '</button>'
     }).join('')
+    var storyStickerRows = ((C.reading && C.reading.stories) || []).map(function (st, si) {
+      var got = !!state.reading.read[st.id]
+      return '<button type="button" class="collect-card story-sticker-card' + (got ? ' got' : '') + '" data-nav="reading/' + esc(st.id) + '" aria-label="' + esc(st.titleZh) + (got ? '，已读' : '，未读') + '">' +
+        stickerSvg('story', si, st.id) +
+        '<b>' + esc(st.titleZh) + '</b>' +
+        '<small>' + (got ? '已读 · 已收录' : '未读 · 去读') + '</small>' +
+      '</button>'
+    }).join('')
+    var storyGotN = ((C.reading && C.reading.stories) || []).filter(function (st) { return !!state.reading.read[st.id] }).length
 
     return '<div class="page">' +
       pageHead({
@@ -6357,6 +6579,9 @@
         '<div class="between" style="margin-top:var(--sp-4)"><h3>场景收藏册</h3><span class="tiny muted">' + C.phrases.scenes.filter(function (sc) { return sc.items.some(function (it, j) { return !!heardMapForCollect[sc.id + '-' + pad(j + 1)] }) }).length + ' / ' + C.phrases.scenes.length + '</span></div>' +
         '<p class="tiny muted" style="margin:4px 0 8px">在「场景句」点 ♪ 或「连播」听过一句，就收录对应场景；整组听完盖「全收」。点卡片直接去练。</p>' +
         '<div class="collect-grid">' + collectRows + '</div>' +
+        '<div class="between" style="margin-top:var(--sp-4)"><h3>故事贴纸馆</h3><span class="tiny muted">' + storyGotN + ' / ' + ((C.reading && C.reading.stories) || []).length + '</span></div>' +
+        '<p class="tiny muted" style="margin:4px 0 8px">读完一篇微阅读，就收录对应主题贴纸；点贴纸直接回到那篇故事。</p>' +
+        '<div class="collect-grid story-sticker-grid">' + storyStickerRows + '</div>' +
       '</section>' +
       '<section class="soft" style="margin-top:var(--sp-4)">' +
         '<h2>检查点</h2>' +
@@ -6541,7 +6766,7 @@
           format: 'hangul30.h30',
           version: 2,
           schemaVersion: 2,
-          app: '0.25.0',
+          app: '0.26.0',
           exportedAt: new Date().toISOString(),
           checksum: bundleChecksum(state, recordings),
           progress: state,
@@ -8372,7 +8597,7 @@
     pendingBack = false
     if (lastRender.name && lastRender.name !== r.name && (recording || recStream || recUrl)) resetRecording()
     else if (r.name !== 'speak' && r.name !== 'intro' && r.name !== 'oral' && r.name !== 'dialogue' && (recording || recStream || recUrl)) resetRecording()
-    if (r.name !== 'speak' && r.name !== 'intro' && r.name !== 'oral') stopSpeech()
+    if (r.name !== 'speak' && r.name !== 'intro' && r.name !== 'oral' && r.name !== 'radio') stopSpeech()
     if (r.name !== 'check') stopCheckClock()
     var view = r.name === 'letters' ? lettersView(r.param)
       : r.name === 'spell' ? spellView()
@@ -8395,6 +8620,8 @@
       : r.name === 'final' ? finalView()
       : r.name === 'oral' ? oralView()
       : r.name === 'dialogue' ? dialogueView(r.param)
+      : r.name === 'radio' ? radioView(r.param)
+      : r.name === 'map' ? mapView()
       : r.name === 'decode' ? decodeView()
       : r.name === 'typing' ? typingView()
       : r.name === 'journal' ? journalView(r.param)
@@ -8543,6 +8770,16 @@
         if (sayPhrase) sayPhrase.classList.add('is-speaking')
       }
       if (t.dataset.hear) markHeard(t.dataset.hear)
+      if (t.dataset.radioHear) {
+        var rr = String(t.dataset.radioHear).split('|')
+        if (rr[0]) {
+          radioMark(rr[0], rr[1])
+          var rc = document.getElementById('radioHeardCount')
+          if (rc) rc.textContent = '已听 ' + radioHeardCount(rr[0]) + ' / ' + radioLines(rr[0]).length + ' 句'
+          var rd = document.querySelector('[data-action="radio-jump"][data-idx="' + Number(rr[1]) + '"]')
+          if (rd) { rd.classList.add('heard'); rd.textContent = '✓' }
+        }
+      }
       if (t.dataset.readHear) {
         var rh = String(t.dataset.readHear).split('|')
         if (rh[0]) {
@@ -8569,6 +8806,42 @@
     }
 
     var action = t.dataset.action
+    if (action === 'radio-prev' || action === 'radio-next' || action === 'radio-jump') {
+      var rscene = route().param
+      if (!rscene || !DIALOGUES[rscene]) return
+      stopSpeech()
+      var rlines = radioLines(rscene)
+      var ridx = radioState.idx
+      if (action === 'radio-jump') ridx = Number(t.dataset.idx) || 0
+      else ridx += action === 'radio-next' ? 1 : -1
+      radioState.idx = Math.max(0, Math.min(rlines.length - 1, ridx))
+      render()
+      return
+    }
+    if (action === 'radio-toggle-kr') { radioState.hideKr = !radioState.hideKr; render(); return }
+    if (action === 'radio-toggle-zh') { radioState.showZh = !radioState.showZh; render(); return }
+    if (action === 'radio-restart') {
+      stopSpeech()
+      radioState.idx = 0
+      radioState.hideKr = true
+      radioState.showZh = false
+      render(true)
+      return
+    }
+    if (action === 'radio-play-all') {
+      var pscene = route().param
+      var plines = radioLines(pscene || '')
+      if (!plines.length) return
+      var prate = state.settings.playerRate || 1
+      playSequence(plines.map(function (x) { return x.kr }), prate, 420, function (i) {
+        radioMark(pscene, i)
+        if (route().name === 'radio' && route().param === pscene) {
+          radioState.idx = i
+          render()
+        }
+      })
+      return
+    }
     if (action === 'hkb-toggle') {
       var hfid = t.dataset.for
       var hpanel = document.querySelector('.h30-kbd[data-for="' + hfid + '"]')

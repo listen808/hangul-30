@@ -557,3 +557,10 @@
 - 构建：`npm run check` 通过（1633 引用 / 1439 文件 / 20.0 MB，缺失 0）；`npm run build:web` 输出 2,344,082 bytes；Web 内核 SHA256 `d1e4d838…`。
 - 实测：Playwright 390×844 逐项断言通过（3 个实现问题在验收中补修）；320/390/430 共 11 路由横向溢出 0、0 pageerror。
 - 四包：APK 155,863,897 / 30,284,525；setup 17,676,464；ZIP 17,409,106；versionCode 55 / 0.25.0；两版 APK 签名与包内 index 同 SHA，lite 含 1670 MP3。详见 `docs/05-platforms.md` 五十。
+
+## 0.26.0 App 体验补充执行状态（2026-12-29，个人非商用）
+
+- 复盘：torikorean 公开产品模块已系统对标两轮，在线账号/社区/云端 AI/专有题库与剧集不属于离线单机复制范围；详见 `docs/34-app-ideas-0.26.0.md`。
+- 新增：精听电台（`#/radio`，9 场景 90 句，盲听/原文/中文/跳句/整段连听，`state.radio.heard` 持久化）；学习地图（`#/map`，4 阶段 23 入口自动进度）；故事贴纸馆（8 篇微阅读贴纸图鉴）；今日页更多专项 26 项。
+- 验收：`npm run check` / `build:web` 通过；`verify-026` 全过 + `verify-025` 全量回归；320/390/430 新页面 0 溢出、0 pageerror。
+- 版本与产物：0.26.0 / versionCode 56；Web 内核 2,366,696 bytes / `fa48aac1…`；四包 30,298,089 / 155,877,461 / 17,414,573 / 17,679,982；lite 含 1670 MP3；详见 `docs/05-platforms.md` 五十一与 `docs/34-app-ideas-0.26.0.md`。

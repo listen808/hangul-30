@@ -3120,3 +3120,43 @@ input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; marg
   .jdot { min-height: 32px; font-size: 10px; }
   .rate-anchor-btn { min-width: 48px; }
 }
+/* 0.26.0：精听电台 / 学习地图 / 故事贴纸馆 */
+.radio-stage { padding: var(--sp-4); }
+.radio-kr { margin: var(--sp-4) 0 var(--sp-2); font-size: 26px; line-height: 1.45; font-weight: 700; min-height: 76px; display: flex; align-items: center; }
+.radio-kr.radio-blind { justify-content: center; color: var(--muted); letter-spacing: 2px; font-size: 22px; border: 1px dashed var(--line); border-radius: var(--r-lg); background: var(--paper); }
+.radio-zh { font-size: 15px; color: var(--muted); margin: 0 0 var(--sp-2); }
+.radio-tip { margin: 0 0 var(--sp-2); }
+.radio-controls { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-3); }
+.radio-controls .btn { min-height: 44px; }
+.radio-nav { margin-top: var(--sp-2); }
+.radio-nav .btn { min-height: 44px; }
+.radio-dots { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--sp-3); }
+.radio-dot { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: transparent; color: var(--muted); font-size: 12px; cursor: pointer; }
+.radio-dot.heard { background: var(--accent-soft, var(--paper)); color: var(--accent); border-color: var(--accent); }
+.radio-dot.now { outline: 2px solid var(--accent); outline-offset: 1px; color: var(--ink); font-weight: 700; }
+.radio-script { padding: var(--sp-3) var(--sp-4); }
+.radio-script summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.radio-script-list { display: flex; flex-direction: column; gap: 6px; margin-top: var(--sp-3); }
+.radio-script-row { display: flex; gap: 10px; align-items: flex-start; text-align: left; background: transparent; border: 1px solid transparent; border-radius: var(--r-md); padding: 8px 6px; min-height: 44px; cursor: pointer; color: inherit; }
+.radio-script-row.now { border-color: var(--accent); background: var(--paper); }
+.radio-script-row.heard .radio-script-n { color: var(--accent); font-weight: 700; }
+.radio-script-n { flex: 0 0 22px; font-size: 12px; color: var(--muted); padding-top: 2px; }
+.radio-script-copy { display: flex; flex-direction: column; gap: 2px; }
+.radio-script-copy b { font-size: 11px; color: var(--muted); font-weight: 600; }
+.radio-script-copy small { color: var(--muted); font-size: 12px; }
+.radio-card.is-done { border-color: var(--accent); }
+.map-stage { margin-top: var(--sp-5); }
+.map-stage h2 { display: flex; align-items: center; gap: 8px; }
+.map-step { display: inline-flex; width: 24px; height: 24px; border-radius: 50%; align-items: center; justify-content: center; background: var(--accent); color: #fff; font-size: 12px; }
+.map-stage-desc { margin: 4px 0 12px; }
+.map-card { text-align: left; align-items: stretch; }
+.map-track { height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; margin-top: 10px; }
+.map-track i { display: block; height: 100%; background: var(--accent); border-radius: 2px; }
+.map-prog { margin-top: 6px; font-size: 11px; color: var(--muted); }
+.map-stats { margin-top: var(--sp-4); }
+.story-sticker-card:not(.got) .sticker-svg { opacity: .28; filter: grayscale(1); }
+.story-sticker-card .sticker-svg { width: 42px; height: 42px; }
+@media (max-width: 360px) {
+  .radio-kr { font-size: 22px; min-height: 64px; }
+  .map-grid { grid-template-columns: 1fr; }
+}

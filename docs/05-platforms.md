@@ -702,3 +702,17 @@ M6 若换 SQLite，可改为 zip：`progress.json` + `recordings/` + `manifest.j
 - **实测**：`npm run check` 通过（40 字母 / 48 句型 / 387 卡 / 230 句 / 9×5 对话 / 8 篇 48 句 / 4 周延展；音频引用 1633 条、展示句缺失 0；离线音频文件 1439 个 / 20.0 MB）；`npm run build:web` 输出 2,344,082 bytes；Playwright 全项通过，320/390/430 共 11 路由横向溢出 0、0 pageerror。
 - **版本 / 四包**：Web 内核 2,344,082 bytes / SHA256 `d1e4d8384ca7bc4a49da3e1c8a840f3c3fea8dd0acedd4080b9602ee0cc2a8ef`；完整 APK 155,863,897 / `c2c89e5b…`；轻量 APK 30,284,525 / `f8463f1d…`；setup 17,676,464 / `d658bf43…`；ZIP 17,409,106 / `c17a09b7…`；两版 APK 签名通过、内置 `assets/public/index.html` 与源文件同 SHA，lite 包内 1670 个 MP3；`dist/SHA256SUMS-0.25.0.txt`。
 - **边界**：40 条真人字母音仍来自 torikorean 公开音档，仅个人非商用、不入库；其余为 edge-tts 离线合成；未做 Android 真机逐页复跑。
+
+---
+
+## 五十一、0.26.0 App 体验补充（2026-12-29，个人非商用）
+
+- **背景**：`docs/30`、`docs/31`、`docs/32` 已分别完成内容对标与交互修复；`docs/34-app-ideas-0.26.0.md` 复盘 torikorean 学习进度并筛选适合离线单机的 App 想法。
+- **精听电台 `#/radio`**：9 个场景对话 × 10 句 = 90 句，复用已有离线音频；默认盲听（只显示「♪ 盲听中」），可切原文/中文、上一句/下一句/跳句/从第 1 句盲听、整段连听；新增 `state.radio.heard` 记录每场景已听句（normalize 去重排序），列表与详情显示进度，刷新保留；折叠原文脚本可点击跳句；圆点/按钮/脚本行触控 ≥44px。
+- **学习地图 `#/map`**：4 阶段 23 个入口（从零开始 / 每天的主线 / 把韩语用起来 / 回看与收藏），顶部 4 个总览（已学卡 / 40 音 / 微阅读 / 电台已听句）；有分母的入口显示进度条；全局导航不新增打卡。
+- **故事贴纸馆**：进度页「30 天图鉴」内新增 8 篇微阅读主题贴纸，已读点亮、未读灰显，点击回到对应故事，显示已收录 n/8。
+- **入口调整**：今日页更多专项由 24 项增至 26 项（电台入「听说与情景」，学习地图入「测验与工具」）；`render`/`appBack`/播放白名单接入 `radio` 与 `map`；`styles.css` 增补电台/地图/贴纸样式与 360px 以下单列。
+- **版本**：`package.json` / `package-lock.json`、`android/app/build.gradle`（`versionCode 56` / `versionName 0.26.0`）、`installer/hangul30.iss`、`buildBundle()` 统一 0.26.0。
+- **验收**：`npm run check` 通过（音频引用 1633 条 / 1439 文件 / 20.0 MB，缺失 0）；`npm run build:web` 输出 2,366,696 bytes；`verify-026` 全部通过（9 场景/90 句、盲听→原文→中文、已听进度落盘刷新保留、贴纸 8 张 1 亮 7 灰）；`verify-025` 全量回归通过；320/390/430 新页面横向溢出 0、0 pageerror。
+- **四包**：Web 内核 `fa48aac1…`；轻量 APK 30,298,089 / `571813c2…`；完整 APK 155,877,461 / `68561ac2…`；setup 17,679,982 / `cd427a15…`；ZIP 17,414,573 / `f07f49b1…`；两版 APK 签名通过、内置 index 同 SHA，lite 含 1670 MP3；`dist/SHA256SUMS-0.26.0.txt`。
+- **边界**：仅借鉴 App 产品流程，不搬运 torikorean 文案/图像/音频/题库；音频授权与离线单机边界不变。
