@@ -542,3 +542,11 @@
 - 构建：`npm run build:web` 通过，Web 内核 2,205,014 bytes / SHA256 `dcd3559e…`；`npm run check` 40 字母 / 387 卡 / 1021 条音频 / 缺失 0。
 - 实测：Playwright（Chrome）全路由 0 error，390/320/430 无横向溢出；手账/拆读/高亮/三档/打字/对话/图鉴/收藏/刷新持久化全部通过。
 - 四包：APK 145,777,892 / 20,198,520；setup 11,858,862；ZIP 10,388,070；versionCode 53 / 0.23.17；两包 apksigner 与包内 index 同 SHA 校验通过。详见 `docs/30-torikorean-study.md` 5.7。
+
+## 0.24.0 torikorean 差异全量补齐执行状态（2026-12-28，个人非商用）
+
+- 内容：`scripts/apply-content-025.mjs` → `dialogue.yaml`（9×5）、`reading.yaml`（8×6）、`extension.yaml`（4 周）；`build.mjs` 校验并写入 bundle；`make-audio.py` 补 612 条离线音频，`npm run check` 严格通过（1633 条音频、展示句缺失 0）。
+- 前端：新增 `#/journal`、`#/writing`、`#/wordbook`、`#/reading`、`#/post30`、`dictation-sentence` 句子听写、错题筛选/重练/清空、自定义拆读 `#/decode/<payload>`、对话 5 轮 + 录音自评、自绘 SVG 贴纸；`moreCount` 23。
+- 构建：`npm run build:web` 通过，Web 内核 2,291,362 bytes / SHA256 `C9935DA4…`。
+- 实测：Playwright 新路由与交互 0 error，390/320/430 无横向溢出。
+- 四包：APK 155,831,553 / 30,252,181；setup 17,666,473；ZIP 17,395,960；versionCode 54 / 0.24.0；包内 index 与源同 SHA，lite 含 1670 MP3。详见 `docs/05-platforms.md` 四十九。

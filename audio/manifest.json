@@ -6,10 +6,10 @@
  "rate": "-5%",
  "synthetic": true,
  "license": "Microsoft Edge TTS 合成音，仅个人离线学习；不随仓库分发，发布前用自录音替换字母音。",
- "generatedAt": "2026-12-07T12:18:35+08:00",
+ "generatedAt": "2026-12-28T23:18:00+08:00",
  "items": [
   {
-   "path": "audio/letters/ㄱ.mp3",
+   "path": "audio/letters-human/ㄱ.mp3",
    "text": "기역. 가.",
    "key": "a-ㄱ",
    "voice": "ko-KR-SunHiNeural",
@@ -23,7 +23,7 @@
    "rate": "-5%"
   },
   {
-   "path": "audio/letters/ㄴ.mp3",
+   "path": "audio/letters-human/ㄴ.mp3",
    "text": "니은. 나.",
    "key": "a-ㄴ",
    "voice": "ko-KR-SunHiNeural",
@@ -37,7 +37,7 @@
    "rate": "-5%"
   },
   {
-   "path": "audio/letters/ㄷ.mp3",
+   "path": "audio/letters-human/ㄷ.mp3",
    "text": "디귿. 다.",
    "key": "a-ㄷ",
    "voice": "ko-KR-SunHiNeural",
@@ -51,7 +51,7 @@
    "rate": "-5%"
   },
   {
-   "path": "audio/letters/ㄹ.mp3",
+   "path": "audio/letters-human/ㄹ.mp3",
    "text": "리을. 라.",
    "key": "a-ㄹ",
    "voice": "ko-KR-SunHiNeural",
@@ -65,7 +65,7 @@
    "rate": "-5%"
   },
   {
-   "path": "audio/letters/ㅁ.mp3",
+   "path": "audio/letters-human/ㅁ.mp3",
    "text": "미음. 마.",
    "key": "a-ㅁ",
    "voice": "ko-KR-SunHiNeural",
@@ -79,7 +79,7 @@
    "rate": "-5%"
   },
   {
-   "path": "audio/letters/ㅂ.mp3",
+   "path": "audio/letters-human/ㅂ.mp3",
    "text": "비읍. 바.",
    "key": "a-ㅂ",
    "voice": "ko-KR-SunHiNeural",
@@ -93,7 +93,7 @@
    "rate": "-5%"
   },
   {
-   "path": "audio/letters/ㅅ.mp3",
+   "path": "audio/letters-human/ㅅ.mp3",
    "text": "시옷. 사.",
    "key": "a-ㅅ",
    "voice": "ko-KR-SunHiNeural",
@@ -107,7 +107,7 @@
    "rate": "-5%"
   },
   {
-   "path": "audio/letters/ㅇ.mp3",
+   "path": "audio/letters-human/ㅇ.mp3",
    "text": "이응. 아.",
    "key": "a-ㅇ",
    "voice": "ko-KR-SunHiNeural",
@@ -121,7 +121,7 @@
    "rate": "-5%"
   },
   {
-   "path": "audio/letters/ㅈ.mp3",
+   "path": "audio/letters-human/ㅈ.mp3",
    "text": "지읒. 자.",
    "key": "a-ㅈ",
    "voice": "ko-KR-SunHiNeural",
@@ -135,7 +135,7 @@
    "rate": "-5%"
   },
   {
-   "path": "audio/letters/ㅊ.mp3",
+   "path": "audio/letters-human/ㅊ.mp3",
    "text": "치읓. 차.",
    "key": "a-ㅊ",
    "voice": "ko-KR-SunHiNeural",
@@ -149,7 +149,7 @@
    "rate": "-5%"
   },
   {
-   "path": "audio/letters/ㅋ.mp3",
+   "path": "audio/letters-human/ㅋ.mp3",
    "text": "키읔. 카.",
    "key": "a-ㅋ",
    "voice": "ko-KR-SunHiNeural",
@@ -163,7 +163,7 @@
    "rate": "-5%"
   },
   {
-   "path": "audio/letters/ㅌ.mp3",
+   "path": "audio/letters-human/ㅌ.mp3",
    "text": "티읕. 타.",
    "key": "a-ㅌ",
    "voice": "ko-KR-SunHiNeural",
@@ -177,7 +177,7 @@
    "rate": "-5%"
   },
   {
-   "path": "audio/letters/ㅍ.mp3",
+   "path": "audio/letters-human/ㅍ.mp3",
    "text": "피읖. 파.",
    "key": "a-ㅍ",
    "voice": "ko-KR-SunHiNeural",
@@ -191,7 +191,7 @@
    "rate": "-5%"
   },
   {
-   "path": "audio/letters/ㅎ.mp3",
+   "path": "audio/letters-human/ㅎ.mp3",
    "text": "히읗. 하.",
    "key": "a-ㅎ",
    "voice": "ko-KR-SunHiNeural",
@@ -205,7 +205,7 @@
    "rate": "-5%"
   },
   {
-   "path": "audio/letters/ㄲ.mp3",
+   "path": "audio/letters-human/ㄲ.mp3",
    "text": "쌍기역. 까.",
    "key": "a-ㄲ",
    "voice": "ko-KR-SunHiNeural",
@@ -219,7 +219,7 @@
    "rate": "-5%"
   },
   {
-   "path": "audio/letters/ㄸ.mp3",
+   "path": "audio/letters-human/ㄸ.mp3",
    "text": "쌍디귿. 따.",
    "key": "a-ㄸ",
    "voice": "ko-KR-SunHiNeural",
@@ -233,7 +233,7 @@
    "rate": "-5%"
   },
   {
-   "path": "audio/letters/ㅃ.mp3",
+   "path": "audio/letters-human/ㅃ.mp3",
    "text": "쌍비읍. 빠.",
    "key": "a-ㅃ",
    "voice": "ko-KR-SunHiNeural",
@@ -247,7 +247,7 @@
    "rate": "-5%"
   },
   {
-   "path": "audio/letters/ㅆ.mp3",
+   "path": "audio/letters-human/ㅆ.mp3",
    "text": "쌍시옷. 싸.",
    "key": "a-ㅆ",
    "voice": "ko-KR-SunHiNeural",
@@ -261,7 +261,7 @@
    "rate": "-5%"
   },
   {
-   "path": "audio/letters/ㅉ.mp3",
+   "path": "audio/letters-human/ㅉ.mp3",
    "text": "쌍지읒. 짜.",
    "key": "a-ㅉ",
    "voice": "ko-KR-SunHiNeural",
@@ -275,7 +275,7 @@
    "rate": "-5%"
   },
   {
-   "path": "audio/letters/ㅏ.mp3",
+   "path": "audio/letters-human/ㅏ.mp3",
    "text": "아. 가.",
    "key": "a-ㅏ",
    "voice": "ko-KR-SunHiNeural",
@@ -289,7 +289,7 @@
    "rate": "-5%"
   },
   {
-   "path": "audio/letters/ㅑ.mp3",
+   "path": "audio/letters-human/ㅑ.mp3",
    "text": "야. 갸.",
    "key": "a-ㅑ",
    "voice": "ko-KR-SunHiNeural",
@@ -303,7 +303,7 @@
    "rate": "-5%"
   },
   {
-   "path": "audio/letters/ㅓ.mp3",
+   "path": "audio/letters-human/ㅓ.mp3",
    "text": "어. 거.",
    "key": "a-ㅓ",
    "voice": "ko-KR-SunHiNeural",
@@ -317,7 +317,7 @@
    "rate": "-5%"
   },
   {
-   "path": "audio/letters/ㅕ.mp3",
+   "path": "audio/letters-human/ㅕ.mp3",
    "text": "여. 겨.",
    "key": "a-ㅕ",
    "voice": "ko-KR-SunHiNeural",
@@ -331,7 +331,7 @@
    "rate": "-5%"
   },
   {
-   "path": "audio/letters/ㅗ.mp3",
+   "path": "audio/letters-human/ㅗ.mp3",
    "text": "오. 고.",
    "key": "a-ㅗ",
    "voice": "ko-KR-SunHiNeural",
@@ -345,7 +345,7 @@
    "rate": "-5%"
   },
   {
-   "path": "audio/letters/ㅛ.mp3",
+   "path": "audio/letters-human/ㅛ.mp3",
    "text": "요. 교.",
    "key": "a-ㅛ",
    "voice": "ko-KR-SunHiNeural",
@@ -359,7 +359,7 @@
    "rate": "-5%"
   },
   {
-   "path": "audio/letters/ㅜ.mp3",
+   "path": "audio/letters-human/ㅜ.mp3",
    "text": "우. 구.",
    "key": "a-ㅜ",
    "voice": "ko-KR-SunHiNeural",
@@ -373,7 +373,7 @@
    "rate": "-5%"
   },
   {
-   "path": "audio/letters/ㅠ.mp3",
+   "path": "audio/letters-human/ㅠ.mp3",
    "text": "ㅠ. 규.",
    "key": "a-ㅠ",
    "voice": "ko-KR-SunHiNeural",
@@ -387,7 +387,7 @@
    "rate": "-5%"
   },
   {
-   "path": "audio/letters/ㅡ.mp3",
+   "path": "audio/letters-human/ㅡ.mp3",
    "text": "으. 그.",
    "key": "a-ㅡ",
    "voice": "ko-KR-SunHiNeural",
@@ -401,7 +401,7 @@
    "rate": "-5%"
   },
   {
-   "path": "audio/letters/ㅣ.mp3",
+   "path": "audio/letters-human/ㅣ.mp3",
    "text": "이. 기.",
    "key": "a-ㅣ",
    "voice": "ko-KR-SunHiNeural",
@@ -415,7 +415,7 @@
    "rate": "-5%"
   },
   {
-   "path": "audio/letters/ㅐ.mp3",
+   "path": "audio/letters-human/ㅐ.mp3",
    "text": "애. 개.",
    "key": "a-ㅐ",
    "voice": "ko-KR-SunHiNeural",
@@ -429,7 +429,7 @@
    "rate": "-5%"
   },
   {
-   "path": "audio/letters/ㅒ.mp3",
+   "path": "audio/letters-human/ㅒ.mp3",
    "text": "얘. 걔.",
    "key": "a-ㅒ",
    "voice": "ko-KR-SunHiNeural",
@@ -443,7 +443,7 @@
    "rate": "-5%"
   },
   {
-   "path": "audio/letters/ㅔ.mp3",
+   "path": "audio/letters-human/ㅔ.mp3",
    "text": "에. 게.",
    "key": "a-ㅔ",
    "voice": "ko-KR-SunHiNeural",
@@ -457,7 +457,7 @@
    "rate": "-5%"
   },
   {
-   "path": "audio/letters/ㅖ.mp3",
+   "path": "audio/letters-human/ㅖ.mp3",
    "text": "예. 계.",
    "key": "a-ㅖ",
    "voice": "ko-KR-SunHiNeural",
@@ -471,7 +471,7 @@
    "rate": "-5%"
   },
   {
-   "path": "audio/letters/ㅘ.mp3",
+   "path": "audio/letters-human/ㅘ.mp3",
    "text": "와. 과.",
    "key": "a-ㅘ",
    "voice": "ko-KR-SunHiNeural",
@@ -485,7 +485,7 @@
    "rate": "-5%"
   },
   {
-   "path": "audio/letters/ㅙ.mp3",
+   "path": "audio/letters-human/ㅙ.mp3",
    "text": "왜. 괘.",
    "key": "a-ㅙ",
    "voice": "ko-KR-SunHiNeural",
@@ -499,7 +499,7 @@
    "rate": "-5%"
   },
   {
-   "path": "audio/letters/ㅝ.mp3",
+   "path": "audio/letters-human/ㅝ.mp3",
    "text": "워. 궈.",
    "key": "a-ㅝ",
    "voice": "ko-KR-SunHiNeural",
@@ -513,7 +513,7 @@
    "rate": "-5%"
   },
   {
-   "path": "audio/letters/ㅞ.mp3",
+   "path": "audio/letters-human/ㅞ.mp3",
    "text": "웨. 궤.",
    "key": "a-ㅞ",
    "voice": "ko-KR-SunHiNeural",
@@ -527,7 +527,7 @@
    "rate": "-5%"
   },
   {
-   "path": "audio/letters/ㅚ.mp3",
+   "path": "audio/letters-human/ㅚ.mp3",
    "text": "외. 괴.",
    "key": "a-ㅚ",
    "voice": "ko-KR-SunHiNeural",
@@ -541,7 +541,7 @@
    "rate": "-5%"
   },
   {
-   "path": "audio/letters/ㅟ.mp3",
+   "path": "audio/letters-human/ㅟ.mp3",
    "text": "위. 귀.",
    "key": "a-ㅟ",
    "voice": "ko-KR-SunHiNeural",
@@ -555,7 +555,7 @@
    "rate": "-5%"
   },
   {
-   "path": "audio/letters/ㅢ.mp3",
+   "path": "audio/letters-human/ㅢ.mp3",
    "text": "의. 의.",
    "key": "a-ㅢ",
    "voice": "ko-KR-SunHiNeural",
@@ -7231,6 +7231,4290 @@
    "key": "tongue-t3-slow",
    "voice": "ko-KR-SunHiNeural",
    "rate": "-30%"
+  },
+  {
+   "path": "audio/grammar/ex-g-01-01.mp3",
+   "text": "저는 학생이에요.",
+   "key": "grammar-ex-g-01-01",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-01-02.mp3",
+   "text": "이것은 책이에요.",
+   "key": "grammar-ex-g-01-02",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-01-03.mp3",
+   "text": "여기는 학교예요.",
+   "key": "grammar-ex-g-01-03",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-01-04.mp3",
+   "text": "그분은 선생님이에요.",
+   "key": "grammar-ex-g-01-04",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-01-05.mp3",
+   "text": "저는 중국 사람이에요.",
+   "key": "grammar-ex-g-01-05",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-01-formal.mp3",
+   "text": "저는 학생입니다.",
+   "key": "grammar-reg-g-01-formal",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-01-polite.mp3",
+   "text": "저는 학생이에요.",
+   "key": "grammar-reg-g-01-polite",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-01-casual.mp3",
+   "text": "나는 학생이야.",
+   "key": "grammar-reg-g-01-casual",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-02-01.mp3",
+   "text": "물이 있어요.",
+   "key": "grammar-ex-g-02-01",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-02-02.mp3",
+   "text": "시간이 없어요.",
+   "key": "grammar-ex-g-02-02",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-02-03.mp3",
+   "text": "화장실이 어디에 있어요?",
+   "key": "grammar-ex-g-02-03",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-02-04.mp3",
+   "text": "돈이 없어요.",
+   "key": "grammar-ex-g-02-04",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-02-05.mp3",
+   "text": "친구가 집에 있어요.",
+   "key": "grammar-ex-g-02-05",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-02-formal.mp3",
+   "text": "물이 있습니다.",
+   "key": "grammar-reg-g-02-formal",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-02-polite.mp3",
+   "text": "물이 있어요.",
+   "key": "grammar-reg-g-02-polite",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-02-casual.mp3",
+   "text": "물이 있어.",
+   "key": "grammar-reg-g-02-casual",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-03-01.mp3",
+   "text": "이거 주세요.",
+   "key": "grammar-ex-g-03-01",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-03-02.mp3",
+   "text": "그거 뭐예요?",
+   "key": "grammar-ex-g-03-02",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-03-03.mp3",
+   "text": "저거는 비싸요.",
+   "key": "grammar-ex-g-03-03",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-03-04.mp3",
+   "text": "이거 얼마예요?",
+   "key": "grammar-ex-g-03-04",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-03-05.mp3",
+   "text": "그거 좋아요.",
+   "key": "grammar-ex-g-03-05",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-03-formal.mp3",
+   "text": "이것을 주십시오.",
+   "key": "grammar-reg-g-03-formal",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-03-polite.mp3",
+   "text": "이거 주세요.",
+   "key": "grammar-reg-g-03-polite",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-03-casual.mp3",
+   "text": "이거 줘.",
+   "key": "grammar-reg-g-03-casual",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-04-01.mp3",
+   "text": "이거 뭐예요?",
+   "key": "grammar-ex-g-04-01",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-04-02.mp3",
+   "text": "이름이 뭐예요?",
+   "key": "grammar-ex-g-04-02",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-04-03.mp3",
+   "text": "취미가 뭐예요?",
+   "key": "grammar-ex-g-04-03",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-04-04.mp3",
+   "text": "직업이 뭐예요?",
+   "key": "grammar-ex-g-04-04",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-04-05.mp3",
+   "text": "그게 뭐예요?",
+   "key": "grammar-ex-g-04-05",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-04-formal.mp3",
+   "text": "이것이 무엇입니까?",
+   "key": "grammar-reg-g-04-formal",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-04-polite.mp3",
+   "text": "이거 뭐예요?",
+   "key": "grammar-reg-g-04-polite",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-04-casual.mp3",
+   "text": "이거 뭐야?",
+   "key": "grammar-reg-g-04-casual",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-05-01.mp3",
+   "text": "저분이 누구예요?",
+   "key": "grammar-ex-g-05-01",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-05-02.mp3",
+   "text": "이 사람이 누구예요?",
+   "key": "grammar-ex-g-05-02",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-05-03.mp3",
+   "text": "선생님이 누구예요?",
+   "key": "grammar-ex-g-05-03",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-05-04.mp3",
+   "text": "그 사람은 제 친구예요.",
+   "key": "grammar-ex-g-05-04",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-05-05.mp3",
+   "text": "이분은 제 어머니예요.",
+   "key": "grammar-ex-g-05-05",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-05-formal.mp3",
+   "text": "저분이 누구십니까?",
+   "key": "grammar-reg-g-05-formal",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-05-polite.mp3",
+   "text": "저분이 누구예요?",
+   "key": "grammar-reg-g-05-polite",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-05-casual.mp3",
+   "text": "저 사람 누구야?",
+   "key": "grammar-reg-g-05-casual",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-06-01.mp3",
+   "text": "화장실이 어디예요?",
+   "key": "grammar-ex-g-06-01",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-06-02.mp3",
+   "text": "학교가 어디예요?",
+   "key": "grammar-ex-g-06-02",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-06-03.mp3",
+   "text": "집이 어디예요?",
+   "key": "grammar-ex-g-06-03",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-06-04.mp3",
+   "text": "여기가 명동이에요?",
+   "key": "grammar-ex-g-06-04",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-06-05.mp3",
+   "text": "저기가 서울역이에요.",
+   "key": "grammar-ex-g-06-05",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-06-formal.mp3",
+   "text": "화장실이 어디입니까?",
+   "key": "grammar-reg-g-06-formal",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-06-polite.mp3",
+   "text": "화장실이 어디예요?",
+   "key": "grammar-reg-g-06-polite",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-06-casual.mp3",
+   "text": "화장실 어디야?",
+   "key": "grammar-reg-g-06-casual",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-07-01.mp3",
+   "text": "저는 중국 사람이에요.",
+   "key": "grammar-ex-g-07-01",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-07-02.mp3",
+   "text": "이것은 물이에요.",
+   "key": "grammar-ex-g-07-02",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-07-03.mp3",
+   "text": "한국어는 재미있어요.",
+   "key": "grammar-ex-g-07-03",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-07-04.mp3",
+   "text": "오늘은 바빠요.",
+   "key": "grammar-ex-g-07-04",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-07-05.mp3",
+   "text": "저는 커피를 좋아해요.",
+   "key": "grammar-ex-g-07-05",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-07-formal.mp3",
+   "text": "저는 중국 사람입니다.",
+   "key": "grammar-reg-g-07-formal",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-07-polite.mp3",
+   "text": "저는 중국 사람이에요.",
+   "key": "grammar-reg-g-07-polite",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-07-casual.mp3",
+   "text": "나는 중국 사람이야.",
+   "key": "grammar-reg-g-07-casual",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-08-01.mp3",
+   "text": "물이 있어요.",
+   "key": "grammar-ex-g-08-01",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-08-02.mp3",
+   "text": "친구가 와요.",
+   "key": "grammar-ex-g-08-02",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-08-03.mp3",
+   "text": "이게 책이에요.",
+   "key": "grammar-ex-g-08-03",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-08-04.mp3",
+   "text": "시간이 없어요.",
+   "key": "grammar-ex-g-08-04",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-08-05.mp3",
+   "text": "날씨가 좋아요.",
+   "key": "grammar-ex-g-08-05",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-08-formal.mp3",
+   "text": "물이 있습니다.",
+   "key": "grammar-reg-g-08-formal",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-08-polite.mp3",
+   "text": "물이 있어요.",
+   "key": "grammar-reg-g-08-polite",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-08-casual.mp3",
+   "text": "물이 있어.",
+   "key": "grammar-reg-g-08-casual",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-09-01.mp3",
+   "text": "밥을 먹어요.",
+   "key": "grammar-ex-g-09-01",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-09-02.mp3",
+   "text": "커피를 마셔요.",
+   "key": "grammar-ex-g-09-02",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-09-03.mp3",
+   "text": "한국어를 공부해요.",
+   "key": "grammar-ex-g-09-03",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-09-04.mp3",
+   "text": "책을 읽어요.",
+   "key": "grammar-ex-g-09-04",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-09-05.mp3",
+   "text": "영화를 봐요.",
+   "key": "grammar-ex-g-09-05",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-09-formal.mp3",
+   "text": "밥을 먹습니다.",
+   "key": "grammar-reg-g-09-formal",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-09-polite.mp3",
+   "text": "밥을 먹어요.",
+   "key": "grammar-reg-g-09-polite",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-09-casual.mp3",
+   "text": "밥을 먹어.",
+   "key": "grammar-reg-g-09-casual",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-10-01.mp3",
+   "text": "아홉 시에 시작해요.",
+   "key": "grammar-ex-g-10-01",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-10-02.mp3",
+   "text": "학교에 가요.",
+   "key": "grammar-ex-g-10-02",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-10-03.mp3",
+   "text": "집에 있어요.",
+   "key": "grammar-ex-g-10-03",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-10-04.mp3",
+   "text": "내일 서울에 가요.",
+   "key": "grammar-ex-g-10-04",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-10-05.mp3",
+   "text": "밤 열한 시에 자요.",
+   "key": "grammar-ex-g-10-05",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-10-formal.mp3",
+   "text": "아홉 시에 시작합니다.",
+   "key": "grammar-reg-g-10-formal",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-10-polite.mp3",
+   "text": "아홉 시에 시작해요.",
+   "key": "grammar-reg-g-10-polite",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-10-casual.mp3",
+   "text": "아홉 시에 시작해.",
+   "key": "grammar-reg-g-10-casual",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-11-01.mp3",
+   "text": "학교에서 공부해요.",
+   "key": "grammar-ex-g-11-01",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-11-02.mp3",
+   "text": "집에서 자요.",
+   "key": "grammar-ex-g-11-02",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-11-03.mp3",
+   "text": "버스에서 내려요.",
+   "key": "grammar-ex-g-11-03",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-11-04.mp3",
+   "text": "서울에서 왔어요.",
+   "key": "grammar-ex-g-11-04",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-11-05.mp3",
+   "text": "식당에서 먹어요.",
+   "key": "grammar-ex-g-11-05",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-11-formal.mp3",
+   "text": "학교에서 공부합니다.",
+   "key": "grammar-reg-g-11-formal",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-11-polite.mp3",
+   "text": "학교에서 공부해요.",
+   "key": "grammar-reg-g-11-polite",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-11-casual.mp3",
+   "text": "학교에서 공부해.",
+   "key": "grammar-reg-g-11-casual",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-12-01.mp3",
+   "text": "밥을 먹어요.",
+   "key": "grammar-ex-g-12-01",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-12-02.mp3",
+   "text": "커피를 마셔요.",
+   "key": "grammar-ex-g-12-02",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-12-03.mp3",
+   "text": "학교에 가요.",
+   "key": "grammar-ex-g-12-03",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-12-04.mp3",
+   "text": "한국어를 공부해요.",
+   "key": "grammar-ex-g-12-04",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-12-05.mp3",
+   "text": "친구를 만나요.",
+   "key": "grammar-ex-g-12-05",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-12-formal.mp3",
+   "text": "밥을 먹습니다.",
+   "key": "grammar-reg-g-12-formal",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-12-polite.mp3",
+   "text": "밥을 먹어요.",
+   "key": "grammar-reg-g-12-polite",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-12-casual.mp3",
+   "text": "밥을 먹어.",
+   "key": "grammar-reg-g-12-casual",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-13-01.mp3",
+   "text": "어제 밥을 먹었어요.",
+   "key": "grammar-ex-g-13-01",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-13-02.mp3",
+   "text": "지난주에 서울에 갔어요.",
+   "key": "grammar-ex-g-13-02",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-13-03.mp3",
+   "text": "영화를 봤어요.",
+   "key": "grammar-ex-g-13-03",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-13-04.mp3",
+   "text": "친구를 만났어요.",
+   "key": "grammar-ex-g-13-04",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-13-05.mp3",
+   "text": "숙제를 했어요.",
+   "key": "grammar-ex-g-13-05",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-13-formal.mp3",
+   "text": "어제 밥을 먹었습니다.",
+   "key": "grammar-reg-g-13-formal",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-13-polite.mp3",
+   "text": "어제 밥을 먹었어요.",
+   "key": "grammar-reg-g-13-polite",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-13-casual.mp3",
+   "text": "어제 밥을 먹었어.",
+   "key": "grammar-reg-g-13-casual",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-14-01.mp3",
+   "text": "내일 서울에 갈 거예요.",
+   "key": "grammar-ex-g-14-01",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-14-02.mp3",
+   "text": "주말에 영화를 볼 거예요.",
+   "key": "grammar-ex-g-14-02",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-14-03.mp3",
+   "text": "내년에 한국에 갈 거예요.",
+   "key": "grammar-ex-g-14-03",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-14-04.mp3",
+   "text": "저녁에 밥을 먹을 거예요.",
+   "key": "grammar-ex-g-14-04",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-14-05.mp3",
+   "text": "친구를 만날 거예요.",
+   "key": "grammar-ex-g-14-05",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-14-formal.mp3",
+   "text": "내일 서울에 갈 것입니다.",
+   "key": "grammar-reg-g-14-formal",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-14-polite.mp3",
+   "text": "내일 서울에 갈 거예요.",
+   "key": "grammar-reg-g-14-polite",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-14-casual.mp3",
+   "text": "내일 서울에 갈 거야.",
+   "key": "grammar-reg-g-14-casual",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-15-01.mp3",
+   "text": "지금 밥을 먹고 있어요.",
+   "key": "grammar-ex-g-15-01",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-15-02.mp3",
+   "text": "책을 읽고 있어요.",
+   "key": "grammar-ex-g-15-02",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-15-03.mp3",
+   "text": "한국어를 공부하고 있어요.",
+   "key": "grammar-ex-g-15-03",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-15-04.mp3",
+   "text": "비가 오고 있어요.",
+   "key": "grammar-ex-g-15-04",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-15-05.mp3",
+   "text": "친구를 기다리고 있어요.",
+   "key": "grammar-ex-g-15-05",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-15-formal.mp3",
+   "text": "지금 밥을 먹고 있습니다.",
+   "key": "grammar-reg-g-15-formal",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-15-polite.mp3",
+   "text": "지금 밥을 먹고 있어요.",
+   "key": "grammar-reg-g-15-polite",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-15-casual.mp3",
+   "text": "지금 밥을 먹고 있어.",
+   "key": "grammar-reg-g-15-casual",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-16-01.mp3",
+   "text": "천천히 말하세요.",
+   "key": "grammar-ex-g-16-01",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-16-02.mp3",
+   "text": "여기 앉으세요.",
+   "key": "grammar-ex-g-16-02",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-16-03.mp3",
+   "text": "물을 마시세요.",
+   "key": "grammar-ex-g-16-03",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-16-04.mp3",
+   "text": "다시 읽으세요.",
+   "key": "grammar-ex-g-16-04",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-16-05.mp3",
+   "text": "내일 오세요.",
+   "key": "grammar-ex-g-16-05",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-16-formal.mp3",
+   "text": "천천히 말하십시오.",
+   "key": "grammar-reg-g-16-formal",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-16-polite.mp3",
+   "text": "천천히 말하세요.",
+   "key": "grammar-reg-g-16-polite",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-16-casual.mp3",
+   "text": "천천히 말해.",
+   "key": "grammar-reg-g-16-casual",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-17-01.mp3",
+   "text": "저는 안 가요.",
+   "key": "grammar-ex-g-17-01",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-17-02.mp3",
+   "text": "밥을 안 먹어요.",
+   "key": "grammar-ex-g-17-02",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-17-03.mp3",
+   "text": "오늘은 안 바빠요.",
+   "key": "grammar-ex-g-17-03",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-17-04.mp3",
+   "text": "커피를 안 마셔요.",
+   "key": "grammar-ex-g-17-04",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-17-05.mp3",
+   "text": "그 영화를 안 봤어요.",
+   "key": "grammar-ex-g-17-05",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-17-formal.mp3",
+   "text": "저는 안 갑니다.",
+   "key": "grammar-reg-g-17-formal",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-17-polite.mp3",
+   "text": "저는 안 가요.",
+   "key": "grammar-reg-g-17-polite",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-17-casual.mp3",
+   "text": "나는 안 가.",
+   "key": "grammar-reg-g-17-casual",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-18-01.mp3",
+   "text": "저는 가지 않아요.",
+   "key": "grammar-ex-g-18-01",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-18-02.mp3",
+   "text": "밥을 먹지 않아요.",
+   "key": "grammar-ex-g-18-02",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-18-03.mp3",
+   "text": "오늘은 바쁘지 않아요.",
+   "key": "grammar-ex-g-18-03",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-18-04.mp3",
+   "text": "커피를 마시지 않아요.",
+   "key": "grammar-ex-g-18-04",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-18-05.mp3",
+   "text": "그 영화를 보지 않았어요.",
+   "key": "grammar-ex-g-18-05",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-18-formal.mp3",
+   "text": "저는 가지 않습니다.",
+   "key": "grammar-reg-g-18-formal",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-18-polite.mp3",
+   "text": "저는 가지 않아요.",
+   "key": "grammar-reg-g-18-polite",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-18-casual.mp3",
+   "text": "나는 가지 않아.",
+   "key": "grammar-reg-g-18-casual",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-19-01.mp3",
+   "text": "한국어를 할 수 있어요.",
+   "key": "grammar-ex-g-19-01",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-19-02.mp3",
+   "text": "여기에서 사진을 찍을 수 있어요?",
+   "key": "grammar-ex-g-19-02",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-19-03.mp3",
+   "text": "내일 만날 수 있어요.",
+   "key": "grammar-ex-g-19-03",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-19-04.mp3",
+   "text": "카드로 낼 수 있어요?",
+   "key": "grammar-ex-g-19-04",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-19-05.mp3",
+   "text": "저는 운전할 수 있어요.",
+   "key": "grammar-ex-g-19-05",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-19-formal.mp3",
+   "text": "한국어를 할 수 있습니다.",
+   "key": "grammar-reg-g-19-formal",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-19-polite.mp3",
+   "text": "한국어를 할 수 있어요.",
+   "key": "grammar-reg-g-19-polite",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-19-casual.mp3",
+   "text": "한국어를 할 수 있어.",
+   "key": "grammar-reg-g-19-casual",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-20-01.mp3",
+   "text": "저는 매운 음식을 못 먹어요.",
+   "key": "grammar-ex-g-20-01",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-20-02.mp3",
+   "text": "오늘은 못 가요.",
+   "key": "grammar-ex-g-20-02",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-20-03.mp3",
+   "text": "한국어를 못 해요.",
+   "key": "grammar-ex-g-20-03",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-20-04.mp3",
+   "text": "차를 못 마셔요.",
+   "key": "grammar-ex-g-20-04",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-20-05.mp3",
+   "text": "그 영화를 못 봤어요.",
+   "key": "grammar-ex-g-20-05",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-20-formal.mp3",
+   "text": "매운 음식을 못 먹습니다.",
+   "key": "grammar-reg-g-20-formal",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-20-polite.mp3",
+   "text": "매운 음식을 못 먹어요.",
+   "key": "grammar-reg-g-20-polite",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-20-casual.mp3",
+   "text": "매운 음식 못 먹어.",
+   "key": "grammar-reg-g-20-casual",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-21-01.mp3",
+   "text": "밥을 먹고 커피를 마셔요.",
+   "key": "grammar-ex-g-21-01",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-21-02.mp3",
+   "text": "친구를 만나고 영화를 봤어요.",
+   "key": "grammar-ex-g-21-02",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-21-03.mp3",
+   "text": "한국어를 공부하고 운동해요.",
+   "key": "grammar-ex-g-21-03",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-21-04.mp3",
+   "text": "집에 가고 쉬어요.",
+   "key": "grammar-ex-g-21-04",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-21-05.mp3",
+   "text": "책을 읽고 자요.",
+   "key": "grammar-ex-g-21-05",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-21-formal.mp3",
+   "text": "밥을 먹고 커피를 마십니다.",
+   "key": "grammar-reg-g-21-formal",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-21-polite.mp3",
+   "text": "밥을 먹고 커피를 마셔요.",
+   "key": "grammar-reg-g-21-polite",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-21-casual.mp3",
+   "text": "밥을 먹고 커피를 마셔.",
+   "key": "grammar-reg-g-21-casual",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-22-01.mp3",
+   "text": "비가 와서 집에 있어요.",
+   "key": "grammar-ex-g-22-01",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-22-02.mp3",
+   "text": "배가 아파서 안 먹어요.",
+   "key": "grammar-ex-g-22-02",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-22-03.mp3",
+   "text": "바빠서 못 가요.",
+   "key": "grammar-ex-g-22-03",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-22-04.mp3",
+   "text": "친구를 만나서 영화를 봤어요.",
+   "key": "grammar-ex-g-22-04",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-22-05.mp3",
+   "text": "한국어가 재미있어서 공부해요.",
+   "key": "grammar-ex-g-22-05",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-22-formal.mp3",
+   "text": "비가 와서 집에 있습니다.",
+   "key": "grammar-reg-g-22-formal",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-22-polite.mp3",
+   "text": "비가 와서 집에 있어요.",
+   "key": "grammar-reg-g-22-polite",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-22-casual.mp3",
+   "text": "비가 와서 집에 있어.",
+   "key": "grammar-reg-g-22-casual",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-23-01.mp3",
+   "text": "바쁘지만 재미있어요.",
+   "key": "grammar-ex-g-23-01",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-23-02.mp3",
+   "text": "비가 오지만 가요.",
+   "key": "grammar-ex-g-23-02",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-23-03.mp3",
+   "text": "한국어는 어렵지만 재미있어요.",
+   "key": "grammar-ex-g-23-03",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-23-04.mp3",
+   "text": "비싸지만 좋아요.",
+   "key": "grammar-ex-g-23-04",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-23-05.mp3",
+   "text": "피곤하지만 공부해요.",
+   "key": "grammar-ex-g-23-05",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-23-formal.mp3",
+   "text": "바쁘지만 재미있습니다.",
+   "key": "grammar-reg-g-23-formal",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-23-polite.mp3",
+   "text": "바쁘지만 재미있어요.",
+   "key": "grammar-reg-g-23-polite",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-23-casual.mp3",
+   "text": "바쁘지만 재미있어.",
+   "key": "grammar-reg-g-23-casual",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-24-01.mp3",
+   "text": "비가 오면 안 가요.",
+   "key": "grammar-ex-g-24-01",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-24-02.mp3",
+   "text": "시간이 있으면 만나요.",
+   "key": "grammar-ex-g-24-02",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-24-03.mp3",
+   "text": "한국어를 알면 좋아요.",
+   "key": "grammar-ex-g-24-03",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-24-04.mp3",
+   "text": "돈이 있으면 사요.",
+   "key": "grammar-ex-g-24-04",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-24-05.mp3",
+   "text": "바쁘면 내일 만나요.",
+   "key": "grammar-ex-g-24-05",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-24-formal.mp3",
+   "text": "비가 오면 안 갑니다.",
+   "key": "grammar-reg-g-24-formal",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-24-polite.mp3",
+   "text": "비가 오면 안 가요.",
+   "key": "grammar-reg-g-24-polite",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-24-casual.mp3",
+   "text": "비가 오면 안 가.",
+   "key": "grammar-reg-g-24-casual",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-25-01.mp3",
+   "text": "밥을 먹기 전에 손을 씻어요.",
+   "key": "grammar-ex-g-25-01",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-25-02.mp3",
+   "text": "자기 전에 책을 읽어요.",
+   "key": "grammar-ex-g-25-02",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-25-03.mp3",
+   "text": "수업 전에 복습해요.",
+   "key": "grammar-ex-g-25-03",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-25-04.mp3",
+   "text": "집에 가기 전에 시장에 가요.",
+   "key": "grammar-ex-g-25-04",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-25-05.mp3",
+   "text": "여행 가기 전에 계획해요.",
+   "key": "grammar-ex-g-25-05",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-25-formal.mp3",
+   "text": "밥을 먹기 전에 손을 씻습니다.",
+   "key": "grammar-reg-g-25-formal",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-25-polite.mp3",
+   "text": "밥을 먹기 전에 손을 씻어요.",
+   "key": "grammar-reg-g-25-polite",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-25-casual.mp3",
+   "text": "밥을 먹기 전에 손을 씻어.",
+   "key": "grammar-reg-g-25-casual",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-26-01.mp3",
+   "text": "한국에 가고 싶어요.",
+   "key": "grammar-ex-g-26-01",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-26-02.mp3",
+   "text": "한국어를 배우고 싶어요.",
+   "key": "grammar-ex-g-26-02",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-26-03.mp3",
+   "text": "커피를 마시고 싶어요.",
+   "key": "grammar-ex-g-26-03",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-26-04.mp3",
+   "text": "친구를 만나고 싶어요.",
+   "key": "grammar-ex-g-26-04",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-26-05.mp3",
+   "text": "쉬고 싶어요.",
+   "key": "grammar-ex-g-26-05",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-26-formal.mp3",
+   "text": "한국에 가고 싶습니다.",
+   "key": "grammar-reg-g-26-formal",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-26-polite.mp3",
+   "text": "한국에 가고 싶어요.",
+   "key": "grammar-reg-g-26-polite",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-26-casual.mp3",
+   "text": "한국에 가고 싶어.",
+   "key": "grammar-reg-g-26-casual",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-27-01.mp3",
+   "text": "천천히 말해 주세요.",
+   "key": "grammar-ex-g-27-01",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-27-02.mp3",
+   "text": "계산해 주세요.",
+   "key": "grammar-ex-g-27-02",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-27-03.mp3",
+   "text": "다시 읽어 주세요.",
+   "key": "grammar-ex-g-27-03",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-27-04.mp3",
+   "text": "창문을 열어 주세요.",
+   "key": "grammar-ex-g-27-04",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-27-05.mp3",
+   "text": "사진을 찍어 주세요.",
+   "key": "grammar-ex-g-27-05",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-27-formal.mp3",
+   "text": "천천히 말씀해 주십시오.",
+   "key": "grammar-reg-g-27-formal",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-27-polite.mp3",
+   "text": "천천히 말해 주세요.",
+   "key": "grammar-reg-g-27-polite",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-27-casual.mp3",
+   "text": "천천히 말해 줘.",
+   "key": "grammar-reg-g-27-casual",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-28-01.mp3",
+   "text": "같이 갈까요?",
+   "key": "grammar-ex-g-28-01",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-28-02.mp3",
+   "text": "뭐 먹을까요?",
+   "key": "grammar-ex-g-28-02",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-28-03.mp3",
+   "text": "내일 만날까요?",
+   "key": "grammar-ex-g-28-03",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-28-04.mp3",
+   "text": "커피 마실까요?",
+   "key": "grammar-ex-g-28-04",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-28-05.mp3",
+   "text": "여기 앉을까요?",
+   "key": "grammar-ex-g-28-05",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-28-formal.mp3",
+   "text": "같이 가시겠습니까?",
+   "key": "grammar-reg-g-28-formal",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-28-polite.mp3",
+   "text": "같이 갈까요?",
+   "key": "grammar-reg-g-28-polite",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-28-casual.mp3",
+   "text": "같이 갈까?",
+   "key": "grammar-reg-g-28-casual",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-29-01.mp3",
+   "text": "여기 앉아도 돼요?",
+   "key": "grammar-ex-g-29-01",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-29-02.mp3",
+   "text": "사진을 찍어도 돼요?",
+   "key": "grammar-ex-g-29-02",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-29-03.mp3",
+   "text": "카드로 내도 돼요?",
+   "key": "grammar-ex-g-29-03",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-29-04.mp3",
+   "text": "먼저 가도 돼요?",
+   "key": "grammar-ex-g-29-04",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-29-05.mp3",
+   "text": "이거 먹어도 돼요?",
+   "key": "grammar-ex-g-29-05",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-29-formal.mp3",
+   "text": "여기 앉아도 되겠습니까?",
+   "key": "grammar-reg-g-29-formal",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-29-polite.mp3",
+   "text": "여기 앉아도 돼요?",
+   "key": "grammar-reg-g-29-polite",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-29-casual.mp3",
+   "text": "여기 앉아도 돼?",
+   "key": "grammar-reg-g-29-casual",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-30-01.mp3",
+   "text": "지금 가야 해요.",
+   "key": "grammar-ex-g-30-01",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-30-02.mp3",
+   "text": "내일 공부해야 해요.",
+   "key": "grammar-ex-g-30-02",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-30-03.mp3",
+   "text": "약을 먹어야 해요.",
+   "key": "grammar-ex-g-30-03",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-30-04.mp3",
+   "text": "돈을 내야 해요.",
+   "key": "grammar-ex-g-30-04",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-30-05.mp3",
+   "text": "일찍 자야 해요.",
+   "key": "grammar-ex-g-30-05",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-30-formal.mp3",
+   "text": "지금 가야 합니다.",
+   "key": "grammar-reg-g-30-formal",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-30-polite.mp3",
+   "text": "지금 가야 해요.",
+   "key": "grammar-reg-g-30-polite",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-30-casual.mp3",
+   "text": "지금 가야 해.",
+   "key": "grammar-reg-g-30-casual",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-31-01.mp3",
+   "text": "저는 학생이 아니에요.",
+   "key": "grammar-ex-g-31-01",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-31-02.mp3",
+   "text": "이거는 책이 아니에요.",
+   "key": "grammar-ex-g-31-02",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-31-03.mp3",
+   "text": "여기는 학교가 아니에요.",
+   "key": "grammar-ex-g-31-03",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-31-04.mp3",
+   "text": "그분은 선생님이 아니에요.",
+   "key": "grammar-ex-g-31-04",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-31-05.mp3",
+   "text": "저는 중국 사람이 아니에요.",
+   "key": "grammar-ex-g-31-05",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-31-formal.mp3",
+   "text": "저는 학생이 아닙니다.",
+   "key": "grammar-reg-g-31-formal",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-31-polite.mp3",
+   "text": "저는 학생이 아니에요.",
+   "key": "grammar-reg-g-31-polite",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-31-casual.mp3",
+   "text": "나는 학생이 아니야.",
+   "key": "grammar-reg-g-31-casual",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-32-01.mp3",
+   "text": "친구와 같이 가요.",
+   "key": "grammar-ex-g-32-01",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-32-02.mp3",
+   "text": "밥과 김치를 먹어요.",
+   "key": "grammar-ex-g-32-02",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-32-03.mp3",
+   "text": "저하고 같이 해요.",
+   "key": "grammar-ex-g-32-03",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-32-04.mp3",
+   "text": "물과 커피가 있어요.",
+   "key": "grammar-ex-g-32-04",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-32-05.mp3",
+   "text": "가방하고 신발을 샀어요.",
+   "key": "grammar-ex-g-32-05",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-32-formal.mp3",
+   "text": "친구와 함께 갑니다.",
+   "key": "grammar-reg-g-32-formal",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-32-polite.mp3",
+   "text": "친구와 같이 가요.",
+   "key": "grammar-reg-g-32-polite",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-32-casual.mp3",
+   "text": "친구하고 같이 가.",
+   "key": "grammar-reg-g-32-casual",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-33-01.mp3",
+   "text": "저도 학생이에요.",
+   "key": "grammar-ex-g-33-01",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-33-02.mp3",
+   "text": "물도 주세요.",
+   "key": "grammar-ex-g-33-02",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-33-03.mp3",
+   "text": "오늘도 공부해요.",
+   "key": "grammar-ex-g-33-03",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-33-04.mp3",
+   "text": "친구도 와요.",
+   "key": "grammar-ex-g-33-04",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-33-05.mp3",
+   "text": "이거도 좋아요.",
+   "key": "grammar-ex-g-33-05",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-33-formal.mp3",
+   "text": "저도 학생입니다.",
+   "key": "grammar-reg-g-33-formal",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-33-polite.mp3",
+   "text": "저도 학생이에요.",
+   "key": "grammar-reg-g-33-polite",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-33-casual.mp3",
+   "text": "나도 학생이야.",
+   "key": "grammar-reg-g-33-casual",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-34-01.mp3",
+   "text": "제 이름은 왕리예요.",
+   "key": "grammar-ex-g-34-01",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-34-02.mp3",
+   "text": "친구의 집에 가요.",
+   "key": "grammar-ex-g-34-02",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-34-03.mp3",
+   "text": "회사의 사람이에요.",
+   "key": "grammar-ex-g-34-03",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-34-04.mp3",
+   "text": "한국의 음식이 좋아요.",
+   "key": "grammar-ex-g-34-04",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-34-05.mp3",
+   "text": "선생님의 책이에요.",
+   "key": "grammar-ex-g-34-05",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-34-formal.mp3",
+   "text": "제 이름은 왕리입니다.",
+   "key": "grammar-reg-g-34-formal",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-34-polite.mp3",
+   "text": "제 이름은 왕리예요.",
+   "key": "grammar-reg-g-34-polite",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-34-casual.mp3",
+   "text": "내 이름은 왕리야.",
+   "key": "grammar-reg-g-34-casual",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-35-01.mp3",
+   "text": "카드로 계산해요.",
+   "key": "grammar-ex-g-35-01",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-35-02.mp3",
+   "text": "왼쪽으로 가세요.",
+   "key": "grammar-ex-g-35-02",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-35-03.mp3",
+   "text": "지하철로 가요.",
+   "key": "grammar-ex-g-35-03",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-35-04.mp3",
+   "text": "한국어로 말해요.",
+   "key": "grammar-ex-g-35-04",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-35-05.mp3",
+   "text": "집으로 와요.",
+   "key": "grammar-ex-g-35-05",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-35-formal.mp3",
+   "text": "카드로 계산합니다.",
+   "key": "grammar-reg-g-35-formal",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-35-polite.mp3",
+   "text": "카드로 계산해요.",
+   "key": "grammar-reg-g-35-polite",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-35-casual.mp3",
+   "text": "카드로 계산해.",
+   "key": "grammar-reg-g-35-casual",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-36-01.mp3",
+   "text": "친구한테 전화해요.",
+   "key": "grammar-ex-g-36-01",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-36-02.mp3",
+   "text": "선생님에게 물어봐요.",
+   "key": "grammar-ex-g-36-02",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-36-03.mp3",
+   "text": "저한테 주세요.",
+   "key": "grammar-ex-g-36-03",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-36-04.mp3",
+   "text": "동생한테 말했어요.",
+   "key": "grammar-ex-g-36-04",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-36-05.mp3",
+   "text": "의사에게 물어보세요.",
+   "key": "grammar-ex-g-36-05",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-36-formal.mp3",
+   "text": "친구에게 전화합니다.",
+   "key": "grammar-reg-g-36-formal",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-36-polite.mp3",
+   "text": "친구한테 전화해요.",
+   "key": "grammar-reg-g-36-polite",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-36-casual.mp3",
+   "text": "친구한테 전화해.",
+   "key": "grammar-reg-g-36-casual",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-37-01.mp3",
+   "text": "선생님께서 오세요.",
+   "key": "grammar-ex-g-37-01",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-37-02.mp3",
+   "text": "할머니께서 쉬세요.",
+   "key": "grammar-ex-g-37-02",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-37-03.mp3",
+   "text": "아버지께서 회사에 가세요.",
+   "key": "grammar-ex-g-37-03",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-37-04.mp3",
+   "text": "어머니께서 요리하세요.",
+   "key": "grammar-ex-g-37-04",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-37-05.mp3",
+   "text": "사장님께서 말씀하세요.",
+   "key": "grammar-ex-g-37-05",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-37-formal.mp3",
+   "text": "선생님께서 오십니다.",
+   "key": "grammar-reg-g-37-formal",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-37-polite.mp3",
+   "text": "선생님께서 오세요.",
+   "key": "grammar-reg-g-37-polite",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-37-casual.mp3",
+   "text": "선생님께서 오셔.",
+   "key": "grammar-reg-g-37-casual",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-38-01.mp3",
+   "text": "오늘이 어제보다 따뜻해요.",
+   "key": "grammar-ex-g-38-01",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-38-02.mp3",
+   "text": "지하철이 버스보다 빨라요.",
+   "key": "grammar-ex-g-38-02",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-38-03.mp3",
+   "text": "이게 저것보다 싸요.",
+   "key": "grammar-ex-g-38-03",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-38-04.mp3",
+   "text": "한국어가 영어보다 어려워요.",
+   "key": "grammar-ex-g-38-04",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-38-05.mp3",
+   "text": "제 동생이 저보다 커요.",
+   "key": "grammar-ex-g-38-05",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-38-formal.mp3",
+   "text": "오늘이 어제보다 따뜻합니다.",
+   "key": "grammar-reg-g-38-formal",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-38-polite.mp3",
+   "text": "오늘이 어제보다 따뜻해요.",
+   "key": "grammar-reg-g-38-polite",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-38-casual.mp3",
+   "text": "오늘이 어제보다 따뜻해.",
+   "key": "grammar-reg-g-38-casual",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-39-01.mp3",
+   "text": "지금 먹는 음식이 뭐예요?",
+   "key": "grammar-ex-g-39-01",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-39-02.mp3",
+   "text": "예쁜 옷을 사요.",
+   "key": "grammar-ex-g-39-02",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-39-03.mp3",
+   "text": "어제 본 영화가 재미있어요.",
+   "key": "grammar-ex-g-39-03",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-39-04.mp3",
+   "text": "한국에서 사는 친구가 있어요.",
+   "key": "grammar-ex-g-39-04",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-39-05.mp3",
+   "text": "매운 음식을 잘 먹어요.",
+   "key": "grammar-ex-g-39-05",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-39-formal.mp3",
+   "text": "지금 먹는 음식이 무엇입니까?",
+   "key": "grammar-reg-g-39-formal",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-39-polite.mp3",
+   "text": "지금 먹는 음식이 뭐예요?",
+   "key": "grammar-reg-g-39-polite",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-39-casual.mp3",
+   "text": "지금 먹는 음식이 뭐야?",
+   "key": "grammar-reg-g-39-casual",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-40-01.mp3",
+   "text": "물만 주세요.",
+   "key": "grammar-ex-g-40-01",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-40-02.mp3",
+   "text": "오늘만 쉬어요.",
+   "key": "grammar-ex-g-40-02",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-40-03.mp3",
+   "text": "저만 알아요.",
+   "key": "grammar-ex-g-40-03",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-40-04.mp3",
+   "text": "이거만 있어요.",
+   "key": "grammar-ex-g-40-04",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-40-05.mp3",
+   "text": "10분만 기다려 주세요.",
+   "key": "grammar-ex-g-40-05",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-40-formal.mp3",
+   "text": "물만 주십시오.",
+   "key": "grammar-reg-g-40-formal",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-40-polite.mp3",
+   "text": "물만 주세요.",
+   "key": "grammar-reg-g-40-polite",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-40-casual.mp3",
+   "text": "물만 줘.",
+   "key": "grammar-reg-g-40-casual",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-41-01.mp3",
+   "text": "밥을 먹으러 가요.",
+   "key": "grammar-ex-g-41-01",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-41-02.mp3",
+   "text": "친구를 만나러 와요.",
+   "key": "grammar-ex-g-41-02",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-41-03.mp3",
+   "text": "책을 사러 서점에 가요.",
+   "key": "grammar-ex-g-41-03",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-41-04.mp3",
+   "text": "커피를 마시러 카페에 가요.",
+   "key": "grammar-ex-g-41-04",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-41-05.mp3",
+   "text": "약을 사러 약국에 가요.",
+   "key": "grammar-ex-g-41-05",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-41-formal.mp3",
+   "text": "밥을 먹으러 갑니다.",
+   "key": "grammar-reg-g-41-formal",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-41-polite.mp3",
+   "text": "밥을 먹으러 가요.",
+   "key": "grammar-reg-g-41-polite",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-41-casual.mp3",
+   "text": "밥을 먹으러 가.",
+   "key": "grammar-reg-g-41-casual",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-42-01.mp3",
+   "text": "김치를 먹어 봤어요.",
+   "key": "grammar-ex-g-42-01",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-42-02.mp3",
+   "text": "한국에 가 봤어요?",
+   "key": "grammar-ex-g-42-02",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-42-03.mp3",
+   "text": "이 옷을 입어 보세요.",
+   "key": "grammar-ex-g-42-03",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-42-04.mp3",
+   "text": "다시 들어 보세요.",
+   "key": "grammar-ex-g-42-04",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-42-05.mp3",
+   "text": "천천히 말해 보세요.",
+   "key": "grammar-ex-g-42-05",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-42-formal.mp3",
+   "text": "김치를 먹어 봤습니다.",
+   "key": "grammar-reg-g-42-formal",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-42-polite.mp3",
+   "text": "김치를 먹어 봤어요.",
+   "key": "grammar-reg-g-42-polite",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-42-casual.mp3",
+   "text": "김치를 먹어 봤어.",
+   "key": "grammar-reg-g-42-casual",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-43-01.mp3",
+   "text": "한국어를 배우려고 해요.",
+   "key": "grammar-ex-g-43-01",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-43-02.mp3",
+   "text": "내일 친구를 만나려고 해요.",
+   "key": "grammar-ex-g-43-02",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-43-03.mp3",
+   "text": "집에 가려고요.",
+   "key": "grammar-ex-g-43-03",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-43-04.mp3",
+   "text": "뭐 하려고요?",
+   "key": "grammar-ex-g-43-04",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-43-05.mp3",
+   "text": "돈을 찾으려고 은행에 가요.",
+   "key": "grammar-ex-g-43-05",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-43-formal.mp3",
+   "text": "한국어를 배우려고 합니다.",
+   "key": "grammar-reg-g-43-formal",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-43-polite.mp3",
+   "text": "한국어를 배우려고 해요.",
+   "key": "grammar-reg-g-43-polite",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-43-casual.mp3",
+   "text": "한국어를 배우려고 해.",
+   "key": "grammar-reg-g-43-casual",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-44-01.mp3",
+   "text": "아홉 시부터 다섯 시까지 일해요.",
+   "key": "grammar-ex-g-44-01",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-44-02.mp3",
+   "text": "월요일부터 금요일까지 공부해요.",
+   "key": "grammar-ex-g-44-02",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-44-03.mp3",
+   "text": "여기부터 저기까지 걸어요.",
+   "key": "grammar-ex-g-44-03",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-44-04.mp3",
+   "text": "아침부터 저녁까지 바빠요.",
+   "key": "grammar-ex-g-44-04",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-44-05.mp3",
+   "text": "몇 시부터 몇 시까지예요?",
+   "key": "grammar-ex-g-44-05",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-44-formal.mp3",
+   "text": "아홉 시부터 다섯 시까지 일합니다.",
+   "key": "grammar-reg-g-44-formal",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-44-polite.mp3",
+   "text": "아홉 시부터 다섯 시까지 일해요.",
+   "key": "grammar-reg-g-44-polite",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-44-casual.mp3",
+   "text": "아홉 시부터 다섯 시까지 일해.",
+   "key": "grammar-reg-g-44-casual",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-45-01.mp3",
+   "text": "이 사람은 배우처럼 예뻐요.",
+   "key": "grammar-ex-g-45-01",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-45-02.mp3",
+   "text": "아이처럼 웃어요.",
+   "key": "grammar-ex-g-45-02",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-45-03.mp3",
+   "text": "겨울처럼 추워요.",
+   "key": "grammar-ex-g-45-03",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-45-04.mp3",
+   "text": "선생님처럼 말해 보세요.",
+   "key": "grammar-ex-g-45-04",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-45-05.mp3",
+   "text": "친구처럼 한국어를 잘하고 싶어요.",
+   "key": "grammar-ex-g-45-05",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-45-formal.mp3",
+   "text": "이 사람은 배우처럼 예쁩니다.",
+   "key": "grammar-reg-g-45-formal",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-45-polite.mp3",
+   "text": "이 사람은 배우처럼 예뻐요.",
+   "key": "grammar-reg-g-45-polite",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-45-casual.mp3",
+   "text": "이 사람은 배우처럼 예뻐.",
+   "key": "grammar-reg-g-45-casual",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-46-01.mp3",
+   "text": "제가 할게요.",
+   "key": "grammar-ex-g-46-01",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-46-02.mp3",
+   "text": "내일 전화할게요.",
+   "key": "grammar-ex-g-46-02",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-46-03.mp3",
+   "text": "여기서 기다릴게요.",
+   "key": "grammar-ex-g-46-03",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-46-04.mp3",
+   "text": "제가 먼저 갈게요.",
+   "key": "grammar-ex-g-46-04",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-46-05.mp3",
+   "text": "다시 말씀드릴게요.",
+   "key": "grammar-ex-g-46-05",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-46-formal.mp3",
+   "text": "제가 하겠습니다.",
+   "key": "grammar-reg-g-46-formal",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-46-polite.mp3",
+   "text": "제가 할게요.",
+   "key": "grammar-reg-g-46-polite",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-46-casual.mp3",
+   "text": "내가 할게.",
+   "key": "grammar-reg-g-46-casual",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-47-01.mp3",
+   "text": "같이 갈래요?",
+   "key": "grammar-ex-g-47-01",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-47-02.mp3",
+   "text": "뭐 먹을래요?",
+   "key": "grammar-ex-g-47-02",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-47-03.mp3",
+   "text": "커피 마실래요?",
+   "key": "grammar-ex-g-47-03",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-47-04.mp3",
+   "text": "여기서 기다릴래요?",
+   "key": "grammar-ex-g-47-04",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-47-05.mp3",
+   "text": "내일 만날래요?",
+   "key": "grammar-ex-g-47-05",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-47-formal.mp3",
+   "text": "같이 가시겠습니까?",
+   "key": "grammar-reg-g-47-formal",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-47-polite.mp3",
+   "text": "같이 갈래요?",
+   "key": "grammar-reg-g-47-polite",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-47-casual.mp3",
+   "text": "같이 갈래?",
+   "key": "grammar-reg-g-47-casual",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-48-01.mp3",
+   "text": "날씨가 좋네요.",
+   "key": "grammar-ex-g-48-01",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-48-02.mp3",
+   "text": "생각보다 빠르네요.",
+   "key": "grammar-ex-g-48-02",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-48-03.mp3",
+   "text": "여기 사람이 많네요.",
+   "key": "grammar-ex-g-48-03",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-48-04.mp3",
+   "text": "한국어를 잘하시네요.",
+   "key": "grammar-ex-g-48-04",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/ex-g-48-05.mp3",
+   "text": "벌써 도착했네요.",
+   "key": "grammar-ex-g-48-05",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-48-formal.mp3",
+   "text": "날씨가 참 좋군요.",
+   "key": "grammar-reg-g-48-formal",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-48-polite.mp3",
+   "text": "날씨가 좋네요.",
+   "key": "grammar-reg-g-48-polite",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/grammar/reg-g-48-casual.mp3",
+   "text": "날씨 좋네.",
+   "key": "grammar-reg-g-48-casual",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/hotel-01-a.mp3",
+   "text": "어서 오세요. 예약하셨나요?",
+   "key": "dialogue-hotel-01-a",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/hotel-01-o1.mp3",
+   "text": "네, 오늘부터 이틀 묵을 거예요.",
+   "key": "dialogue-hotel-01-o1",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/hotel-01-o2.mp3",
+   "text": "아니요, 지도 한 장 주세요.",
+   "key": "dialogue-hotel-01-o2",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/hotel-01-o3.mp3",
+   "text": "감사합니다. 안녕히 가세요.",
+   "key": "dialogue-hotel-01-o3",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/hotel-02-a.mp3",
+   "text": "성함이 어떻게 되세요?",
+   "key": "dialogue-hotel-02-a",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/hotel-02-o1.mp3",
+   "text": "김민수입니다.",
+   "key": "dialogue-hotel-02-o1",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/hotel-02-o2.mp3",
+   "text": "이틀입니다.",
+   "key": "dialogue-hotel-02-o2",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/hotel-02-o3.mp3",
+   "text": "카드로 할게요.",
+   "key": "dialogue-hotel-02-o3",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/hotel-03-a.mp3",
+   "text": "여권을 보여 주시겠어요?",
+   "key": "dialogue-hotel-03-a",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/hotel-03-o1.mp3",
+   "text": "네, 여기 있습니다.",
+   "key": "dialogue-hotel-03-o1",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/hotel-03-o2.mp3",
+   "text": "방이 두 개 필요해요.",
+   "key": "dialogue-hotel-03-o2",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/hotel-03-o3.mp3",
+   "text": "내일 다시 올게요.",
+   "key": "dialogue-hotel-03-o3",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/hotel-04-a.mp3",
+   "text": "네, 여기 방 키입니다. 엘리베이터는 오른쪽에 있어요.",
+   "key": "dialogue-hotel-04-a",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/hotel-04-o1.mp3",
+   "text": "감사합니다. 조식은 몇 시부터예요?",
+   "key": "dialogue-hotel-04-o1",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/hotel-04-o2.mp3",
+   "text": "계산서 좀 주세요.",
+   "key": "dialogue-hotel-04-o2",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/hotel-04-o3.mp3",
+   "text": "여기서 세워 주세요.",
+   "key": "dialogue-hotel-04-o3",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/hotel-05-a.mp3",
+   "text": "조식은 7시부터 10시까지입니다.",
+   "key": "dialogue-hotel-05-a",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/hotel-05-o1.mp3",
+   "text": "네, 알겠습니다. 감사합니다.",
+   "key": "dialogue-hotel-05-o1",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/hotel-05-o2.mp3",
+   "text": "그럼 지금 계산할게요.",
+   "key": "dialogue-hotel-05-o2",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/hotel-05-o3.mp3",
+   "text": "택시를 불러 주세요.",
+   "key": "dialogue-hotel-05-o3",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/hospital-01-a.mp3",
+   "text": "어디가 불편하세요?",
+   "key": "dialogue-hospital-01-a",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/hospital-01-o1.mp3",
+   "text": "어제부터 열이 나고 목이 아파요.",
+   "key": "dialogue-hospital-01-o1",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/hospital-01-o2.mp3",
+   "text": "여기 근처에 약국이 있어요?",
+   "key": "dialogue-hospital-01-o2",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/hospital-01-o3.mp3",
+   "text": "방을 예약하고 싶어요.",
+   "key": "dialogue-hospital-01-o3",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/hospital-02-a.mp3",
+   "text": "증상이 언제부터 시작됐나요?",
+   "key": "dialogue-hospital-02-a",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/hospital-02-o1.mp3",
+   "text": "어제 저녁부터요.",
+   "key": "dialogue-hospital-02-o1",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/hospital-02-o2.mp3",
+   "text": "은행에 가려고요.",
+   "key": "dialogue-hospital-02-o2",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/hospital-02-o3.mp3",
+   "text": "택시를 불러 주세요.",
+   "key": "dialogue-hospital-02-o3",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/hospital-03-a.mp3",
+   "text": "이 약을 하루 세 번 드세요.",
+   "key": "dialogue-hospital-03-a",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/hospital-03-o1.mp3",
+   "text": "네, 알겠습니다. 감사합니다.",
+   "key": "dialogue-hospital-03-o1",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/hospital-03-o2.mp3",
+   "text": "이틀 묵을 거예요.",
+   "key": "dialogue-hospital-03-o2",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/hospital-03-o3.mp3",
+   "text": "출구가 어디예요?",
+   "key": "dialogue-hospital-03-o3",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/hospital-04-a.mp3",
+   "text": "약은 식후 30분에 드세요.",
+   "key": "dialogue-hospital-04-a",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/hospital-04-o1.mp3",
+   "text": "네, 하루에 몇 번 먹어요?",
+   "key": "dialogue-hospital-04-o1",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/hospital-04-o2.mp3",
+   "text": "여기서 세워 주세요.",
+   "key": "dialogue-hospital-04-o2",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/hospital-04-o3.mp3",
+   "text": "커피 한 잔 주세요.",
+   "key": "dialogue-hospital-04-o3",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/hospital-05-a.mp3",
+   "text": "하루 세 번, 한 번에 한 알씩 드세요.",
+   "key": "dialogue-hospital-05-a",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/hospital-05-o1.mp3",
+   "text": "네, 조심해서 먹을게요. 감사합니다.",
+   "key": "dialogue-hospital-05-o1",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/hospital-05-o2.mp3",
+   "text": "네, 여기 있습니다.",
+   "key": "dialogue-hospital-05-o2",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/hospital-05-o3.mp3",
+   "text": "아니요, 괜찮아요.",
+   "key": "dialogue-hospital-05-o3",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/bank-01-a.mp3",
+   "text": "무엇을 도와 드릴까요?",
+   "key": "dialogue-bank-01-a",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/bank-01-o1.mp3",
+   "text": "돈을 찾고 싶어요.",
+   "key": "dialogue-bank-01-o1",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/bank-01-o2.mp3",
+   "text": "비빔밥 하나 주세요.",
+   "key": "dialogue-bank-01-o2",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/bank-01-o3.mp3",
+   "text": "방이 깨끗해요.",
+   "key": "dialogue-bank-01-o3",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/bank-02-a.mp3",
+   "text": "신분증을 보여 주세요.",
+   "key": "dialogue-bank-02-a",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/bank-02-o1.mp3",
+   "text": "여권 여기 있습니다.",
+   "key": "dialogue-bank-02-o1",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/bank-02-o2.mp3",
+   "text": "목이 아파요.",
+   "key": "dialogue-bank-02-o2",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/bank-02-o3.mp3",
+   "text": "내일 출발해요.",
+   "key": "dialogue-bank-02-o3",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/bank-03-a.mp3",
+   "text": "얼마를 찾으시겠어요?",
+   "key": "dialogue-bank-03-a",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/bank-03-o1.mp3",
+   "text": "오만 원 찾을게요.",
+   "key": "dialogue-bank-03-o1",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/bank-03-o2.mp3",
+   "text": "호텔까지 가 주세요.",
+   "key": "dialogue-bank-03-o2",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/bank-03-o3.mp3",
+   "text": "이 약을 주세요.",
+   "key": "dialogue-bank-03-o3",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/bank-04-a.mp3",
+   "text": "비밀번호를 눌러 주세요.",
+   "key": "dialogue-bank-04-a",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/bank-04-o1.mp3",
+   "text": "네, 알겠습니다.",
+   "key": "dialogue-bank-04-o1",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/bank-04-o2.mp3",
+   "text": "여기서 세워 주세요.",
+   "key": "dialogue-bank-04-o2",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/bank-04-o3.mp3",
+   "text": "봉투 주세요.",
+   "key": "dialogue-bank-04-o3",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/bank-05-a.mp3",
+   "text": "현금이 나왔습니다. 영수증 필요하세요?",
+   "key": "dialogue-bank-05-a",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/bank-05-o1.mp3",
+   "text": "아니요, 괜찮습니다. 감사합니다.",
+   "key": "dialogue-bank-05-o1",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/bank-05-o2.mp3",
+   "text": "네, 커피 한 잔 주세요.",
+   "key": "dialogue-bank-05-o2",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/bank-05-o3.mp3",
+   "text": "네, 방을 예약하고 싶어요.",
+   "key": "dialogue-bank-05-o3",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/emergency-01-a.mp3",
+   "text": "무슨 일이에요?",
+   "key": "dialogue-emergency-01-a",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/emergency-01-o1.mp3",
+   "text": "지갑을 잃어버렸어요.",
+   "key": "dialogue-emergency-01-o1",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/emergency-01-o2.mp3",
+   "text": "커피 두 잔 주세요.",
+   "key": "dialogue-emergency-01-o2",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/emergency-01-o3.mp3",
+   "text": "예약을 확인해 주세요.",
+   "key": "dialogue-emergency-01-o3",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/emergency-02-a.mp3",
+   "text": "언제 어디에서 잃어버렸어요?",
+   "key": "dialogue-emergency-02-a",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/emergency-02-o1.mp3",
+   "text": "아까 지하철에서 잃어버렸어요.",
+   "key": "dialogue-emergency-02-o1",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/emergency-02-o2.mp3",
+   "text": "방은 3층이에요.",
+   "key": "dialogue-emergency-02-o2",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/emergency-02-o3.mp3",
+   "text": "카드로 계산할게요.",
+   "key": "dialogue-emergency-02-o3",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/emergency-03-a.mp3",
+   "text": "경찰에 신고해 드릴까요?",
+   "key": "dialogue-emergency-03-a",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/emergency-03-o1.mp3",
+   "text": "네, 부탁드립니다.",
+   "key": "dialogue-emergency-03-o1",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/emergency-03-o2.mp3",
+   "text": "비빔밥은 맵지 않아요.",
+   "key": "dialogue-emergency-03-o2",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/emergency-03-o3.mp3",
+   "text": "내일 다시 올게요.",
+   "key": "dialogue-emergency-03-o3",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/emergency-04-a.mp3",
+   "text": "잃어버린 지갑은 어떤 색이에요?",
+   "key": "dialogue-emergency-04-a",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/emergency-04-o1.mp3",
+   "text": "검은색이에요. 안에 신분증이 있어요.",
+   "key": "dialogue-emergency-04-o1",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/emergency-04-o2.mp3",
+   "text": "커피 한 잔 주세요.",
+   "key": "dialogue-emergency-04-o2",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/emergency-04-o3.mp3",
+   "text": "서울역까지 가 주세요.",
+   "key": "dialogue-emergency-04-o3",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/emergency-05-a.mp3",
+   "text": "연락처를 알려 주세요. 찾으면 연락드릴게요.",
+   "key": "dialogue-emergency-05-a",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/emergency-05-o1.mp3",
+   "text": "네, 이 번호로 연락 주세요.",
+   "key": "dialogue-emergency-05-o1",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/emergency-05-o2.mp3",
+   "text": "네, 봉투 주세요.",
+   "key": "dialogue-emergency-05-o2",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/emergency-05-o3.mp3",
+   "text": "여기서 먹을게요.",
+   "key": "dialogue-emergency-05-o3",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/cafe-01-a.mp3",
+   "text": "어서 오세요. 주문하시겠어요?",
+   "key": "dialogue-cafe-01-a",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/cafe-01-o1.mp3",
+   "text": "네, 커피 한 잔 주세요.",
+   "key": "dialogue-cafe-01-o1",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/cafe-01-o2.mp3",
+   "text": "네, 서울역까지 가 주세요.",
+   "key": "dialogue-cafe-01-o2",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/cafe-01-o3.mp3",
+   "text": "아니요, 여권을 보여 주세요.",
+   "key": "dialogue-cafe-01-o3",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/cafe-02-a.mp3",
+   "text": "따뜻한 거로 드릴까요?",
+   "key": "dialogue-cafe-02-a",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/cafe-02-o1.mp3",
+   "text": "네, 따뜻한 거로 주세요.",
+   "key": "dialogue-cafe-02-o1",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/cafe-02-o2.mp3",
+   "text": "짐을 부치고 싶어요.",
+   "key": "dialogue-cafe-02-o2",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/cafe-02-o3.mp3",
+   "text": "비행기가 연착됐어요.",
+   "key": "dialogue-cafe-02-o3",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/cafe-03-a.mp3",
+   "text": "여기서 드실래요, 포장해 드릴까요?",
+   "key": "dialogue-cafe-03-a",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/cafe-03-o1.mp3",
+   "text": "여기서 먹을게요.",
+   "key": "dialogue-cafe-03-o1",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/cafe-03-o2.mp3",
+   "text": "카드로 계산할게요.",
+   "key": "dialogue-cafe-03-o2",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/cafe-03-o3.mp3",
+   "text": "와이파이 비밀번호가 뭐예요?",
+   "key": "dialogue-cafe-03-o3",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/cafe-04-a.mp3",
+   "text": "음료 나왔습니다. 여기 있습니다.",
+   "key": "dialogue-cafe-04-a",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/cafe-04-o1.mp3",
+   "text": "감사합니다. 와이파이 비밀번호가 뭐예요?",
+   "key": "dialogue-cafe-04-o1",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/cafe-04-o2.mp3",
+   "text": "계산서 좀 주세요.",
+   "key": "dialogue-cafe-04-o2",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/cafe-04-o3.mp3",
+   "text": "여기서 세워 주세요.",
+   "key": "dialogue-cafe-04-o3",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/cafe-05-a.mp3",
+   "text": "와이파이 비밀번호는 1234입니다.",
+   "key": "dialogue-cafe-05-a",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/cafe-05-o1.mp3",
+   "text": "네, 감사합니다.",
+   "key": "dialogue-cafe-05-o1",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/cafe-05-o2.mp3",
+   "text": "방 키 주세요.",
+   "key": "dialogue-cafe-05-o2",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/cafe-05-o3.mp3",
+   "text": "짐을 부치고 싶어요.",
+   "key": "dialogue-cafe-05-o3",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/taxi-01-a.mp3",
+   "text": "어디까지 가세요?",
+   "key": "dialogue-taxi-01-a",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/taxi-01-o1.mp3",
+   "text": "서울역까지 가 주세요.",
+   "key": "dialogue-taxi-01-o1",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/taxi-01-o2.mp3",
+   "text": "요금이 얼마예요?",
+   "key": "dialogue-taxi-01-o2",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/taxi-01-o3.mp3",
+   "text": "영수증을 주세요.",
+   "key": "dialogue-taxi-01-o3",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/taxi-02-a.mp3",
+   "text": "여기서 세워 드릴까요?",
+   "key": "dialogue-taxi-02-a",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/taxi-02-o1.mp3",
+   "text": "네, 여기서 세워 주세요.",
+   "key": "dialogue-taxi-02-o1",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/taxi-02-o2.mp3",
+   "text": "아니요, 케이크도 주세요.",
+   "key": "dialogue-taxi-02-o2",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/taxi-02-o3.mp3",
+   "text": "네, 여기서 먹을게요.",
+   "key": "dialogue-taxi-02-o3",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/taxi-03-a.mp3",
+   "text": "카드로 계산하시겠어요?",
+   "key": "dialogue-taxi-03-a",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/taxi-03-o1.mp3",
+   "text": "네, 카드로 결제할게요.",
+   "key": "dialogue-taxi-03-o1",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/taxi-03-o2.mp3",
+   "text": "길이 막혀요.",
+   "key": "dialogue-taxi-03-o2",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/taxi-03-o3.mp3",
+   "text": "십 분쯤 걸려요.",
+   "key": "dialogue-taxi-03-o3",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/taxi-04-a.mp3",
+   "text": "카드 받았습니다. 영수증 드릴까요?",
+   "key": "dialogue-taxi-04-a",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/taxi-04-o1.mp3",
+   "text": "네, 영수증 주세요.",
+   "key": "dialogue-taxi-04-o1",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/taxi-04-o2.mp3",
+   "text": "아니요, 봉투 필요 없어요.",
+   "key": "dialogue-taxi-04-o2",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/taxi-04-o3.mp3",
+   "text": "네, 짐을 부쳐 주세요.",
+   "key": "dialogue-taxi-04-o3",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/taxi-05-a.mp3",
+   "text": "네, 여기 영수증입니다. 안녕히 가세요.",
+   "key": "dialogue-taxi-05-a",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/taxi-05-o1.mp3",
+   "text": "감사합니다. 안녕히 계세요.",
+   "key": "dialogue-taxi-05-o1",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/taxi-05-o2.mp3",
+   "text": "방 키 주세요.",
+   "key": "dialogue-taxi-05-o2",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/taxi-05-o3.mp3",
+   "text": "커피 한 잔 주세요.",
+   "key": "dialogue-taxi-05-o3",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/airport-01-a.mp3",
+   "text": "여권과 표를 보여 주세요.",
+   "key": "dialogue-airport-01-a",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/airport-01-o1.mp3",
+   "text": "네, 여기 있습니다.",
+   "key": "dialogue-airport-01-o1",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/airport-01-o2.mp3",
+   "text": "창가 자리로 주세요.",
+   "key": "dialogue-airport-01-o2",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/airport-01-o3.mp3",
+   "text": "공항버스는 어디에서 타요?",
+   "key": "dialogue-airport-01-o3",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/airport-02-a.mp3",
+   "text": "짐을 부치시겠어요?",
+   "key": "dialogue-airport-02-a",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/airport-02-o1.mp3",
+   "text": "네, 짐을 부치고 싶어요.",
+   "key": "dialogue-airport-02-o1",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/airport-02-o2.mp3",
+   "text": "아니요, 커피 한 잔 주세요.",
+   "key": "dialogue-airport-02-o2",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/airport-02-o3.mp3",
+   "text": "비행기가 연착됐어요.",
+   "key": "dialogue-airport-02-o3",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/airport-03-a.mp3",
+   "text": "창가 자리로 드릴까요?",
+   "key": "dialogue-airport-03-a",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/airport-03-o1.mp3",
+   "text": "네, 창가 자리로 주세요.",
+   "key": "dialogue-airport-03-o1",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/airport-03-o2.mp3",
+   "text": "아니요, 지도 한 장 주세요.",
+   "key": "dialogue-airport-03-o2",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/airport-03-o3.mp3",
+   "text": "입국장이 어디에 있어요?",
+   "key": "dialogue-airport-03-o3",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/airport-04-a.mp3",
+   "text": "짐은 15킬로그램까지 무료입니다.",
+   "key": "dialogue-airport-04-a",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/airport-04-o1.mp3",
+   "text": "네, 짐이 조금 무거워요. 추가 요금은 얼마예요?",
+   "key": "dialogue-airport-04-o1",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/airport-04-o2.mp3",
+   "text": "네, 창가 자리 주세요.",
+   "key": "dialogue-airport-04-o2",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/airport-04-o3.mp3",
+   "text": "커피 한 잔 주세요.",
+   "key": "dialogue-airport-04-o3",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/airport-05-a.mp3",
+   "text": "추가 요금은 만 원입니다. 카드로 내시겠어요?",
+   "key": "dialogue-airport-05-a",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/airport-05-o1.mp3",
+   "text": "네, 카드로 낼게요.",
+   "key": "dialogue-airport-05-o1",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/airport-05-o2.mp3",
+   "text": "네, 여기서 내릴게요.",
+   "key": "dialogue-airport-05-o2",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/airport-05-o3.mp3",
+   "text": "반찬 더 주세요.",
+   "key": "dialogue-airport-05-o3",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/shopping-01-a.mp3",
+   "text": "어서 오세요. 뭘 찾으세요?",
+   "key": "dialogue-shopping-01-a",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/shopping-01-o1.mp3",
+   "text": "이거 있어요?",
+   "key": "dialogue-shopping-01-o1",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/shopping-01-o2.mp3",
+   "text": "요금이 얼마예요?",
+   "key": "dialogue-shopping-01-o2",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/shopping-01-o3.mp3",
+   "text": "잠시만 기다려 주세요.",
+   "key": "dialogue-shopping-01-o3",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/shopping-02-a.mp3",
+   "text": "이거 오천 원이에요.",
+   "key": "dialogue-shopping-02-a",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/shopping-02-o1.mp3",
+   "text": "네, 이거 주세요.",
+   "key": "dialogue-shopping-02-o1",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/shopping-02-o2.mp3",
+   "text": "전화로 주문해요.",
+   "key": "dialogue-shopping-02-o2",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/shopping-02-o3.mp3",
+   "text": "짐을 부치고 싶어요.",
+   "key": "dialogue-shopping-02-o3",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/shopping-03-a.mp3",
+   "text": "봉투 드릴까요?",
+   "key": "dialogue-shopping-03-a",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/shopping-03-o1.mp3",
+   "text": "네, 봉투 주세요.",
+   "key": "dialogue-shopping-03-o1",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/shopping-03-o2.mp3",
+   "text": "아니요, 얼음은 빼 주세요.",
+   "key": "dialogue-shopping-03-o2",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/shopping-03-o3.mp3",
+   "text": "네, 여기서 세워 주세요.",
+   "key": "dialogue-shopping-03-o3",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/shopping-04-a.mp3",
+   "text": "카드로 결제하시겠어요?",
+   "key": "dialogue-shopping-04-a",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/shopping-04-o1.mp3",
+   "text": "네, 카드로 할게요.",
+   "key": "dialogue-shopping-04-o1",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/shopping-04-o2.mp3",
+   "text": "네, 짐을 부치고 싶어요.",
+   "key": "dialogue-shopping-04-o2",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/shopping-04-o3.mp3",
+   "text": "여기서 세워 주세요.",
+   "key": "dialogue-shopping-04-o3",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/shopping-05-a.mp3",
+   "text": "영수증 드릴게요. 감사합니다.",
+   "key": "dialogue-shopping-05-a",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/shopping-05-o1.mp3",
+   "text": "네, 감사합니다. 안녕히 계세요.",
+   "key": "dialogue-shopping-05-o1",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/shopping-05-o2.mp3",
+   "text": "방 키 주세요.",
+   "key": "dialogue-shopping-05-o2",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/shopping-05-o3.mp3",
+   "text": "네, 표를 보여 주세요.",
+   "key": "dialogue-shopping-05-o3",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/return-01-a.mp3",
+   "text": "무엇을 도와 드릴까요?",
+   "key": "dialogue-return-01-a",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/return-01-o1.mp3",
+   "text": "이거 다른 사이즈로 바꿔 주세요.",
+   "key": "dialogue-return-01-o1",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/return-01-o2.mp3",
+   "text": "커피 한 잔 주세요.",
+   "key": "dialogue-return-01-o2",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/return-01-o3.mp3",
+   "text": "서울역까지 가 주세요.",
+   "key": "dialogue-return-01-o3",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/return-02-a.mp3",
+   "text": "영수증이 있으세요?",
+   "key": "dialogue-return-02-a",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/return-02-o1.mp3",
+   "text": "네, 여기 있습니다.",
+   "key": "dialogue-return-02-o1",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/return-02-o2.mp3",
+   "text": "아니요, 길이 막혀요.",
+   "key": "dialogue-return-02-o2",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/return-02-o3.mp3",
+   "text": "네, 창가 자리로 주세요.",
+   "key": "dialogue-return-02-o3",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/return-03-a.mp3",
+   "text": "환불해 드릴까요, 교환해 드릴까요?",
+   "key": "dialogue-return-03-a",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/return-03-o1.mp3",
+   "text": "교환해 주세요.",
+   "key": "dialogue-return-03-o1",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/return-03-o2.mp3",
+   "text": "여기서 먹을게요.",
+   "key": "dialogue-return-03-o2",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/return-03-o3.mp3",
+   "text": "표를 사고 싶어요.",
+   "key": "dialogue-return-03-o3",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/return-04-a.mp3",
+   "text": "다른 사이즈가 있어요. 이걸로 해 보시겠어요?",
+   "key": "dialogue-return-04-a",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/return-04-o1.mp3",
+   "text": "네, 이걸로 할게요.",
+   "key": "dialogue-return-04-o1",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/return-04-o2.mp3",
+   "text": "네, 여기서 세워 주세요.",
+   "key": "dialogue-return-04-o2",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/return-04-o3.mp3",
+   "text": "네, 커피 한 잔 주세요.",
+   "key": "dialogue-return-04-o3",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/return-05-a.mp3",
+   "text": "다시 영수증 드릴게요. 불편을 드려 죄송합니다.",
+   "key": "dialogue-return-05-a",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/return-05-o1.mp3",
+   "text": "괜찮아요. 감사합니다.",
+   "key": "dialogue-return-05-o1",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/return-05-o2.mp3",
+   "text": "네, 방을 예약할게요.",
+   "key": "dialogue-return-05-o2",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/dialogue/return-05-o3.mp3",
+   "text": "네, 짐을 부쳐 주세요.",
+   "key": "dialogue-return-05-o3",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/reading/market-01.mp3",
+   "text": "아침 일곱 시에 시장에 갔어요.",
+   "key": "reading-market-01",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/reading/market-02.mp3",
+   "text": "시장에는 사람이 많았어요.",
+   "key": "reading-market-02",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/reading/market-03.mp3",
+   "text": "먹는 것이 아주 많았어요.",
+   "key": "reading-market-03",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/reading/market-04.mp3",
+   "text": "저는 사과와 빵을 샀어요.",
+   "key": "reading-market-04",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/reading/market-05.mp3",
+   "text": "빵은 따뜻하고 아주 맛있었어요.",
+   "key": "reading-market-05",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/reading/market-06.mp3",
+   "text": "내일도 시장에 가고 싶어요.",
+   "key": "reading-market-06",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/reading/rain-01.mp3",
+   "text": "오늘은 아침부터 비가 와요.",
+   "key": "reading-rain-01",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/reading/rain-02.mp3",
+   "text": "저는 우산을 가지고 집을 나섰어요.",
+   "key": "reading-rain-02",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/reading/rain-03.mp3",
+   "text": "길이 젖어서 조금 미끄러워요.",
+   "key": "reading-rain-03",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/reading/rain-04.mp3",
+   "text": "버스를 기다리는 사람이 많아요.",
+   "key": "reading-rain-04",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/reading/rain-05.mp3",
+   "text": "저는 회사에 늦지 않았어요.",
+   "key": "reading-rain-05",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/reading/rain-06.mp3",
+   "text": "비가 그치면 공원을 걸을 거예요.",
+   "key": "reading-rain-06",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/reading/cafe-01.mp3",
+   "text": "오후에 친구와 카페에 갔어요.",
+   "key": "reading-cafe-01",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/reading/cafe-02.mp3",
+   "text": "저는 따뜻한 커피를 주문했어요.",
+   "key": "reading-cafe-02",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/reading/cafe-03.mp3",
+   "text": "친구는 차가운 차를 마셨어요.",
+   "key": "reading-cafe-03",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/reading/cafe-04.mp3",
+   "text": "우리는 한 시간 동안 이야기했어요.",
+   "key": "reading-cafe-04",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/reading/cafe-05.mp3",
+   "text": "창밖으로 사람들이 지나갔어요.",
+   "key": "reading-cafe-05",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/reading/cafe-06.mp3",
+   "text": "다음 주에 또 만나기로 했어요.",
+   "key": "reading-cafe-06",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/reading/subway-01.mp3",
+   "text": "아침 여덟 시에 지하철을 탔어요.",
+   "key": "reading-subway-01",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/reading/subway-02.mp3",
+   "text": "지하철 안은 사람으로 가득했어요.",
+   "key": "reading-subway-02",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/reading/subway-03.mp3",
+   "text": "저는 서울역에서 내렸어요.",
+   "key": "reading-subway-03",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/reading/subway-04.mp3",
+   "text": "역 앞에서 친구를 만났어요.",
+   "key": "reading-subway-04",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/reading/subway-05.mp3",
+   "text": "우리는 같이 학교에 걸어갔어요.",
+   "key": "reading-subway-05",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/reading/subway-06.mp3",
+   "text": "오늘은 조금 늦었지만 괜찮았어요.",
+   "key": "reading-subway-06",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/reading/park-01.mp3",
+   "text": "주말 오후에 공원에 갔어요.",
+   "key": "reading-park-01",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/reading/park-02.mp3",
+   "text": "날씨가 좋아서 사람이 많았어요.",
+   "key": "reading-park-02",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/reading/park-03.mp3",
+   "text": "아이들이 공에서 놀고 있었어요.",
+   "key": "reading-park-03",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/reading/park-04.mp3",
+   "text": "저는 긴 의자에 앉아서 책을 읽었어요.",
+   "key": "reading-park-04",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/reading/park-05.mp3",
+   "text": "바람이 시원해서 기분이 좋았어요.",
+   "key": "reading-park-05",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/reading/park-06.mp3",
+   "text": "한 시간 후에 집으로 돌아왔어요.",
+   "key": "reading-park-06",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/reading/birthday-01.mp3",
+   "text": "오늘은 친구의 생일이에요.",
+   "key": "reading-birthday-01",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/reading/birthday-02.mp3",
+   "text": "저는 케이크와 꽃을 샀어요.",
+   "key": "reading-birthday-02",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/reading/birthday-03.mp3",
+   "text": "저녁에 친구 집에서 파티를 했어요.",
+   "key": "reading-birthday-03",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/reading/birthday-04.mp3",
+   "text": "친구는 선물을 받고 아주 좋아했어요.",
+   "key": "reading-birthday-04",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/reading/birthday-05.mp3",
+   "text": "우리는 노래를 부르고 사진을 찍었어요.",
+   "key": "reading-birthday-05",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/reading/birthday-06.mp3",
+   "text": "밤 열 시에 집에 돌아왔어요.",
+   "key": "reading-birthday-06",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/reading/pharmacy-01.mp3",
+   "text": "어제부터 머리가 아팠어요.",
+   "key": "reading-pharmacy-01",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/reading/pharmacy-02.mp3",
+   "text": "저는 약국에 가서 약을 샀어요.",
+   "key": "reading-pharmacy-02",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/reading/pharmacy-03.mp3",
+   "text": "약사 선생님이 물을 많이 마시라고 했어요.",
+   "key": "reading-pharmacy-03",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/reading/pharmacy-04.mp3",
+   "text": "약을 먹고 조금 쉬었어요.",
+   "key": "reading-pharmacy-04",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/reading/pharmacy-05.mp3",
+   "text": "오후에는 머리가 많이 나았어요.",
+   "key": "reading-pharmacy-05",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/reading/pharmacy-06.mp3",
+   "text": "오늘은 일찍 자려고 해요.",
+   "key": "reading-pharmacy-06",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/reading/busan-01.mp3",
+   "text": "지난 주말에 부산에 갔어요.",
+   "key": "reading-busan-01",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/reading/busan-02.mp3",
+   "text": "기차를 타고 세 시간 걸렸어요.",
+   "key": "reading-busan-02",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/reading/busan-03.mp3",
+   "text": "바다가 아주 예뻤어요.",
+   "key": "reading-busan-03",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/reading/busan-04.mp3",
+   "text": "우리는 해변을 걸으면서 사진을 찍었어요.",
+   "key": "reading-busan-04",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/reading/busan-05.mp3",
+   "text": "저녁에는 맛있는 생선을 먹었어요.",
+   "key": "reading-busan-05",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
+  },
+  {
+   "path": "audio/reading/busan-06.mp3",
+   "text": "다음에는 가족과 함께 오고 싶어요.",
+   "key": "reading-busan-06",
+   "voice": "ko-KR-SunHiNeural",
+   "rate": "-5%"
   }
  ]
 }

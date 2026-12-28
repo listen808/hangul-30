@@ -677,3 +677,15 @@ M6 若换 SQLite，可改为 zip：`progress.json` + `recordings/` + `manifest.j
 - **分支对话**：`DIALOGUES` 4 → 9 场景（新增 cafe/taxi/airport/shopping/return），每场景 3 轮 3 选项。
 - **实测**：Playwright 本机 Chrome 全路由 0 pageerror / 0 console error；今日手账盖章、拆读点词/朗读高亮、场景句连播高亮、g-01 三档、打字一次打对/退格/自动下一词/刷新持久化、9 场景对话、16 徽章 + 20 收藏卡全部通过；390/320/430 无横向溢出。
 - **版本 / 四包**：`package.json` 0.23.17；Android `versionCode 53` / 0.23.17（轻量版 0.23.17-novosk）；Windows setup 0.23.17。Web 内核 2,205,014 bytes / `dcd3559e…`；完整 APK 145,777,892 / `7905d447…`；轻量 APK 20,198,520 / `76fbeddc…`；setup 11,858,862 / `47290911…`；ZIP 10,388,070 / `641b138c…`。两版 APK 签名通过、内置 `assets/public/index.html` 与源文件同 SHA；setup 日志确认 40 个 `audio/letters-human/*.mp3` 仍被打入。
+
+---
+
+## 四十九、0.24.0 torikorean 差异全量补齐（2026-12-28，个人非商用）
+
+- **内容管线**：新增 `scripts/apply-content-025.mjs`（幂等），生成 `content/dialogue.yaml`（9 场景 × 5 轮，每轮 3 选项 1 正确）、`content/reading.yaml`（8 篇 × 6 句 A1–A2 微阅读）、`content/extension.yaml`（4 周 31–60 天延展路线）；`scripts/build.mjs` 校验三者并写入 bundle；`data/content.bundle.json` 538.8 KB。
+- **离线音频全覆盖与门禁**：`scripts/make-audio.py` 新增 612 条 edge-tts 合成（句型例句 240 + 语体三档 144 + 对话 A/回应 180 + 微阅读 48）；全库 1633 条引用 / 1670 个 MP3（含 40 条真人字母音）；`strictAudio` 缺任一展示句音频即构建失败，当前展示句缺失 0。
+- **前端**：拆读通用化（句型例句/语体/对话/阅读/今日一句/搜索均进 `#/decode/<payload>`，点词最长前缀匹配 + 生词本星标）；新增 `#/journal` 今日手账、`#/writing` 写作、`#/wordbook` 生词本（闪卡自测）、`#/reading` 微阅读、`#/post30` 延展；分支对话 5 轮进度 + 离线音 + 拆读 + 跟读录音 + 1–5 自评；练习中心新增 `dictation-sentence` 句子听写与错题按题型筛选/重练/清空；自绘 SVG 贴纸（`stickerSvg`）用于已得徽章、收藏册、手账、延展周卡、阅读卡片；`styles.css` 追加新组件样式并做 320 适配。
+- **工程细节**：`package.json` 0.24.0；`package-lock.json` 0.24.0；Android `versionCode 54` / `versionName 0.24.0`；`installer/hangul30.iss` 0.24.0；`buildBundle()` 的 `app` 版本改 0.24.0；进度页底部音频文案更新为「字母 40 音为个人非商用真人录音，其余为离线合成音」。
+- **实测**：`npm run check` 通过（40 字母 / 48 句型 / 387 卡 / 230 句 / 9×5 对话 / 8 篇 48 句 / 4 周延展；音频 1633 条、展示句缺失 0）；Playwright（本机 Chrome）新路由与交互 0 error，390/320/430 无横向溢出。
+- **版本 / 四包**：Web 内核 2,291,362 bytes / SHA256 `C9935DA4…`；完整 APK 155,831,553 / `dc629e42…`；轻量 APK 30,252,181 / `d69c0af9…`；setup 17,666,473 / `71d8710f…`；ZIP 17,395,960 / `f9fb3b90…`；两版 APK `assets/public/index.html` 与源文件同 SHA，lite 包内 1670 个 MP3；`dist/SHA256SUMS-0.24.0.txt`。
+- **边界**：40 条真人字母音来自 torikorean 公开音档，仅个人非商用、不入库；新增 612 条为 edge-tts 离线合成，对外发布前需自录或取得授权；未做 Android 真机逐条复跑。

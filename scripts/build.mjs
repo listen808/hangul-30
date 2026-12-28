@@ -59,6 +59,9 @@ const numbersFile = readYaml('numbers.yaml')
 const passiveFile = readYaml('passive.yaml')
 const cardsFile = readYaml('cards.yaml') // 可选：手写补充卡
 const tongueFile = readYaml('tongue.yaml') // 可选：40 音收官绕口令
+const dialogueFile = readYaml('dialogue.yaml')
+const readingFile = readYaml('reading.yaml')
+const extensionFile = readYaml('extension.yaml')
 
 // ---------- 字母 ----------
 const letters = hangul?.letters ?? []
@@ -417,6 +420,46 @@ if (cards.length !== BUDGET.cards) {
   warn(`卡片总数 ${cards.length}，目标 ${BUDGET.cards}（M1 完成时需补齐）`)
 }
 
+// ---------- 分支对话 / 微阅读 / 30 天后延展 ----------
+const dialogues = dialogueFile && typeof dialogueFile === 'object' ? dialogueFile : {}
+const dialogueIds = Object.keys(dialogues)
+if (dialogueIds.length < 9) err(`对话场景 ${dialogueIds.length} 个，至少 9 个`)
+for (const id of dialogueIds) {
+  const d = dialogues[id]
+  if (!d.title || !Array.isArray(d.steps)) { err(`对话 ${id}: 缺少 title/steps`); continue }
+  if (d.steps.length < 5) err(`对话 ${id}: 只有 ${d.steps.length} 轮，应为 5 轮`)
+  d.steps.forEach((st, i) => {
+    if (!st.a || !st.zh) err(`对话 ${id} 第 ${i + 1} 轮缺少 a/zh`)
+    if (/[a-zA-Z]/.test(st.a ?? '')) err(`对话 ${id} 第 ${i + 1} 轮 A 台词含拉丁字母`)
+    if (!Array.isArray(st.options) || st.options.length !== 3) err(`对话 ${id} 第 ${i + 1} 轮应有 3 个选项`)
+    const oks = (st.options ?? []).filter((o) => o.ok)
+    if (oks.length !== 1) err(`对话 ${id} 第 ${i + 1} 轮应恰有 1 个正确选项`)
+    for (const o of st.options ?? []) {
+      if (!o.kr || !o.zh) err(`对话 ${id} 第 ${i + 1} 轮选项缺少 kr/zh`)
+      if (/[a-zA-Z]/.test(o.kr ?? '')) err(`对话 ${id} 第 ${i + 1} 轮选项含拉丁字母`)
+    }
+  })
+}
+const stories = readingFile?.stories ?? []
+if (stories.length < 6) err(`微阅读 ${stories.length} 篇，至少 6 篇`)
+const storyIds = new Set()
+for (const s of stories) {
+  if (!s.id || storyIds.has(s.id)) err(`微阅读 id 缺失或重复：${s.id ?? '?'}`)
+  storyIds.add(s.id)
+  if (!s.title || !s.titleZh) err(`微阅读 ${s.id ?? '?'}: 缺少标题`)
+  if (!Array.isArray(s.sentences) || s.sentences.length < 5) err(`微阅读 ${s.id ?? '?'}: 句子少于 5 句`)
+  for (const line of s.sentences ?? []) {
+    if (!line.kr || !line.zh) err(`微阅读 ${s.id ?? '?'}: 句子缺少 kr/zh`)
+    if (/[a-zA-Z]/.test(line.kr ?? '')) err(`微阅读 ${s.id ?? '?'}: ${line.kr} 含拉丁字母`)
+  }
+}
+const extWeeks = extensionFile?.weeks ?? []
+if (extWeeks.length !== 4) err(`30 天后延展 ${extWeeks.length} 周，应为 4 周`)
+for (const w of extWeeks) {
+  if (!w.title || !Array.isArray(w.tasks) || w.tasks.length < 3) err(`延展 W${w.id ?? '?'}: 缺少 title 或任务少于 3 个`)
+  for (const t of w.tasks ?? []) if (!t.label || !t.nav) err(`延展 W${w.id ?? '?'}: 任务缺少 label/nav`)
+}
+
 // ---------- 音频 ----------
 let missingAudio = 0
 let fixedCardAudio = 0
@@ -508,6 +551,55 @@ const pairsOut = (phonology?.minimal_pairs ?? []).map((p) => {
   return { ...p, a: { ...p.a, audioReady: a }, b: { ...p.b, audioReady: b } }
 })
 
+// 0.24.0：展示句离线音频全覆盖（句型例句 / 语体三档 / 对话 A 与选项 / 微阅读）
+const strictAudio = fs.existsSync(path.join(ROOT, 'audio')) && !process.argv.includes('--allow-missing-audio') && process.env.H30_ALLOW_MISSING_AUDIO !== '1'
+const displayAudio = { grammarExamples: 0, register: 0, dialogue: 0, reading: 0, total: 0, missing: 0 }
+function mapDisplayAudio(text, rel, bucket) {
+  displayAudio.total++
+  if (fs.existsSync(path.join(ROOT, rel))) {
+    audioMap[text] = rel
+    displayAudio[bucket]++
+  } else {
+    displayAudio.missing++
+    if (strictAudio) err(`展示句离线音频缺失：${rel}（${text}）`)
+  }
+}
+for (const p of patterns) {
+  ;(p.examples ?? []).forEach((ex, i) => {
+    mapDisplayAudio(ex.kr, `audio/grammar/ex-${p.id}-${String(i + 1).padStart(2, '0')}.mp3`, 'grammarExamples')
+  })
+  if (p.register) {
+    for (const key of ['formal', 'polite', 'casual']) {
+      if (p.register[key]) mapDisplayAudio(p.register[key], `audio/grammar/reg-${p.id}-${key}.mp3`, 'register')
+    }
+  }
+}
+for (const id of dialogueIds) {
+  const d = dialogues[id]
+  ;(d.steps ?? []).forEach((st, i) => {
+    const n = String(i + 1).padStart(2, '0')
+    if (st.a) mapDisplayAudio(st.a, `audio/dialogue/${id}-${n}-a.mp3`, 'dialogue')
+    ;(st.options ?? []).forEach((o, j) => {
+      if (o.kr) mapDisplayAudio(o.kr, `audio/dialogue/${id}-${n}-o${j + 1}.mp3`, 'dialogue')
+    })
+  })
+}
+for (const s of stories) {
+  ;(s.sentences ?? []).forEach((line, i) => {
+    mapDisplayAudio(line.kr, `audio/reading/${s.id}-${String(i + 1).padStart(2, '0')}.mp3`, 'reading')
+  })
+}
+for (const d of planDays ?? []) {
+  const tk = d.takeaway
+  if (tk?.kr) {
+    if (!audioMap[tk.kr]) {
+      // takeaway 音频复用了场景句/卡片音轨；缺失时按展示句严格处理
+      if (strictAudio) err(`今日手账离线音频缺失：${tk.kr}`)
+      else warn(`今日手账离线音频缺失：${tk.kr}`)
+    }
+  }
+}
+
 // ---------- 输出 ----------
 const bundle = {
   version: 1,
@@ -521,6 +613,9 @@ const bundle = {
   phrases: { scenes },
   plan: { weeks: planWeeks, days: planDays },
   tongue: { items: twistersOut },
+  dialogue: dialogues,
+  reading: { stories },
+  extension: { weeks: extWeeks },
   cards,
   audioMap,
   audioBMap,
@@ -537,7 +632,7 @@ const bundle = {
     passive: passiveWords.length,
     phrases: scenes.reduce((n, s) => n + (s.items?.length ?? 0), 0),
     planDays: planDays.length,
-    audio: fixedCardAudio + fixedPhraseAudio + fixedFinalAudio + fixedFinalWordAudio + fixedPairAudio + fixedExampleAudio + Object.keys(audioBMap).length + tongueAudioReady,
+    audio: fixedCardAudio + fixedPhraseAudio + fixedFinalAudio + fixedFinalWordAudio + fixedPairAudio + fixedExampleAudio + Object.keys(audioBMap).length + tongueAudioReady + displayAudio.total,
     cardAudio: fixedCardAudio,
     phraseAudio: fixedPhraseAudio,
     finalAudio: fixedFinalAudio,
@@ -547,6 +642,11 @@ const bundle = {
     tongueAudio: tongueAudioReady,
     letterAudioB: Object.keys(audioBMap).length - fixedPhraseAudioB,
     phraseAudioB: fixedPhraseAudioB,
+    grammarExamplesAudio: displayAudio.grammarExamples,
+    registerAudio: displayAudio.register,
+    dialogueAudio: displayAudio.dialogue,
+    readingAudio: displayAudio.reading,
+    displayAudio: displayAudio.total,
     cards: cards.length
   }
 }
@@ -554,7 +654,8 @@ const bundle = {
 const report = [
   `字母 ${bundle.stats.letters}/40  音变规则 ${bundle.stats.rules}/7  例词 ${rules.reduce((n, r) => n + (r.examples?.length ?? 0), 0)}/32  最小对立 ${pairsOut.length}/15`,
   `句型 ${bundle.stats.patterns}/48  主动词 ${bundle.stats.words}/260  只读词 ${bundle.stats.passive}/200  句 ${bundle.stats.phrases}/230  场景 ${scenes.length}/20`,
-  `计划 ${bundle.stats.planDays}/30  卡片 ${bundle.stats.cards}/387  音频 ${bundle.stats.audio} 条（卡 ${bundle.stats.cardAudio} + 句 ${bundle.stats.phraseAudio} + 收音 ${bundle.stats.finalAudio} + 收音词 ${bundle.stats.finalWordAudio} + 对立 ${bundle.stats.pairAudio} + 例词 ${bundle.stats.exampleAudio} + 字母B音 ${bundle.stats.letterAudioB} + 句B音 ${bundle.stats.phraseAudioB}；缺失 ${missingAudio + missingExampleAudio}）`
+  `计划 ${bundle.stats.planDays}/30  卡片 ${bundle.stats.cards}/387  音频 ${bundle.stats.audio} 条（卡 ${bundle.stats.cardAudio} + 句 ${bundle.stats.phraseAudio} + 收音 ${bundle.stats.finalAudio} + 收音词 ${bundle.stats.finalWordAudio} + 对立 ${bundle.stats.pairAudio} + 例词 ${bundle.stats.exampleAudio} + 字母B音 ${bundle.stats.letterAudioB} + 句B音 ${bundle.stats.phraseAudioB} + 句型例句 ${bundle.stats.grammarExamplesAudio} + 语体 ${bundle.stats.registerAudio} + 对话 ${bundle.stats.dialogueAudio} + 阅读 ${bundle.stats.readingAudio}；展示句缺失 ${displayAudio.missing}）`,
+  `对话 ${dialogueIds.length} 场景 × ${dialogueIds.length ? dialogues[dialogueIds[0]].steps.length : 0} 轮  微阅读 ${stories.length} 篇/${stories.reduce((n, s) => n + (s.sentences?.length ?? 0), 0)} 句  延展 ${extWeeks.length} 周`
 ]
 console.log('— 构建报告 —')
 report.forEach((l) => console.log(l))

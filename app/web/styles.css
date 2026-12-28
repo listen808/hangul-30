@@ -3035,3 +3035,40 @@ input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; marg
   .decode-sylls { grid-template-columns: 1fr 1fr; }
   .decode-jamo { min-width: 36px; padding: 4px 6px; }
 }
+
+/* 0.24.0：今日手账 / 写作 / 生词本 / 微阅读 / 30 天后延展 / SVG 贴纸 */
+.sticker-svg { width: 46px; height: 46px; flex: 0 0 auto; filter: drop-shadow(0 2px 2px rgba(74, 63, 53, .12)); }
+.badge .sticker-svg { width: 44px; height: 44px; margin: 0 auto 2px; display: block; }
+.collect-card .sticker-svg { width: 42px; height: 42px; margin: 0 auto 4px; display: block; }
+.grammar-examples .row.tight, .row.tight { gap: 4px; flex-wrap: nowrap; }
+.journal-head { display: flex; flex-direction: column; gap: 4px; }
+.journal-words { display: flex; flex-direction: column; gap: 6px; margin-top: var(--sp-2); }
+.journal-word { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
+.jword-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; background: none; border: 0; padding: 0; color: inherit; }
+.jword-main b { font-size: 18px; }
+.jword-main span { font-size: 12px; color: var(--muted); }
+.journal-note { width: 100%; min-height: 80px; resize: vertical; line-height: 1.6; }
+.reading-list { margin-top: var(--sp-2); }
+.reading-card.is-read { border-color: var(--green); background: var(--ok-bg); }
+.reading-lines { display: flex; flex-direction: column; gap: 4px; }
+.reading-line { display: flex; align-items: flex-start; gap: 8px; padding: 10px 2px; border-bottom: 1px dashed var(--line); }
+.reading-line:last-child { border-bottom: 0; }
+.reading-n { flex: 0 0 20px; width: 20px; height: 20px; border-radius: 50%; background: var(--paper-2); display: inline-flex; align-items: center; justify-content: center; font-size: 11px; color: var(--muted); margin-top: 3px; }
+.reading-copy { flex: 1 1 auto; min-width: 0; }
+.reading-kr { font-size: 19px; line-height: 1.45; }
+.ext-week.is-done { border-color: var(--green); }
+.ext-tasks { margin-top: var(--sp-2); display: flex; flex-direction: column; gap: 4px; }
+.ext-row { display: flex; align-items: stretch; gap: 6px; padding: 6px 4px; border-top: 1px dashed var(--line); }
+.ext-row:first-child { border-top: 0; }
+.ext-check { flex: 0 0 30px; width: 30px; min-height: 38px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--paper); font-weight: 700; color: var(--green); }
+.ext-row.is-done .ext-check { background: var(--ok-bg); border-color: var(--green); }
+.ext-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; background: none; border: 0; padding: 2px 4px; color: inherit; }
+.ext-main b { font-size: 14px; }
+.ext-main span { font-size: 12px; color: var(--muted); }
+.ext-row.is-done .ext-main b { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1px; }
+.ext-checkrow { background: var(--paper-2); border-radius: 8px; }
+@media (max-width: 359px) {
+  .journal-word { padding: 8px; }
+  .jword-main b { font-size: 16px; }
+  .reading-kr { font-size: 17px; }
+}

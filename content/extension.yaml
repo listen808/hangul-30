@@ -1,0 +1,69 @@
+weeks:
+  - id: 1
+    title: W5 · 把 30 天串起来
+    goal: 清到期卡，回炉音变与 40 音，把场景句听熟。
+    tasks:
+      - label: 清到期复习卡
+        desc: 每天先清到期，再学新内容
+        nav: cards
+      - label: 音变规则回炉
+        desc: 7 条规则 + 15 组最小对立
+        nav: phonology
+      - label: 场景听力 20 题
+        desc: 听音选义，错题回看
+        nav: quiz/listen
+    check:
+      label: 本周小测 · 词汇抽测
+      nav: quiz/vocab
+      pass: 80
+  - id: 2
+    title: W6 · 句型进阶
+    goal: 把 48 句型过一遍，每个句型至少写 1 句。
+    tasks:
+      - label: 句型配对 20 题
+        desc: 先测再回看句型页
+        nav: grammar/quiz
+      - label: 写作练习 · 每天 1 句
+        desc: 用替换槽写完整句，对照参考句
+        nav: writing
+      - label: 场景句连播跟读
+        desc: 挑 3 个场景做影子跟读
+        nav: phrases
+    check:
+      label: 本周小测 · 句型配对
+      nav: grammar/quiz
+      pass: 80
+  - id: 3
+    title: W7 · 情景应用
+    goal: 微阅读 8 篇 + 9 个对话场景，把句子用出来。
+    tasks:
+      - label: 微阅读 8 篇
+        desc: 逐句听、点词、拆读
+        nav: reading
+      - label: 分支对话 9 场景
+        desc: 每个场景至少通关一次
+        nav: dialogue
+      - label: 句子听写
+        desc: 230 场景句随机抽 6 句
+        nav: drill/dictation-sentence
+    check:
+      label: 本周小测 · 词汇抽测
+      nav: quiz/vocab
+      pass: 80
+  - id: 4
+    title: W8 · 结业挑战
+    goal: 把 40 音、句型、听写、口述一次性过一遍。
+    tasks:
+      - label: 40 音抽样
+        desc: 目标 ≥90%
+        nav: quiz/sound
+      - label: 句子听写 + 写作
+        desc: 各做一轮，错题回看
+        nav: practice
+      - label: 100 词口述
+        desc: 3 分钟连续说，录音自评
+        nav: oral
+    check:
+      label: 结业综合测试
+      nav: final
+      pass: 80

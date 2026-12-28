@@ -75,6 +75,27 @@ for t in bundle.get("tongue", {}).get("items", []):
     if t.get("audio_slow"):
         jobs.append((t["audio_slow"], t["kr"], f"tongue-{t['id']}-slow", VOICE, "-30%"))
 
+# 0.24.0：句型例句 / 语体三档 / 对话 A 与选项 / 微阅读
+for p in bundle.get("grammar", {}).get("patterns", []):
+    for i, ex in enumerate(p.get("examples", []), 1):
+        jobs.append((f"audio/grammar/ex-{p['id']}-{i:02d}.mp3", ex["kr"], f"grammar-ex-{p['id']}-{i:02d}", VOICE))
+    reg = p.get("register") or {}
+    for key in ("formal", "polite", "casual"):
+        if reg.get(key):
+            jobs.append((f"audio/grammar/reg-{p['id']}-{key}.mp3", reg[key], f"grammar-reg-{p['id']}-{key}", VOICE))
+
+for did, d in (bundle.get("dialogue") or {}).items():
+    for i, st in enumerate(d.get("steps", []), 1):
+        if st.get("a"):
+            jobs.append((f"audio/dialogue/{did}-{i:02d}-a.mp3", st["a"], f"dialogue-{did}-{i:02d}-a", VOICE))
+        for j, opt in enumerate(st.get("options", []), 1):
+            if opt.get("kr"):
+                jobs.append((f"audio/dialogue/{did}-{i:02d}-o{j}.mp3", opt["kr"], f"dialogue-{did}-{i:02d}-o{j}", VOICE))
+
+for s in (bundle.get("reading") or {}).get("stories", []):
+    for i, line in enumerate(s.get("sentences", []), 1):
+        jobs.append((f"audio/reading/{s['id']}-{i:02d}.mp3", line["kr"], f"reading-{s['id']}-{i:02d}", VOICE))
+
 sem = asyncio.Semaphore(CONCURRENCY)
 done = 0
 failed = []
