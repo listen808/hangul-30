@@ -23,8 +23,8 @@ letters:
       shape: "ㄱ 像弯着的胳膊肘，一弯就憋住一口气"
     medial_sound: "g"
     medial_note: "词首偏 k，遇到元音在中间会自然变浊，读轻轻的 g"
-    audio_source: tts
-    audio_note: TTS 兜底；真人音槽位待补
+    audio_source: human
+    audio_note: 真人录音（torikorean 兔莉韩语 40 音静态音档；仅个人非商用学习，勿再分发）
   - id: ㄴ
     kind: consonant
     class: nasal-liquid
@@ -46,8 +46,8 @@ letters:
       anchor_type: idiom
       anchor_note: "niàn——取 n，舌尖抵上齿"
       shape: "ㄴ 像侧脸的鼻梁，一竖拐个弯"
-    audio_source: tts
-    audio_note: TTS 兜底；真人音槽位待补
+    audio_source: human
+    audio_note: 真人录音（torikorean 兔莉韩语 40 音静态音档；仅个人非商用学习，勿再分发）
   - id: ㄷ
     kind: consonant
     class: plain
@@ -71,8 +71,8 @@ letters:
       shape: "ㄷ 像一只耳朵，两横一竖"
     medial_sound: "d"
     medial_note: "词首偏 t，在两元音之间变浊，读轻轻的 d"
-    audio_source: tts
-    audio_note: TTS 兜底；真人音槽位待补
+    audio_source: human
+    audio_note: 真人录音（torikorean 兔莉韩语 40 音静态音档；仅个人非商用学习，勿再分发）
   - id: ㄹ
     kind: consonant
     class: nasal-liquid
@@ -93,8 +93,8 @@ letters:
       anchor_type: idiom
       anchor_note: "liú lián——取 l，舌尖轻弹一下"
       shape: "ㄹ 像盘起来的肠子，拐三个弯"
-    audio_source: tts
-    audio_note: TTS 兜底；真人音槽位待补
+    audio_source: human
+    audio_note: 真人录音（torikorean 兔莉韩语 40 音静态音档；仅个人非商用学习，勿再分发）
   - id: ㅁ
     kind: consonant
     class: nasal-liquid
@@ -115,8 +115,8 @@ letters:
       anchor_type: idiom
       anchor_note: "mò míng——取 m，双唇闭合"
       shape: "ㅁ 像闭紧的方嘴巴"
-    audio_source: tts
-    audio_note: TTS 兜底；真人音槽位待补
+    audio_source: human
+    audio_note: 真人录音（torikorean 兔莉韩语 40 音静态音档；仅个人非商用学习，勿再分发）
   - id: ㅂ
     kind: consonant
     class: plain
@@ -140,8 +140,8 @@ letters:
       shape: "ㅂ 像两条腿顶着膝盖盖（波棱盖）"
     medial_sound: "b"
     medial_note: "词首偏 p，在两元音之间变浊，读轻轻的 b"
-    audio_source: tts
-    audio_note: TTS 兜底；真人音槽位待补
+    audio_source: human
+    audio_note: 真人录音（torikorean 兔莉韩语 40 音静态音档；仅个人非商用学习，勿再分发）
   - id: ㅅ
     kind: consonant
     class: plain
@@ -162,8 +162,8 @@ letters:
       anchor_type: idiom
       anchor_note: "sī sī——取 s，像蛇吐信子"
       shape: "ㅅ 像蛇吐信子，嘶——"
-    audio_source: tts
-    audio_note: TTS 兜底；真人音槽位待补
+    audio_source: human
+    audio_note: 真人录音（torikorean 兔莉韩语 40 音静态音档；仅个人非商用学习，勿再分发）
   - id: ㅇ
     kind: consonant
     class: nasal-liquid
@@ -184,8 +184,8 @@ letters:
       anchor_type: idiom
       anchor_note: "áng——取 ng；初声空着，收音才发 ng"
       shape: "ㅇ 一个圆圈：初声是空位，收音变 ng"
-    audio_source: tts
-    audio_note: TTS 兜底；真人音槽位待补
+    audio_source: human
+    audio_note: 真人录音（torikorean 兔莉韩语 40 音静态音档；仅个人非商用学习，勿再分发）
   - id: ㅈ
     kind: consonant
     class: plain
@@ -209,8 +209,8 @@ letters:
       shape: "ㅈ 像人头上戴顶帽子，取「帽」的 z"
     medial_sound: "z"
     medial_note: "词首偏「呲」，词中偏「滋」，这是中国人最容易读反的一条"
-    audio_source: tts
-    audio_note: TTS 兜底；真人音槽位待补
+    audio_source: human
+    audio_note: 真人录音（torikorean 兔莉韩语 40 音静态音档；仅个人非商用学习，勿再分发）
   - id: ㅊ
     kind: consonant
     class: aspirated
@@ -233,8 +233,8 @@ letters:
       anchor_note: "chuī——取 ch，比 ㅈ 多一口气"
       shape: "ㅊ 是 ㅈ 上多一撇：帽上插羽毛，一吹就飘"
     drill: "纸片测试：读 차 时纸片要动，读 자 时不动；ㅊ 比 ㅈ 多一口气。"
-    audio_source: tts
-    audio_note: TTS 兜底；真人音槽位待补
+    audio_source: human
+    audio_note: 真人录音（torikorean 兔莉韩语 40 音静态音档；仅个人非商用学习，勿再分发）
   - id: ㅋ
     kind: consonant
     class: aspirated
@@ -257,8 +257,8 @@ letters:
       anchor_note: "kāi——取 k，要有明显气流"
       shape: "ㅋ 是 ㄱ 多一横：胳膊上多一道，咳一声"
     drill: "纸片测试：把一张纸竖在嘴前 5cm，读 카 时纸片要明显被吹动；换读 가 纸片几乎不动。"
-    audio_source: tts
-    audio_note: TTS 兜底；真人音槽位待补
+    audio_source: human
+    audio_note: 真人录音（torikorean 兔莉韩语 40 音静态音档；仅个人非商用学习，勿再分发）
   - id: ㅌ
     kind: consonant
     class: aspirated
@@ -281,8 +281,8 @@ letters:
       anchor_note: "tǎn tè——取 t，舌尖顶齿送气"
       shape: "ㅌ 是 ㄷ 多一横：耳朵上多一层，吐口气"
     drill: "纸片测试：读 타 时纸片要动，读 다 时纸片不动；差别只在那一口气。"
-    audio_source: tts
-    audio_note: TTS 兜底；真人音槽位待补
+    audio_source: human
+    audio_note: 真人录音（torikorean 兔莉韩语 40 音静态音档；仅个人非商用学习，勿再分发）
   - id: ㅍ
     kind: consonant
     class: aspirated
@@ -305,8 +305,8 @@ letters:
       anchor_note: "péng——取 p，双唇爆开送气"
       shape: "ㅍ 是 ㅂ 多一横：膝盖上多一层，泼出去"
     drill: "纸片测试：读 파 时纸片被吹开，读 바 时纸片贴住不动。"
-    audio_source: tts
-    audio_note: TTS 兜底；真人音槽位待补
+    audio_source: human
+    audio_note: 真人录音（torikorean 兔莉韩语 40 音静态音档；仅个人非商用学习，勿再分发）
   - id: ㅎ
     kind: consonant
     class: aspirated
@@ -329,8 +329,8 @@ letters:
       shape: "ㅎ 是 ㅇ 戴顶帽子：喉咙上冒一口气"
     medial_sound: "弱化 / 脱落"
     medial_note: "词中常被吞掉：좋아요 读 [조아요]，싫어요 读 [시러요]"
-    audio_source: tts
-    audio_note: TTS 兜底；真人音槽位待补
+    audio_source: human
+    audio_note: 真人录音（torikorean 兔莉韩语 40 音静态音档；仅个人非商用学习，勿再分发）
   - id: ㄲ
     kind: consonant
     class: tense
@@ -352,8 +352,8 @@ letters:
       anchor_type: word
       anchor_note: "吓我一跳——ㄲ 比 ㄱ 更紧更短"
       shape: "ㄲ 是 ㄱ 写两遍：同一个音憋两次"
-    audio_source: tts
-    audio_note: TTS 兜底；真人音槽位待补
+    audio_source: human
+    audio_note: 真人录音（torikorean 兔莉韩语 40 音静态音档；仅个人非商用学习，勿再分发）
   - id: ㄸ
     kind: consonant
     class: tense
@@ -375,8 +375,8 @@ letters:
       anchor_type: word
       anchor_note: "跟我来——ㄸ 比 ㄷ 更紧更短"
       shape: "ㄸ 是 ㄷ 写两遍"
-    audio_source: tts
-    audio_note: TTS 兜底；真人音槽位待补
+    audio_source: human
+    audio_note: 真人录音（torikorean 兔莉韩语 40 音静态音档；仅个人非商用学习，勿再分发）
   - id: ㅃ
     kind: consonant
     class: tense
@@ -398,8 +398,8 @@ letters:
       anchor_type: word
       anchor_note: "亲亲——ㅃ 双唇先闭紧再弹开"
       shape: "ㅃ 是 ㅂ 写两遍"
-    audio_source: tts
-    audio_note: TTS 兜底；真人音槽位待补
+    audio_source: human
+    audio_note: 真人录音（torikorean 兔莉韩语 40 音静态音档；仅个人非商用学习，勿再分发）
   - id: ㅆ
     kind: consonant
     class: tense
@@ -420,8 +420,8 @@ letters:
       anchor_type: word
       anchor_note: "别吵架——ㅆ 摩擦更强，喉头收紧"
       shape: "ㅆ 是 ㅅ 写两遍"
-    audio_source: tts
-    audio_note: TTS 兜底；真人音槽位待补
+    audio_source: human
+    audio_note: 真人录音（torikorean 兔莉韩语 40 音静态音档；仅个人非商用学习，勿再分发）
   - id: ㅉ
     kind: consonant
     class: tense
@@ -443,8 +443,8 @@ letters:
       anchor_type: word
       anchor_note: "炸酱面——ㅉ 比 ㅈ 更紧，不送气"
       shape: "ㅉ 是 ㅈ 写两遍"
-    audio_source: tts
-    audio_note: TTS 兜底；真人音槽位待补
+    audio_source: human
+    audio_note: 真人录音（torikorean 兔莉韩语 40 音静态音档；仅个人非商用学习，勿再分发）
   - id: ㅏ
     kind: vowel
     class: basic
@@ -464,8 +464,8 @@ letters:
       anchor_type: idiom
       anchor_note: "hā hā——取 a，嘴自然张开"
       shape: "ㅏ 一竖加右短横：太阳从右边照过来"
-    audio_source: tts
-    audio_note: TTS 兜底；真人音槽位待补
+    audio_source: human
+    audio_note: 真人录音（torikorean 兔莉韩语 40 音静态音档；仅个人非商用学习，勿再分发）
   - id: ㅑ
     kind: vowel
     class: y-series
@@ -486,8 +486,8 @@ letters:
       anchor_type: idiom
       anchor_note: "yā——取 ya，开口前先带 y"
       shape: "ㅑ = ㅏ 加两横"
-    audio_source: tts
-    audio_note: TTS 兜底；真人音槽位待补
+    audio_source: human
+    audio_note: 真人录音（torikorean 兔莉韩语 40 音静态音档；仅个人非商用学习，勿再分发）
   - id: ㅓ
     kind: vowel
     class: basic
@@ -509,8 +509,8 @@ letters:
       anchor_type: idiom
       anchor_note: "è——取 eo，嘴半开、唇不圆"
       shape: "ㅓ 短横在左边：嘴半开，别读成「哦」"
-    audio_source: tts
-    audio_note: TTS 兜底；真人音槽位待补
+    audio_source: human
+    audio_note: 真人录音（torikorean 兔莉韩语 40 音静态音档；仅个人非商用学习，勿再分发）
   - id: ㅕ
     kind: vowel
     class: y-series
@@ -532,8 +532,8 @@ letters:
       anchor_type: idiom
       anchor_note: "yè——取 yeo，开头带短促 y"
       shape: "ㅕ = ㅓ 加两横"
-    audio_source: tts
-    audio_note: TTS 兜底；真人音槽位待补
+    audio_source: human
+    audio_note: 真人录音（torikorean 兔莉韩语 40 音静态音档；仅个人非商用学习，勿再分发）
   - id: ㅗ
     kind: vowel
     class: basic
@@ -555,8 +555,8 @@ letters:
       anchor_type: idiom
       anchor_note: "ǒu——取 o，嘴唇收圆"
       shape: "ㅗ 一横加向上短竖：嘴唇收圆"
-    audio_source: tts
-    audio_note: TTS 兜底；真人音槽位待补
+    audio_source: human
+    audio_note: 真人录音（torikorean 兔莉韩语 40 音静态音档；仅个人非商用学习，勿再分发）
   - id: ㅛ
     kind: vowel
     class: y-series
@@ -578,8 +578,8 @@ letters:
       anchor_type: idiom
       anchor_note: "yǒu——取 yo，先带 y 再圆唇"
       shape: "ㅛ = ㅗ 加两竖"
-    audio_source: tts
-    audio_note: TTS 兜底；真人音槽位待补
+    audio_source: human
+    audio_note: 真人录音（torikorean 兔莉韩语 40 音静态音档；仅个人非商用学习，勿再分发）
   - id: ㅜ
     kind: vowel
     class: basic
@@ -601,8 +601,8 @@ letters:
       anchor_type: idiom
       anchor_note: "wū——取 u，嘴唇前突"
       shape: "ㅜ 一横加向下短竖：嘴唇前突收圆"
-    audio_source: tts
-    audio_note: TTS 兜底；真人音槽位待补
+    audio_source: human
+    audio_note: 真人录音（torikorean 兔莉韩语 40 音静态音档；仅个人非商用学习，勿再分发）
   - id: ㅠ
     kind: vowel
     class: y-series
@@ -623,8 +623,8 @@ letters:
       anchor_type: idiom
       anchor_note: "yǔ——取 yu，先带 y 再圆唇"
       shape: "ㅠ = ㅜ 加两竖"
-    audio_source: tts
-    audio_note: TTS 兜底；真人音槽位待补
+    audio_source: human
+    audio_note: 真人录音（torikorean 兔莉韩语 40 音静态音档；仅个人非商用学习，勿再分发）
   - id: ㅡ
     kind: vowel
     class: basic
@@ -646,8 +646,8 @@ letters:
       anchor_type: idiom
       anchor_note: "zì——取「资」的韵母，不圆唇"
       shape: "ㅡ 一横：嘴唇向两边平展"
-    audio_source: tts
-    audio_note: TTS 兜底；真人音槽位待补
+    audio_source: human
+    audio_note: 真人录音（torikorean 兔莉韩语 40 音静态音档；仅个人非商用学习，勿再分发）
   - id: ㅣ
     kind: vowel
     class: basic
@@ -669,8 +669,8 @@ letters:
       anchor_type: idiom
       anchor_note: "yī——取 i，嘴角向两边拉开"
       shape: "ㅣ 一竖：嘴角向两边拉开"
-    audio_source: tts
-    audio_note: TTS 兜底；真人音槽位待补
+    audio_source: human
+    audio_note: 真人录音（torikorean 兔莉韩语 40 音静态音档；仅个人非商用学习，勿再分发）
   - id: ㅐ
     kind: vowel
     class: compound
@@ -691,8 +691,8 @@ letters:
       anchor_type: idiom
       anchor_note: "āi——取 ai，现代首尔音已接近 ㅔ"
       shape: "ㅐ = ㅏ + ㅣ，两个音叠在一起"
-    audio_source: tts
-    audio_note: TTS 兜底；真人音槽位待补
+    audio_source: human
+    audio_note: 真人录音（torikorean 兔莉韩语 40 音静态音档；仅个人非商用学习，勿再分发）
   - id: ㅒ
     kind: vowel
     class: y-series
@@ -714,8 +714,8 @@ letters:
       anchor_type: idiom
       anchor_note: "āi——取 yai，开头带短促 y"
       shape: "ㅒ = ㅑ + ㅣ"
-    audio_source: tts
-    audio_note: TTS 兜底；真人音槽位待补
+    audio_source: human
+    audio_note: 真人录音（torikorean 兔莉韩语 40 音静态音档；仅个人非商用学习，勿再分发）
   - id: ㅔ
     kind: vowel
     class: compound
@@ -737,8 +737,8 @@ letters:
       anchor_type: idiom
       anchor_note: "bēi——取 e，与 ㅐ 几乎同音"
       shape: "ㅔ = ㅓ + ㅣ"
-    audio_source: tts
-    audio_note: TTS 兜底；真人音槽位待补
+    audio_source: human
+    audio_note: 真人录音（torikorean 兔莉韩语 40 音静态音档；仅个人非商用学习，勿再分发）
   - id: ㅖ
     kind: vowel
     class: y-series
@@ -760,8 +760,8 @@ letters:
       anchor_type: idiom
       anchor_note: "xiè——取 ye，开头带短促 y"
       shape: "ㅖ = ㅕ + ㅣ"
-    audio_source: tts
-    audio_note: TTS 兜底；真人音槽位待补
+    audio_source: human
+    audio_note: 真人录音（torikorean 兔莉韩语 40 音静态音档；仅个人非商用学习，勿再分发）
   - id: ㅘ
     kind: vowel
     class: w-series
@@ -783,8 +783,8 @@ letters:
       anchor_type: idiom
       anchor_note: "wā——取 wa，先圆唇再张开"
       shape: "ㅘ = ㅗ + ㅏ"
-    audio_source: tts
-    audio_note: TTS 兜底；真人音槽位待补
+    audio_source: human
+    audio_note: 真人录音（torikorean 兔莉韩语 40 音静态音档；仅个人非商用学习，勿再分发）
   - id: ㅙ
     kind: vowel
     class: w-series
@@ -806,8 +806,8 @@ letters:
       anchor_type: idiom
       anchor_note: "wāi——取 wae，与 ㅞ 接近"
       shape: "ㅙ = ㅗ + ㅐ"
-    audio_source: tts
-    audio_note: TTS 兜底；真人音槽位待补
+    audio_source: human
+    audio_note: 真人录音（torikorean 兔莉韩语 40 音静态音档；仅个人非商用学习，勿再分发）
   - id: ㅝ
     kind: vowel
     class: w-series
@@ -829,8 +829,8 @@ letters:
       anchor_type: idiom
       anchor_note: "wō——取 wo，先圆唇再半开"
       shape: "ㅝ = ㅜ + ㅓ"
-    audio_source: tts
-    audio_note: TTS 兜底；真人音槽位待补
+    audio_source: human
+    audio_note: 真人录音（torikorean 兔莉韩语 40 音静态音档；仅个人非商用学习，勿再分发）
   - id: ㅞ
     kind: vowel
     class: w-series
@@ -852,8 +852,8 @@ letters:
       anchor_type: idiom
       anchor_note: "wèi——取 we，与 ㅙ 接近"
       shape: "ㅞ = ㅜ + ㅔ"
-    audio_source: tts
-    audio_note: TTS 兜底；真人音槽位待补
+    audio_source: human
+    audio_note: 真人录音（torikorean 兔莉韩语 40 音静态音档；仅个人非商用学习，勿再分发）
   - id: ㅚ
     kind: vowel
     class: w-series
@@ -875,8 +875,8 @@ letters:
       anchor_type: idiom
       anchor_note: "wéi——取 oe，口语常读成单音"
       shape: "ㅚ = ㅗ + ㅣ"
-    audio_source: tts
-    audio_note: TTS 兜底；真人音槽位待补
+    audio_source: human
+    audio_note: 真人录音（torikorean 兔莉韩语 40 音静态音档；仅个人非商用学习，勿再分发）
   - id: ㅟ
     kind: vowel
     class: w-series
@@ -898,8 +898,8 @@ letters:
       anchor_type: idiom
       anchor_note: "wēi——取 wi，圆唇变平"
       shape: "ㅟ = ㅜ + ㅣ"
-    audio_source: tts
-    audio_note: TTS 兜底；真人音槽位待补
+    audio_source: human
+    audio_note: 真人录音（torikorean 兔莉韩语 40 音静态音档；仅个人非商用学习，勿再分发）
   - id: ㅢ
     kind: vowel
     class: compound
@@ -921,5 +921,5 @@ letters:
       anchor_type: idiom
       anchor_note: "yī——取 ui，先 ㅡ 后 ㅣ"
       shape: "ㅢ = ㅡ + ㅣ"
-    audio_source: tts
-    audio_note: TTS 兜底；真人音槽位待补
+    audio_source: human
+    audio_note: 真人录音（torikorean 兔莉韩语 40 音静态音档；仅个人非商用学习，勿再分发）

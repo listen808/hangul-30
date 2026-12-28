@@ -1,5 +1,16 @@
 # 真人韩语音源调研（40 音）· 2026-12-07
 
+## 2026-12-28 更新：40 音已补全（个人非商用，0.23.16）
+
+- 来源：torikorean（兔莉韩语）公开静态音档 `https://torikorean.com/audio/phonetics/`，共 40 条：
+  - 19 辅音 `c-01..c-19.mp3` → 读**字母名称**（기역 니은 … 쌍지읒）
+  - 21 元音 `v-01..v-21.mp3` → 读字母本身（아 야 어 … 의）
+- 落盘：`audio/letters-human/<字母>.mp3`（40/40），清单见 `audio/letters-human/manifest.json`；导入脚本 `scripts/import-torikorean-letters.mjs`（`--force` 可重下）。
+- 格式：MP3 44.1 kHz，192 kbps（紧音 5 条 128 kbps），单条 0.55–1.83 秒，合计约 34.5 秒。
+- 接入：`content/hangul.yaml` 40 条 `audio_source: human`；`scripts/build.mjs` 优先取 `audio/letters-human/`，卡片 `a-<字母>` 与 `audioMap[<字母>]` 全部指向真人音（`answer.audio_source = human`）；构建报告「音频 1021 条，缺失 0」。
+- 口径差异：这 40 条只读「字母名 / 字母本音」，**不含例字**；例字仍走 `audio/letter-examples/`（113 条）。B 轨 `audio/letters-b/` 仍是离线合成男声，未替换。
+- 许可：音频版权归 torikorean 作者所有，站点无开源/商用许可；**仅限个人非商用学习**，`.gitignore` 已忽略 `*.mp3`，不进仓库；对外分发前须换自录（本文件方案 A）或取得作者书面授权。
+
 ## 结论先说
 
 公开许可、能直接商用的「40 音真人整包」**没有**。能找到的干净真人素材只覆盖辅音起音，字母名和 21 个元音都没有成套来源。

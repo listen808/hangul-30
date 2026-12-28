@@ -3858,7 +3858,7 @@
           return '<button class="chip" data-say="' + esc(w) + '">' + esc(w) + ' ♪</button>'
         }).join('') + '</div>' +
         wordSetHTML +
-        '<div class="footer-note">A/B 为两条' + (sel.audio_source === 'tts' ? '离线合成音轨，A 女声、B 男声，读音相同；真人录音尚未替换。' : '真人录音，读法相同、音色不同。') + '描红只做重合度评分，笔顺数字为教学常用值、逐笔路径待逐字复核；字母条长按可先听一句再决定进不进。</div>' +
+        '<div class="footer-note">A/B 为两条' + (sel.audio_source === 'tts' ? '离线合成音轨，A 女声、B 男声，读音相同；真人录音尚未替换。' : '音轨：A 为真人录音（读字母名），B 为离线合成男声；读音相同、音色不同。') + '描红只做重合度评分，笔顺数字为教学常用值、逐笔路径待逐字复核；字母条长按可先听一句再决定进不进。</div>' +
         letterPager +
         '</section>'
     }

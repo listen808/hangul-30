@@ -1,0 +1,330 @@
+{
+  "source": "torikorean.com/audio/phonetics（兔莉韩语 40 音静态音档）",
+  "baseUrl": "https://torikorean.com/audio/phonetics/",
+  "importedAt": "2026-12-28T07:11:21.444Z",
+  "count": 40,
+  "license": "音频版权归 torikorean 作者所有；仅限个人非商用学习，勿再分发。对外分发前请换自录（tools/record-letters.html）或取得作者授权。",
+  "note": "19 辅音读字母名称（기역…），21 元音读字母本身（아…）；不含例字，例字走 audio/letter-examples。",
+  "letters": [
+    {
+      "id": "ㄱ",
+      "file": "c-01.mp3",
+      "say": "기역",
+      "kind": "consonant",
+      "url": "https://torikorean.com/audio/phonetics/c-01.mp3",
+      "bytes": 21359
+    },
+    {
+      "id": "ㄴ",
+      "file": "c-02.mp3",
+      "say": "니은",
+      "kind": "consonant",
+      "url": "https://torikorean.com/audio/phonetics/c-02.mp3",
+      "bytes": 31390
+    },
+    {
+      "id": "ㄷ",
+      "file": "c-03.mp3",
+      "say": "디귿",
+      "kind": "consonant",
+      "url": "https://torikorean.com/audio/phonetics/c-03.mp3",
+      "bytes": 43928
+    },
+    {
+      "id": "ㄹ",
+      "file": "c-04.mp3",
+      "say": "리을",
+      "kind": "consonant",
+      "url": "https://torikorean.com/audio/phonetics/c-04.mp3",
+      "bytes": 31390
+    },
+    {
+      "id": "ㅁ",
+      "file": "c-05.mp3",
+      "say": "미음",
+      "kind": "consonant",
+      "url": "https://torikorean.com/audio/phonetics/c-05.mp3",
+      "bytes": 20105
+    },
+    {
+      "id": "ㅂ",
+      "file": "c-06.mp3",
+      "say": "비읍",
+      "kind": "consonant",
+      "url": "https://torikorean.com/audio/phonetics/c-06.mp3",
+      "bytes": 18851
+    },
+    {
+      "id": "ㅅ",
+      "file": "c-07.mp3",
+      "say": "시옷",
+      "kind": "consonant",
+      "url": "https://torikorean.com/audio/phonetics/c-07.mp3",
+      "bytes": 20732
+    },
+    {
+      "id": "ㅇ",
+      "file": "c-08.mp3",
+      "say": "이응",
+      "kind": "consonant",
+      "url": "https://torikorean.com/audio/phonetics/c-08.mp3",
+      "bytes": 26374
+    },
+    {
+      "id": "ㅈ",
+      "file": "c-09.mp3",
+      "say": "지읒",
+      "kind": "consonant",
+      "url": "https://torikorean.com/audio/phonetics/c-09.mp3",
+      "bytes": 20732
+    },
+    {
+      "id": "ㅊ",
+      "file": "c-10.mp3",
+      "say": "치읓",
+      "kind": "consonant",
+      "url": "https://torikorean.com/audio/phonetics/c-10.mp3",
+      "bytes": 16970
+    },
+    {
+      "id": "ㅋ",
+      "file": "c-11.mp3",
+      "say": "키읔",
+      "kind": "consonant",
+      "url": "https://torikorean.com/audio/phonetics/c-11.mp3",
+      "bytes": 16970
+    },
+    {
+      "id": "ㅌ",
+      "file": "c-12.mp3",
+      "say": "티읕",
+      "kind": "consonant",
+      "url": "https://torikorean.com/audio/phonetics/c-12.mp3",
+      "bytes": 17597
+    },
+    {
+      "id": "ㅍ",
+      "file": "c-13.mp3",
+      "say": "피읖",
+      "kind": "consonant",
+      "url": "https://torikorean.com/audio/phonetics/c-13.mp3",
+      "bytes": 18851
+    },
+    {
+      "id": "ㅎ",
+      "file": "c-14.mp3",
+      "say": "히읗",
+      "kind": "consonant",
+      "url": "https://torikorean.com/audio/phonetics/c-14.mp3",
+      "bytes": 18851
+    },
+    {
+      "id": "ㄲ",
+      "file": "c-15.mp3",
+      "say": "쌍기역",
+      "kind": "consonant",
+      "url": "https://torikorean.com/audio/phonetics/c-15.mp3",
+      "bytes": 20106
+    },
+    {
+      "id": "ㄸ",
+      "file": "c-16.mp3",
+      "say": "쌍디귿",
+      "kind": "consonant",
+      "url": "https://torikorean.com/audio/phonetics/c-16.mp3",
+      "bytes": 9239
+    },
+    {
+      "id": "ㅃ",
+      "file": "c-17.mp3",
+      "say": "쌍비읍",
+      "kind": "consonant",
+      "url": "https://torikorean.com/audio/phonetics/c-17.mp3",
+      "bytes": 8821
+    },
+    {
+      "id": "ㅆ",
+      "file": "c-18.mp3",
+      "say": "쌍시옷",
+      "kind": "consonant",
+      "url": "https://torikorean.com/audio/phonetics/c-18.mp3",
+      "bytes": 11328
+    },
+    {
+      "id": "ㅉ",
+      "file": "c-19.mp3",
+      "say": "쌍지읒",
+      "kind": "consonant",
+      "url": "https://torikorean.com/audio/phonetics/c-19.mp3",
+      "bytes": 9657
+    },
+    {
+      "id": "ㅏ",
+      "file": "v-01.mp3",
+      "say": "아",
+      "kind": "vowel",
+      "url": "https://torikorean.com/audio/phonetics/v-01.mp3",
+      "bytes": 18851
+    },
+    {
+      "id": "ㅑ",
+      "file": "v-02.mp3",
+      "say": "야",
+      "kind": "vowel",
+      "url": "https://torikorean.com/audio/phonetics/v-02.mp3",
+      "bytes": 20732
+    },
+    {
+      "id": "ㅓ",
+      "file": "v-03.mp3",
+      "say": "어",
+      "kind": "vowel",
+      "url": "https://torikorean.com/audio/phonetics/v-03.mp3",
+      "bytes": 18851
+    },
+    {
+      "id": "ㅕ",
+      "file": "v-04.mp3",
+      "say": "여",
+      "kind": "vowel",
+      "url": "https://torikorean.com/audio/phonetics/v-04.mp3",
+      "bytes": 20732
+    },
+    {
+      "id": "ㅗ",
+      "file": "v-05.mp3",
+      "say": "오",
+      "kind": "vowel",
+      "url": "https://torikorean.com/audio/phonetics/v-05.mp3",
+      "bytes": 20105
+    },
+    {
+      "id": "ㅛ",
+      "file": "v-06.mp3",
+      "say": "요",
+      "kind": "vowel",
+      "url": "https://torikorean.com/audio/phonetics/v-06.mp3",
+      "bytes": 20732
+    },
+    {
+      "id": "ㅜ",
+      "file": "v-07.mp3",
+      "say": "우",
+      "kind": "vowel",
+      "url": "https://torikorean.com/audio/phonetics/v-07.mp3",
+      "bytes": 18224
+    },
+    {
+      "id": "ㅠ",
+      "file": "v-08.mp3",
+      "say": "유",
+      "kind": "vowel",
+      "url": "https://torikorean.com/audio/phonetics/v-08.mp3",
+      "bytes": 19478
+    },
+    {
+      "id": "ㅡ",
+      "file": "v-09.mp3",
+      "say": "으",
+      "kind": "vowel",
+      "url": "https://torikorean.com/audio/phonetics/v-09.mp3",
+      "bytes": 19478
+    },
+    {
+      "id": "ㅣ",
+      "file": "v-10.mp3",
+      "say": "이",
+      "kind": "vowel",
+      "url": "https://torikorean.com/audio/phonetics/v-10.mp3",
+      "bytes": 17597
+    },
+    {
+      "id": "ㅐ",
+      "file": "v-11.mp3",
+      "say": "애",
+      "kind": "vowel",
+      "url": "https://torikorean.com/audio/phonetics/v-11.mp3",
+      "bytes": 18851
+    },
+    {
+      "id": "ㅒ",
+      "file": "v-12.mp3",
+      "say": "얘",
+      "kind": "vowel",
+      "url": "https://torikorean.com/audio/phonetics/v-12.mp3",
+      "bytes": 20732
+    },
+    {
+      "id": "ㅔ",
+      "file": "v-13.mp3",
+      "say": "에",
+      "kind": "vowel",
+      "url": "https://torikorean.com/audio/phonetics/v-13.mp3",
+      "bytes": 19478
+    },
+    {
+      "id": "ㅖ",
+      "file": "v-14.mp3",
+      "say": "예",
+      "kind": "vowel",
+      "url": "https://torikorean.com/audio/phonetics/v-14.mp3",
+      "bytes": 20732
+    },
+    {
+      "id": "ㅘ",
+      "file": "v-15.mp3",
+      "say": "와",
+      "kind": "vowel",
+      "url": "https://torikorean.com/audio/phonetics/v-15.mp3",
+      "bytes": 20732
+    },
+    {
+      "id": "ㅙ",
+      "file": "v-16.mp3",
+      "say": "왜",
+      "kind": "vowel",
+      "url": "https://torikorean.com/audio/phonetics/v-16.mp3",
+      "bytes": 20732
+    },
+    {
+      "id": "ㅚ",
+      "file": "v-17.mp3",
+      "say": "외",
+      "kind": "vowel",
+      "url": "https://torikorean.com/audio/phonetics/v-17.mp3",
+      "bytes": 21359
+    },
+    {
+      "id": "ㅝ",
+      "file": "v-18.mp3",
+      "say": "워",
+      "kind": "vowel",
+      "url": "https://torikorean.com/audio/phonetics/v-18.mp3",
+      "bytes": 20732
+    },
+    {
+      "id": "ㅞ",
+      "file": "v-19.mp3",
+      "say": "웨",
+      "kind": "vowel",
+      "url": "https://torikorean.com/audio/phonetics/v-19.mp3",
+      "bytes": 19478
+    },
+    {
+      "id": "ㅟ",
+      "file": "v-20.mp3",
+      "say": "위",
+      "kind": "vowel",
+      "url": "https://torikorean.com/audio/phonetics/v-20.mp3",
+      "bytes": 19478
+    },
+    {
+      "id": "ㅢ",
+      "file": "v-21.mp3",
+      "say": "의",
+      "kind": "vowel",
+      "url": "https://torikorean.com/audio/phonetics/v-21.mp3",
+      "bytes": 20105
+    }
+  ]
+}
