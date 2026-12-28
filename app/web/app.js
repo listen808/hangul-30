@@ -78,7 +78,8 @@
     pairs: '<path d="M4 8h14l-3-3M20 16H6l3 3"/>',
     dialogue: '<path d="M3 4h12v8H7l-4 3V4z"/><path d="M10 12h11v7h-3l-3 3v-3h-5v-7z"/>',
     intro: '<circle cx="12" cy="7.5" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>',
-    library: '<path d="M6 3h12v18l-6-4-6 4V3z"/>'
+    library: '<path d="M6 3h12v18l-6-4-6 4V3z"/>',
+    method: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5 13 13l-4.5 2.5L11 11z"/>'
   }
 
   var CP_DAYS = [7, 14, 21, 30]
@@ -151,6 +152,7 @@
   })
   var FINAL_WORDS = (C.phonology && C.phonology.finalWords) || []
   var MINIMAL_PAIRS = (C.phonology && C.phonology.minimalPairs) || []
+  var METHOD = C.method || null
   var NUMBERS = C.numbers || null
   var PASSIVE = (C.passive && C.passive.words) || []
   var INTRO_SCENE = (C.phrases.scenes || []).filter(function (s) { return s.id === 'intro' })[0] || null
@@ -216,6 +218,7 @@
       grammar: { practiced: {}, correct: {}, wrong: {}, quizRuns: [], quizLast: null },
       spell: { cho: 'ㄱ', jung: 'ㅏ', jong: '', out: '', runs: [], last: null },
       phonology: { runs: [], last: null, listenRuns: [], listenLast: null, finalRuns: [], finalLast: null },
+      method: { gates: {} },
       intro: { attempts: [] },
       library: { refs: [], drafts: [] },
       recordings: [],
@@ -393,6 +396,17 @@
         finalRuns: s.phonology && Array.isArray(s.phonology.finalRuns) ? s.phonology.finalRuns.slice(-12) : [],
         finalLast: s.phonology && s.phonology.finalLast && typeof s.phonology.finalLast === 'object' ? s.phonology.finalLast : null
       },
+      method: (function () {
+        var out = {}
+        var raw = s.method && s.method.gates && typeof s.method.gates === 'object' ? s.method.gates : {}
+        Object.keys(raw).forEach(function (id) {
+          var g = raw[id]
+          if (!g || typeof g !== 'object') return
+          var best = Math.max(0, Math.min(5, Math.floor(Number(g.best) || 0)))
+          out[id] = { best: best, passed: !!g.passed, at: typeof g.at === 'string' ? g.at : '' }
+        })
+        return { gates: out }
+      })(),
       intro: {
         attempts: s.intro && Array.isArray(s.intro.attempts) ? s.intro.attempts.slice(-4) : []
       },
@@ -494,6 +508,8 @@
   var lastRender = { name: null, param: null, key: null }
   // 每个页面离开时记住滚动位置、展开的 details 和横向条位置；返回时原样恢复
   var pageMemory = {}
+  // 方法课的页内实验状态（三关自测另存 state.method.gates）
+  var methodUI = { subj: 0, obj: 0, verb: 0, form: 0, particleQ: 0, particleAns: null, regCase: 0, regLevel: 0, pack: 0, run: null }
   // 转场来路只认「这次导航动作」，render() 消费一次即清空；
   // 不再用全局布尔等下一次渲染来读，避免一次没渲染就把后续切换全染成返回。
   var pendingBack = false
@@ -2212,7 +2228,7 @@
   // 场景筛选属于这种；字母详情仍是子页（要顶栏返回），但换字母时走内容层 swap。
   var IN_PAGE_PARAM = { phrases: 1 }
   // 这类页换参时只走内容层 swap，整页不重放转场
-  var IN_PAGE_SWAP = { phrases: 1, letters: 1 }
+  var IN_PAGE_SWAP = { phrases: 1, letters: 1, method: 1 }
 
   // 页面层级：底部标签页是 0，其余（详情、会话、测验、带参页）是 1。
   // 转场方向按层级差判断，而不是按「两边是否都在 NAV 里」——
@@ -2404,6 +2420,7 @@
     if (r.name === 'dialogue') { backNav(r.param ? 'dialogue' : 'today'); return }
     if (r.name === 'radio') { backNav(r.param ? 'radio' : 'today'); return }
     if (r.name === 'map') { backNav('today'); return }
+    if (r.name === 'method') { backNav('today'); return }
     if (r.name === 'final') { backNav('today'); return }
     if (r.name === 'quiz') { backNav(navReturn || quizParent(r.param)); return }
     if (r.name === 'oral') { backNav('final'); return }
@@ -3108,6 +3125,7 @@
         (todayStory ? '<button class="quick" data-nav="reading/' + esc(todayStory.id) + '"><div class="t">' + icon('library') + '<span>今日微阅读</span></div><div class="d">' + esc(todayStory.titleZh) + ' · ' + todayStory.sentences.length + ' 句</div></button>' : '') +
         '<button class="quick" data-nav="journal"><div class="t">' + icon('review') + '<span>今日手账</span></div><div class="d">3 个词 · 今日一句 · 写一句</div></button>' +
         '<button class="quick" data-nav="phrases"><div class="t">' + icon('phrases') + '<span>' + C.phrases.scenes.length + ' 个场景</span></div><div class="d">' + C.stats.phrases + ' 句，可跟读连播</div></button>' +
+        '<button class="quick" data-nav="method"><div class="t">' + icon('method') + '<span>方法课</span></div><div class="d">三关自测 · 包装纸 · 助词 · 句型包</div></button>' +
         '<button class="quick" data-nav="practice"><div class="t">' + icon('review') + '<span>练习中心</span></div><div class="d">错题 · 薄弱卡 · 5/10/20 分钟</div></button>' +
       '</div>' +
       '<details class="more-tools">' +
@@ -3120,6 +3138,7 @@
         }).join('') +
       '</details>' +
       '<div class="footer-note">单词卡用间隔复习（FSRS 6）调度：目标留存 90%，忘记 / 模糊 / 记住三档，最长间隔 60 天。旧版固定间隔记录会在首次评分时自动迁移。' +
+        '<br>每天 30–60 分钟就够，允许休息 1–2 天再继续；先练嘴，再练耳。' +
         '<br>键盘：空格翻面 · 1–4 评分 · Ctrl/⌘K 搜索 · Esc 返回。</div>' +
       '</div>'
   }
@@ -4174,6 +4193,7 @@
         '</div>' +
         resumeRow +
         '<div class="letter-groups" data-swap>' + grid + '</div>' +
+        '<div class="method-inline"><span class="small muted">40 音看过一轮后，去方法课练「三支施工队 + 三关自测」。</span><button type="button" class="btn ghost small" data-nav="method/sound">去方法课 · 发音 →</button></div>' +
         '<p class="footer-note">按发音分四组记：松音 5、紧音 5、送气音 5、鼻音 / 流音 4。口诀只用来记单个字母；拼成音节、进到词和句子里，一律读韩文原字，不要用汉字标音。</p>')) +
       '</div>'
   }
@@ -4542,6 +4562,7 @@
         '<h3 style="margin-top:var(--sp-4)">5 个例句</h3>' +
         '<ul class="examples grammar-examples">' + examples + '</ul>' +
       '</section>' +
+      '<div class="method-inline"><span class="small muted">方法课用 8 个动词演示「包装纸 -다」，再用 6 道题分清 은/는、이/가、을/를。</span><button type="button" class="btn ghost small" data-nav="method/sentence">去方法课 · 造句 →</button></div>' +
       '<div class="footer-note">替换词来自本机内置的句型替换表；动词给的是词典形，练的时候要按公式变形，不是原样照读。</div>' +
       '</div>'
   }
@@ -4777,6 +4798,7 @@
             '<button class="btn small" data-action="start-phonology" data-mode="listen">' + (lastListen ? '再测' : '开始') + '</button></div>' +
         '</div>' +
       '</section>' +
+      '<div class="method-inline"><span class="small muted">双收音连读、ㅎ 规则和收音三关自测，在方法课里按「先收住 → 再搬走 → 最后变」练。</span><button type="button" class="btn ghost small" data-nav="method/sound">去方法课 · 发音 →</button></div>' +
       '<div class="footer-note">音变不是加规则，而是读到条件反射；7 条规则按频率排序，遇到例外再记。' +
         (last ? '<br>看字选音最近：' + last.accuracy + '%（' + last.correct + '/' + last.total + '），' + esc(String(last.at).slice(0, 10)) : '') +
         (lastListen ? '<br>听音选写法最近：' + lastListen.accuracy + '%（' + lastListen.correct + '/' + lastListen.total + '），' + esc(String(lastListen.at).slice(0, 10)) : '') +
@@ -6386,6 +6408,410 @@
       '</div>'
   }
 
+  function methodGatesPassed() {
+    if (!METHOD || !METHOD.gates || !state.method || !state.method.gates) return 0
+    return METHOD.gates.filter(function (g) { return state.method.gates[g.id] && state.method.gates[g.id].passed }).length
+  }
+  function methodScrollTo(sel) {
+    setTimeout(function () {
+      var el = document.querySelector(sel)
+      if (!el) return
+      var top = el.getBoundingClientRect().top + window.scrollY - 76
+      window.scrollTo(0, Math.max(0, top))
+    }, 30)
+  }
+
+  /* ---------- 方法课：把朴老师 32 条教学归纳成 10 个可交互模块 ---------- */
+  function methodView(param) {
+    if (!METHOD) {
+      return '<div class="page method-page">' + pageHead({ back: '今日', eyebrow: 'Method · 方法课', title: '方法课', desc: '方法课内容尚未随包构建。' }) +
+        '<div class="soft card"><p class="small muted">请先运行 npm run build 生成内容包，再重新打开页面。</p></div></div>'
+    }
+    var TABS = [
+      { id: 'sound', lab: '发音', sub: '三队 · 三关 · 易混音 · 螺旋' },
+      { id: 'sentence', lab: '造句', sub: '字词句 · 包装纸 · 助词' },
+      { id: 'speak', lab: '表达', sub: '句型包 · 礼貌层级' },
+      { id: 'rhythm', lab: '节奏', sub: '每天 30–60 分钟 · 阶段自检' }
+    ]
+    var tab = TABS.some(function (t) { return t.id === param }) ? param : 'sound'
+    var finalById = {}
+    ;((C.phonology && C.phonology.finalSounds) || []).forEach(function (f) { finalById[f.id] = f })
+    var savedGates = (state.method && state.method.gates) || {}
+    var gatesPassed = METHOD.gates.filter(function (g) { return savedGates[g.id] && savedGates[g.id].passed }).length
+    var body = ''
+
+    if (tab === 'sound') {
+      /* 1. 发音部位 · 三支施工队 */
+      var teamsHTML = METHOD.articulation.map(function (team, ti) {
+        var sounds = team.sounds.map(function (s) {
+          var fs = finalById[s.finalId] || {}
+          var ex = fs.example || {}
+          return '<div class="team-sound">' +
+            '<div class="between"><button type="button" class="sound-letter korean" data-letter-audio="' + esc(s.letter) + '" data-voice="A" aria-label="播放 ' + esc(s.letter) + ' 的发音">' + esc(s.letter) + ' <span class="sound-play">♪</span></button>' +
+              '<span class="role-tag">' + esc(s.kind) + ' · ' + esc(s.role) + '</span></div>' +
+            '<div class="small team-tip">' + esc(s.tip) + '</div>' +
+            (ex.kr ? '<button type="button" class="example-link" data-say="' + esc(ex.kr) + '"><span class="korean">' + esc(ex.kr) + '</span> ' + esc(ex.zh) + ' <span class="sound-play">♪</span></button>' : '') +
+            '</div>'
+        }).join('')
+        return '<article class="team-card">' +
+          '<div class="between"><h3><span class="method-dot">' + (ti + 1) + '</span>' + esc(team.team) + '</h3><span class="chip">' + esc(team.place) + '</span></div>' +
+          '<p class="small muted team-check">' + esc(team.check) + '</p>' +
+          '<div class="team-sounds">' + sounds + '</div>' +
+          '</article>'
+      }).join('')
+
+      /* 2. 三关自测 */
+      var gateHTML = ''
+      if (methodUI.run) {
+        var run = methodUI.run
+        var gate = METHOD.gates[run.gate] || METHOD.gates[0]
+        if (!run.done) {
+          var q = gate.questions[run.q]
+          var picked = run.picked
+          var opts = q.options.map(function (opt, oi) {
+            var cls = 'gate-opt'
+            if (picked !== null) {
+              if (oi === q.answer) cls += ' is-right'
+              else if (oi === picked) cls += ' is-wrong'
+            }
+            return '<button type="button" class="' + cls + '" data-action="method-gate-pick" data-idx="' + oi + '"' +
+              (picked !== null ? ' disabled' : '') + ' aria-pressed="' + (picked === oi ? 'true' : 'false') + '">' +
+              '<span class="gate-opt-letter">' + String.fromCharCode(65 + oi) + '</span><span>' + esc(opt) + '</span></button>'
+          }).join('')
+          var fb = ''
+          if (picked !== null) {
+            var ok = picked === q.answer
+            fb = '<div class="gate-feedback ' + (ok ? 'is-right' : 'is-wrong') + '">' +
+              '<div class="between"><b>' + (ok ? '答对了' : '再想一步') + '</b>' +
+                '<span class="tiny muted">正确答案：' + String.fromCharCode(65 + q.answer) + '</span></div>' +
+              '<p class="small">' + esc(q.why) + '</p>' +
+              '<button type="button" class="btn primary small" data-action="method-gate-next">' +
+                (run.q < gate.questions.length - 1 ? '下一题 →' : '看结果 →') + '</button></div>'
+          }
+          gateHTML = '<div class="gate-run soft">' +
+            '<div class="between"><span class="eyebrow">' + esc(gate.title) + '</span><span class="chip">第 ' + (run.q + 1) + ' / ' + gate.questions.length + ' 题</span></div>' +
+            '<div class="method-progress" aria-hidden="true"><i style="width:' + Math.round(run.q / gate.questions.length * 100) + '%"></i></div>' +
+            '<div class="gate-q">' + esc(q.prompt) + '</div>' +
+            '<div class="gate-options">' + opts + '</div>' + fb +
+            '<div class="between gate-run-foot"><span class="tiny muted">本关门槛：5 题答对 ' + gate.pass + ' 题</span>' +
+              '<button type="button" class="chip" data-action="method-gate-close">退出本关</button></div>' +
+            '</div>'
+        } else {
+          var passed = run.correct >= gate.pass
+          var nextIdx = run.gate + 1
+          gateHTML = '<div class="gate-run gate-done soft">' +
+            '<div class="eyebrow">' + esc(gate.title) + ' · 结果</div>' +
+            '<div class="gate-score"><b>' + run.correct + '</b><span>/ ' + gate.questions.length + ' 题正确</span></div>' +
+            '<p class="small">' + esc(passed ? '通过：' + gate.desc : '还差一点：先回「' + gate.nextLabel + '」复习，再回来重测；不需要一次硬背。') + '</p>' +
+            '<div class="actions">' +
+              (passed && nextIdx < METHOD.gates.length ? '<button type="button" class="btn primary small" data-action="method-gate-open" data-gate="' + nextIdx + '">进入第 ' + (nextIdx + 1) + ' 关 →</button>' : '') +
+              (!passed ? '<button type="button" class="btn primary small" data-action="method-gate-open" data-gate="' + run.gate + '">再测一次</button>' : '') +
+              '<button type="button" class="btn ghost small" data-nav="' + esc(gate.next) + '">' + esc(gate.nextLabel) + '</button>' +
+              '<button type="button" class="btn ghost small" data-action="method-gate-close">返回三关总览</button>' +
+            '</div></div>'
+        }
+      } else {
+        gateHTML = '<div class="gate-list">' + METHOD.gates.map(function (g, gi) {
+          var rec = savedGates[g.id]
+          var statusTxt = rec && rec.passed ? '已通过 · 最佳 ' + rec.best + ' / 5' : rec ? '最佳 ' + rec.best + ' / 5 · 可再测' : '还没测'
+          return '<article class="gate-card' + (rec && rec.passed ? ' is-pass' : '') + '">' +
+            '<div class="between"><h3>' + esc(g.title) + '</h3><span class="chip">' + statusTxt + '</span></div>' +
+            '<p class="small muted">' + esc(g.desc) + '</p>' +
+            '<div class="between"><span class="tiny muted">门槛：5 题答对 ' + g.pass + ' 题</span>' +
+              '<button type="button" class="btn small" data-action="method-gate-open" data-gate="' + gi + '">' + (rec ? '再测一次' : '开始这一关') + ' →</button></div>' +
+            '</article>'
+        }).join('') + '</div>'
+        if (gatesPassed === METHOD.gates.length) {
+          gateHTML += '<div class="method-callout is-good"><b>三关全部通过</b><span class="small muted">可以开始背词、学语法了：去 48 句型看「积木 + 零件」。</span>' +
+            '<button type="button" class="btn small" data-nav="grammar">去 48 句型 →</button></div>'
+        }
+      }
+
+      /* 6. 易混音三连 */
+      var tripletsHTML = METHOD.triplets.map(function (tp) {
+        return '<article class="triplet-card">' +
+          '<div class="between"><h3>' + esc(tp.title) + '</h3><span class="tiny muted">' + tp.items.length + ' 个音</span></div>' +
+          '<p class="small muted">' + esc(tp.tip) + '</p>' +
+          '<div class="triplet-sounds">' + tp.items.map(function (it) {
+            return '<div class="triplet-item">' +
+              '<button type="button" class="triplet-letter korean" data-letter-audio="' + esc(it.letter) + '" data-voice="A" aria-label="播放 ' + esc(it.letter) + '">' + esc(it.letter) + ' <span class="sound-play">♪</span></button>' +
+              '<div><b class="small">' + esc(it.role) + '</b><div class="tiny muted">' + esc(it.tip) + '</div></div></div>'
+          }).join('') + '</div>' +
+          '<div class="chiprow triplet-syllables">' + (tp.syllables || []).map(function (sy) {
+            return '<button type="button" class="chip chip-btn" data-say="' + esc(sy) + '">' + esc(sy) + ' ♪</button>'
+          }).join('') + '</div>' +
+          '<div class="triplet-words">' + (tp.words || []).map(function (w) {
+            return '<button type="button" class="triplet-word" data-say="' + esc(w.kr) + '"><span class="korean">' + esc(w.kr) + '</span><span class="tiny muted">' + esc(w.zh) + '</span> ♪</button>'
+          }).join('') + '</div>' +
+          '</article>'
+      }).join('')
+
+      /* 7. 螺旋复习 */
+      var spiralHTML = METHOD.spiral.steps.map(function (s) {
+        return '<div class="spiral-step">' +
+          '<span class="spiral-n">' + s.step + '</span>' +
+          '<div class="spiral-copy"><h3>' + esc(s.title) + '</h3><p class="small muted">' + esc(s.desc) + '</p>' +
+            '<button type="button" class="btn ghost small" data-nav="' + esc(s.action) + '">' + esc(s.actionLabel) + ' →</button></div>' +
+          '</div>'
+      }).join('')
+      var spiralDemo = METHOD.spiral.demo.map(function (d) {
+        return '<div class="spiral-demo-row">' +
+          '<div class="spiral-demo-words"><button type="button" class="chip chip-btn" data-say="' + esc(d.written) + '">' + esc(d.written) + ' ♪</button>' +
+            '<span class="muted" aria-hidden="true">→</span>' +
+            '<button type="button" class="chip chip-btn is-on" data-say="' + esc(d.pronounced) + '">' + esc(d.pronounced) + ' ♪</button></div>' +
+          '<div class="small muted">' + esc(d.split + ' · ' + d.why) + '</div></div>'
+      }).join('')
+
+      body = '<div class="method-tab-body" data-swap="1">' +
+        '<div class="method-lead"><b>先练嘴，再练耳</b><span>字 → 词 → 句：发音是固定的，先看部位和嘴型，再跟读。</span></div>' +
+        '<section class="method-sec">' +
+          '<div class="between"><h2><span class="method-n">1</span>发音部位 · 三支施工队</h2><span class="tiny muted">7 个代表音</span></div>' +
+          '<p class="small muted method-sec-desc">27 个收音不用逐个背，按双唇、舌尖、舌根三队归到 7 个代表音；先分「堵死 / 鼻音」。</p>' +
+          '<div class="team-grid">' + teamsHTML + '</div>' +
+          '<ul class="method-notes">' + METHOD.articulationNotes.map(function (n) { return '<li>' + esc(n) + '</li>' }).join('') + '</ul>' +
+        '</section>' +
+        '<section class="method-sec" id="method-gates">' +
+          '<div class="between"><h2><span class="method-n">2</span>三关自测</h2><span class="tiny muted">已过 ' + gatesPassed + ' / 3 关</span></div>' +
+          '<p class="small muted method-sec-desc">见字能拼 → 收音与双收音 → 连读与音变。按门槛分流，不必一次全测。</p>' +
+          gateHTML +
+        '</section>' +
+        '<section class="method-sec">' +
+          '<div class="between"><h2><span class="method-n">6</span>易混音 · 最小组对比</h2><span class="tiny muted">送气 / 松 / 紧 · 元音</span></div>' +
+          '<p class="small muted method-sec-desc">先慢速对比同部位的三档，再带入元音拼读；元音 ㅐ/ㅔ、ㅒ/ㅖ 口语近同，但拼写不能混。</p>' +
+          '<div class="triplet-grid">' + tripletsHTML + '</div>' +
+          '<div class="method-more"><span class="small muted">已内置 15 组最小对立，可继续做听音选词。</span><button type="button" class="btn ghost small" data-nav="quiz/pairs">去最小对立听辨 →</button></div>' +
+        '</section>' +
+        '<section class="method-sec">' +
+          '<div class="between"><h2><span class="method-n">7</span>螺旋复习 · 收音 → 连读 → 音变</h2><span class="tiny muted">4 步</span></div>' +
+          '<p class="small muted method-sec-desc">不要求背规则；先分别读两个字，再快速连读，剩下靠例词积累。</p>' +
+          '<div class="spiral-list">' + spiralHTML + '</div>' +
+          '<div class="spiral-demos soft"><div class="eyebrow">连读 / 音变拆步</div>' + spiralDemo + '</div>' +
+        '</section>' +
+        '</div>'
+    }
+
+    if (tab === 'sentence') {
+      /* 3. 字 → 词 → 句 */
+      var subj = METHOD.builder.subjects[methodUI.subj] || METHOD.builder.subjects[0]
+      var obj = METHOD.builder.objects[methodUI.obj] || METHOD.builder.objects[0]
+      var subjKr = subj.kr + subj.topic
+      var objKr = obj.kr + obj.particle
+      var sentence = subjKr + ' ' + objKr + ' ' + obj.verb
+      var subjChips = METHOD.builder.subjects.map(function (s, i) {
+        return '<button type="button" class="chip chip-btn' + (i === methodUI.subj ? ' is-on' : '') + '" data-action="method-builder-subj" data-i="' + i + '" aria-pressed="' + (i === methodUI.subj ? 'true' : 'false') + '"><span class="korean">' + esc(s.kr) + '</span> · ' + esc(s.zh) + '</button>'
+      }).join('')
+      var objChips = METHOD.builder.objects.map(function (o, i) {
+        return '<button type="button" class="chip chip-btn' + (i === methodUI.obj ? ' is-on' : '') + '" data-action="method-builder-obj" data-i="' + i + '" aria-pressed="' + (i === methodUI.obj ? 'true' : 'false') + '"><span class="korean">' + esc(o.kr) + '</span> · ' + esc(o.zh) + '</button>'
+      }).join('')
+      var builderHTML = '<section class="method-sec">' +
+        '<div class="between"><h2><span class="method-n">3</span>字 → 词 → 句 · 主宾谓造句</h2><span class="tiny muted">选主语 + 宾语</span></div>' +
+        '<p class="small muted method-sec-desc">' + esc(METHOD.builder.tip) + '</p>' +
+        '<div class="builder-board soft">' +
+          '<div class="builder-pick"><span class="builder-label">主语</span><div class="chiprow">' + subjChips + '</div></div>' +
+          '<div class="builder-pick"><span class="builder-label">宾语</span><div class="chiprow">' + objChips + '</div></div>' +
+          '<div class="word-order" aria-label="韩语语序">' +
+            '<div class="word-token token-subj"><span class="tok-tag">主语</span><b class="korean">' + esc(subjKr) + '</b></div>' +
+            '<div class="word-token token-obj"><span class="tok-tag">宾语</span><b class="korean">' + esc(objKr) + '</b></div>' +
+            '<div class="word-token token-verb"><span class="tok-tag">动词</span><b class="korean">' + esc(obj.verb) + '</b></div>' +
+          '</div>' +
+          '<div class="builder-compare">' +
+            '<div><span class="tiny muted">中文语序 · 主谓宾</span><div class="builder-cn">' + esc(subj.zh) + ' <i>+</i> ' + esc(obj.verbZh) + ' <i>+</i> ' + esc(obj.zh) + '</div></div>' +
+            '<div class="builder-arrow" aria-hidden="true">→</div>' +
+            '<div><span class="tiny muted">韩语语序 · 主宾谓</span><div class="korean builder-kr">' + esc(sentence) + '</div></div>' +
+          '</div>' +
+          '<div class="between builder-foot"><button type="button" class="btn small" data-say="' + esc(sentence) + '">♪ 听整句</button>' +
+            '<span class="tiny muted">' + esc(subj.note + ' · ' + obj.note) + '</span></div>' +
+        '</div>' +
+        '<div class="method-callout"><b>名词是积木</b><span class="small muted">积木后面贴助词：은/는 提话题、이/가 聚焦主语、을/를 标宾语。下一步把动词的词干和词尾拆开。</span></div>' +
+        '</section>'
+
+      /* 4. 包装纸实验室 */
+      var verb = METHOD.wrapper.verbs[methodUI.verb] || METHOD.wrapper.verbs[0]
+      var ending = METHOD.wrapper.endings[methodUI.form] || METHOD.wrapper.endings[0]
+      var form = verb.forms[methodUI.form] || verb.forms[0]
+      var verbChips = METHOD.wrapper.verbs.map(function (v, i) {
+        return '<button type="button" class="chip chip-btn' + (i === methodUI.verb ? ' is-on' : '') + '" data-action="method-wrap-verb" data-i="' + i + '" aria-pressed="' + (i === methodUI.verb ? 'true' : 'false') + '"><span class="korean">' + esc(v.dict) + '</span> · ' + esc(v.zh) + '</button>'
+      }).join('')
+      var endingChips = METHOD.wrapper.endings.map(function (e, i) {
+        return '<button type="button" class="chip chip-btn' + (i === methodUI.form ? ' is-on' : '') + '" data-action="method-wrap-form" data-i="' + i + '" aria-pressed="' + (i === methodUI.form ? 'true' : 'false') + '">' + esc(e.label) + '</button>'
+      }).join('')
+      var wrapperHTML = '<section class="method-sec">' +
+        '<div class="between"><h2><span class="method-n">4</span>包装纸实验室 · 词干 + 词尾</h2><span class="tiny muted">8 动词 × 5 词尾</span></div>' +
+        '<p class="small muted method-sec-desc">' + esc(METHOD.wrapper.tip) + '</p>' +
+        '<div class="wrapper-lab soft">' +
+          '<div class="wrap-pick"><span class="builder-label">选动词原形</span><div class="chiprow">' + verbChips + '</div></div>' +
+          '<div class="wrap-pick"><span class="builder-label">换上词尾</span><div class="chiprow">' + endingChips + '</div></div>' +
+          '<div class="wrap-peel">' +
+            '<div class="peel-original"><span class="tiny muted">原形</span><span class="korean">' + esc(verb.stem) + '<em class="peel-paper">' + esc(verb.dict.slice(verb.stem.length)) + '</em></span><span class="peel-label">包装纸 ' + esc(verb.dict.slice(verb.stem.length)) + '</span></div>' +
+            '<div class="peel-arrow" aria-hidden="true">↓ 撕掉包装纸</div>' +
+            '<div class="peel-stem"><span class="tiny muted">词干</span><b class="korean">' + esc(verb.stem) + '</b></div>' +
+          '</div>' +
+          '<div class="wrap-build">' +
+            '<span class="wrap-piece korean">' + esc(verb.stem) + '</span><span class="wrap-op">+</span>' +
+            '<span class="wrap-piece is-ending">' + esc(ending.ending) + '</span><span class="wrap-op">→</span>' +
+            '<button type="button" class="wrap-result korean" data-say="' + esc(form.form) + '">' + esc(form.form) + ' <span class="sound-play">♪</span></button>' +
+          '</div>' +
+          '<div class="wrap-note"><span class="small">' + esc(form.zh) + '</span><span class="tiny muted">' + esc(form.note) + '</span></div>' +
+        '</div>' +
+        '</section>'
+
+      /* 5. 助词对比实验室 */
+      var pcards = METHOD.particles.cards.map(function (c) {
+        return '<article class="particle-card">' +
+          '<div class="between"><h3 class="korean">' + esc(c.particle) + '</h3><span class="chip">' + esc(c.tag) + '</span></div>' +
+          '<p class="tiny muted">' + esc(c.focus + ' · ' + c.tip) + '</p>' +
+          c.examples.map(function (ex) {
+            return '<div class="particle-ex"><div class="between"><button type="button" class="korean particle-ex-kr" data-say="' + esc(ex.kr) + '">' + esc(ex.kr) + ' <span class="sound-play">♪</span></button></div>' +
+              '<div class="small muted">' + esc(ex.zh) + ' · ' + esc(ex.note) + '</div></div>'
+          }).join('') +
+          '</article>'
+      }).join('')
+      var pqList = METHOD.particles.quiz
+      var pq = pqList[methodUI.particleQ] || pqList[0]
+      var pa = methodUI.particleAns
+      var popts = pq.options.map(function (opt, i) {
+        return '<button type="button" class="chip chip-btn korean' + (pa === i ? (i === pq.options.indexOf(pq.answer) ? ' is-on' : ' is-off') : '') + '" data-action="method-particle-pick" data-i="' + i + '"' + (pa !== null ? ' disabled' : '') + '>' + esc(opt) + '</button>'
+      }).join('')
+      var pfeedback = ''
+      if (pa !== null) {
+        var pcorrect = pq.options[pa] === pq.answer
+        pfeedback = '<div class="particle-feedback ' + (pcorrect ? 'is-right' : 'is-wrong') + '">' +
+          '<div class="between"><b>' + (pcorrect ? '答对了' : '再想一步') + '</b><button type="button" class="chip chip-btn" data-say="' + esc(pq.sentence) + '">♪ 听整句</button></div>' +
+          '<div class="korean particle-full">' + esc(pq.sentence) + '</div>' +
+          '<p class="small muted">' + esc(pq.why) + '</p>' +
+          '<button type="button" class="btn primary small" data-action="method-particle-next">' + (methodUI.particleQ < pqList.length - 1 ? '下一题 →' : '重新开始') + '</button>' +
+          '</div>'
+      }
+      var particleHTML = '<section class="method-sec">' +
+        '<div class="between"><h2><span class="method-n">5</span>助词对比 · 贴身份标签</h2><span class="tiny muted">은/는 · 이/가 · 을/를</span></div>' +
+        '<p class="small muted method-sec-desc">' + esc(METHOD.particles.intro) + '</p>' +
+        '<div class="particle-grid">' + pcards + '</div>' +
+        '<div class="particle-quiz soft">' +
+          '<div class="between"><span class="eyebrow">助词小测</span><span class="chip">第 ' + (methodUI.particleQ + 1) + ' / ' + pqList.length + ' 题</span></div>' +
+          '<p class="particle-context">' + esc(pq.context) + '</p>' +
+          '<div class="particle-sentence"><span class="korean">' + esc(pq.before) + '</span><span class="particle-blank' + (pa === null ? '' : (pq.options[pa] === pq.answer ? ' is-right' : ' is-wrong')) + '">' + esc(pa === null ? '?' : pq.options[pa]) + '</span><span class="korean">' + esc(pq.after) + '</span></div>' +
+          '<div class="chiprow particle-opts">' + popts + '</div>' + pfeedback +
+        '</div>' +
+        '</section>'
+
+      body = '<div class="method-tab-body" data-swap="1">' +
+        '<div class="method-lead"><b>积木 + 零件</b><span>名词直接当积木；动词原形带「-다」包装纸，拆出词干再换词尾；助词贴在名词后面标身份。</span></div>' +
+        builderHTML + wrapperHTML + particleHTML +
+        '</div>'
+    }
+
+    if (tab === 'speak') {
+      /* 8. 生活主题句型包 */
+      var pack = METHOD.packs[methodUI.pack] || METHOD.packs[0]
+      var packTabs = METHOD.packs.map(function (p, i) {
+        return '<button type="button" class="chip chip-btn' + (i === methodUI.pack ? ' is-on' : '') + '" data-action="method-pack" data-i="' + i + '" aria-pressed="' + (i === methodUI.pack ? 'true' : 'false') + '">' + esc(p.title) + '</button>'
+      }).join('')
+      var packList = pack.items.map(function (it, i) {
+        var key = it.key && it.key.trim() !== it.kr ? '<span class="pack-key">' + esc(it.key.trim()) + '</span>' : ''
+        return '<div class="pack-row">' +
+          '<span class="pack-n">' + (i + 1) + '</span>' +
+          '<div class="pack-copy"><div class="korean pack-kr">' + esc(it.kr) + '</div><div class="small muted">' + esc(it.zh) + '</div>' + key + '</div>' +
+          '<button type="button" class="play" data-say="' + esc(it.kr) + '" aria-label="播放 ' + esc(it.kr) + '">♪</button>' +
+          '</div>'
+      }).join('')
+      var packsHTML = '<section class="method-sec">' +
+        '<div class="between"><h2><span class="method-n">8</span>生活主题句型包</h2><span class="tiny muted">' + pack.items.length + ' 条</span></div>' +
+        '<p class="small muted method-sec-desc">把发音落到词与句：-고 싶어요 10 句、네 六种语境、두 10 词、星期跟读。</p>' +
+        '<div class="chiprow pack-tabs">' + packTabs + '</div>' +
+        '<div class="pack-panel soft"><div class="between"><h3>' + esc(pack.title) + '</h3><span class="chip">' + pack.items.length + ' 条</span></div>' +
+          '<p class="small muted">' + esc(pack.tip) + '</p>' +
+          '<div class="pack-list">' + packList + '</div></div>' +
+        '<div class="method-more"><span class="small muted">数词两套体系与时间表达在数字页；句型例句在 48 句型。</span>' +
+          '<span class="row"><button type="button" class="btn ghost small" data-nav="numbers">数字 / 时间 →</button><button type="button" class="btn ghost small" data-nav="grammar">48 句型 →</button></span></div>' +
+        '</section>'
+
+      /* 9. 敬语层级 */
+      var regCase = METHOD.register.cases[methodUI.regCase] || METHOD.register.cases[0]
+      var regLevel = regCase.forms[methodUI.regLevel] || regCase.forms[0]
+      var regCaseChips = METHOD.register.cases.map(function (c, i) {
+        return '<button type="button" class="chip chip-btn' + (i === methodUI.regCase ? ' is-on' : '') + '" data-action="method-reg-case" data-i="' + i + '" aria-pressed="' + (i === methodUI.regCase ? 'true' : 'false') + '">' + esc(c.zh) + '</button>'
+      }).join('')
+      var regLevelChips = regCase.forms.map(function (f, i) {
+        return '<button type="button" class="chip chip-btn' + (i === methodUI.regLevel ? ' is-on' : '') + '" data-action="method-reg-level" data-i="' + i + '" aria-pressed="' + (i === methodUI.regLevel ? 'true' : 'false') + '">' + esc(f.label) + '</button>'
+      }).join('')
+      var regRows = regCase.forms.map(function (f, i) {
+        return '<button type="button" class="reg-row' + (i === methodUI.regLevel ? ' is-on' : '') + '" data-action="method-reg-level" data-i="' + i + '">' +
+          '<span class="tiny muted">' + esc(f.label) + ' · ' + esc(f.ending) + '</span><span class="korean">' + esc(f.form) + '</span></button>'
+      }).join('')
+      var registerHTML = '<section class="method-sec">' +
+        '<div class="between"><h2><span class="method-n">9</span>口语礼貌层级</h2><span class="tiny muted">同句三档切换</span></div>' +
+        '<p class="small muted method-sec-desc">' + esc(METHOD.register.tip) + '</p>' +
+        '<div class="reg-lab soft">' +
+          '<div class="wrap-pick"><span class="builder-label">选一句话</span><div class="chiprow">' + regCaseChips + '</div></div>' +
+          '<div class="wrap-pick"><span class="builder-label">选礼貌层级</span><div class="chiprow">' + regLevelChips + '</div></div>' +
+          '<div class="reg-result">' +
+            '<div class="between"><span class="eyebrow">' + esc(regCase.zh + ' · ' + regLevel.label) + '</span><span class="chip">' + esc(regLevel.ending) + '</span></div>' +
+            '<div class="reg-form korean">' + esc(regLevel.form) + '</div>' +
+            '<div class="small muted">' + esc(regLevel.when) + '</div>' +
+            '<div class="actions"><button type="button" class="btn small" data-say="' + esc(regLevel.form) + '">♪ 听这句</button>' +
+              '<button type="button" class="btn ghost small" data-nav="grammar">去 48 句型看语体例句 →</button></div>' +
+          '</div>' +
+          '<div class="reg-compare">' + regRows + '</div>' +
+        '</div>' +
+        '</section>'
+
+      body = '<div class="method-tab-body" data-swap="1">' +
+        '<div class="method-lead"><b>把话说到位</b><span>同一句话按场合换包装：日常礼貌最安全，正式敬语更庄重，半语只留给朋友和同龄人。</span></div>' +
+        packsHTML + registerHTML +
+        '</div>'
+    }
+
+    if (tab === 'rhythm') {
+      /* 10. 学习节奏与阶段自检 */
+      var tipsHTML = METHOD.rhythm.tips.map(function (t, i) {
+        return '<article class="rhythm-tip soft"><span class="method-dot">' + (i + 1) + '</span><div><h3>' + esc(t.title) + '</h3><p class="small muted">' + esc(t.body) + '</p></div></article>'
+      }).join('')
+      var paceHTML = METHOD.rhythm.pace.map(function (p) {
+        return '<div class="pace-card"><div class="tiny muted">' + esc(p.k) + '</div><div class="pace-v">' + esc(p.v) + '</div><div class="tiny muted">' + esc(p.d) + '</div></div>'
+      }).join('')
+      var cpHTML = METHOD.rhythm.checkpoints.map(function (cp, i) {
+        return '<div class="checkpoint-row">' +
+          '<span class="method-dot">' + (i + 1) + '</span>' +
+          '<div class="checkpoint-copy"><b>' + esc(cp.title) + '</b><div class="small muted">' + esc(cp.desc) + '</div></div>' +
+          '<button type="button" class="btn ghost small" data-nav="' + esc(cp.nav) + '">' + esc(cp.label) + ' →</button>' +
+          '</div>'
+      }).join('')
+      body = '<div class="method-tab-body" data-swap="1">' +
+        '<div class="method-lead"><b>每天 30–60 分钟就够</b><span>持续开口比每周突击更有效；允许休息 1–2 天再回来，不把打卡变成焦虑。</span></div>' +
+        '<section class="method-sec">' +
+          '<div class="between"><h2><span class="method-n">10</span>学习节奏 · 温和坚持</h2><span class="tiny muted">不设过重负担</span></div>' +
+          '<div class="rhythm-tips">' + tipsHTML + '</div>' +
+          '<div class="pace-grid">' + paceHTML + '</div>' +
+          '<div class="soft rhythm-gate-status"><div class="between"><div><b>方法课自检进度</b><div class="small muted">三关已过 ' + gatesPassed + ' / 3 关 · 阶段自检比只看天数更有用</div></div>' +
+            '<button type="button" class="btn small" data-nav="method/sound">去三关自测 →</button></div></div>' +
+        '</section>' +
+        '<section class="method-sec">' +
+          '<div class="between"><h2>阶段自检</h2><span class="tiny muted">4 个阶段</span></div>' +
+          '<p class="small muted method-sec-desc">先学透 40 音 + 第一册；当天内容尽量当天说出来一次。</p>' +
+          '<div class="checkpoint-list">' + cpHTML + '</div>' +
+        '</section>' +
+        '<div class="footer-note">方法课 10 项：发音三队 · 三关自测 · 字词句 · 包装纸 · 助词对比 · 易混音 · 螺旋复习 · 句型包 · 礼貌层级 · 学习节奏。</div>' +
+        '</div>'
+    }
+
+    var tabsHTML = '<nav class="method-tabs" aria-label="方法课分类">' + TABS.map(function (t) {
+      var on = t.id === tab
+      return '<button type="button" class="method-tab' + (on ? ' is-on' : '') + '" data-nav="method/' + t.id + '" aria-current="' + (on ? 'page' : 'false') + '">' +
+        '<b>' + esc(t.lab) + '</b><span>' + esc(t.sub) + '</span></button>'
+    }).join('') + '</nav>'
+
+    return '<div class="page method-page">' +
+      pageHead({
+        back: '今日',
+        eyebrow: 'Method · 方法课',
+        title: '方法课',
+        desc: '把 EZ韩语_朴老师 32 条教学归纳成 10 个可交互练习：发音部位、三关自测、字词句、包装纸、助词对比、易混音、螺旋复习、句型包、礼貌层级与学习节奏。',
+        right: '<span class="chip">三关 ' + gatesPassed + ' / 3</span>'
+      }) +
+      tabsHTML + body +
+      '</div>'
+  }
+
   function mapView() {
     var learned = learnCount()
     var totalCardN = totalCards()
@@ -6417,6 +6843,14 @@
           { nav: 'phonology', ic: 'phonology', t: '音变规则', d: '7 规则 · 例词 · 听辨对立', prog: '已测 ' + ((state.phonology.runs || []).length + (state.phonology.listenRuns || []).length) + ' 轮', pct: null },
           { nav: 'numbers', ic: 'numbers', t: '数字 / 时间', d: '两套数词 · 量词 · 报时间价格' },
           { nav: 'typing', ic: 'spell', t: '韩语打字', d: '2-set 键盘 · 拼出单词 · 正确率', prog: '已通过 ' + typingPassed + ' 词', pct: Math.min(100, typingPassed / 20 * 100) }
+        ]
+      },
+      {
+        title: '方法课 · 把韩语搭起来', desc: '用朴老师的方法，把字 → 词 → 句串成一条路。', items: [
+          { nav: 'method/sound', ic: 'method', t: '发音三队 · 三关自测', d: '7 代表音 · 3 关 15 题 · 7 组易混音', prog: '已过 ' + methodGatesPassed() + ' / 3 关', pct: null },
+          { nav: 'method/sentence', ic: 'grammar', t: '字词句 · 包装纸 · 助词', d: '主宾谓造句 · 8 动词 × 5 词尾 · 6 题对比', prog: '把积木拼成句子', pct: null },
+          { nav: 'method/speak', ic: 'phrases', t: '生活句型包 · 礼貌层级', d: '-고 싶어 10 句 · 네 6 语境 · 두 10 词', prog: '同句三档切换', pct: null },
+          { nav: 'method/rhythm', ic: 'review', t: '学习节奏 · 阶段自检', d: '每天 30–60 分钟 · 允许休息 1–2 天', prog: '4 个阶段', pct: null }
         ]
       },
       {
@@ -6459,7 +6893,7 @@
         '</button>'
     }
     return '<div class="page map-page">' +
-      pageHead({ back: '今日', eyebrow: 'Guide · 学习地图', title: '学习地图', desc: '按「从零开始 → 每天主线 → 用起来 → 回看收藏」看清 30 天里所有入口，以及下一步该去哪。' }) +
+      pageHead({ back: '今日', eyebrow: 'Guide · 学习地图', title: '学习地图', desc: '按「从零开始 → 方法课 → 每天主线 → 用起来 → 回看收藏」看清 30 天里所有入口，以及下一步该去哪。' }) +
       '<div class="statrow map-stats">' +
         '<div class="soft stat"><div class="n">' + learned + '</div><div class="k">已学卡 / ' + totalCardN + '</div></div>' +
         '<div class="soft stat"><div class="n">' + lm.seen + '/' + lm.total + '</div><div class="k">40 音看过</div></div>' +
@@ -6832,7 +7266,7 @@
           format: 'hangul30.h30',
           version: 2,
           schemaVersion: 2,
-          app: '0.28.0',
+          app: '0.29.0',
           exportedAt: new Date().toISOString(),
           checksum: bundleChecksum(state, recordings),
           progress: state,
@@ -7789,6 +8223,7 @@
       '<section class="soft" style="margin-top:var(--sp-3)"><h2>例句</h2>' + (n.samples || []).map(function (x) {
         return '<div class="numline"><button class="listenbtn" data-say="' + esc(x.kr) + '" aria-label="播放例句 ' + esc(x.kr) + '">♪</button><div><b class="korean">' + esc(x.kr) + '</b><div class="tiny muted">' + esc(x.zh) + '</div></div></div>'
       }).join('') + '</section>' +
+      '<div class="method-inline"><span class="small muted">星期跟读、-고 싶어 10 句和 네 六种语境，收在方法课「表达」里。</span><button type="button" class="btn ghost small" data-nav="method/speak">去方法课 · 表达 →</button></div>' +
       '<div class="footer-note">数字没有单独做测验；先在 D7 前把两套 1–10 和 12 个量词读顺，再在句型里替换价格/时间。</div>' +
       '</div>'
   }
@@ -8695,6 +9130,7 @@
       : r.name === 'dialogue' ? dialogueView(r.param)
       : r.name === 'radio' ? radioView(r.param)
       : r.name === 'map' ? mapView()
+      : r.name === 'method' ? methodView(r.param)
       : r.name === 'decode' ? decodeView()
       : r.name === 'typing' ? typingView()
       : r.name === 'journal' ? journalView(r.param)
@@ -8993,6 +9429,77 @@
     }
     if (action === 'start') { startSession(); return }
     if (action === 'plan-toggle') { togglePlanDone(Number(t.dataset.plan)); return }
+    if (action === 'method-gate-open') {
+      var mgi = Number(t.dataset.gate) || 0
+      if (!METHOD || !METHOD.gates || !METHOD.gates[mgi]) return
+      stopSpeech()
+      methodUI.run = { gate: mgi, q: 0, picked: null, correct: 0, done: false }
+      render()
+      methodScrollTo('.gate-run')
+      return
+    }
+    if (action === 'method-gate-pick') {
+      var mrun = methodUI.run
+      if (!mrun || mrun.done || mrun.picked !== null || !METHOD || !METHOD.gates) return
+      var mgate = METHOD.gates[mrun.gate]
+      var mq = mgate && mgate.questions[mrun.q]
+      var midx = Number(t.dataset.idx)
+      if (!mq || !(midx >= 0 && midx < mq.options.length)) return
+      mrun.picked = midx
+      if (midx === mq.answer) mrun.correct++
+      render()
+      return
+    }
+    if (action === 'method-gate-next') {
+      var mrun2 = methodUI.run
+      if (!mrun2 || mrun2.done || mrun2.picked === null || !METHOD || !METHOD.gates) return
+      var mgate2 = METHOD.gates[mrun2.gate]
+      if (!mgate2) return
+      if (mrun2.q < mgate2.questions.length - 1) {
+        mrun2.q++
+        mrun2.picked = null
+        render()
+        methodScrollTo('.gate-run')
+      } else {
+        mrun2.done = true
+        state.method = state.method || { gates: {} }
+        state.method.gates = state.method.gates || {}
+        var mprev = state.method.gates[mgate2.id] || { best: 0, passed: false }
+        var mbest = Math.max(Number(mprev.best) || 0, mrun2.correct)
+        var mpass = !!mprev.passed || mrun2.correct >= mgate2.pass
+        state.method.gates[mgate2.id] = { best: mbest, passed: mpass, at: new Date().toISOString() }
+        save()
+        render()
+        methodScrollTo('.gate-run')
+        toast(mrun2.correct >= mgate2.pass ? '通过：' + mrun2.correct + ' / ' + mgate2.questions.length + ' 题' : '最佳 ' + mbest + ' / ' + mgate2.questions.length + '，先回 ' + mgate2.nextLabel + ' 复习')
+      }
+      return
+    }
+    if (action === 'method-gate-close') { methodUI.run = null; render(); methodScrollTo('#method-gates'); return }
+    if (action === 'method-builder-subj') { methodUI.subj = Math.max(0, Number(t.dataset.i) || 0); render(); return }
+    if (action === 'method-builder-obj') { methodUI.obj = Math.max(0, Number(t.dataset.i) || 0); render(); return }
+    if (action === 'method-wrap-verb') { methodUI.verb = Math.max(0, Number(t.dataset.i) || 0); render(); return }
+    if (action === 'method-wrap-form') { methodUI.form = Math.max(0, Number(t.dataset.i) || 0); render(); return }
+    if (action === 'method-particle-pick') {
+      if (methodUI.particleAns !== null) return
+      var pqs = (METHOD && METHOD.particles && METHOD.particles.quiz) || []
+      var pqi = methodUI.particleQ
+      var pidx = Number(t.dataset.i)
+      if (!pqs[pqi] || !(pidx >= 0 && pidx < pqs[pqi].options.length)) return
+      methodUI.particleAns = pidx
+      render()
+      return
+    }
+    if (action === 'method-particle-next') {
+      var plist = (METHOD && METHOD.particles && METHOD.particles.quiz) || []
+      methodUI.particleAns = null
+      methodUI.particleQ = (methodUI.particleQ + 1) % Math.max(1, plist.length)
+      render()
+      return
+    }
+    if (action === 'method-reg-case') { methodUI.regCase = Math.max(0, Number(t.dataset.i) || 0); render(); return }
+    if (action === 'method-reg-level') { methodUI.regLevel = Math.max(0, Number(t.dataset.i) || 0); render(); return }
+    if (action === 'method-pack') { methodUI.pack = Math.max(0, Number(t.dataset.i) || 0); render(); return }
     if (action === 'ahead-start') {
       if (dayIndex() >= 30) { toast('已经是第 30 天'); return }
       state.aheadDate = dateKey()

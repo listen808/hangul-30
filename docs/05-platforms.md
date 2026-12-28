@@ -739,3 +739,16 @@ M6 若换 SQLite，可改为 zip：`progress.json` + `recordings/` + `manifest.j
 - **验收**：`npm run check` 通过（1633 音频引用 / 1439 文件 / 20.0 MB，缺失 0）；`npm run build:web` 输出 2,388,144 bytes；`verify-025`、`verify-026`、`verify-027-nav` 全部退出码 0、`ERRORS: []`、溢出 0；390×844 与 1280×900 改前/改后截图对比，无独立子 Agent 评审。
 - **版本与四包**：0.28.0 / versionCode 58；Web 内核 SHA256 `6bf4fbf617b31c13684168762e5ae2127c70d086e997a68092ac41c0b3c8b297`；轻量 APK 30,310,429 / `1fe48f0e…`；完整 APK 155,889,801 / `361946c0…`；setup 17,684,110 / `de6d1f63…`；ZIP 17,419,824 / `6d6b9b16…`；两版 APK 签名通过、内置 index 同 SHA，lite 含 1670 MP3；`dist/SHA256SUMS-0.28.0.txt`。
 - **边界**：只做视觉与展示结构优化；不搬运 torikorean 版权素材；离线单机与个人非商用边界不变。
+
+---
+
+## 五十四、0.29.0 方法课（2026-12-29，个人非商用）
+
+- **依据**：`docs/37-ez-korean-teacher-notes.md` 对抖音博主「EZ韩语_朴老师」32 条作品归纳的 10 条教学法/产品建议，全部做成独立「方法课」`#/method`（发音 / 造句 / 表达 / 节奏），原创例句，不搬运原视频、图片、音频、题库。
+- **内容数据**：新增 `content/method.yaml`；`scripts/build.mjs` 校验 10 个模块并注入 `data/content.bundle.json`：发音三队 7 代表音、三关 15 题（5 对 4 / 5 对 4 / 5 对 2）、主宾谓造句（3 主语 × 4 宾语）、包装纸（8 动词 × 5 词尾）、助词 3 张对比卡 + 6 题、易混音 7 组、螺旋复习 4 步 + 5 个连读/音变拆步例、4 个生活句型包（-고 싶어 10 / 네 6 / 두 10 / 星期 7）、口语礼貌三档（3 句 × 3 档）、学习节奏 4 提示 + 3 段时长 + 4 阶段自检。
+- **交互与状态**：`methodView(param)` 渲染 4 tab，`IN_PAGE_SWAP` 切页内内容、`replaceState` 不压历史；三关自测逐题判分并写 `state.method.gates[gateId] = { best, passed, at }`（`normalize` 兼容旧进度并限制 0–5）；结果、切题、退出自动滚回关卡区域；方法课返回走 `backNav('today')`。
+- **入口**：今日页主快捷新增「方法课」（main-quick 6 → 7）并加底部温和节奏提示；学习地图新增第 2 阶段「方法课 · 把韩语搭起来」4 卡（地图 5 阶段 27 卡）；字母表、48 句型、音变规则、数字/时间页加 `.method-inline` 虚线入口直达对应 tab。
+- **视觉**：`app/web/styles.css` 追加 0.29.0 `method-*` 与 `.method-inline` 样式；沿用暖纸 tokens、单一朱红 accent，无渐变/发光，触控区 ≥44px，hover / active / focus-visible 齐备。
+- **音频边界**：发音模块的字母音、7 代表音例词、音变拆步例词复用已有离线 MP3；新增句型包例句与少数未内置音轨词走 `speak()` 系统韩语语音兜底，不新增/不搬运音频文件。
+- **验收**：`node --check app/web/app.js` / `npm run check` / `npm run build:web` 通过（方法课 10 模块校验通过，387 卡，展示句缺失 0，音频 1633 条 / 1439 文件 / 20.0 MB）；`smoke-method` 58/58、0 error，390/1280 溢出 0 并截图自查；`verify-025`、`verify-026`、`verify-027-nav` 全通过；未派独立子 Agent 视觉评审。
+- **版本与四包**：0.29.0 / versionCode 59；Web 内核 2,474,134 bytes / SHA256 `2348a6dc11026ff86e91c8a358612c8e7e169e373a69f9412d60d517d8f907ea`；轻量 APK 30,352,061 / `14e975e3…`；完整 APK 155,931,433 / `2d595caa…`；便携 ZIP 17,440,608 / `e50ac4da…`；安装包 17,699,226 / `7c450e31…`；两版 APK 签名通过、内置 index 同 SHA；`dist/SHA256SUMS-0.29.0.txt`。详见 `docs/38-method-course-0.29.0.md`。

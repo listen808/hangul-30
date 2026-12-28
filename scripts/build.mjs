@@ -62,6 +62,7 @@ const tongueFile = readYaml('tongue.yaml') // 可选：40 音收官绕口令
 const dialogueFile = readYaml('dialogue.yaml')
 const readingFile = readYaml('reading.yaml')
 const extensionFile = readYaml('extension.yaml')
+const methodFile = readYaml('method.yaml') // 方法课：朴老师教学法产品化练习
 
 // ---------- 字母 ----------
 const letters = hangul?.letters ?? []
@@ -600,6 +601,52 @@ for (const d of planDays ?? []) {
   }
 }
 
+// ---------- 方法课校验（0.29.0）----------
+const methodData = methodFile
+if (!methodData) err('method.yaml 缺失')
+else {
+  const art = methodData.articulation ?? []
+  const artSounds = art.flatMap((t) => t.sounds ?? [])
+  if (art.length !== 3) err(`method.articulation 应为 3 支施工队，当前 ${art.length}`)
+  if (artSounds.length !== 7) err(`method.articulation 应为 7 个代表音，当前 ${artSounds.length}`)
+  for (const s of artSounds) {
+    if (!finalSoundsOut.some((f) => f.id === s.finalId)) err(`method.articulation 代表音 ${s.letter} 的 finalId=${s.finalId} 不存在`)
+  }
+  const gates = methodData.gates ?? []
+  if (gates.length !== 3) err(`method.gates 应为 3 关，当前 ${gates.length}`)
+  for (const g of gates) {
+    const qs = g.questions ?? []
+    if (qs.length !== 5) err(`method.gates ${g.id} 应为 5 题，当前 ${qs.length}`)
+    if (!(g.pass >= 1 && g.pass <= 5)) err(`method.gates ${g.id} pass 越界`)
+    for (const [qi, q] of qs.entries()) {
+      if (!Array.isArray(q.options) || q.options.length < 2) err(`method.gates ${g.id} 第 ${qi + 1} 题选项不足`)
+      if (!Number.isInteger(q.answer) || q.answer < 0 || q.answer >= (q.options?.length ?? 0)) err(`method.gates ${g.id} 第 ${qi + 1} 题 answer 越界`)
+      if (!q.why || !q.prompt) err(`method.gates ${g.id} 第 ${qi + 1} 题缺少 prompt/why`)
+    }
+  }
+  const wrap = methodData.wrapper ?? {}
+  if ((wrap.verbs ?? []).length !== 8) err(`method.wrapper.verbs 应为 8 个动词，当前 ${(wrap.verbs ?? []).length}`)
+  if ((wrap.endings ?? []).length !== 5) err(`method.wrapper.endings 应为 5 个词尾，当前 ${(wrap.endings ?? []).length}`)
+  for (const v of wrap.verbs ?? []) {
+    if ((v.forms ?? []).length !== (wrap.endings ?? []).length) err(`method.wrapper ${v.id} 的词尾数量与 endings 不一致`)
+  }
+  if ((methodData.builder?.subjects ?? []).length < 3) err('method.builder.subjects 不足 3 个')
+  if ((methodData.builder?.objects ?? []).length !== 4) err('method.builder.objects 应为 4 个')
+  if ((methodData.particles?.quiz ?? []).length !== 6) err('method.particles.quiz 应为 6 题')
+  if ((methodData.triplets ?? []).length !== 7) err(`method.triplets 应为 7 组，当前 ${(methodData.triplets ?? []).length}`)
+  if ((methodData.packs ?? []).length !== 4) err('method.packs 应为 4 个主题包')
+  if ((methodData.packs ?? []).find((p) => p.id === 'want')?.items?.length !== 10) err('method.packs want 应为 10 句')
+  if ((methodData.packs ?? []).find((p) => p.id === 'ne')?.items?.length !== 6) err('method.packs ne 应为 6 种语境')
+  if ((methodData.packs ?? []).find((p) => p.id === 'du')?.items?.length !== 10) err('method.packs du 应为 10 词')
+  if ((methodData.packs ?? []).find((p) => p.id === 'week')?.items?.length !== 7) err('method.packs week 应为 7 天')
+  if ((methodData.register?.cases ?? []).length !== 3) err('method.register.cases 应为 3 组')
+  for (const c of methodData.register?.cases ?? []) {
+    if ((c.forms ?? []).length !== 3) err(`method.register ${c.id} 应有 3 个层级`)
+  }
+  if ((methodData.spiral?.steps ?? []).length !== 4) err('method.spiral.steps 应为 4 步')
+  if ((methodData.rhythm?.checkpoints ?? []).length !== 4) err('method.rhythm.checkpoints 应为 4 个阶段')
+}
+
 // ---------- 输出 ----------
 const audioFileSet = new Set()
 for (const rel of Object.values(audioMap)) if (rel) audioFileSet.add(rel)
@@ -623,6 +670,7 @@ const bundle = {
   dialogue: dialogues,
   reading: { stories },
   extension: { weeks: extWeeks },
+  method: methodData ?? null,
   cards,
   audioMap,
   audioBMap,
@@ -665,7 +713,8 @@ const report = [
   `句型 ${bundle.stats.patterns}/48  主动词 ${bundle.stats.words}/260  只读词 ${bundle.stats.passive}/200  句 ${bundle.stats.phrases}/230  场景 ${scenes.length}/20`,
   `计划 ${bundle.stats.planDays}/30  卡片 ${bundle.stats.cards}/387  音频 ${bundle.stats.audio} 条（卡 ${bundle.stats.cardAudio} + 句 ${bundle.stats.phraseAudio} + 收音 ${bundle.stats.finalAudio} + 收音词 ${bundle.stats.finalWordAudio} + 对立 ${bundle.stats.pairAudio} + 例词 ${bundle.stats.exampleAudio} + 字母B音 ${bundle.stats.letterAudioB} + 句B音 ${bundle.stats.phraseAudioB} + 句型例句 ${bundle.stats.grammarExamplesAudio} + 语体 ${bundle.stats.registerAudio} + 对话 ${bundle.stats.dialogueAudio} + 阅读 ${bundle.stats.readingAudio}；展示句缺失 ${displayAudio.missing}）`,
   `对话 ${dialogueIds.length} 场景 × ${dialogueIds.length ? dialogues[dialogueIds[0]].steps.length : 0} 轮  微阅读 ${stories.length} 篇/${stories.reduce((n, s) => n + (s.sentences?.length ?? 0), 0)} 句  延展 ${extWeeks.length} 周`,
-  `离线音频文件 ${bundle.stats.audioFiles} 个 / ${(bundle.stats.audioBytes / 1048576).toFixed(1)} MB（随包内置）`
+  `离线音频文件 ${bundle.stats.audioFiles} 个 / ${(bundle.stats.audioBytes / 1048576).toFixed(1)} MB（随包内置）`,
+  `方法课 ${methodData ? '10 个模块' : '缺失'}：发音三队 7 代表音 · 三关 15 题 · 包装纸 8 动词 × 5 词尾 · 助词 6 题 · 易混音 7 组 · 句型包 4 个`
 ]
 console.log('— 构建报告 —')
 report.forEach((l) => console.log(l))

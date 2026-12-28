@@ -578,3 +578,10 @@
 - 改动：顶栏朱红「30」印章；页头一笔朱红短线；标题/正文收敛 400–500 字重、页标题 `clamp(28px,7vw,34px)`；今日日号/统计/进度页数字改韩文衬线；桌面版心 1440px、160px 纸卡侧栏、今日页 ≥1280px 左右分栏、顶栏进度靠右；场景条改下划线索引标签，角色切换改无边框分段控件，短语播放改圆钮；字母格加淡田字格；电台列表手机单列/桌面双列并带序号与进度线；重画 `listen` 耳机图标；移除装饰性渐变。
 - 验收：`npm run check` / `npm run build:web` / `node --check app\web\app.js` 通过；`verify-025/026/027-nav` 全部退出码 0、`ERRORS: []`、溢出 0；390/1280 改前改后截图自查，未派独立子 Agent 评审。
 - 版本与产物：0.28.0 / versionCode 58；Web 内核 2,388,144 bytes / `6bf4fbf6…`；四包 30,310,429 / 155,889,801 / 17,419,824 / 17,684,110；lite 含 1670 MP3；详见 `docs/05-platforms.md` 五十三与 `docs/36-ui-polish-0.28.0.md`。
+
+## 0.29.0 方法课执行状态（2026-12-29，个人非商用）
+
+- 依据：`docs/37-ez-korean-teacher-notes.md` 第七节 10 条建议全部落地；只学教学法与产品流程，所有例句与讲解原创编写，不搬运原视频/音频/图片。
+- 改动：新增 `content/method.yaml`（10 模块）与 `#/method` 四 tab 方法课（发音三队 7 代表音 + 三关 15 题、主宾谓造句、8×5 包装纸、助词对比 + 6 题、易混音 7 组、螺旋复习 5 拆步例、4 个生活句型包、礼貌三档、节奏提示与阶段自检）；`scripts/build.mjs` 加 10 模块完整性校验；`app/web/app.js` 加 `methodView`、`state.method.gates` 持久化、动作处理、今日主快捷 7 项、地图第 2 阶段（5 阶段 27 卡）、四页 `method-inline` 入口与返回今日；`app/web/styles.css` 追加 `method-*` 样式。
+- 验收：`npm run check` / `npm run build:web` / `node --check app\web\app.js` 通过；`smoke-method` 58/58、0 error，390/1280 无横向溢出；`verify-025/026/027-nav` 全部通过；截图自查，未派独立子 Agent 评审。
+- 版本与产物：0.29.0 / versionCode 59；Web 内核 2,474,134 bytes / `2348a6dc…`；四包 30,352,061 / 155,931,433 / 17,440,608 / 17,699,226；详见 `docs/05-platforms.md` 五十四与 `docs/38-method-course-0.29.0.md`。
