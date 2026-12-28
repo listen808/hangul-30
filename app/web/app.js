@@ -74,7 +74,7 @@
     play: '<path d="M9 6v12l10-6-10-6z"/>',
     vocab: '<rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 9h6M9 13h4"/>',
     passive: '<path d="M2 12s4-6 10-6 10 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/>',
-    listen: '<path d="M7 9a5 5 0 0 1 10 0c0 4-3 4-3 7"/><path d="M6 9a6 6 0 0 1 12 0"/>',
+    listen: '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4" height="7" rx="1.6"/><rect x="17" y="13" width="4" height="7" rx="1.6"/>',
     pairs: '<path d="M4 8h14l-3-3M20 16H6l3 3"/>',
     dialogue: '<path d="M3 4h12v8H7l-4 3V4z"/><path d="M10 12h11v7h-3l-3 3v-3h-5v-7z"/>',
     intro: '<circle cx="12" cy="7.5" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>',
@@ -2703,7 +2703,7 @@
   function topbarHTML() {
     return '<header class="topbar"><div class="topbar-inner">' +
       '<button type="button" class="top-back" data-action="app-back" aria-label="返回" hidden><span aria-hidden="true">←</span></button>' +
-      '<div class="brand"><span class="mark">한글 30</span><span class="sub">30 DAYS</span></div>' +
+      '<div class="brand"><span class="mark">한글 <b class="stamp">30</b></span><span class="sub">30 DAYS</span></div>' +
       '<div class="top-progress" role="progressbar" aria-label="学习进度" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-valuetext="0 / 0 张"><div class="bar"><i></i></div><span></span></div>' +
       '</div></header>'
   }
@@ -3034,7 +3034,8 @@
       dots += '<span class="' + cls + '" title="D' + d + '"></span>'
     }
 
-    return '<div class="page">' +
+    return '<div class="page today-page">' +
+      '<div class="today-top">' +
       '<header class="page-head today-head">' +
         '<div class="between"><span class="eyebrow">第 ' + day + ' 天 · 今日计划' + (aheadOn ? ' · 已提前 D' + study : '') + '</span>' +
           '<span class="chip">已勾 ' + planCount + '/3</span></div>' +
@@ -3067,6 +3068,7 @@
         (backupDue() ? '<button type="button" class="backup-note" data-action="export-bundle"><span><b>' + backupText() + '</b><small>换机或重装前，导出 .h30 把进度和录音一起带走。</small></span><span aria-hidden="true">导出 →</span></button>' : '') +
         (todayDone ? '<button type="button" class="review-cta" data-nav="review"><span>今天学了什么？</span><b>看今日回顾 →</b></button>' : '') +
       '</section>' +
+      '</div>' +
       '<div class="between plan-head"><h2>今日三段计划</h2><span class="small muted">' + planCount + '/3 已勾</span></div>' +
       '<div class="blocks" data-return="today">' +
         planRows.map(function (row, i) {
@@ -6323,8 +6325,10 @@
           var ln = radioLines(id).length
           var hc = radioHeardCount(id)
           return '<button class="quick radio-card' + (hc >= ln ? ' is-done' : '') + '" data-nav="radio/' + esc(id) + '" data-radio-scene="' + esc(id) + '">' +
-            '<div class="t">' + icon('listen') + '<span class="korean">' + esc(d.title || id) + '</span></div>' +
-            '<div class="d">' + esc(d.scene || '场景对话') + ' · ' + ln + ' 句 · 已听 ' + hc + '/' + ln + '</div>' +
+            '<span class="radio-no" aria-hidden="true">' + (i + 1 < 10 ? '0' : '') + (i + 1) + '</span>' +
+            '<span class="radio-copy"><span class="t"><span class="korean">' + esc(d.title || id) + '</span></span>' +
+            '<span class="d">' + esc(d.scene || '场景对话') + ' · ' + ln + ' 句 · 已听 ' + hc + '/' + ln + '</span>' +
+            '<span class="radio-meter" aria-hidden="true"><i style="width:' + (ln ? Math.round(hc / ln * 100) : 0) + '%"></i></span></span>' +
             '</button>'
         }).join('') + '</div>' +
         '<div class="footer-note">精听不是背语法：第一遍先不看字，只听语气、停顿和连读；第二遍逐句对照原文；最后整段连听，把声音和意思接起来。</div>' +
@@ -6828,7 +6832,7 @@
           format: 'hangul30.h30',
           version: 2,
           schemaVersion: 2,
-          app: '0.27.0',
+          app: '0.28.0',
           exportedAt: new Date().toISOString(),
           checksum: bundleChecksum(state, recordings),
           progress: state,
