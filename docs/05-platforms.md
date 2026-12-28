@@ -656,3 +656,11 @@ M6 若换 SQLite，可改为 zip：`progress.json` + `recordings/` + `manifest.j
 - **评分刻度**：覆盖率改为「墨迹按 10px 膨胀后覆盖多少字形」，避免线宽 7px 对笔画 18–26px 导致满分不可达；分档重定 `≥88 / ≥74 / ≥55`；太轻（墨迹 < 24px）与偏出字形（覆盖 < 30%）单独判定。
 - **实测**：半笔 65% 再描一遍；横 + 竖 88% 很像；沿字形 100%；无关横线 13% 偏出字形；清空后第二笔正常出分；不发 pointerup 也结算。390 / 320 / 430 各 21 路由 0 error、`sw == cw`。
 - **版本 / 四包**：`package.json` 0.23.15；Android `versionCode 51` / 0.23.15（轻量版 0.23.15-novosk）；Windows setup 0.23.15。完整 APK 144,928,547 / `1911af01…`；轻量 APK 19,349,171 / `5cb9cd2c…`；setup 11,100,387 / `b0789aca…`；ZIP 9,613,461 / `aca88269…`；Web 内核 2,129,792 bytes / `f24e366f…`。两版 APK `apksigner verify` 通过，包内 `assets/public/index.html` 与源文件同 SHA。详见 `docs/28-trace-fix-0.23.15.md`。
+
+## 四十七、0.23.16 40 音真人音补全（2026-12-28，个人非商用）
+
+- **音源**：torikorean（兔莉韩语）公开静态 40 音音档 `https://torikorean.com/audio/phonetics/`；19 辅音 `c-01..c-19`（字母名称 기역…쌍지읒）+ 21 元音 `v-01..v-21`（아…의），MP3 44.1 kHz、192 kbps（紧音 5 条 128 kbps）、0.55–1.83 秒/条、合计约 34.5 秒。
+- **导入**：`scripts/import-torikorean-letters.mjs` → `audio/letters-human/<字母>.mp3`（40/40）+ `manifest.json`（逐条来源、读音、字节数、许可说明）；`--force` 可重下。
+- **接入**：`content/hangul.yaml` 40 条 `audio_source: human`、`audio_note` 注明来源与个人非商用；`build.mjs` 真人音优先，字母卡 `a-<字母>` 与 `audioMap[<字母>]` 全部指向 `letters-human`；字母页脚注改「A 为真人录音（读字母名），B 为离线合成男声」。
+- **边界**：B 轨 `audio/letters-b/` 仍为 TTS；例字走 `audio/letter-examples/`（113 条）；最小对立 15 组仍待真人。音频版权归 torikorean 作者，`*.mp3` 被 `.gitignore` 忽略不入库，仅个人学习使用，对外发布前须换自录或取得授权。
+- **版本 / 四包**：`package.json` 0.23.16；Android `versionCode 52` / 0.23.16（轻量版 0.23.16-novosk）；Windows setup 0.23.16。完整 APK 145,737,156 / `6c006437…`；轻量 APK 20,157,784 / `c386022c…`；setup 11,845,688 / `351b0cf7…`；ZIP 10,369,792 / `c42c0cdb…`；Web 内核 2,133,210 bytes / `693b024a…`。两版 APK `apksigner verify` 通过，包内 `assets/public/index.html` 与源文件同 SHA；四包均含 40 个 `audio/letters-human/*.mp3`。详见 `docs/29-human-audio-sources.md`、`docs/30-torikorean-study.md` 5.6。

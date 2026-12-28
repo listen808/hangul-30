@@ -130,7 +130,8 @@ torikorean 首页是长滚动官网，用「11:00 学会一句话 → 16:30 和�
 - 接入：`content/hangul.yaml` 40 条 `audio_source: human`；`build.mjs` 自动优先 `audio/letters-human/`；`app/web/app.js` 字母页脚注改为「A 为真人录音（读字母名），B 为离线合成男声」。
 - 构建：`npm run build:web` 通过；`npm run check` 通过；报告「音频 1021 条（卡 339 + 句 230 + 收音 7 + 收音词 30 + 对立 30 + 例词 113 + 字母B音 36 + 句B音 230；缺失 0）」。
 - 校验：40 张字母卡 `audio_source=human`、`audio=audio/letters-human/<字母>.mp3`、`audioMap[字母]` 全一致；`app/web/audio/letters-human/` 40 个 MP3 已随 Web 内核复制。
-- 未做：B 轨（男声）仍为 TTS；最小对立 15 组仍待真人。四包在 0.23.16 随版本重打（`scripts/release.ps1 -Version 0.23.16`）。
+- 打包（0.23.16，2026-12-28）：`scripts/release.ps1 -Version 0.23.16` 通过；完整 APK 145,737,156 / `6c006437…`，轻量 APK 20,157,784 / `c386022c…`，setup 11,845,688 / `351b0cf7…`，便携 ZIP 10,369,792 / `c42c0cdb…`；Web 内核 2,133,210 B / `693b024a…`；两版 APK 签名与包内 index SHA 校验通过；四包均确认含 40 个 `audio/letters-human/*.mp3`。
+- 未做：B 轨（男声）仍为 TTS；最小对立 15 组仍待真人。
 - 许可提醒：版权归 torikorean 作者；仅个人非商用学习，勿再分发；若将来公开发布须换自录或取得授权。
 
 ---

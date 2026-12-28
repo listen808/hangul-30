@@ -525,3 +525,10 @@
 - 实测：半笔 65%、完整 88%、沿字形 100%、无关线 13%；清空后第二笔出分；pointercancel 结算有效；390 / 320 / 430 各 21 路由 0 error。
 - 构建：Web 内核 2,129,792 bytes / SHA256 `f24e366f…`；`npm run check` 40 字母 / 387 卡 / 1021 条音频 / 缺失 0。
 - 四包：APK 144,928,547 / 19,349,171；setup 11,100,387；ZIP 9,613,461；versionCode 51 / 0.23.15；两包 apksigner 通过、包内 index 与源同 SHA。详见 `docs/28-trace-fix-0.23.15.md`。
+
+## 0.23.16 40 音真人音补全执行状态（2026-12-28，个人非商用）
+
+- 导入：`scripts/import-torikorean-letters.mjs` 从 torikorean 40 音静态音档导入 19 辅音字母名 + 21 元音到 `audio/letters-human/`（40/40，44.1 kHz，0.55–1.83 秒/条）。
+- 内容：`content/hangul.yaml` 40 条 `audio_source: human`；构建自动优先 `letters-human`，`audioMap[字母]` 全指向真人音；字母页脚注区分「A 真人录音 / B 离线合成男声」。
+- 构建：`npm run check` 40 字母 / 387 卡 / 1021 条音频 / 缺失 0；Web 内核 2,133,210 bytes / SHA256 `693b024a…`。
+- 四包：APK 145,737,156 / 20,157,784；setup 11,845,688；ZIP 10,369,792；versionCode 52 / 0.23.16；两包 apksigner 通过、包内 index 与源同 SHA；四包均含 40 个 `letters-human` MP3。详见 `docs/30-torikorean-study.md` 5.6。
