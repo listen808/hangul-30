@@ -3,7 +3,7 @@
 ![Hangul 30 — One page a day. Speak in 30.](brand/exports/readme-hero.png)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-211f1a?style=flat-square&labelColor=f4efe5)](LICENSE)
-![Version](https://img.shields.io/badge/version-0.38.0-b23a2a?style=flat-square)
+![Version](https://img.shields.io/badge/version-0.38.1-b23a2a?style=flat-square)
 ![Platforms](https://img.shields.io/badge/platform-Windows%20%C2%B7%20Android%20%C2%B7%20Web-334c80?style=flat-square)
 ![Offline](https://img.shields.io/badge/offline-first-2f6853?style=flat-square)
 

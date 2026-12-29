@@ -618,7 +618,7 @@ const pairsOut = (phonology?.minimal_pairs ?? []).map((p) => {
 // 0.38.0：开源仓库默认允许缺少本地音频（MP3 不入库，新 clone 可先构建）；
 // 正式打包时由 release.ps1 传入 --strict-audio，确保发布包不缺音频。
 const strictAudio = process.argv.includes('--strict-audio') || process.env.H30_STRICT_AUDIO === '1'
-const displayAudio = { grammarExamples: 0, register: 0, dialogue: 0, reading: 0, tori: 0, total: 0, missing: 0 }
+const displayAudio = { grammarExamples: 0, register: 0, dialogue: 0, reading: 0, tori: 0, vocabExamples: 0, numbers: 0, method: 0, village: 0, total: 0, missing: 0 }
 function mapDisplayAudio(text, rel, bucket) {
   displayAudio.total++
   if (fs.existsSync(path.join(ROOT, rel))) {
@@ -687,6 +687,77 @@ for (const s of toriSkits) {
     mapDisplayAudio(ln.kr, `audio/tori/skits-${s.id}-${i + 1}.mp3`, 'tori')
   })
 }
+// 0.38.1：词卡例句 / 数字与时间 / 方法课交互组合 / 新手村听辨 离线音频全覆盖
+for (const [wi, w] of (words ?? []).entries()) {
+  if (w?.example_kr) {
+    const wid = String(w.id || `w${String(wi + 1).padStart(3, '0')}`).replace(/[^a-zA-Z0-9_-]/g, '')
+    mapDisplayAudio(w.example_kr, `audio/vocab-ex/${wid}.mp3`, 'vocabExamples')
+  }
+}
+const numBuckets = [
+  ['native', nums?.native ?? []],
+  ['sino', nums?.sino ?? []],
+  ['tens', nums?.tens ?? []],
+  ['big', nums?.big ?? []],
+  ['counter', nums?.counters ?? []],
+  ['time', nums?.time_words ?? []],
+  ['sample', nums?.samples ?? []],
+]
+for (const [key, arr] of numBuckets) {
+  arr.forEach((x, i) => {
+    if (x?.kr) mapDisplayAudio(x.kr, `audio/numbers/${key}-${String(i + 1).padStart(2, '0')}.mp3`, 'numbers')
+  })
+}
+if (methodFile) {
+  for (const [si, s] of (methodFile.builder?.subjects ?? []).entries()) {
+    for (const [oi, o] of (methodFile.builder?.objects ?? []).entries()) {
+      const sentence = `${s.kr}${s.topic} ${o.kr}${o.particle} ${o.verb}`
+      mapDisplayAudio(sentence, `audio/method/builder-${si + 1}-${oi + 1}.mp3`, 'method')
+    }
+  }
+  for (const [vi, v] of (methodFile.wrapper?.verbs ?? []).entries()) {
+    ;(v.forms ?? []).forEach((f, fi) => {
+      mapDisplayAudio(f.form, `audio/method/wrap-${vi + 1}-${fi + 1}.mp3`, 'method')
+    })
+  }
+  for (const [ci, c] of (methodFile.particles?.cards ?? []).entries()) {
+    ;(c.examples ?? []).forEach((ex, ei) => {
+      mapDisplayAudio(ex.kr, `audio/method/particle-${ci + 1}-${ei + 1}.mp3`, 'method')
+    })
+  }
+  ;(methodFile.particles?.quiz ?? []).forEach((q, qi) => {
+    mapDisplayAudio(q.sentence, `audio/method/pquiz-${qi + 1}.mp3`, 'method')
+  })
+  for (const [ti, tp] of (methodFile.triplets ?? []).entries()) {
+    ;(tp.syllables ?? []).forEach((sy, si) => {
+      mapDisplayAudio(sy, `audio/method/triplet-syl-${ti + 1}-${si + 1}.mp3`, 'method')
+    })
+    ;(tp.words ?? []).forEach((w, wi) => {
+      mapDisplayAudio(w.kr, `audio/method/triplet-word-${ti + 1}-${wi + 1}.mp3`, 'method')
+    })
+  }
+  ;(methodFile.spiral?.demo ?? []).forEach((d, di) => {
+    mapDisplayAudio(d.written, `audio/method/spiral-${di + 1}-w.mp3`, 'method')
+    mapDisplayAudio(d.pronounced, `audio/method/spiral-${di + 1}-p.mp3`, 'method')
+  })
+  for (const p of methodFile.packs ?? []) {
+    ;(p.items ?? []).forEach((it, ii) => {
+      mapDisplayAudio(it.kr, `audio/method/pack-${p.id}-${ii + 1}.mp3`, 'method')
+    })
+  }
+  for (const [ci, c] of (methodFile.register?.cases ?? []).entries()) {
+    ;(c.forms ?? []).forEach((f, fi) => {
+      mapDisplayAudio(f.form, `audio/method/reg-${ci + 1}-${fi + 1}.mp3`, 'method')
+    })
+  }
+}
+for (const l of toriVillageLessons) {
+  ;(l.quiz ?? []).forEach((q, qi) => {
+    if (q?.say && !audioMap[q.say]) {
+      mapDisplayAudio(q.say, `audio/tori/village-quiz-${l.id}-${qi + 1}.mp3`, 'village')
+    }
+  })
+}
 for (const d of planDays ?? []) {
   const tk = d.takeaway
   if (tk?.kr) {
@@ -700,9 +771,9 @@ for (const d of planDays ?? []) {
 
 // ---------- 方法课校验（0.29.0）----------
 const methodData = methodFile
-if (!methodData) err('method.yaml 缺失')
+if (!methodFile) err('method.yaml 缺失')
 else {
-  const art = methodData.articulation ?? []
+  const art = methodFile.articulation ?? []
   const artSounds = art.flatMap((t) => t.sounds ?? [])
   if (art.length !== 3) err(`method.articulation 应为 3 支施工队，当前 ${art.length}`)
   if (artSounds.length !== 7) err(`method.articulation 应为 7 个代表音，当前 ${artSounds.length}`)
@@ -800,6 +871,10 @@ const bundle = {
     dialogueAudio: displayAudio.dialogue,
     readingAudio: displayAudio.reading,
     toriAudio: displayAudio.tori,
+    vocabExamplesAudio: displayAudio.vocabExamples,
+    numbersAudio: displayAudio.numbers,
+    methodAudio: displayAudio.method,
+    villageAudio: displayAudio.village,
     displayAudio: displayAudio.total,
     audioFiles: audioFileSet.size,
     audioBytes,
@@ -810,7 +885,7 @@ const bundle = {
 const report = [
   `字母 ${bundle.stats.letters}/40  音变规则 ${bundle.stats.rules}/7  例词 ${rules.reduce((n, r) => n + (r.examples?.length ?? 0), 0)}/32  最小对立 ${pairsOut.length}/15`,
   `句型 ${bundle.stats.patterns}/48  主动词 ${bundle.stats.words}/260  只读词 ${bundle.stats.passive}/200  句 ${bundle.stats.phrases}/230  场景 ${scenes.length}/20`,
-  `计划 ${bundle.stats.planDays}/30  卡片 ${bundle.stats.cards}/387  音频 ${bundle.stats.audio} 条（卡 ${bundle.stats.cardAudio} + 句 ${bundle.stats.phraseAudio} + 收音 ${bundle.stats.finalAudio} + 收音词 ${bundle.stats.finalWordAudio} + 对立 ${bundle.stats.pairAudio} + 例词 ${bundle.stats.exampleAudio} + 字母B音 ${bundle.stats.letterAudioB} + 句B音 ${bundle.stats.phraseAudioB} + 句型例句 ${bundle.stats.grammarExamplesAudio} + 语体 ${bundle.stats.registerAudio} + 对话 ${bundle.stats.dialogueAudio} + 阅读 ${bundle.stats.readingAudio}；展示句缺失 ${displayAudio.missing}）`,
+  `计划 ${bundle.stats.planDays}/30  卡片 ${bundle.stats.cards}/387  音频 ${bundle.stats.audio} 条（卡 ${bundle.stats.cardAudio} + 句 ${bundle.stats.phraseAudio} + 收音 ${bundle.stats.finalAudio} + 收音词 ${bundle.stats.finalWordAudio} + 对立 ${bundle.stats.pairAudio} + 例词 ${bundle.stats.exampleAudio} + 字母B音 ${bundle.stats.letterAudioB} + 句B音 ${bundle.stats.phraseAudioB} + 句型例句 ${bundle.stats.grammarExamplesAudio} + 语体 ${bundle.stats.registerAudio} + 对话 ${bundle.stats.dialogueAudio} + 阅读 ${bundle.stats.readingAudio} + 词卡例句 ${bundle.stats.vocabExamplesAudio} + 数字 ${bundle.stats.numbersAudio} + 方法课 ${bundle.stats.methodAudio} + 新手村 ${bundle.stats.villageAudio}；展示句缺失 ${displayAudio.missing}）`,
   `对话 ${dialogueIds.length} 场景 × ${dialogueIds.length ? dialogues[dialogueIds[0]].steps.length : 0} 轮  微阅读 ${stories.length} 篇/${stories.reduce((n, s) => n + (s.sentences?.length ?? 0), 0)} 句  延展 ${extWeeks.length} 周`,
   `0.35.0 补齐内容：新手村 ${toriVillageLessons.length} 课 + 易混对 ${toriConfusion.length} 组 + 语法章节 ${toriGrammarChapters.length} 章/练习 ${toriGrammarLab.length} 题 + 主题词包 ${toriPacks.length} 个 + 活用表达 ${(toriExpr.idioms ?? []).length + (toriExpr.slang ?? []).length + (toriExpr.loanwords ?? []).length} 条 + 分级阅读 ${toriReading.length} 篇/${toriReading.reduce((n, a) => n + (a.sentences?.length ?? 0), 0)} 句 + 短剧 ${toriSkits.length} 段（tori 音频 ${displayAudio.tori} 条）`,
   `离线音频文件 ${bundle.stats.audioFiles} 个 / ${(bundle.stats.audioBytes / 1048576).toFixed(1)} MB（随包内置）`,

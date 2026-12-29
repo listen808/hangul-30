@@ -39,7 +39,7 @@ body:
     id: version
     attributes:
       label: 版本号
-      description: 见页面底部/设置页，例如 0.38.0
+      description: 见页面底部/设置页，例如 0.38.1
     validations:
       required: true
   - type: textarea

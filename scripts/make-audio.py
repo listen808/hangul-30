@@ -3,7 +3,7 @@
 语音：Microsoft Edge TTS ko-KR-SunHiNeural / ko-KR-InJoonNeural（合成音，个人离线使用）。
 产物不提交；audio/manifest.json 记录文本、路径与合成标记。
 """
-import asyncio, json, sys
+import asyncio, json, re, sys
 from pathlib import Path
 import edge_tts
 
@@ -120,6 +120,57 @@ for it in studio.get("retell", []):
 for s in ((tori.get("skits") or {}).get("scenes") or []):
     for i, ln in enumerate(s.get("lines", []), 1):
         jobs.append((f"audio/tori/skits-{s['id']}-{i}.mp3", ln["kr"], f"tori-skits-{s['id']}-{i}", VOICE))
+
+# 0.38.1：词卡例句 / 数字与时间 / 方法课交互组合 / 新手村听辨
+for wi, w in enumerate(bundle.get("vocab", {}).get("words", []), 1):
+    if w.get("example_kr"):
+        wid = re.sub(r"[^a-zA-Z0-9_-]", "", str(w.get("id") or f"w{wi:03d}"))
+        jobs.append((f"audio/vocab-ex/{wid}.mp3", w["example_kr"], f"vocab-ex-{wid}", VOICE))
+
+nums = bundle.get("numbers") or {}
+for key in ("native", "sino", "tens", "big", "counters", "time_words", "samples"):
+    for i, x in enumerate(nums.get(key) or [], 1):
+        if x.get("kr"):
+            rel_key = {"counters": "counter", "time_words": "time", "samples": "sample"}.get(key, key)
+            jobs.append((f"audio/numbers/{rel_key}-{i:02d}.mp3", x["kr"], f"num-{rel_key}-{i:02d}", VOICE))
+
+method = bundle.get("method") or {}
+for si, subj in enumerate((method.get("builder") or {}).get("subjects") or [], 1):
+    for oi, obj in enumerate((method.get("builder") or {}).get("objects") or [], 1):
+        sentence = f"{subj['kr']}{subj['topic']} {obj['kr']}{obj['particle']} {obj['verb']}"
+        jobs.append((f"audio/method/builder-{si}-{oi}.mp3", sentence, f"method-builder-{si}-{oi}", VOICE))
+for vi, verb in enumerate((method.get("wrapper") or {}).get("verbs") or [], 1):
+    for fi, form in enumerate(verb.get("forms") or [], 1):
+        jobs.append((f"audio/method/wrap-{vi}-{fi}.mp3", form["form"], f"method-wrap-{vi}-{fi}", VOICE))
+for ci, card in enumerate((method.get("particles") or {}).get("cards") or [], 1):
+    for ei, ex in enumerate(card.get("examples") or [], 1):
+        jobs.append((f"audio/method/particle-{ci}-{ei}.mp3", ex["kr"], f"method-particle-{ci}-{ei}", VOICE))
+for qi, q in enumerate((method.get("particles") or {}).get("quiz") or [], 1):
+    jobs.append((f"audio/method/pquiz-{qi}.mp3", q["sentence"], f"method-pquiz-{qi}", VOICE))
+for ti, tp in enumerate(method.get("triplets") or [], 1):
+    for si, sy in enumerate(tp.get("syllables") or [], 1):
+        jobs.append((f"audio/method/triplet-syl-{ti}-{si}.mp3", sy, f"method-triplet-syl-{ti}-{si}", VOICE))
+    for wi, w in enumerate(tp.get("words") or [], 1):
+        jobs.append((f"audio/method/triplet-word-{ti}-{wi}.mp3", w["kr"], f"method-triplet-word-{ti}-{wi}", VOICE))
+for di, d in enumerate((method.get("spiral") or {}).get("demo") or [], 1):
+    jobs.append((f"audio/method/spiral-{di}-w.mp3", d["written"], f"method-spiral-{di}-w", VOICE))
+    jobs.append((f"audio/method/spiral-{di}-p.mp3", d["pronounced"], f"method-spiral-{di}-p", VOICE))
+for pack in method.get("packs") or []:
+    for ii, it in enumerate(pack.get("items") or [], 1):
+        jobs.append((f"audio/method/pack-{pack['id']}-{ii}.mp3", it["kr"], f"method-pack-{pack['id']}-{ii}", VOICE))
+for ci, case in enumerate((method.get("register") or {}).get("cases") or [], 1):
+    for fi, form in enumerate(case.get("forms") or [], 1):
+        jobs.append((f"audio/method/reg-{ci}-{fi}.mp3", form["form"], f"method-reg-{ci}-{fi}", VOICE))
+
+audio_map = bundle.get("audioMap") or {}
+for lesson in ((tori.get("village") or {}).get("lessons") or []):
+    for qi, q in enumerate(lesson.get("quiz") or [], 1):
+        say = q.get("say")
+        if not say:
+            continue
+        rel = f"audio/tori/village-quiz-{lesson['id']}-{qi}.mp3"
+        if say not in audio_map or audio_map.get(say) == rel:
+            jobs.append((rel, say, f"village-quiz-{lesson['id']}-{qi}", VOICE))
 
 sem = asyncio.Semaphore(CONCURRENCY)
 done = 0

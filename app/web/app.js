@@ -156,6 +156,7 @@
   var NUMBERS = C.numbers || null
   var PASSIVE = (C.passive && C.passive.words) || []
   var INTRO_SCENE = (C.phrases.scenes || []).filter(function (s) { return s.id === 'intro' })[0] || null
+  function hasOfflineAudio(text) { return !!(text && C.audioMap && C.audioMap[text]) }
 
   /* ---------- 状态 ---------- */
   function pad(n) { return (n < 10 ? '0' : '') + n }
@@ -3669,7 +3670,7 @@ function normalize(s) {
       '<div class="answer-zh">' + esc(a.zh) + '</div>' +
       '<div class="row wrap" style="margin-top:var(--sp-2)"><span class="chip">' + esc(posName(a.pos)) + '</span></div>' +
       (a.example_kr ? '<div class="formula">' + korean(a.example_kr) + '<div class="small muted">' + esc(a.example_zh || '') + '</div>' +
-        '<button class="chip" style="margin-top:var(--sp-2)" data-say="' + esc(a.example_kr) + '">♪ 例句</button></div>' : '') +
+        (C.audioMap && C.audioMap[a.example_kr] ? '<button class="chip" style="margin-top:var(--sp-2)" data-say="' + esc(a.example_kr) + '">♪ 例句</button>' : '<div class="tiny muted" style="margin-top:var(--sp-2)">离线例句音频未随包提供</div>') + '</div>' : '') +
       '</div>'
   }
 
@@ -7298,10 +7299,10 @@ function normalize(s) {
               '<div><b class="small">' + esc(it.role) + '</b><div class="tiny muted">' + esc(it.tip) + '</div></div></div>'
           }).join('') + '</div>' +
           '<div class="chiprow triplet-syllables">' + (tp.syllables || []).map(function (sy) {
-            return '<button type="button" class="chip chip-btn" data-say="' + esc(sy) + '">' + esc(sy) + ' ♪</button>'
+            return hasOfflineAudio(sy) ? '<button type="button" class="chip chip-btn" data-say="' + esc(sy) + '">' + esc(sy) + ' ♪</button>' : '<span class="chip">' + esc(sy) + '</span>'
           }).join('') + '</div>' +
           '<div class="triplet-words">' + (tp.words || []).map(function (w) {
-            return '<button type="button" class="triplet-word" data-say="' + esc(w.kr) + '"><span class="korean">' + esc(w.kr) + '</span><span class="tiny muted">' + esc(w.zh) + '</span> ♪</button>'
+            return hasOfflineAudio(w.kr) ? '<button type="button" class="triplet-word" data-say="' + esc(w.kr) + '"><span class="korean">' + esc(w.kr) + '</span><span class="tiny muted">' + esc(w.zh) + '</span> ♪</button>' : '<span class="triplet-word"><span class="korean">' + esc(w.kr) + '</span><span class="tiny muted">' + esc(w.zh) + '</span></span>'
           }).join('') + '</div>' +
           '</article>'
       }).join('')
@@ -7315,10 +7316,11 @@ function normalize(s) {
           '</div>'
       }).join('')
       var spiralDemo = METHOD.spiral.demo.map(function (d) {
+        var wBtn = hasOfflineAudio(d.written) ? '<button type="button" class="chip chip-btn" data-say="' + esc(d.written) + '">' + esc(d.written) + ' ♪</button>' : '<span class="chip">' + esc(d.written) + '</span>'
+        var pBtn = hasOfflineAudio(d.pronounced) ? '<button type="button" class="chip chip-btn is-on" data-say="' + esc(d.pronounced) + '">' + esc(d.pronounced) + ' ♪</button>' : '<span class="chip is-on">' + esc(d.pronounced) + '</span>'
         return '<div class="spiral-demo-row">' +
-          '<div class="spiral-demo-words"><button type="button" class="chip chip-btn" data-say="' + esc(d.written) + '">' + esc(d.written) + ' ♪</button>' +
-            '<span class="muted" aria-hidden="true">→</span>' +
-            '<button type="button" class="chip chip-btn is-on" data-say="' + esc(d.pronounced) + '">' + esc(d.pronounced) + ' ♪</button></div>' +
+          '<div class="spiral-demo-words">' + wBtn +
+            '<span class="muted" aria-hidden="true">→</span>' + pBtn + '</div>' +
           '<div class="small muted">' + esc(d.split + ' · ' + d.why) + '</div></div>'
       }).join('')
 
@@ -7399,7 +7401,7 @@ function normalize(s) {
             '<div class="builder-arrow" aria-hidden="true">→</div>' +
             '<div><span class="tiny muted">韩语语序 · 主宾谓</span><div class="korean builder-kr">' + esc(sentence) + '</div></div>' +
           '</div>' +
-          '<div class="between builder-foot"><button type="button" class="btn small" data-say="' + esc(sentence) + '">♪ 听整句</button>' +
+          '<div class="between builder-foot">' + (hasOfflineAudio(sentence) ? '<button type="button" class="btn small" data-say="' + esc(sentence) + '">♪ 听整句</button>' : '<span class="btn small is-disabled" aria-disabled="true">离线音频未随包提供</span>') +
             '<span class="tiny muted">' + esc(subj.note + ' · ' + obj.note) + '</span></div>' +
         '</div>' +
         '<div class="method-callout"><b>名词是积木</b><span class="small muted">积木后面贴助词：은/는 提话题、이/가 聚焦主语、을/를 标宾语。下一步把动词的词干和词尾拆开。</span></div>' +
@@ -7429,7 +7431,7 @@ function normalize(s) {
           '<div class="wrap-build">' +
             '<span class="wrap-piece korean">' + esc(verb.stem) + '</span><span class="wrap-op">+</span>' +
             '<span class="wrap-piece is-ending">' + esc(ending.ending) + '</span><span class="wrap-op">→</span>' +
-            '<button type="button" class="wrap-result korean" data-say="' + esc(form.form) + '">' + esc(form.form) + ' <span class="sound-play">♪</span></button>' +
+            (hasOfflineAudio(form.form) ? '<button type="button" class="wrap-result korean" data-say="' + esc(form.form) + '">' + esc(form.form) + ' <span class="sound-play">♪</span></button>' : '<span class="wrap-result korean">' + esc(form.form) + '</span>') +
           '</div>' +
           '<div class="wrap-note"><span class="small">' + esc(form.zh) + '</span><span class="tiny muted">' + esc(form.note) + '</span></div>' +
         '</div>' +
@@ -7441,7 +7443,7 @@ function normalize(s) {
           '<div class="between"><h3 class="korean">' + esc(c.particle) + '</h3><span class="chip">' + esc(c.tag) + '</span></div>' +
           '<p class="tiny muted">' + esc(c.focus + ' · ' + c.tip) + '</p>' +
           c.examples.map(function (ex) {
-            return '<div class="particle-ex"><div class="between"><button type="button" class="korean particle-ex-kr" data-say="' + esc(ex.kr) + '">' + esc(ex.kr) + ' <span class="sound-play">♪</span></button></div>' +
+            return '<div class="particle-ex"><div class="between">' + (hasOfflineAudio(ex.kr) ? '<button type="button" class="korean particle-ex-kr" data-say="' + esc(ex.kr) + '">' + esc(ex.kr) + ' <span class="sound-play">♪</span></button>' : '<span class="korean particle-ex-kr">' + esc(ex.kr) + '</span>') + '</div>' +
               '<div class="small muted">' + esc(ex.zh) + ' · ' + esc(ex.note) + '</div></div>'
           }).join('') +
           '</article>'
@@ -7456,7 +7458,7 @@ function normalize(s) {
       if (pa !== null) {
         var pcorrect = pq.options[pa] === pq.answer
         pfeedback = '<div class="particle-feedback ' + (pcorrect ? 'is-right' : 'is-wrong') + '">' +
-          '<div class="between"><b>' + (pcorrect ? '答对了' : '再想一步') + '</b><button type="button" class="chip chip-btn" data-say="' + esc(pq.sentence) + '">♪ 听整句</button></div>' +
+          '<div class="between"><b>' + (pcorrect ? '答对了' : '再想一步') + '</b>' + (hasOfflineAudio(pq.sentence) ? '<button type="button" class="chip chip-btn" data-say="' + esc(pq.sentence) + '">♪ 听整句</button>' : '') + '</div>' +
           '<div class="korean particle-full">' + esc(pq.sentence) + '</div>' +
           '<p class="small muted">' + esc(pq.why) + '</p>' +
           '<button type="button" class="btn primary small" data-action="method-particle-next">' + (methodUI.particleQ < pqList.length - 1 ? '下一题 →' : '重新开始') + '</button>' +
@@ -7493,7 +7495,7 @@ function normalize(s) {
         return '<div class="pack-row">' +
           '<span class="pack-n">' + (i + 1) + '</span>' +
           '<div class="pack-copy"><div class="korean pack-kr">' + esc(it.kr) + '</div><div class="small muted">' + esc(it.zh) + '</div>' + key + '</div>' +
-          '<button type="button" class="play" data-say="' + esc(it.kr) + '" aria-label="播放 ' + esc(it.kr) + '">♪</button>' +
+          (hasOfflineAudio(it.kr) ? '<button type="button" class="play" data-say="' + esc(it.kr) + '" aria-label="播放 ' + esc(it.kr) + '">♪</button>' : '<span class="play is-muted" aria-hidden="true">–</span>') +
           '</div>'
       }).join('')
       var packsHTML = '<section class="method-sec">' +
@@ -7530,7 +7532,7 @@ function normalize(s) {
             '<div class="between"><span class="eyebrow">' + esc(regCase.zh + ' · ' + regLevel.label) + '</span><span class="chip">' + esc(regLevel.ending) + '</span></div>' +
             '<div class="reg-form korean">' + esc(regLevel.form) + '</div>' +
             '<div class="small muted">' + esc(regLevel.when) + '</div>' +
-            '<div class="actions"><button type="button" class="btn small" data-say="' + esc(regLevel.form) + '">♪ 听这句</button>' +
+            '<div class="actions">' + (hasOfflineAudio(regLevel.form) ? '<button type="button" class="btn small" data-say="' + esc(regLevel.form) + '">♪ 听这句</button>' : '') +
               '<button type="button" class="btn ghost small" data-nav="grammar">去 48 句型看语体例句 →</button></div>' +
           '</div>' +
           '<div class="reg-compare">' + regRows + '</div>' +
@@ -8328,7 +8330,7 @@ var learned = learnCount()
           format: 'hangul30.h30',
           version: 2,
           schemaVersion: 2,
-          app: '0.38.0',
+          app: '0.38.1',
           exportedAt: new Date().toISOString(),
           checksum: bundleChecksum(state, recordings),
           progress: state,
@@ -9295,7 +9297,10 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
     var n = NUMBERS || {}
     function grid(rows, label) {
       return '<div class="numgrid">' + (rows || []).map(function (x) {
-        return '<button class="numcell" data-say="' + esc(x.kr) + '" aria-label="播放 ' + esc(x.kr) + '"><b>' + esc(x.kr) + '</b><span>' + esc(label ? label(x) : (x.zh || (x.n != null ? x.n : ''))) + '</span></button>'
+        var inner = '<b>' + esc(x.kr) + '</b><span>' + esc(label ? label(x) : (x.zh || (x.n != null ? x.n : ''))) + '</span>'
+        return hasOfflineAudio(x.kr)
+          ? '<button type="button" class="numcell" data-say="' + esc(x.kr) + '" aria-label="播放 ' + esc(x.kr) + '">' + inner + '</button>'
+          : '<div class="numcell">' + inner + '</div>'
       }).join('') + '</div>'
     }
     return '<div class="page numbers-page">' +
@@ -9312,7 +9317,9 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
       '</div></section>' +
       '<section class="zone"><div class="zone-head"><span class="zone-no">03</span><h2>例句</h2><span class="zone-sub">10 句 · 点 ♪ 听读</span></div>' +
         '<section class="soft">' + (n.samples || []).map(function (x) {
-          return '<div class="numline"><button class="listenbtn" data-say="' + esc(x.kr) + '" aria-label="播放例句 ' + esc(x.kr) + '">♪</button><div><b class="korean">' + esc(x.kr) + '</b><div class="tiny muted">' + esc(x.zh) + '</div></div></div>'
+          return '<div class="numline">' + (hasOfflineAudio(x.kr)
+            ? '<button class="listenbtn" data-say="' + esc(x.kr) + '" aria-label="播放例句 ' + esc(x.kr) + '">♪</button>'
+            : '<span class="listenbtn is-muted" aria-hidden="true">–</span>') + '<div><b class="korean">' + esc(x.kr) + '</b><div class="tiny muted">' + esc(x.zh) + '</div></div></div>'
         }).join('') + '</section></section>' +
       '<div class="method-inline"><span class="small muted">星期跟读、-고 싶어 10 句和 네 六种语境，收在方法课「表达」里。</span><button type="button" class="btn ghost small" data-nav="method/speak">去方法课 · 表达 →</button></div>' +
       '<div class="footer-note">数字没有单独做测验；先在 D7 前把两套 1–10 和 12 个量词读顺，再在句型里替换价格/时间。</div>' +

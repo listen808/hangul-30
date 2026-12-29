@@ -3,7 +3,7 @@
 ![Hangul 30 — 一天一页，30 天开口](brand/exports/readme-hero.png)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-211f1a?style=flat-square&labelColor=f4efe5)](LICENSE)
-![Version](https://img.shields.io/badge/version-0.38.0-b23a2a?style=flat-square)
+![Version](https://img.shields.io/badge/version-0.38.1-b23a2a?style=flat-square)
 ![Platforms](https://img.shields.io/badge/platform-Windows%20%C2%B7%20Android%20%C2%B7%20Web-334c80?style=flat-square)
 ![Offline](https://img.shields.io/badge/offline-first-2f6853?style=flat-square)
 
@@ -63,7 +63,7 @@ npm run test:srs              # SRS 调度模拟测试
 npm run verify:interaction    # Playwright 交互回归（需本机 Playwright）
 ```
 
-> **想打包 Windows / Android？** 见 [`docs/05-platforms.md`](docs/05-platforms.md) 与 [`CONTRIBUTING.md`](CONTRIBUTING.md)。本地正式打包命令为 `pwsh -File scripts\release.ps1 -Version 0.38.0`，它会用 `--strict-audio` 校验音频完整。**当前公开仓库不附带含第三方音频的二进制安装包**，原因见下文「许可边界」。
+> **想打包 Windows / Android？** 见 [`docs/05-platforms.md`](docs/05-platforms.md) 与 [`CONTRIBUTING.md`](CONTRIBUTING.md)。本地正式打包命令为 `pwsh -File scripts\release.ps1 -Version 0.38.1`，它会用 `--strict-audio` 校验音频完整。**当前公开仓库不附带含第三方音频的二进制安装包**，原因见下文「许可边界」。
 
 ## 仓库结构
 
