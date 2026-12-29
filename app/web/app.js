@@ -225,19 +225,17 @@
       customCards: []
     }
   }
-  function normalize(s) {
-    var d = defaultState()
-    s = s && typeof s === 'object' ? s : {}
+    function normalizePartCore(s, d) {
     return {
-      startDate: typeof s.startDate === 'string' ? s.startDate : d.startDate,
-      onboardedAt: typeof s.onboardedAt === 'string' && s.onboardedAt ? s.onboardedAt
+    startDate: typeof s.startDate === 'string' ? s.startDate : d.startDate,
+    onboardedAt: typeof s.onboardedAt === 'string' && s.onboardedAt ? s.onboardedAt
         : (s.seen && typeof s.seen === 'object' && Object.keys(s.seen).length ? 'legacy' : null),
-      lastBackupAt: typeof s.lastBackupAt === 'string' ? s.lastBackupAt : null,
-      lastBackupPrompt: typeof s.lastBackupPrompt === 'string' ? s.lastBackupPrompt : null,
-      seen: s.seen && typeof s.seen === 'object' ? s.seen : {},
-      log: s.log && typeof s.log === 'object' ? s.log : {},
-      reviewLog: normalizeReviewLog(s.reviewLog),
-      settings: {
+    lastBackupAt: typeof s.lastBackupAt === 'string' ? s.lastBackupAt : null,
+    lastBackupPrompt: typeof s.lastBackupPrompt === 'string' ? s.lastBackupPrompt : null,
+    seen: s.seen && typeof s.seen === 'object' ? s.seen : {},
+    log: s.log && typeof s.log === 'object' ? s.log : {},
+    reviewLog: normalizeReviewLog(s.reviewLog),
+    settings: {
         newLimit: Math.max(4, Math.min(30, Number(s.settings && s.settings.newLimit) || d.settings.newLimit)),
         showZh: s.settings && s.settings.showZh === false ? false : true,
         shadowRate: Number(s.settings && s.settings.shadowRate) === 1 ? 1 : 0.8,
@@ -246,8 +244,13 @@
         reviewCap: [40, 60, 90, 120].indexOf(Number(s.settings && s.settings.reviewCap)) >= 0 ? Number(s.settings.reviewCap) : d.settings.reviewCap,
         playerRate: [0.75, 1, 1.25].indexOf(Number(s.settings && s.settings.playerRate)) >= 0 ? Number(s.settings.playerRate) : d.settings.playerRate,
         playerLoop: !!(s.settings && s.settings.playerLoop)
-      },
-      planDone: (function () {
+      }
+    }
+  }
+
+  function normalizePartPlan(s, d) {
+    return {
+    planDone: (function () {
         var out = {}, raw = s.planDone && typeof s.planDone === 'object' ? s.planDone : {}
         Object.keys(raw).filter(function (k) { return /^\d{4}-\d{2}-\d{2}$/.test(k) }).sort().slice(-60).forEach(function (k) {
           var arr = Array.isArray(raw[k]) ? raw[k] : []
@@ -255,7 +258,7 @@
         })
         return out
       })(),
-      dueServed: (function () {
+    dueServed: (function () {
         var out = {}, raw = s.dueServed && typeof s.dueServed === 'object' ? s.dueServed : {}
         Object.keys(raw).filter(function (k) { return /^\d{4}-\d{2}-\d{2}$/.test(k) }).sort().slice(-60).forEach(function (k) {
           var ids = {}, arr = Array.isArray(raw[k]) ? raw[k] : []
@@ -267,14 +270,14 @@
         })
         return out
       })(),
-      aheadDate: typeof s.aheadDate === 'string' ? s.aheadDate : null,
-      freezeDays: (function () {
+    aheadDate: typeof s.aheadDate === 'string' ? s.aheadDate : null,
+    freezeDays: (function () {
         var out = {}, raw = s.freezeDays && typeof s.freezeDays === 'object' ? s.freezeDays : {}
         Object.keys(raw).filter(function (k) { return /^\d{4}-\d{2}-\d{2}$/.test(k) && raw[k] }).sort().slice(-60).forEach(function (k) { out[k] = true })
         return out
       })(),
-      lastFreezeAt: typeof s.lastFreezeAt === 'string' ? s.lastFreezeAt : null,
-      mistakes: (function () {
+    lastFreezeAt: typeof s.lastFreezeAt === 'string' ? s.lastFreezeAt : null,
+    mistakes: (function () {
         var raw = Array.isArray(s.mistakes) ? s.mistakes : [], seen = {}, out = []
         raw.forEach(function (m) {
           if (!m || typeof m !== 'object' || !m.mode || !m.target) return
@@ -296,20 +299,24 @@
         })
         return out.slice(-80)
       })(),
-      ui: {
+    ui: {
         letterTab: s.ui && s.ui.letterTab === 'vowel' ? 'vowel' : 'consonant',
         phraseRole: s.ui && ['A', 'B'].indexOf(s.ui.phraseRole) >= 0 ? s.ui.phraseRole : 'off',
         reviewWrong: !!(s.ui && s.ui.reviewWrong),
         lastLetter: s.ui && typeof s.ui.lastLetter === 'string' ? s.ui.lastLetter : '',
         decodeScene: s.ui && typeof s.ui.decodeScene === 'string' ? s.ui.decodeScene : '',
         decodeIdx: Math.max(0, Number(s.ui && s.ui.decodeIdx) || 0)
-      },
-      // 字母层掌握度：seen 记看过的时间，traceBest 记描红最好分（0–100）
-      letters: {
+      }
+    }
+  }
+
+  function normalizePartLettersSpeak(s, d) {
+    return {
+    letters: {
         seen: s.letters && s.letters.seen && typeof s.letters.seen === 'object' ? s.letters.seen : {},
         traceBest: s.letters && s.letters.traceBest && typeof s.letters.traceBest === 'object' ? s.letters.traceBest : {}
       },
-      speak: {
+    speak: {
         count: Math.max(0, Number(s.speak && s.speak.count) || 0),
         scene: s.speak && typeof s.speak.scene === 'string' ? s.speak.scene : 'greeting',
         idx: Math.max(0, Number(s.speak && s.speak.idx) || 0),
@@ -317,44 +324,54 @@
         heard: s.speak && s.speak.heard && typeof s.speak.heard === 'object' ? s.speak.heard : {},
         lastAt: s.speak && typeof s.speak.lastAt === 'string' ? s.speak.lastAt : null
       },
-      check: {
+    check: {
         runs: s.check && Array.isArray(s.check.runs) ? s.check.runs.slice(-12) : [],
         last: s.check && s.check.last && typeof s.check.last === 'object' ? s.check.last : null
       },
-      checkpoints: s.checkpoints && typeof s.checkpoints === 'object' ? s.checkpoints : {},
-      quizzes: s.quizzes && typeof s.quizzes === 'object' ? s.quizzes : {},
-      final: {
+    checkpoints: s.checkpoints && typeof s.checkpoints === 'object' ? s.checkpoints : {},
+    quizzes: s.quizzes && typeof s.quizzes === 'object' ? s.quizzes : {},
+    final: {
         runs: s.final && Array.isArray(s.final.runs) ? s.final.runs.slice(-6) : [],
         last: s.final && s.final.last && typeof s.final.last === 'object' ? s.final.last : null
       },
-      oral: {
+    oral: {
         attempts: s.oral && Array.isArray(s.oral.attempts) ? s.oral.attempts.slice(-6) : [],
         last: s.oral && s.oral.last && typeof s.oral.last === 'object' ? s.oral.last : null
-      },
-      dialogue: {
+      }
+    }
+  }
+
+  function normalizePartDialogueWrite(s, d) {
+    return {
+    dialogue: {
         best: s.dialogue && s.dialogue.best && typeof s.dialogue.best === 'object' ? s.dialogue.best : {},
         runs: s.dialogue && Array.isArray(s.dialogue.runs) ? s.dialogue.runs.slice(-12) : [],
         ratings: s.dialogue && s.dialogue.ratings && typeof s.dialogue.ratings === 'object' ? s.dialogue.ratings : {}
       },
-      journal: {
+    journal: {
         notes: s.journal && s.journal.notes && typeof s.journal.notes === 'object' ? s.journal.notes : {},
         taken: s.journal && s.journal.taken && typeof s.journal.taken === 'object' ? s.journal.taken : {},
         savedAt: s.journal && s.journal.savedAt && typeof s.journal.savedAt === 'object' ? s.journal.savedAt : {}
       },
-      writing: {
+    writing: {
         drafts: s.writing && s.writing.drafts && typeof s.writing.drafts === 'object' && !Array.isArray(s.writing.drafts) ? s.writing.drafts : {},
         runs: s.writing && Array.isArray(s.writing.runs) ? s.writing.runs.slice(-20) : []
       },
-      wordbook: (Array.isArray(s.wordbook) ? s.wordbook : []).filter(function (w) {
+    wordbook: (Array.isArray(s.wordbook) ? s.wordbook : []).filter(function (w) {
         return w && typeof w === 'object' && typeof w.kr === 'string' && w.kr
       }).slice(-300),
-      reading: {
+    reading: {
         read: s.reading && s.reading.read && typeof s.reading.read === 'object' ? s.reading.read : {},
         last: s.reading && typeof s.reading.last === 'string' ? s.reading.last : null,
         progress: s.reading && s.reading.progress && typeof s.reading.progress === 'object' ? s.reading.progress : {},
         quiz: s.reading && s.reading.quiz && typeof s.reading.quiz === 'object' ? s.reading.quiz : {}
-      },
-      radio: {
+      }
+    }
+  }
+
+  function normalizePartRadioGrammar(s, d) {
+    return {
+    radio: {
         heard: (function () {
           var out = {}, raw = s.radio && s.radio.heard && typeof s.radio.heard === 'object' ? s.radio.heard : {}
           Object.keys(raw).slice(0, 20).forEach(function (k) {
@@ -364,31 +381,36 @@
           return out
         })()
       },
-      extension: {
+    extension: {
         done: s.extension && s.extension.done && typeof s.extension.done === 'object' ? s.extension.done : {},
         manual: s.extension && s.extension.manual && typeof s.extension.manual === 'object' ? s.extension.manual : {}
       },
-      typing: {
+    typing: {
         runs: s.typing && Array.isArray(s.typing.runs) ? s.typing.runs.slice(-12) : [],
         last: s.typing && s.typing.last && typeof s.typing.last === 'object' ? s.typing.last : null,
         passed: s.typing && s.typing.passed && typeof s.typing.passed === 'object' ? s.typing.passed : {}
       },
-      grammar: {
+    grammar: {
         practiced: s.grammar && s.grammar.practiced && typeof s.grammar.practiced === 'object' ? s.grammar.practiced : {},
         correct: s.grammar && s.grammar.correct && typeof s.grammar.correct === 'object' ? s.grammar.correct : {},
         wrong: s.grammar && s.grammar.wrong && typeof s.grammar.wrong === 'object' ? s.grammar.wrong : {},
         quizRuns: s.grammar && Array.isArray(s.grammar.quizRuns) ? s.grammar.quizRuns.slice(-12) : [],
         quizLast: s.grammar && s.grammar.quizLast && typeof s.grammar.quizLast === 'object' ? s.grammar.quizLast : null
       },
-      spell: {
+    spell: {
         cho: s.spell && JAMO_CHO.indexOf(s.spell.cho) >= 0 ? s.spell.cho : 'ㄱ',
         jung: s.spell && JAMO_JUNG.indexOf(s.spell.jung) >= 0 ? s.spell.jung : 'ㅏ',
         jong: s.spell && JAMO_JONG.indexOf(s.spell.jong) >= 0 ? s.spell.jong : '',
         out: s.spell && typeof s.spell.out === 'string' ? s.spell.out.slice(0, 80) : '',
         runs: s.spell && Array.isArray(s.spell.runs) ? s.spell.runs.slice(-12) : [],
         last: s.spell && s.spell.last && typeof s.spell.last === 'object' ? s.spell.last : null
-      },
-      phonology: {
+      }
+    }
+  }
+
+  function normalizePartPhonologyMethod(s, d) {
+    return {
+    phonology: {
         runs: s.phonology && Array.isArray(s.phonology.runs) ? s.phonology.runs.slice(-12) : [],
         last: s.phonology && s.phonology.last && typeof s.phonology.last === 'object' ? s.phonology.last : null,
         listenRuns: s.phonology && Array.isArray(s.phonology.listenRuns) ? s.phonology.listenRuns.slice(-12) : [],
@@ -396,7 +418,7 @@
         finalRuns: s.phonology && Array.isArray(s.phonology.finalRuns) ? s.phonology.finalRuns.slice(-12) : [],
         finalLast: s.phonology && s.phonology.finalLast && typeof s.phonology.finalLast === 'object' ? s.phonology.finalLast : null
       },
-      method: (function () {
+    method: (function () {
         var out = {}
         var raw = s.method && s.method.gates && typeof s.method.gates === 'object' ? s.method.gates : {}
         Object.keys(raw).forEach(function (id) {
@@ -406,11 +428,16 @@
           out[id] = { best: best, passed: !!g.passed, at: typeof g.at === 'string' ? g.at : '' }
         })
         return { gates: out }
-      })(),
-      intro: {
+      })()
+    }
+  }
+
+  function normalizePartIntroLibrary(s, d) {
+    return {
+    intro: {
         attempts: s.intro && Array.isArray(s.intro.attempts) ? s.intro.attempts.slice(-4) : []
       },
-      library: {
+    library: {
         refs: (s.library && Array.isArray(s.library.refs) ? s.library.refs : []).filter(function (r) {
           return r && typeof r === 'object' && typeof r.id === 'string'
         }).slice(0, 100).map(function (r) {
@@ -439,7 +466,7 @@
           }
         })
       },
-      customCards: (Array.isArray(s.customCards) ? s.customCards : []).filter(function (c) {
+    customCards: (Array.isArray(s.customCards) ? s.customCards : []).filter(function (c) {
         return c && typeof c === 'object' && typeof c.id === 'string' && typeof c.front === 'string' && c.front
       }).slice(0, 100).map(function (c) {
         return {
@@ -451,12 +478,17 @@
           day: Math.max(1, Math.min(30, Number(c.day) || 1)),
           createdAt: typeof c.createdAt === 'string' ? c.createdAt : ''
         }
-      }),
-      drills: {
+      })
+    }
+  }
+
+  function normalizePartDrillsRecordings(s, d) {
+    return {
+    drills: {
         runs: s.drills && Array.isArray(s.drills.runs) ? s.drills.runs.slice(-20) : [],
         last: s.drills && s.drills.last && typeof s.drills.last === 'object' ? s.drills.last : {}
       },
-      recordings: (Array.isArray(s.recordings) ? s.recordings : []).filter(function (c) {
+    recordings: (Array.isArray(s.recordings) ? s.recordings : []).filter(function (c) {
         return c && typeof c === 'object' && typeof c.id === 'string'
       }).slice(-200).map(function (c) {
         return {
@@ -470,6 +502,12 @@
         }
       })
     }
+  }
+
+function normalize(s) {
+    var d = defaultState()
+    s = s && typeof s === 'object' ? s : {}
+    return Object.assign(normalizePartCore(s, d), normalizePartPlan(s, d), normalizePartLettersSpeak(s, d), normalizePartDialogueWrite(s, d), normalizePartRadioGrammar(s, d), normalizePartPhonologyMethod(s, d), normalizePartIntroLibrary(s, d), normalizePartDrillsRecordings(s, d))
   }
   function loadState() {
     var raw = null
@@ -1548,18 +1586,7 @@
     hidePlayer()
     Array.prototype.forEach.call(document.querySelectorAll('.is-speaking'), function (el) { el.classList.remove('is-speaking') })
   }
-  function speakTTS(text) {
-    if (synth) { synth.speak(utter(text)); return }
-    var tts = nativeTts()
-    if (tts) {
-      var id = ''
-      try { id = String(tts.speak(String(text).replace(/[“”"]/g, ''), 0.9)) } catch (e) {}
-      if (id.charAt(0) === '!') toast(nativeTtsState() === 'yes' ? '系统语音启动失败' : '系统韩语语音还没就绪')
-      return
-    }
-    toast('这个安装包没有可用的语音播放')
-  }
-  function speakTTSWithEnd(text, onEnd, rate) {
+    function speakTTSWithEnd(text, onEnd, rate) {
     if (synth) {
       var u = utter(text, rate)
       u.onend = onEnd
@@ -1737,10 +1764,7 @@
       return (all || []).sort(function (a, b) { return String(b.createdAt).localeCompare(String(a.createdAt)) })
     })
   }
-  function clipList(limit) {
-    return clipAll().then(function (list) { return list.slice(0, limit || 30) })
-  }
-  function refreshClips() {
+    function refreshClips() {
     return clipAll().then(function (all) {
       clipTotal = all.length
       clipCache = all.slice(0, 30)
@@ -2306,22 +2330,7 @@
     return depth
   }
 
-  function syncHistState(replaceExisting) {
-    var st = {}
-    try { st = Object.assign({}, history.state || {}) } catch (e) { st = {} }
-    st.h30 = location.hash || currentRouteHash()
-    if (typeof st.h30Pos !== 'number') st.h30Pos = histPos
-    if (!Object.prototype.hasOwnProperty.call(st, 'h30Return')) st.h30Return = navReturn || null
-    histPos = st.h30Pos
-    try {
-      if (replaceExisting === false) history.pushState(st, '', st.h30)
-      else history.replaceState(st, '', st.h30)
-    } catch (e) {}
-    histByPos[histPos] = st.h30
-    histReturnByPos[histPos] = st.h30Return || null
-  }
-
-  function initHistory() {
+    function initHistory() {
     var st = history.state || {}
     histPos = typeof st.h30Pos === 'number' ? st.h30Pos : 0
     var h = currentRouteHash()
@@ -2472,27 +2481,59 @@
     }
   }
 
-  // 链接 / 底部标签跳转：与「返回」区分开——离开未保存表单或不可挂起的计时测验前先确认，其余草稿先落盘再跳。
-  async function guardUserLeave(cur, toR) {
+  /* 唯一离开守卫：底部标签/data-nav 链接、应用内返回（doAppBack）、浏览器前进后退（handleNativePop）共用。
+     两阶段执行——先串行做完所有确认询问（任一取消立即原样返回 false，不清理任何状态），全部通过后再统一清理会话与录音。 */
+  async function guardSessionLeave(cur, toR) {
+    toR = toR || {}
     var leavesExact = cur.name !== toR.name || (cur.param || null) !== (toR.param || null)
+    var stayOnSub = function (name, param) { return toR.name === name && (param === undefined || toR.param === param) }
+
     if (leavesExact && hasUnsavedForm(cur) && !(await ask('表单还没保存，离开会丢弃这次填写。继续离开？'))) return false
-    if ((recording || (cur.name === 'oral' && recUrl)) && !(await ask('这段录音还没保存，离开会丢失。继续离开？'))) return false
-    if (cur.name === 'check' && toR.name !== 'check' && checkRun && !checkRun.done) {
-      if (!(await ask('退出这次拼读自测？已答的题不会保存。'))) return false
-      checkRun = null
+    if (leavesExact && (recording || (cur.name === 'oral' && recUrl)) && !(await ask('这段录音还没保存，离开会丢失。继续离开？'))) return false
+
+    var cleanCheck = !!(cur.name === 'check' && toR.name !== 'check' && checkRun)
+    if (cleanCheck && !checkRun.done && !(await ask('退出这次拼读自测？已答的题不会保存。'))) return false
+
+    var cleanSpell = !!(cur.name === 'spell' && toR.name !== 'spell' && spellQuiz)
+    if (cleanSpell && !spellQuiz.done && !(await ask('退出这次盲拼？已答的题不会保存。'))) return false
+
+    var cleanGrammar = !!(grammarQuiz && cur.name === 'grammar' && !(toR.name === 'grammar' && toR.param === 'quiz' && cur.param === 'quiz') && (cur.param === 'quiz' || toR.name !== 'grammar'))
+    if (cleanGrammar && !grammarQuiz.done && !(await ask('退出句意配对？已答的题不会保存。'))) return false
+
+    var cleanQuiz = !!(cur.name === 'quiz' && !stayOnSub('quiz') && quizRun)
+    if (cleanQuiz && !quizRun.done && !(await ask('退出这次测验？已答的题不会保存。'))) return false
+
+    var cleanPhono = !!(cur.name === 'phonology' && toR.name !== 'phonology' && phonoQuiz)
+    if (cleanPhono && !phonoQuiz.done && !(await ask('退出这次音变自测？已答的题不会保存。'))) return false
+
+    // 专项训练：已完成或仅预览未作答直接清；答过题但未完成统一确认后清掉，不再后台残留或静默丢题
+    var cleanDrill = !!(cur.name === 'drill' && drillRun && (toR.name !== 'drill' || (toR.param || null) !== (cur.param || null)))
+    if (cleanDrill && !drillRun.done && (drillRun.marks.length || drillRun.feedback)) {
+      if (!(await ask('退出这次练习？已答的题不会保存。'))) return false
     }
-    if (cur.name === 'spell' && toR.name !== 'spell' && spellQuiz && !spellQuiz.done) {
-      if (!(await ask('退出这次盲拼？已答的题不会保存。'))) return false
-      spellQuiz = null
+
+    var cleanDialogue = !!(cur.name === 'dialogue' && dialogueRun && (toR.name !== 'dialogue' || (toR.param || null) !== (cur.param || null)))
+    if (cleanDialogue && !dialogueRun.done) {
+      if (!(await ask('退出这段对话？进度不会保存。'))) return false
     }
-    if (cur.name === 'grammar' && cur.param === 'quiz' && (toR.name !== 'grammar' || toR.param !== 'quiz') && grammarQuiz && !grammarQuiz.done) {
-      if (!(await ask('退出句意配对？已答的题不会保存。'))) return false
-      grammarQuiz = null
+
+    // ---- 第二阶段：离开已获允许，统一清理状态（SRS 轮次自动暂存快照，不弹窗） ----
+    if (cur.name === 'cards' && session && !stayOnSub('cards')) {
+      if (session.queue && session.idx >= session.queue.length) {
+        session = null
+        clearLastSession()
+      } else {
+        if (stashSession()) toast('已保存这一轮，回来可以接着学')
+        else session = null
+      }
     }
-    if (cur.name === 'quiz' && toR.name !== 'quiz' && quizRun && !quizRun.done) {
-      if (!(await ask('退出这次测验？已答的题不会保存。'))) return false
-      quizRun = null
-    }
+    if (cleanCheck) checkRun = null
+    if (cleanSpell) spellQuiz = null
+    if (cleanGrammar) grammarQuiz = null
+    if (cleanQuiz) quizRun = null
+    if (cleanPhono) phonoQuiz = null
+    if (cleanDrill) drillRun = null
+    if (cleanDialogue) { dialogueRun = null; persistDialogueRun() }
     resetRecording()
     return true
   }
@@ -2502,7 +2543,7 @@
     if (KNOWN_ROUTE_NAMES.indexOf(t.name) < 0) t = { name: 'today', param: null }
     var o = opts || {}
     var toReturn = o.fromTab ? null : (returnTo || null)
-    return guardUserLeave(route(), t).then(function (ok) {
+    return guardSessionLeave(route(), t).then(function (ok) {
       if (!ok) return false
       flushDrafts()
       hkbCommit()
@@ -2602,102 +2643,47 @@
       return
     }
 
-    // 3. 表单与录音离开确认
-    if (hasUnsavedForm(r) && !(await ask('表单还没保存，返回会丢弃这次填写。继续返回？'))) return
-    if (recording && !(await ask('这段录音还没保存，返回会丢失。继续返回？'))) return
-    if (r.name === 'oral' && recUrl && !recording && !(await ask('这段口述录音还没导出，返回前确定不保留这次试听？'))) return
+    // 3. 新手引导第 2/3 步：系统返回（Esc / 硬件返回 / 无目标返回）先退回上一引导步，第 1 步再结束引导
+    if (r.name === 'start' && !hasExplicit) {
+      if (onboardStep > 0) { onboardStep--; render(true); return }
+      finishOnboarding(true); return
+    }
 
-    // 4. 会话与测验状态清理；带明确文案的按钮严格去文案对应的目标
-    if (r.name === 'cards' && session) {
-      var summaryDone = !!(session.queue && session.idx >= session.queue.length)
-      finishAppBack(function () {
-        if (summaryDone) { session = null; clearLastSession() }
-        else {
-          var had = stashSession()
-          if (had) toast('已保存这一轮，回来可以接着学')
-        }
-        if (hasExplicit) backNavTarget(exTarget)
-        else historyBack('cards')
-      })
-      return
+    // 4. 离开守卫与链接跳转、浏览器 Back 共用同一套确认与清理；先记住返回前页内会话标志用于确定原位落点
+    var preFlags = {
+      cardsSession: !!(r.name === 'cards' && session),
+      checkRun: !!(r.name === 'check' && checkRun && !checkRun.done),
+      spellQuiz: !!(r.name === 'spell' && spellQuiz),
+      grammarQuiz: !!(r.name === 'grammar' && (r.param === 'quiz' || grammarQuiz)),
+      quizRun: !!(r.name === 'quiz' && quizRun && !quizRun.done),
+      dialogueRun: !!(r.name === 'dialogue' && dialogueRun)
     }
-    if (r.name === 'check' && checkRun && !checkRun.done) {
-      if (!(await ask('退出这次拼读自测？已答的题不会保存。'))) return
-      finishAppBack(function () {
-        checkRun = null
-        if (hasExplicit) backNavTarget(exTarget)
-        else historyBack('today')
-      })
-      return
-    }
-    if (r.name === 'spell' && spellQuiz && !spellQuiz.done) {
-      if (!(await ask('退出这次盲拼？已答的题不会保存。'))) return
-      finishAppBack(function () {
-        spellQuiz = null
-        if (hasExplicit) backNavTarget(exTarget)
-        else render(true)
-      })
-      return
-    }
-    if (r.name === 'grammar' && (r.param === 'quiz' || grammarQuiz)) {
-      if (grammarQuiz && !grammarQuiz.done && !(await ask('退出句意配对？已答的题不会保存。'))) return
-      finishAppBack(function () {
-        grammarQuiz = null
-        if (hasExplicit) backNavTarget(exTarget)
-        else backNav('grammar')
-      })
-      return
-    }
-    if (r.name === 'quiz' && quizRun && !quizRun.done) {
-      if (!(await ask('退出这次测验？已答的题不会保存。'))) return
-      finishAppBack(function () {
-        quizRun = null
-        if (hasExplicit) backNavTarget(exTarget)
-        else backNav(navReturn || quizParent(r.param))
-      })
-      return
-    }
-    if (r.name === 'dialogue' && dialogueRun) {
-      if (!dialogueRun.done) {
-        if (!(await ask('退出这段对话？进度不会保存。'))) return
-        finishAppBack(function () {
-          dialogueRun = null
-          persistDialogueRun()
-          if (hasExplicit) backNavTarget(exTarget)
-          else render(true)
-        })
+    var toR = hasExplicit ? exTarget : routeFromHash(histByPos[histPos - 1]) || canonicalParentRoute(r)
+    if (!(await guardSessionLeave(r, toR || undefined))) return
+
+    // 5. 常规落点：明确目标严格去文案对应目标；无目标按原页会话归宿或真实历史/上下文/父级回退
+    finishAppBack(function () {
+      if (hasExplicit) {
+        if (useHistory) historyBack(exTarget.name, exTarget.param)
+        else backNavTarget(exTarget)
         return
       }
-      dialogueRun = null
-      persistDialogueRun()
-    }
-
-    // 5. 常规页面：明确目标优先（data-back-history 优先走真实上一页，显式目标兜底）
-    if (useHistory) {
-      var fbName = exTarget ? exTarget.name : (r.name === 'decode' ? 'phrases' : 'today')
-      var fbParam = exTarget ? exTarget.param : null
-      finishAppBack(function () { historyBack(fbName, fbParam) })
-      return
-    }
-    if (hasExplicit) {
-      finishAppBack(function () { backNavTarget(exTarget) })
-      return
-    }
-
-    // 6. 系统 / 硬件 / Esc 无目标返回：先回上下文来源，再按默认父级；一级非今日标签回今日，今日由壳层决定退出。
-    if (hasContextReturn(r)) {
-      var cbs = contextBackSpec(r)
-      finishAppBack(function () { backNav(cbs.target) })
-      return
-    }
-    var parentR = canonicalParentRoute(r)
-    finishAppBack(function () {
+      if (preFlags.cardsSession) { historyBack('cards'); return }
+      if (preFlags.checkRun) { historyBack('today'); return }
+      if (preFlags.spellQuiz || preFlags.dialogueRun) { render(true); return }
+      if (preFlags.grammarQuiz) { backNav('grammar'); return }
+      if (preFlags.quizRun) { backNav(navReturn || quizParent(r.param)); return }
+      if (useHistory) {
+        historyBack(r.name === 'decode' ? 'phrases' : 'today')
+        return
+      }
+      if (hasContextReturn(r)) { backNav(contextBackSpec(r).target); return }
+      var parentR = canonicalParentRoute(r)
       if (isNavName(r.name) || !parentR) {
         if (r.name !== 'today') backNav('today')
         else render(true)
         return
       }
-      // 有更早的应用内浏览器条目时交给 history，否则回默认父级（如字母详情回字母表、drill 回练习中心）。
       if (r.name === 'letters' || r.name === 'reading' || r.name === 'journal' || r.name === 'dialogue' || r.name === 'radio') historyBack(parentR.name, parentR.param)
       else backNav(parentR.name, parentR.param)
     })
@@ -2711,29 +2697,8 @@
     var toR = routeFromHash(destHash) || { name: 'today', param: null }
     var destPos = evState && typeof evState.h30Pos === 'number' ? evState.h30Pos : null
     var destReturn = evState && Object.prototype.hasOwnProperty.call(evState, 'h30Return') ? (evState.h30Return || null) : null
-    var ok = true
-
-    if (hasUnsavedForm(fromR)) ok = await ask('表单还没保存，离开会丢弃这次填写。继续离开？')
-    if (ok && (recording || (fromR.name === 'oral' && recUrl))) {
-      ok = await ask('这段录音还没保存，离开会丢失。继续离开？')
-      if (ok) resetRecording()
-    }
-    if (ok && fromR.name === 'check' && toR.name !== 'check' && checkRun && !checkRun.done) {
-      ok = await ask('退出这次拼读自测？已答的题不会保存。')
-      if (ok) checkRun = null
-    }
-    if (ok && fromR.name === 'spell' && toR.name !== 'spell' && spellQuiz && !spellQuiz.done) {
-      ok = await ask('退出这次盲拼？已答的题不会保存。')
-      if (ok) spellQuiz = null
-    }
-    if (ok && fromR.name === 'grammar' && fromR.param === 'quiz' && (toR.name !== 'grammar' || toR.param !== 'quiz') && grammarQuiz && !grammarQuiz.done) {
-      ok = await ask('退出句意配对？已答的题不会保存。')
-      if (ok) grammarQuiz = null
-    }
-    if (ok && fromR.name === 'quiz' && toR.name !== 'quiz' && quizRun && !quizRun.done) {
-      ok = await ask('退出这次测验？已答的题不会保存。')
-      if (ok) quizRun = null
-    }
+    // 与 data-nav 链接跳转、应用内返回按钮/Esc 共用同一个离开守卫
+    var ok = await guardSessionLeave(fromR, toR)
 
     if (!ok) {
       // DOM 仍是原页面，只把地址和历史位置退回去；下一次 popstate 由 revertingPop 直接消费。
@@ -6639,7 +6604,7 @@
         '<p class="tiny muted">进度只在本机；换机前记得导出 .h30。</p></div>'
     }
     return '<div class="page">' +
-      pageHead({ back: '今日', eyebrow: 'Onboarding · 3 分钟', title: '先跑通一遍', desc: '不铺设定，不选难度；三分钟知道每天怎么用。' }) +
+      pageHead({ back: step > 0 ? '上一步' : '今日', eyebrow: 'Onboarding · 3 分钟', title: '先跑通一遍', desc: '不铺设定，不选难度；三分钟知道每天怎么用。' }) +
       '<div class="onboard-progress"><i style="transform:scaleX(' + ((step + 1) / 3) + ')"></i></div>' +
       body +
       '<div class="btnrow" style="margin-top:var(--sp-4)">' +
@@ -6655,7 +6620,8 @@
     save()
     onboardStep = 0
     toast(skip ? '已跳过上手，之后可随时回看' : '上手完成，开始第 1 天')
-    navUser('today')
+    // replace 当前引导历史条目：完成/跳过进入今日后再按 Back 不会退回引导页
+    goRoute('today', null, { replace: true, returnTo: null })
   }
 
   /* ---------- 进度 ---------- */
@@ -6784,25 +6750,9 @@
   }
 
   /* ---------- 方法课：把朴老师 32 条教学归纳成 10 个可交互模块 ---------- */
-  function methodView(param) {
-    if (!METHOD) {
-      return '<div class="page method-page">' + pageHead({ back: '今日', eyebrow: 'Method · 方法课', title: '方法课', desc: '方法课内容尚未随包构建。' }) +
-        '<div class="soft card"><p class="small muted">请先运行 npm run build 生成内容包，再重新打开页面。</p></div></div>'
-    }
-    var TABS = [
-      { id: 'sound', lab: '发音', sub: '三队 · 三关 · 易混音 · 螺旋' },
-      { id: 'sentence', lab: '造句', sub: '字词句 · 包装纸 · 助词' },
-      { id: 'speak', lab: '表达', sub: '句型包 · 礼貌层级' },
-      { id: 'rhythm', lab: '节奏', sub: '每天 30–60 分钟 · 阶段自检' }
-    ]
-    var tab = TABS.some(function (t) { return t.id === param }) ? param : 'sound'
-    var finalById = {}
-    ;((C.phonology && C.phonology.finalSounds) || []).forEach(function (f) { finalById[f.id] = f })
-    var savedGates = (state.method && state.method.gates) || {}
-    var gatesPassed = METHOD.gates.filter(function (g) { return savedGates[g.id] && savedGates[g.id].passed }).length
+  function methodTabSoundHtml(ctx) {
     var body = ''
-
-    if (tab === 'sound') {
+    var finalById = ctx.finalById, savedGates = ctx.savedGates, gatesPassed = ctx.gatesPassed
       /* 1. 发音部位 · 三支施工队 */
       var teamsHTML = METHOD.articulation.map(function (team, ti) {
         var sounds = team.sounds.map(function (s) {
@@ -6950,9 +6900,11 @@
           '<div class="spiral-demos soft"><div class="eyebrow">连读 / 音变拆步</div>' + spiralDemo + '</div>' +
         '</section>' +
         '</div>'
-    }
+    return body
+  }
 
-    if (tab === 'sentence') {
+  function methodTabSentenceHtml(ctx) {
+    var body = ''
       /* 3. 字 → 词 → 句 */
       var subj = METHOD.builder.subjects[methodUI.subj] || METHOD.builder.subjects[0]
       var obj = METHOD.builder.objects[methodUI.obj] || METHOD.builder.objects[0]
@@ -7060,9 +7012,11 @@
         '<div class="method-lead"><b>积木 + 零件</b><span>名词直接当积木；动词原形带「-다」包装纸，拆出词干再换词尾；助词贴在名词后面标身份。</span></div>' +
         builderHTML + wrapperHTML + particleHTML +
         '</div>'
-    }
+    return body
+  }
 
-    if (tab === 'speak') {
+  function methodTabSpeakHtml(ctx) {
+    var body = ''
       /* 8. 生活主题句型包 */
       var pack = METHOD.packs[methodUI.pack] || METHOD.packs[0]
       var packTabs = METHOD.packs.map(function (p, i) {
@@ -7121,9 +7075,12 @@
         '<div class="method-lead"><b>把话说到位</b><span>同一句话按场合换包装：日常礼貌最安全，正式敬语更庄重，半语只留给朋友和同龄人。</span></div>' +
         packsHTML + registerHTML +
         '</div>'
-    }
+    return body
+  }
 
-    if (tab === 'rhythm') {
+  function methodTabRhythmHtml(ctx) {
+    var body = ''
+    var gatesPassed = ctx.gatesPassed
       /* 10. 学习节奏与阶段自检 */
       var tipsHTML = METHOD.rhythm.tips.map(function (t, i) {
         return '<article class="rhythm-tip soft"><span class="method-dot">' + (i + 1) + '</span><div><h3>' + esc(t.title) + '</h3><p class="small muted">' + esc(t.body) + '</p></div></article>'
@@ -7154,8 +7111,26 @@
         '</section>' +
         '<div class="footer-note">方法课 10 项：发音三队 · 三关自测 · 字词句 · 包装纸 · 助词对比 · 易混音 · 螺旋复习 · 句型包 · 礼貌层级 · 学习节奏。</div>' +
         '</div>'
-    }
+    return body
+  }
 
+  function methodView(param) {
+    if (!METHOD) {
+      return '<div class="page method-page">' + pageHead({ back: '今日', eyebrow: 'Method · 方法课', title: '方法课', desc: '方法课内容尚未随包构建。' }) +
+        '<div class="soft card"><p class="small muted">请先运行 npm run build 生成内容包，再重新打开页面。</p></div></div>'
+    }
+    var TABS = [
+      { id: 'sound', lab: '发音', sub: '三队 · 三关 · 易混音 · 螺旋' },
+      { id: 'sentence', lab: '造句', sub: '字词句 · 包装纸 · 助词' },
+      { id: 'speak', lab: '表达', sub: '句型包 · 礼貌层级' },
+      { id: 'rhythm', lab: '节奏', sub: '每天 30–60 分钟 · 阶段自检' }
+    ]
+    var tab = TABS.some(function (t) { return t.id === param }) ? param : 'sound'
+    var finalById = {}, savedGates = (state.method && state.method.gates) || {}
+    ;((C.phonology && C.phonology.finalSounds) || []).forEach(function (f) { finalById[f.id] = f })
+    var gatesPassed = METHOD.gates.filter(function (g) { return savedGates[g.id] && savedGates[g.id].passed }).length
+    var ctx = { finalById: finalById, savedGates: savedGates, gatesPassed: gatesPassed }
+    var body = tab === 'sound' ? methodTabSoundHtml(ctx) : tab === 'sentence' ? methodTabSentenceHtml(ctx) : tab === 'speak' ? methodTabSpeakHtml(ctx) : methodTabRhythmHtml(ctx)
     var tabsHTML = '<nav class="method-tabs" aria-label="方法课分类">' + TABS.map(function (t) {
       var on = t.id === tab
       return '<button type="button" class="method-tab' + (on ? ' is-on' : '') + '" data-nav="method/' + t.id + '" aria-current="' + (on ? 'page' : 'false') + '">' +
@@ -7271,8 +7246,342 @@
       '</div>'
   }
 
+      function statsOverviewHtml(vm) {
+    var learned = vm.learned, pct = vm.pct, reviews = vm.reviews, streak = vm.streak
+    return '<div class="page">' +
+      pageHead({
+        eyebrow: 'Progress · 本机',
+        title: '进度与数据',
+        desc: '所有记录只在这台设备；导出 .h30 可把进度和录音一起带走。'
+      }) +
+      '<div class="stats-quick" role="group" aria-label="进度页分区快速定位"><button type="button" class="btn ghost small" data-action="stats-jump" data-target="statsSettingsSec">学习设置</button><button type="button" class="btn ghost small" data-action="stats-jump" data-target="statsBackupSec">备份恢复</button><button type="button" class="btn ghost small" data-action="stats-jump" data-target="statsMetricsFold">成绩明细</button></div>' +
+      '<div class="statrow">' +
+      '<div class="soft stat"><div class="n">' +
+      learned +
+      '</div><div class="k">已学卡片 / ' +
+      totalCards() +
+      '</div></div>' +
+      '<div class="soft stat"><div class="n">' +
+      pct +
+      '%</div><div class="k">覆盖率</div></div>' +
+      '<div class="soft stat"><div class="n">' +
+      reviews +
+      '</div><div class="k">累计评分次数</div></div>' +
+      '<div class="soft stat"><div class="n">' +
+      streak +
+      '</div><div class="k">连续学习天数</div></div>' +
+      '</div>'
+  }
+
+  function statsMasteryHtml(vm) {
+    var lm = vm.lm, masteryChips = vm.masteryChips, firstUnseen = vm.firstUnseen
+    return '<section class="soft" style="margin-top:var(--sp-4)">' +
+      '<div class="between"><h2>40 音掌握</h2><span class="chip">' +
+      lm.seen +
+      ' / ' +
+      lm.total +
+      '</span></div>' +
+      '<div class="mastery-track"><i style="width:' +
+      (lm.total ? Math.round(lm.seen / lm.total * 100) : 0) +
+      '%"></i></div>' +
+      '<div class="report-row"><span>看过（进过详情页）</span><b>' +
+      lm.seen +
+      ' / ' +
+      lm.total +
+      '</b></div>' +
+      '<div class="report-row"><span>描过红</span><b>' +
+      lm.traced +
+      ' 个' +
+      (lm.avgTrace ? ' · 均分 ' + lm.avgTrace + '%' : '') +
+      '</b></div>' +
+      (masteryChips ? '<div class="chip-row" style="margin-top:var(--sp-2)"><span class="tiny muted">描红偏弱</span>' + masteryChips + '</div>' : '') +
+      '<div class="pager-foot" style="margin-top:var(--sp-3)">' +
+      (firstUnseen
+            ? '<button type="button" class="btn small" data-action="letter" data-letter="' + esc(firstUnseen.id) + '">从没看的 ' + esc(firstUnseen.id) + ' 开始</button>'
+            : '<span class="tiny muted">40 音都看过了，回到字母表挑一个复习。</span>') +
+      '<button type="button" class="btn ghost small" data-nav="letters">字母表</button>' +
+      '</div>' +
+      '<p class="tiny muted" style="margin-top:var(--sp-2)">「看过」是打开过字母详情；描红分按覆盖率与越界率算，<65% 的字母会出现在上面，方便回去再描一遍。</p>' +
+      '</section>'
+  }
+
+  function statsCollectionHtml(vm) {
+    var badgeGot = vm.badgeGot, badges = vm.badges, badgeRows = vm.badgeRows, heardMapForCollect = vm.heardMapForCollect, collectRows = vm.collectRows, storyGotN = vm.storyGotN, storyStickerRows = vm.storyStickerRows
+    return '<section class="soft" style="margin-top:var(--sp-4)">' +
+      '<div class="between"><h2>30 天图鉴</h2><span class="chip">' +
+      badgeGot +
+      ' / ' +
+      badges.length +
+      ' 枚</span></div>' +
+      '<p class="tiny muted" style="margin:4px 0 8px">按本机学习记录自动点亮；灰色是还没达成的下一枚。</p>' +
+      '<div class="badge-grid">' +
+      badgeRows +
+      '</div>' +
+      '<div class="between" style="margin-top:var(--sp-4)"><h3>场景收藏册</h3><span class="tiny muted">' +
+      C.phrases.scenes.filter(function (sc) { return sc.items.some(function (it, j) { return !!heardMapForCollect[sc.id + '-' + pad(j + 1)] }) }).length +
+      ' / ' +
+      C.phrases.scenes.length +
+      '</span></div>' +
+      '<p class="tiny muted" style="margin:4px 0 8px">在「场景句」点 ♪ 或「连播」听过一句，就收录对应场景；整组听完盖「全收」。点卡片直接去练。</p>' +
+      '<div class="collect-grid">' +
+      collectRows +
+      '</div>' +
+      '<div class="between" style="margin-top:var(--sp-4)"><h3>故事贴纸馆</h3><span class="tiny muted">' +
+      storyGotN +
+      ' / ' +
+      ((C.reading && C.reading.stories) || []).length +
+      '</span></div>' +
+      '<p class="tiny muted" style="margin:4px 0 8px">读完一篇微阅读，就收录对应主题贴纸；点贴纸直接回到那篇故事。</p>' +
+      '<div class="collect-grid story-sticker-grid">' +
+      storyStickerRows +
+      '</div>' +
+      '</section>'
+  }
+
+  function statsCheckpointWeeklyHtml(vm) {
+    var cpChart = vm.cpChart, heatItems = vm.heatItems, weekReviews = vm.weekReviews, weekNewTotal = vm.weekNewTotal, letterLearned = vm.letterLearned, allLetterCards = vm.allLetterCards, weakLetterText = vm.weakLetterText, weeklyForecast = vm.weeklyForecast, weeklyForecastRows = vm.weeklyForecastRows
+    return '<section class="soft" style="margin-top:var(--sp-4)">' +
+      '<h2>检查点</h2>' +
+      '<div class="cp-grid">' +
+      cpChart +
+      '</div>' +
+      '<p class="tiny muted" style="margin-top:var(--sp-2)">拼读正确率来自 20 词自测；自评来自四维跟读。检查点当天完成拼读测试会自动记录，也可以手动记录最近一次测试。</p>' +
+      '</section>' +
+      '<section class="soft weekly-report" style="margin-top:var(--sp-4)">' +
+      '<div class="between"><h2>学情周报</h2><span class="chip">最近 7 天</span></div>' +
+      '<div class="heat-grid">' +
+      heatItems.join('') +
+      '</div>' +
+      '<div class="report-row"><span>本周评分 / 新学</span><b>' +
+      weekReviews +
+      ' 次 · ' +
+      weekNewTotal +
+      ' 张</b></div>' +
+      '<div class="report-row"><span>已学字母</span><b>' +
+      letterLearned +
+      ' / ' +
+      allLetterCards.length +
+      '</b><span class="tiny muted">薄弱：' +
+      esc(weakLetterText) +
+      '</span></div>' +
+      '<div class="report-row"><span>未来 7 天到期</span><b>' +
+      weeklyForecast.reduce(function (n, x) { return n + x.count }, 0) +
+      ' 张</b></div>' +
+      '<div class="load-chart compact">' +
+      weeklyForecastRows +
+      '</div>' +
+      '<p class="tiny muted">热力图显示最近 7 天评分次数（含新学）；「保」是补签日。已学字母只统计 40 音卡片（至少评分过一次）。</p>' +
+      '</section>'
+  }
+
+  function statsSettingsHtml(vm) {
+    var started = vm.started, tts = vm.tts, fixedAudio = vm.fixedAudio, audioBytes = vm.audioBytes, asrEngine = vm.asrEngine, asrText = vm.asrText, asrReady = vm.asrReady
+    return '<section class="soft" id="statsSettingsSec" style="margin-top:var(--sp-4)">' +
+      '<div class="between"><h2>学习设置</h2><span class="tiny muted">常改项</span></div>' +
+      '<div class="setting"><span class="setting-label">课程新卡每日上限<span class="setting-note">D6 至少 20 · 受周预算限制</span></span>' +
+      picker('newLimit', '课程新卡每日上限', [6, 8, 10, 12, 14, 16, 18].map(function (n) {
+            return { value: n, label: n + ' 张' }
+          }), state.settings.newLimit) +
+      '</div>' +
+      '<div class="setting"><span class="setting-label">每日评分目标<span class="setting-note">新学与复习都计入</span></span>' +
+      picker('dailyGoal', '每日评分目标次数', [10, 15, 20, 30].map(function (n) {
+            return { value: n, label: n + ' 次' }
+          }), state.settings.dailyGoal) +
+      '</div>' +
+      '<div class="setting"><span class="setting-label">每日复习上限<span class="setting-note">超出顺延明天</span></span>' +
+      picker('reviewCap', '每日复习上限', [40, 60, 90, 120].map(function (n) {
+            return { value: n, label: n + ' 张' }
+          }), reviewCap()) +
+      '</div>' +
+      '<div class="setting"><span>本地提醒 <span class="tiny muted">打开应用时提示</span></span>' +
+      '<button type="button" class="btn small toggle-switch" data-action="toggle-reminder" role="switch" aria-checked="' +
+      (state.settings.reminderOn ? 'true' : 'false') +
+      '" aria-label="本地提醒，当前' +
+      (state.settings.reminderOn ? '已开启' : '已关闭') +
+      '"><span class="switch-track" aria-hidden="true"><i></i></span><span>' +
+      (state.settings.reminderOn ? '已开启' : '已关闭') +
+      '</span></button></div>' +
+      '<div class="setting"><span class="setting-label">连续天数保护<span class="setting-note">补签昨天</span></span><span class="muted small">' +
+      (state.freezeDays[dateKey(yesterdayDate())] ? '昨天已补签' : hasStudyDay(yesterdayDate()) ? '昨天已有记录' : freezeAvailable() ? '可补签 1 次' : '本周已补签') +
+      (freezeAvailable() ? ' <button type="button" class="btn ghost small" data-action="freeze-streak">补签昨天</button>' : '') +
+      '</span></div>' +
+      '<div class="setting"><span>场景页显示中文</span>' +
+      '<button type="button" class="btn small toggle-switch" data-action="toggle-zh" role="switch" aria-checked="' +
+      (state.settings.showZh ? 'true' : 'false') +
+      '" aria-label="场景页显示中文，当前' +
+      (state.settings.showZh ? '已开启' : '已关闭') +
+      '"><span class="switch-track" aria-hidden="true"><i></i></span><span>' +
+      (state.settings.showZh ? '已开启' : '已关闭') +
+      '</span></button></div>' +
+      '<div class="setting"><span>开始日期</span><span class="muted small">' +
+      esc(started) +
+      ' · 第 ' +
+      dayIndex() +
+      ' 天</span></div>' +
+      '<div class="setting"><span>语音</span><span class="muted small">' +
+      tts +
+      '</span></div>' +
+      '<div class="setting"><span>离线音频</span><span class="muted small">' +
+      fixedAudio +
+      ' 条' +
+      (audioBytes ? ' · 约 ' + (audioBytes / 1048576).toFixed(1) + ' MB' : '') +
+      ' · 随包内置，不可清理</span></div>' +
+      (window.H30Speech ? '<div class="setting"><span>安装包</span><span class="muted small">' + (asrEngine === 'vosk' ? '完整版 · 含 Vosk 离线模型' : '轻量版 · 不含 Vosk 模型') + '</span></div>' : '') +
+      '<div class="setting"><span>语音识别</span><span class="muted small">' +
+      esc(asrText) +
+      (asrReady ? ' · <button type="button" class="btn ghost small" data-action="asr-test"' + (asrProbe && asrProbe.listening ? ' disabled' : '') + '>' + (asrProbe && asrProbe.listening ? '识别中…' : '测试') + '</button>' : '') +
+      '</span></div>' +
+      (asrProbe ? '<div class="asrline" aria-live="polite">' + (asrProbe.listening ? '<span class="pulse"></span>' : '') +
+          '<span id="asrNote">' + esc(asrProbe.listening ? (asrProbe.note || '正在听…请说一句韩语') : (asrProbe.text ? '识别为「' + asrProbe.text + '」' : '没听清：' + (asrProbe.error || ''))) + '</span></div>' : '') +
+      '</section>'
+  }
+
+  function statsMetricsFoldHtml(vm) {
+    var due = vm.due, dueToday = vm.dueToday, rateAvg = vm.rateAvg, rate = vm.rate, grammarDone = vm.grammarDone
+    return '<details class="soft fold-panel" id="statsMetricsFold" style="margin-top:var(--sp-4)"><summary>各项测验成绩与数据明细 · 19 项</summary>' +
+      '<div class="setting"><span>到期复习</span><span class="muted small">' +
+      due +
+      ' 张 · 今日可排 ' +
+      dueToday +
+      ' 张 · 上限 ' +
+      reviewCap() +
+      (dueOverCap() ? ' · 顺延 ' + dueOverCap() : '') +
+      '</span></div>' +
+      '<div class="setting"><span>跟读录音</span><span class="muted small">' +
+      state.speak.count +
+      ' 次' +
+      (state.speak.lastAt ? ' · 最近 ' + esc(state.speak.lastAt.slice(0, 10)) : '') +
+      '</span></div>' +
+      '<div class="setting"><span>跟读自评</span><span class="muted small">均分 ' +
+      rateAvg +
+      ' · 已评 ' +
+      rate.rated +
+      '/' +
+      rate.total +
+      ' 句</span></div>' +
+      '<div class="setting"><span>句型替换</span><span class="muted small">已练 ' +
+      grammarDone +
+      '/' +
+      C.grammar.patterns.length * 3 +
+      ' 槽位</span></div>' +
+      '<div class="setting"><span>句意配对</span><span class="muted small">' +
+      (state.grammar.quizLast ? '最近 ' + state.grammar.quizLast.accuracy + '% · ' + state.grammar.quizLast.correct + '/' + state.grammar.quizLast.total : '还没测') +
+      '</span></div>' +
+      '<div class="setting"><span>40 音抽样（20 题）</span><span class="muted small">' +
+      (state.quizzes.sound ? state.quizzes.sound.correct + '/' + state.quizzes.sound.total + ' · ' + state.quizzes.sound.accuracy + '%' : '还没测') +
+      '</span></div>' +
+      '<div class="setting"><span>最小对立</span><span class="muted small">' +
+      (state.quizzes.pairs ? state.quizzes.pairs.correct + '/' + state.quizzes.pairs.total + ' · ' + state.quizzes.pairs.accuracy + '%' : '还没测') +
+      '</span></div>' +
+      '<div class="setting"><span>词汇抽测</span><span class="muted small">' +
+      (state.quizzes.vocab ? state.quizzes.vocab.correct + '/' + state.quizzes.vocab.total + ' · ' + state.quizzes.vocab.accuracy + '%' : '还没测') +
+      '</span></div>' +
+      '<div class="setting"><span>只读词认义</span><span class="muted small">' +
+      (state.quizzes.passive ? state.quizzes.passive.correct + '/' + state.quizzes.passive.total + ' · ' + state.quizzes.passive.accuracy + '%' : '还没测') +
+      '</span></div>' +
+      '<div class="setting"><span>场景听力</span><span class="muted small">' +
+      (state.quizzes.listen ? state.quizzes.listen.correct + '/' + state.quizzes.listen.total + ' · ' + state.quizzes.listen.accuracy + '%' : '还没测') +
+      '</span></div>' +
+      '<div class="setting"><span>100 词口述</span><span class="muted small">' +
+      (state.oral.last ? Math.round(state.oral.last.duration) + ' 秒 · ' + (state.oral.last.score ? state.oral.last.score + '/5' : '未自评') : '还没录') +
+      '</span></div>' +
+      '<div class="setting"><span>拼读自测</span><span class="muted small">' +
+      (state.check.last ? '最近 ' + state.check.last.accuracy + '% · ' + state.check.last.total + ' 词' + (state.check.last.slow ? ' · 慢 ' + state.check.last.slow : '') : '还没测') +
+      '</span></div>' +
+      '<div class="setting"><span>音变自测</span><span class="muted small">' +
+      (state.phonology.last ? '看字选音 ' + state.phonology.last.accuracy + '% · ' + state.phonology.last.total + ' 例' : '看字选音未测') +
+      (state.phonology.listenLast ? ' · 听音选写 ' + state.phonology.listenLast.accuracy + '%' : ' · 听音选写未测') +
+      (state.phonology.finalLast ? ' · 7 代表音 ' + state.phonology.finalLast.accuracy + '%' : ' · 7 代表音未测') +
+      '</span></div>' +
+      '<div class="setting"><span>1 分钟自介</span><span class="muted small">' +
+      (state.intro.attempts.length ? '已录 ' + state.intro.attempts.length + ' 次 · 最近 ' + Number(state.intro.attempts[state.intro.attempts.length - 1].duration || 0).toFixed(1) + ' 秒' : '还没录') +
+      '</span></div>' +
+      '<div class="setting"><span>学习素材</span><span class="muted small">' +
+      state.library.refs.length +
+      ' 条 · ' +
+      state.library.drafts.length +
+      ' 条卡片草稿</span></div>' +
+      '<div class="setting"><span>自制卡片</span><span class="muted small">' +
+      customCardCount() +
+      ' 张 · 已进入复习队列</span></div>' +
+      '<div class="setting"><span>录音库</span><span class="muted small">' +
+      clipTotal +
+      ' 条 · 仅本机</span></div>' +
+      '<div class="setting"><span>数据层</span><span class="muted small">' +
+      (function () {
+          if (desktopDbError) return 'SQLite 初始化失败 · ' + esc(desktopDbError)
+          var db = dbCounts()
+          if (!db) return '浏览器 localStorage · SQLite 正在初始化'
+          var engine = window.H30Db ? '安卓 SQLite' : '本机 SQLite（sql.js）'
+          return engine + ' 七表 · 卡 ' + db.card_state + ' / 会话 ' + db.session + ' / 检查点 ' + db.checkpoint + ' / 录音 ' + db.recording
+        })() +
+      '</span></div>' +
+      '<div class="setting"><span>SQLite 自检</span><span class="muted small">' +
+      (dbSelfTest ? (dbSelfTest.ok ? '写入/读取通过 · ' + (dbSelfTest.tables || 7) + ' 表 · ' + (dbSelfTest.progressBytes || 0) + ' 字节' : '失败 · ' + esc(dbSelfTest.error || '未知')) : '等待自检') +
+      '</span></div>' +
+      '</details>'
+  }
+
+  function statsRecordingsHtml(vm) {
+    var clipRows = vm.clipRows
+    return '<details class="soft fold-panel" id="statsClipsFold" style="margin-top:var(--sp-4)"><summary>录音库 · ' + clipTotal + ' 条（点击展开）</summary>' +
+      '<p class="muted small" style="margin:4px 0 12px">只存在这台设备的 IndexedDB，共 ' +
+      clipTotal +
+      ' 条，展示最近 ' +
+      Math.min(30, clipTotal) +
+      ' 条；不上传。普通 JSON 不含录音，.h30 备份会一起打包最新 200 条。</p>' +
+      (clipRows ? '<div class="clip-list">' + clipRows + '</div>' : '<p class="muted small">还没有保存的录音，去「跟读」录一句。</p>') +
+      (clipCache.length ? '<button class="btn ghost small" data-action="clear-clips" style="margin-top:var(--sp-3);color:var(--accent)">清空录音库</button>' : '') +
+      '</details>'
+  }
+
+  function statsBackupHtml(vm) {
+    var pre = vm.pre
+    return '<section class="soft" id="statsBackupSec" style="margin-top:var(--sp-4)">' +
+      '<h2>备份与恢复</h2>' +
+      '<p class="muted small" style="margin:4px 0 8px">' +
+      esc(backupText()) +
+      (backupDue() ? ' · <b style="color:var(--accent)">建议现在导出</b>' : '') +
+      '</p>' +
+      '<p class="muted small" style="margin:4px 0 12px">进度存在本机（安卓同时镜像到 SQLite 七表），录音存在 IndexedDB。换机或重装前导出 <b>.h30</b>，进度与录音一起带走；只备份进度可用 JSON。安卓会打开系统「保存到文件」，选好位置并写入后才算完成。</p>' +
+      '<div class="btnrow">' +
+      '<button class="btn" data-action="export-bundle">导出 .h30</button>' +
+      '<button class="btn ghost" data-action="export">仅导出 JSON</button>' +
+      '<button class="btn ghost" data-action="import">覆盖导入</button>' +
+      '<button class="btn ghost" data-action="import-merge">合并导入</button>' +
+      '<button class="btn ghost" data-action="reset" style="color:var(--accent)">重新开始 30 天</button>' +
+      '</div>' +
+      '<input data-native-hidden type="file" id="importFile" accept="*/*" style="display:none">' +
+      (pre ? '<p class="tiny muted" style="margin-top:var(--sp-3)">导入前自动备份（仅进度，不含录音）：' + esc(String(pre.at).slice(0, 19).replace('T', ' ')) + ' · <button class="btn ghost small" data-action="restore-preimport">恢复导入前进度</button></p>' : '') +
+      '</section>'
+  }
+
+  function statsLanFoldHtml(vm) {
+    return '<details class="soft fold-panel" id="statsLanFold" style="margin-top:var(--sp-4)"><summary>局域网直传（同 Wi-Fi 免服务器换机）</summary>' +
+      '<h2>局域网直传</h2>' +
+      '<p class="muted small" style="margin:4px 0 12px">两台设备连同一个 Wi-Fi，不经过服务器。发起方生成邀请码；接收方粘贴后生成应答码；发起方回填应答码，连上后自动传进度和录音。</p>' +
+      lanPanel() +
+      '</details>'
+  }
+
+  function statsFooterHtml(vm) {
+    var phraseCount = vm.phraseCount
+    return '<div class="footer-note">' +
+      '间隔复习用 FSRS 6 调度：目标留存 90%，忘记 / 模糊 / 记住三档，最长间隔 60 天；旧版固定间隔记录在首次评分时迁移。' +
+      '<br>音频：全部卡片、场景句、句型例句、语体三档、对话与微阅读已固定为离线 MP3（字母 40 音为个人非商用真人录音，其余为离线合成音）；缺的用系统语音兜底。' +
+      '<br>内容版本 ' +
+      esc(C.builtAt.slice(0, 10)) +
+      ' · ' +
+      totalCards() +
+      ' 卡 · ' +
+      phraseCount +
+      ' 句' +
+      '</div>' +
+      '</div>'
+  }
+
   function statsView() {
-    var learned = learnCount()
+var learned = learnCount()
     var due = dueUnservedTotal()
     var dueToday = dueForSession().length
     var reviews = totalReviews()
@@ -7408,145 +7717,9 @@
     }).join('')
     var storyGotN = ((C.reading && C.reading.stories) || []).filter(function (st) { return !!state.reading.read[st.id] }).length
 
-    return '<div class="page">' +
-      pageHead({
-        eyebrow: 'Progress · 本机',
-        title: '进度与数据',
-        desc: '所有记录只在这台设备；导出 .h30 可把进度和录音一起带走。'
-      }) +
-      '<div class="statrow">' +
-        '<div class="soft stat"><div class="n">' + learned + '</div><div class="k">已学卡片 / ' + totalCards() + '</div></div>' +
-        '<div class="soft stat"><div class="n">' + pct + '%</div><div class="k">覆盖率</div></div>' +
-        '<div class="soft stat"><div class="n">' + reviews + '</div><div class="k">累计评分次数</div></div>' +
-        '<div class="soft stat"><div class="n">' + streak + '</div><div class="k">连续学习天数</div></div>' +
-      '</div>' +
-      '<section class="soft" style="margin-top:var(--sp-4)">' +
-        '<div class="between"><h2>40 音掌握</h2><span class="chip">' + lm.seen + ' / ' + lm.total + '</span></div>' +
-        '<div class="mastery-track"><i style="width:' + (lm.total ? Math.round(lm.seen / lm.total * 100) : 0) + '%"></i></div>' +
-        '<div class="report-row"><span>看过（进过详情页）</span><b>' + lm.seen + ' / ' + lm.total + '</b></div>' +
-        '<div class="report-row"><span>描过红</span><b>' + lm.traced + ' 个' + (lm.avgTrace ? ' · 均分 ' + lm.avgTrace + '%' : '') + '</b></div>' +
-        (masteryChips ? '<div class="chip-row" style="margin-top:var(--sp-2)"><span class="tiny muted">描红偏弱</span>' + masteryChips + '</div>' : '') +
-        '<div class="pager-foot" style="margin-top:var(--sp-3)">' +
-          (firstUnseen
-            ? '<button type="button" class="btn small" data-action="letter" data-letter="' + esc(firstUnseen.id) + '">从没看的 ' + esc(firstUnseen.id) + ' 开始</button>'
-            : '<span class="tiny muted">40 音都看过了，回到字母表挑一个复习。</span>') +
-          '<button type="button" class="btn ghost small" data-nav="letters">字母表</button>' +
-        '</div>' +
-        '<p class="tiny muted" style="margin-top:var(--sp-2)">「看过」是打开过字母详情；描红分按覆盖率与越界率算，<65% 的字母会出现在上面，方便回去再描一遍。</p>' +
-      '</section>' +
-      '<section class="soft" style="margin-top:var(--sp-4)">' +
-        '<div class="between"><h2>30 天图鉴</h2><span class="chip">' + badgeGot + ' / ' + badges.length + ' 枚</span></div>' +
-        '<p class="tiny muted" style="margin:4px 0 8px">按本机学习记录自动点亮；灰色是还没达成的下一枚。</p>' +
-        '<div class="badge-grid">' + badgeRows + '</div>' +
-        '<div class="between" style="margin-top:var(--sp-4)"><h3>场景收藏册</h3><span class="tiny muted">' + C.phrases.scenes.filter(function (sc) { return sc.items.some(function (it, j) { return !!heardMapForCollect[sc.id + '-' + pad(j + 1)] }) }).length + ' / ' + C.phrases.scenes.length + '</span></div>' +
-        '<p class="tiny muted" style="margin:4px 0 8px">在「场景句」点 ♪ 或「连播」听过一句，就收录对应场景；整组听完盖「全收」。点卡片直接去练。</p>' +
-        '<div class="collect-grid">' + collectRows + '</div>' +
-        '<div class="between" style="margin-top:var(--sp-4)"><h3>故事贴纸馆</h3><span class="tiny muted">' + storyGotN + ' / ' + ((C.reading && C.reading.stories) || []).length + '</span></div>' +
-        '<p class="tiny muted" style="margin:4px 0 8px">读完一篇微阅读，就收录对应主题贴纸；点贴纸直接回到那篇故事。</p>' +
-        '<div class="collect-grid story-sticker-grid">' + storyStickerRows + '</div>' +
-      '</section>' +
-      '<section class="soft" style="margin-top:var(--sp-4)">' +
-        '<h2>检查点</h2>' +
-        '<div class="cp-grid">' + cpChart + '</div>' +
-        '<p class="tiny muted" style="margin-top:var(--sp-2)">拼读正确率来自 20 词自测；自评来自四维跟读。检查点当天完成拼读测试会自动记录，也可以手动记录最近一次测试。</p>' +
-      '</section>' +
-      '<section class="soft weekly-report" style="margin-top:var(--sp-4)">' +
-        '<div class="between"><h2>学情周报</h2><span class="chip">最近 7 天</span></div>' +
-        '<div class="heat-grid">' + heatItems.join('') + '</div>' +
-        '<div class="report-row"><span>本周评分 / 新学</span><b>' + weekReviews + ' 次 · ' + weekNewTotal + ' 张</b></div>' +
-        '<div class="report-row"><span>已学字母</span><b>' + letterLearned + ' / ' + allLetterCards.length + '</b><span class="tiny muted">薄弱：' + esc(weakLetterText) + '</span></div>' +
-        '<div class="report-row"><span>未来 7 天到期</span><b>' + weeklyForecast.reduce(function (n, x) { return n + x.count }, 0) + ' 张</b></div>' +
-        '<div class="load-chart compact">' + weeklyForecastRows + '</div>' +
-        '<p class="tiny muted">热力图显示最近 7 天评分次数（含新学）；「保」是补签日。已学字母只统计 40 音卡片（至少评分过一次）。</p>' +
-      '</section>' +
-      '<section class="soft" style="margin-top:var(--sp-4)">' +
-        '<h2>设置</h2>' +
-        '<div class="setting"><span class="setting-label">课程新卡每日上限<span class="setting-note">D6 至少 20 · 受周预算限制</span></span>' +
-          picker('newLimit', '课程新卡每日上限', [6, 8, 10, 12, 14, 16, 18].map(function (n) {
-            return { value: n, label: n + ' 张' }
-          }), state.settings.newLimit) + '</div>' +
-        '<div class="setting"><span class="setting-label">每日评分目标<span class="setting-note">新学与复习都计入</span></span>' +
-          picker('dailyGoal', '每日评分目标次数', [10, 15, 20, 30].map(function (n) {
-            return { value: n, label: n + ' 次' }
-          }), state.settings.dailyGoal) + '</div>' +
-        '<div class="setting"><span class="setting-label">每日复习上限<span class="setting-note">超出顺延明天</span></span>' +
-          picker('reviewCap', '每日复习上限', [40, 60, 90, 120].map(function (n) {
-            return { value: n, label: n + ' 张' }
-          }), reviewCap()) + '</div>' +
-        '<div class="setting"><span>本地提醒 <span class="tiny muted">打开应用时提示</span></span>' +
-          '<button type="button" class="btn small toggle-switch" data-action="toggle-reminder" role="switch" aria-checked="' + (state.settings.reminderOn ? 'true' : 'false') + '" aria-label="本地提醒，当前' + (state.settings.reminderOn ? '已开启' : '已关闭') + '"><span class="switch-track" aria-hidden="true"><i></i></span><span>' + (state.settings.reminderOn ? '已开启' : '已关闭') + '</span></button></div>' +
-        '<div class="setting"><span class="setting-label">连续天数保护<span class="setting-note">补签昨天</span></span><span class="muted small">' +
-          (state.freezeDays[dateKey(yesterdayDate())] ? '昨天已补签' : hasStudyDay(yesterdayDate()) ? '昨天已有记录' : freezeAvailable() ? '可补签 1 次' : '本周已补签') +
-          (freezeAvailable() ? ' <button type="button" class="btn ghost small" data-action="freeze-streak">补签昨天</button>' : '') + '</span></div>' +
-        '<div class="setting"><span>场景页显示中文</span>' +
-          '<button type="button" class="btn small toggle-switch" data-action="toggle-zh" role="switch" aria-checked="' + (state.settings.showZh ? 'true' : 'false') + '" aria-label="场景页显示中文，当前' + (state.settings.showZh ? '已开启' : '已关闭') + '"><span class="switch-track" aria-hidden="true"><i></i></span><span>' + (state.settings.showZh ? '已开启' : '已关闭') + '</span></button></div>' +
-        '<div class="setting"><span>开始日期</span><span class="muted small">' + esc(started) + ' · 第 ' + dayIndex() + ' 天</span></div>' +
-        '<div class="setting"><span>语音</span><span class="muted small">' + tts + '</span></div>' +
-        '<div class="setting"><span>离线音频</span><span class="muted small">' + fixedAudio + ' 条' + (audioBytes ? ' · 约 ' + (audioBytes / 1048576).toFixed(1) + ' MB' : '') + ' · 随包内置，不可清理</span></div>' +
-        (window.H30Speech ? '<div class="setting"><span>安装包</span><span class="muted small">' + (asrEngine === 'vosk' ? '完整版 · 含 Vosk 离线模型' : '轻量版 · 不含 Vosk 模型') + '</span></div>' : '') +
-        '<div class="setting"><span>语音识别</span><span class="muted small">' + esc(asrText) + (asrReady ? ' · <button type="button" class="btn ghost small" data-action="asr-test"' + (asrProbe && asrProbe.listening ? ' disabled' : '') + '>' + (asrProbe && asrProbe.listening ? '识别中…' : '测试') + '</button>' : '') + '</span></div>' +
-        (asrProbe ? '<div class="asrline" aria-live="polite">' + (asrProbe.listening ? '<span class="pulse"></span>' : '') +
-          '<span id="asrNote">' + esc(asrProbe.listening ? (asrProbe.note || '正在听…请说一句韩语') : (asrProbe.text ? '识别为「' + asrProbe.text + '」' : '没听清：' + (asrProbe.error || ''))) + '</span></div>' : '') +
-        '<div class="setting"><span>到期复习</span><span class="muted small">' + due + ' 张 · 今日可排 ' + dueToday + ' 张 · 上限 ' + reviewCap() + (dueOverCap() ? ' · 顺延 ' + dueOverCap() : '') + '</span></div>' +
-        '<div class="setting"><span>跟读录音</span><span class="muted small">' + state.speak.count + ' 次' + (state.speak.lastAt ? ' · 最近 ' + esc(state.speak.lastAt.slice(0, 10)) : '') + '</span></div>' +
-        '<div class="setting"><span>跟读自评</span><span class="muted small">均分 ' + rateAvg + ' · 已评 ' + rate.rated + '/' + rate.total + ' 句</span></div>' +
-        '<div class="setting"><span>句型替换</span><span class="muted small">已练 ' + grammarDone + '/' + (C.grammar.patterns.length * 3) + ' 槽位</span></div>' +
-        '<div class="setting"><span>句意配对</span><span class="muted small">' + (state.grammar.quizLast ? '最近 ' + state.grammar.quizLast.accuracy + '% · ' + state.grammar.quizLast.correct + '/' + state.grammar.quizLast.total : '还没测') + '</span></div>' +
-        '<div class="setting"><span>40 音抽样（20 题）</span><span class="muted small">' + (state.quizzes.sound ? state.quizzes.sound.correct + '/' + state.quizzes.sound.total + ' · ' + state.quizzes.sound.accuracy + '%' : '还没测') + '</span></div>' +
-        '<div class="setting"><span>最小对立</span><span class="muted small">' + (state.quizzes.pairs ? state.quizzes.pairs.correct + '/' + state.quizzes.pairs.total + ' · ' + state.quizzes.pairs.accuracy + '%' : '还没测') + '</span></div>' +
-        '<div class="setting"><span>词汇抽测</span><span class="muted small">' + (state.quizzes.vocab ? state.quizzes.vocab.correct + '/' + state.quizzes.vocab.total + ' · ' + state.quizzes.vocab.accuracy + '%' : '还没测') + '</span></div>' +
-        '<div class="setting"><span>只读词认义</span><span class="muted small">' + (state.quizzes.passive ? state.quizzes.passive.correct + '/' + state.quizzes.passive.total + ' · ' + state.quizzes.passive.accuracy + '%' : '还没测') + '</span></div>' +
-        '<div class="setting"><span>场景听力</span><span class="muted small">' + (state.quizzes.listen ? state.quizzes.listen.correct + '/' + state.quizzes.listen.total + ' · ' + state.quizzes.listen.accuracy + '%' : '还没测') + '</span></div>' +
-        '<div class="setting"><span>100 词口述</span><span class="muted small">' + (state.oral.last ? Math.round(state.oral.last.duration) + ' 秒 · ' + (state.oral.last.score ? state.oral.last.score + '/5' : '未自评') : '还没录') + '</span></div>' +
-        '<div class="setting"><span>拼读自测</span><span class="muted small">' + (state.check.last ? '最近 ' + state.check.last.accuracy + '% · ' + state.check.last.total + ' 词' + (state.check.last.slow ? ' · 慢 ' + state.check.last.slow : '') : '还没测') + '</span></div>' +
-        '<div class="setting"><span>音变自测</span><span class="muted small">' +
-          (state.phonology.last ? '看字选音 ' + state.phonology.last.accuracy + '% · ' + state.phonology.last.total + ' 例' : '看字选音未测') +
-          (state.phonology.listenLast ? ' · 听音选写 ' + state.phonology.listenLast.accuracy + '%' : ' · 听音选写未测') +
-          (state.phonology.finalLast ? ' · 7 代表音 ' + state.phonology.finalLast.accuracy + '%' : ' · 7 代表音未测') + '</span></div>' +
-        '<div class="setting"><span>1 分钟自介</span><span class="muted small">' + (state.intro.attempts.length ? '已录 ' + state.intro.attempts.length + ' 次 · 最近 ' + Number(state.intro.attempts[state.intro.attempts.length - 1].duration || 0).toFixed(1) + ' 秒' : '还没录') + '</span></div>' +
-        '<div class="setting"><span>学习素材</span><span class="muted small">' + state.library.refs.length + ' 条 · ' + state.library.drafts.length + ' 条卡片草稿</span></div>' +
-        '<div class="setting"><span>自制卡片</span><span class="muted small">' + customCardCount() + ' 张 · 已进入复习队列</span></div>' +
-        '<div class="setting"><span>录音库</span><span class="muted small">' + clipTotal + ' 条 · 仅本机</span></div>' +
-        '<div class="setting"><span>数据层</span><span class="muted small">' + (function () {
-          if (desktopDbError) return 'SQLite 初始化失败 · ' + esc(desktopDbError)
-          var db = dbCounts()
-          if (!db) return '浏览器 localStorage · SQLite 正在初始化'
-          var engine = window.H30Db ? '安卓 SQLite' : '本机 SQLite（sql.js）'
-          return engine + ' 七表 · 卡 ' + db.card_state + ' / 会话 ' + db.session + ' / 检查点 ' + db.checkpoint + ' / 录音 ' + db.recording
-        })() + '</span></div>' +
-        '<div class="setting"><span>SQLite 自检</span><span class="muted small">' + (dbSelfTest ? (dbSelfTest.ok ? '写入/读取通过 · ' + (dbSelfTest.tables || 7) + ' 表 · ' + (dbSelfTest.progressBytes || 0) + ' 字节' : '失败 · ' + esc(dbSelfTest.error || '未知')) : '等待自检') + '</span></div>' +
-      '</section>' +
-      '<section class="soft" style="margin-top:var(--sp-4)">' +
-        '<h2>录音库</h2>' +
-        '<p class="muted small" style="margin:4px 0 12px">只存在这台设备的 IndexedDB，共 ' + clipTotal + ' 条，展示最近 ' + Math.min(30, clipTotal) + ' 条；不上传。普通 JSON 不含录音，.h30 备份会一起打包最新 200 条。</p>' +
-        (clipRows ? '<div class="clip-list">' + clipRows + '</div>' : '<p class="muted small">还没有保存的录音，去「跟读」录一句。</p>') +
-        (clipCache.length ? '<button class="btn ghost small" data-action="clear-clips" style="margin-top:var(--sp-3);color:var(--accent)">清空录音库</button>' : '') +
-      '</section>' +
-      '<section class="soft" style="margin-top:var(--sp-4)">' +
-        '<h2>备份与恢复</h2>' +
-        '<p class="muted small" style="margin:4px 0 8px">' + esc(backupText()) + (backupDue() ? ' · <b style="color:var(--accent)">建议现在导出</b>' : '') + '</p>' +
-        '<p class="muted small" style="margin:4px 0 12px">进度存在本机（安卓同时镜像到 SQLite 七表），录音存在 IndexedDB。换机或重装前导出 <b>.h30</b>，进度与录音一起带走；只备份进度可用 JSON。安卓会打开系统「保存到文件」，选好位置并写入后才算完成。</p>' +
-        '<div class="btnrow">' +
-          '<button class="btn" data-action="export-bundle">导出 .h30</button>' +
-          '<button class="btn ghost" data-action="export">仅导出 JSON</button>' +
-          '<button class="btn ghost" data-action="import">覆盖导入</button>' +
-          '<button class="btn ghost" data-action="import-merge">合并导入</button>' +
-          '<button class="btn ghost" data-action="reset" style="color:var(--accent)">重新开始 30 天</button>' +
-        '</div>' +
-        '<input data-native-hidden type="file" id="importFile" accept="*/*" style="display:none">' +
-        (pre ? '<p class="tiny muted" style="margin-top:var(--sp-3)">导入前自动备份（仅进度，不含录音）：' + esc(String(pre.at).slice(0, 19).replace('T', ' ')) + ' · <button class="btn ghost small" data-action="restore-preimport">恢复导入前进度</button></p>' : '') +
-      '</section>' +
-      '<section class="soft" style="margin-top:var(--sp-4)">' +
-        '<h2>局域网直传</h2>' +
-        '<p class="muted small" style="margin:4px 0 12px">两台设备连同一个 Wi-Fi，不经过服务器。发起方生成邀请码；接收方粘贴后生成应答码；发起方回填应答码，连上后自动传进度和录音。</p>' +
-        lanPanel() +
-      '</section>' +
-      '<div class="footer-note">' +
-        '间隔复习用 FSRS 6 调度：目标留存 90%，忘记 / 模糊 / 记住三档，最长间隔 60 天；旧版固定间隔记录在首次评分时迁移。' +
-        '<br>音频：全部卡片、场景句、句型例句、语体三档、对话与微阅读已固定为离线 MP3（字母 40 音为个人非商用真人录音，其余为离线合成音）；缺的用系统语音兜底。' +
-        '<br>内容版本 ' + esc(C.builtAt.slice(0, 10)) + ' · ' + totalCards() + ' 卡 · ' + phraseCount + ' 句' +
-      '</div>' +
-      '</div>'
+    
+    var vm = {learned: learned, due: due, dueToday: dueToday, reviews: reviews, streak: streak, started: started, fixedAudio: fixedAudio, audioBytes: audioBytes, audioSizeTxt: audioSizeTxt, tts: tts, asrEngine: asrEngine, asrReady: asrReady, asrText: asrText, pctRaw: pctRaw, pct: pct, clipRows: clipRows, rate: rate, pre: pre, rateAvg: rateAvg, grammarDone: grammarDone, phraseCount: phraseCount, cpRows: cpRows, cpChart: cpChart, heatBase: heatBase, heatItems: heatItems, weekReviews: weekReviews, weekNewTotal: weekNewTotal, allLetterCards: allLetterCards, lm: lm, firstUnseen: firstUnseen, weakTrace: weakTrace, masteryChips: masteryChips, letterLearned: letterLearned, weakLetterCards: weakLetterCards, weakLetterText: weakLetterText, weeklyForecast: weeklyForecast, weeklyMax: weeklyMax, weeklyForecastRows: weeklyForecastRows, heardCount: heardCount, dlgKeys: dlgKeys, dlgDone: dlgDone, quizKinds: quizKinds, badges: badges, badgeGot: badgeGot, badgeRows: badgeRows, heardMapForCollect: heardMapForCollect, collectRows: collectRows, storyStickerRows: storyStickerRows, storyGotN: storyGotN}
+    return [statsOverviewHtml, statsMasteryHtml, statsCollectionHtml, statsCheckpointWeeklyHtml, statsSettingsHtml, statsMetricsFoldHtml, statsRecordingsHtml, statsBackupHtml, statsLanFoldHtml, statsFooterHtml].map(function (fn) { return fn(vm) }).join('')
   }
 
   /* ---------- 外部动作 ---------- */
@@ -7628,7 +7801,7 @@
           format: 'hangul30.h30',
           version: 2,
           schemaVersion: 2,
-          app: '0.30.0',
+          app: '0.31.0',
           exportedAt: new Date().toISOString(),
           checksum: bundleChecksum(state, recordings),
           progress: state,
@@ -7721,11 +7894,10 @@
     })
     return out
   }
-  function mergeProgress(base, incoming) {
-    var out = JSON.parse(JSON.stringify(base))
+    function mergeSeenAndLogs(out, incoming) {
     out.startDate = [out.startDate, incoming.startDate].filter(Boolean).sort()[0] || out.startDate
-    var seen = out.seen || {}
-    Object.keys(incoming.seen || {}).forEach(function (id) {
+var seen = out.seen || {}
+Object.keys(incoming.seen || {}).forEach(function (id) {
       var a = seen[id], b = incoming.seen[id]
       if (!a) { seen[id] = b; return }
       if (!b) return
@@ -7733,9 +7905,9 @@
       seen[id] = newer ? b : a
       if (Number(b.reps || 0) > Number(seen[id].reps || 0)) seen[id].reps = b.reps
     })
-    out.seen = seen
-    var log = out.log || {}
-    Object.keys(incoming.log || {}).forEach(function (k) {
+out.seen = seen
+var log = out.log || {}
+Object.keys(incoming.log || {}).forEach(function (k) {
       var a = log[k] || {}, b = incoming.log[k] || {}
       log[k] = {
         new: Math.max(Number(a.new || 0), Number(b.new || 0)),
@@ -7743,20 +7915,24 @@
         again: Math.max(Number(a.again || 0), Number(b.again || 0))
       }
     })
-    out.log = log
-    out.reviewLog = mergeReviewLog(out.reviewLog, incoming.reviewLog)
-    var g = out.grammar || {}
-    var gi = incoming.grammar || {}
-    g.practiced = Object.assign({}, gi.practiced || {}, g.practiced || {})
-    g.correct = Math.max(Number(g.correct || 0), Number(gi.correct || 0))
-    g.wrong = Math.max(Number(g.wrong || 0), Number(gi.wrong || 0))
-    if (gi.quizLast && (!g.quizLast || String(gi.quizLast.at || '') > String(g.quizLast.at || ''))) g.quizLast = gi.quizLast
-    out.grammar = g
-    out.customCards = (out.customCards || []).concat(incoming.customCards || []).filter(function (c, i, arr) {
+out.log = log
+out.reviewLog = mergeReviewLog(out.reviewLog, incoming.reviewLog)
+  }
+
+  function mergeGrammarAndLibrary(out, incoming) {
+var g = out.grammar || {}
+var gi = incoming.grammar || {}
+g.practiced = Object.assign({}, gi.practiced || {}, g.practiced || {})
+g.correct = Math.max(Number(g.correct || 0), Number(gi.correct || 0))
+g.wrong = Math.max(Number(g.wrong || 0), Number(gi.wrong || 0))
+if (gi.quizLast && (!g.quizLast || String(gi.quizLast.at || '') > String(g.quizLast.at || ''))) g.quizLast = gi.quizLast
+out.grammar = g
+out.customCards = (out.customCards || []).concat(incoming.customCards || []).filter(function (c, i, arr) {
       return arr.findIndex(function (x) { return x.id === c.id }) === i
     })
-    out.library = out.library || { refs: [], drafts: [] }
-    ;['refs', 'drafts'].forEach(function (k) {
+out.library = out.library || { refs: [], drafts: [] }
+    ;
+['refs', 'drafts'].forEach(function (k) {
       var arr = (out.library[k] || []).concat((incoming.library && incoming.library[k]) || [])
       var ids = {}
       out.library[k] = arr.filter(function (x) {
@@ -7766,29 +7942,36 @@
         return true
       })
     })
-    out.intro = out.intro || { attempts: [] }
-    var intros = (out.intro.attempts || []).concat((incoming.intro && incoming.intro.attempts) || [])
-    var iid = {}
-    out.intro.attempts = intros.filter(function (x) {
+  }
+
+  function mergeIntroAndOral(out, incoming) {
+out.intro = out.intro || { attempts: [] }
+var intros = (out.intro.attempts || []).concat((incoming.intro && incoming.intro.attempts) || [])
+var iid = {}
+out.intro.attempts = intros.filter(function (x) {
       if (iid[x.id]) return false
       iid[x.id] = true
       return true
     }).slice(-4)
-    out.oral = out.oral || { attempts: [], last: null }
-    var orals = (out.oral.attempts || []).concat((incoming.oral && incoming.oral.attempts) || [])
-    var oid = {}
-    out.oral.attempts = orals.filter(function (x) {
+out.oral = out.oral || { attempts: [], last: null }
+var orals = (out.oral.attempts || []).concat((incoming.oral && incoming.oral.attempts) || [])
+var oid = {}
+out.oral.attempts = orals.filter(function (x) {
       if (oid[x.id]) return false
       oid[x.id] = true
       return true
     }).slice(-6)
-    out.oral.last = out.oral.attempts[out.oral.attempts.length - 1] || out.oral.last || null
-    var cp = out.checkpoints || {}
-    Object.keys(incoming.checkpoints || {}).forEach(function (d) {
+out.oral.last = out.oral.attempts[out.oral.attempts.length - 1] || out.oral.last || null
+  }
+
+  function mergeCheckpointsAndQuizzes(out, incoming) {
+var cp = out.checkpoints || {}
+Object.keys(incoming.checkpoints || {}).forEach(function (d) {
       if (!cp[d] || String(incoming.checkpoints[d].at || '') > String(cp[d].at || '')) cp[d] = incoming.checkpoints[d]
     })
-    out.checkpoints = cp
-    ;['quizzes', 'phonology'].forEach(function (k) {
+out.checkpoints = cp
+    ;
+['quizzes', 'phonology'].forEach(function (k) {
       var merged = out[k] || {}
       var inc = incoming[k] || {}
       Object.keys(inc).forEach(function (key) {
@@ -7797,31 +7980,47 @@
       })
       out[k] = merged
     })
-    out.speak = out.speak || { count: 0, ratings: {} }
-    out.speak.count = Math.max(Number(out.speak.count || 0), Number((incoming.speak && incoming.speak.count) || 0))
-    out.speak.lastAt = [out.speak.lastAt, incoming.speak && incoming.speak.lastAt].filter(Boolean).sort().pop() || out.speak.lastAt
-    out.speak.ratings = Object.assign({}, (incoming.speak && incoming.speak.ratings) || {}, out.speak.ratings || {})
-    out.dialogue = out.dialogue || { best: {}, runs: [] }
-    var inDialogue = incoming.dialogue || {}
-    Object.keys(inDialogue.best || {}).forEach(function (k) {
+  }
+
+  function mergeSpeakAndDialogue(out, incoming) {
+out.speak = out.speak || { count: 0, ratings: {} }
+out.speak.count = Math.max(Number(out.speak.count || 0), Number((incoming.speak && incoming.speak.count) || 0))
+out.speak.lastAt = [out.speak.lastAt, incoming.speak && incoming.speak.lastAt].filter(Boolean).sort().pop() || out.speak.lastAt
+out.speak.ratings = Object.assign({}, (incoming.speak && incoming.speak.ratings) || {}, out.speak.ratings || {})
+out.dialogue = out.dialogue || { best: {}, runs: [] }
+var inDialogue = incoming.dialogue || {}
+Object.keys(inDialogue.best || {}).forEach(function (k) {
       out.dialogue.best[k] = Math.max(Number(out.dialogue.best[k] || 0), Number(inDialogue.best[k] || 0))
     })
-    out.dialogue.runs = (out.dialogue.runs || []).concat(inDialogue.runs || []).slice(-12)
-    out.final = out.final || { runs: [], last: null }
-    out.final.runs = (out.final.runs || []).concat((incoming.final && incoming.final.runs) || []).slice(-6)
-    out.final.last = out.final.runs[out.final.runs.length - 1] || out.final.last || null
-    out.check = out.check || { runs: [], last: null }
-    var inCheck = incoming.check || {}
-    out.check.runs = (out.check.runs || []).concat(inCheck.runs || []).filter(function (r, i, arr) {
+out.dialogue.runs = (out.dialogue.runs || []).concat(inDialogue.runs || []).slice(-12)
+  }
+
+  function mergeFinalCheckSpell(out, incoming) {
+out.final = out.final || { runs: [], last: null }
+out.final.runs = (out.final.runs || []).concat((incoming.final && incoming.final.runs) || []).slice(-6)
+out.final.last = out.final.runs[out.final.runs.length - 1] || out.final.last || null
+out.check = out.check || { runs: [], last: null }
+var inCheck = incoming.check || {}
+out.check.runs = (out.check.runs || []).concat(inCheck.runs || []).filter(function (r, i, arr) {
       return arr.findIndex(function (x) { return x && r && x.at === r.at && x.total === r.total && x.accuracy === r.accuracy }) === i
     }).slice(-20)
-    if (inCheck.last && (!out.check.last || String(inCheck.last.at || '') > String(out.check.last.at || ''))) out.check.last = inCheck.last
-    out.spell = out.spell || { cho: 'ㄱ', jung: 'ㅏ', jong: '', out: '', runs: [], last: null }
-    var inSpell = incoming.spell || {}
-    out.spell.runs = (out.spell.runs || []).concat(inSpell.runs || []).filter(function (r, i, arr) {
+if (inCheck.last && (!out.check.last || String(inCheck.last.at || '') > String(out.check.last.at || ''))) out.check.last = inCheck.last
+out.spell = out.spell || { cho: 'ㄱ', jung: 'ㅏ', jong: '', out: '', runs: [], last: null }
+var inSpell = incoming.spell || {}
+out.spell.runs = (out.spell.runs || []).concat(inSpell.runs || []).filter(function (r, i, arr) {
       return arr.findIndex(function (x) { return x && r && x.at === r.at && x.total === r.total && x.accuracy === r.accuracy }) === i
     }).slice(-20)
-    if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(out.spell.last.at || ''))) out.spell.last = inSpell.last
+if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(out.spell.last.at || ''))) out.spell.last = inSpell.last
+  }
+
+  function mergeProgress(base, incoming) {
+    var out = JSON.parse(JSON.stringify(base))
+    mergeSeenAndLogs(out, incoming)
+    mergeGrammarAndLibrary(out, incoming)
+    mergeIntroAndOral(out, incoming)
+    mergeCheckpointsAndQuizzes(out, incoming)
+    mergeSpeakAndDialogue(out, incoming)
+    mergeFinalCheckSpell(out, incoming)
     return normalize(out)
   }
 
@@ -8152,10 +8351,7 @@
       navigator.clipboard.writeText(text).then(function () { toast('已复制') }).catch(fallback)
     } else fallback()
   }
-  function lanCodeBox() {
-    return lan && lan.code ? esc(lan.code) : ''
-  }
-  function lanPanel() {
+    function lanPanel() {
     var phase = lan ? lan.phase : 'idle'
     var code = lan && lan.code ? lan.code : ''
     var status = lan ? esc(lan.status || '') : ''
@@ -9471,78 +9667,42 @@
   }
 
   /* ---------- 渲染 ---------- */
-  function render(forceTop) {
-    var expectedHash = currentRouteHash()
-    if (location.hash !== expectedHash) {
-      try { history.replaceState({ h30: expectedHash, h30Pos: histPos, h30Return: navReturn || null }, '', expectedHash) } catch (e0) {}
-    }
-    histByPos[histPos] = expectedHash
-    var r = route()
-    var incomingKey = expectedHash
-    if (lastRender.key && lastRender.name) pageMemory[lastRender.key] = capturePageMemory()
-    var mem = pageMemory[incomingKey]
-    var y = window.scrollY
-    var samePage = lastRender.name === r.name && lastRender.param === (r.param || null)
-    // 同层换参（筛选、字母详情互切、句型/规则/写作选项、拆读换句）：内容层 swap，不整页重放、不跳顶。
-    var inPageSwap = !!lastRender.name && lastRender.name === r.name && !samePage && isSelectParamChange({ name: lastRender.name, param: lastRender.param }, r)
-    var motion = ''
-    if (!lastRender.name) motion = 'first'
-    else if (!samePage && !inPageSwap) {
-      // 显式动作（应用内返回）优先；其余一律按层级差定方向，
-      // 系统返回 / 深链 / 点标签走同一套规则，不会各说各话。
-      if (pendingBack) motion = 'back'
-      else {
-        var fromDepth = pageDepth(lastRender)
-        var toDepth = pageDepth(r)
-        motion = toDepth > fromDepth ? 'in' : toDepth < fromDepth ? 'back' : 'tab'
-      }
-    }
-    var swap = swapDir || (inPageSwap ? 'in' : '')
-    swapDir = ''
-    pendingBack = false
-    if (lastRender.name && lastRender.name !== r.name && (recording || recStream || recUrl)) resetRecording()
-    else if (r.name !== 'speak' && r.name !== 'intro' && r.name !== 'oral' && r.name !== 'dialogue' && (recording || recStream || recUrl)) resetRecording()
-    if (r.name !== 'speak' && r.name !== 'intro' && r.name !== 'oral' && r.name !== 'radio') stopSpeech()
-    if (r.name !== 'check') stopCheckClock()
-    var view = r.name === 'letters' ? lettersView(r.param)
-      : r.name === 'spell' ? spellView()
-      : r.name === 'cards' ? cardsView(r.param)
-      : r.name === 'phrases' ? phrasesView(r.param)
-      : r.name === 'speak' ? speakView()
-      : r.name === 'check' ? checkView()
-      : r.name === 'grammar' ? grammarView(r.param)
-      : r.name === 'phonology' ? phonologyView(r.param)
-      : r.name === 'intro' ? introView()
-      : r.name === 'library' ? libraryView(r.param)
-      : r.name === 'stats' ? statsView()
-      : r.name === 'review' ? reviewView(r.param)
-      : r.name === 'practice' ? practiceView()
-      : r.name === 'drill' ? drillView(r.param)
-      : r.name === 'start' ? startView()
-      : r.name === 'search' ? searchView()
-      : r.name === 'numbers' ? numbersView()
-      : r.name === 'quiz' ? quizView(r.param)
-      : r.name === 'final' ? finalView()
-      : r.name === 'oral' ? oralView()
-      : r.name === 'dialogue' ? dialogueView(r.param)
-      : r.name === 'radio' ? radioView(r.param)
-      : r.name === 'map' ? mapView()
-      : r.name === 'method' ? methodView(r.param)
-      : r.name === 'decode' ? decodeView()
-      : r.name === 'typing' ? typingView()
-      : r.name === 'journal' ? journalView(r.param)
-      : r.name === 'writing' ? writingView(r.param)
-      : r.name === 'wordbook' ? wordbookView()
-      : r.name === 'reading' ? readingView(r.param)
-      : r.name === 'post30' ? post30View()
-      : todayView()
+    var ROUTE_VIEW_MAP = {
+    "letters": function (r) { return lettersView(r.param) },
+    "spell": function (r) { return spellView() },
+    "cards": function (r) { return cardsView(r.param) },
+    "phrases": function (r) { return phrasesView(r.param) },
+    "speak": function (r) { return speakView() },
+    "check": function (r) { return checkView() },
+    "grammar": function (r) { return grammarView(r.param) },
+    "phonology": function (r) { return phonologyView(r.param) },
+    "intro": function (r) { return introView() },
+    "library": function (r) { return libraryView(r.param) },
+    "stats": function (r) { return statsView() },
+    "review": function (r) { return reviewView(r.param) },
+    "practice": function (r) { return practiceView() },
+    "drill": function (r) { return drillView(r.param) },
+    "start": function (r) { return startView() },
+    "search": function (r) { return searchView() },
+    "numbers": function (r) { return numbersView() },
+    "quiz": function (r) { return quizView(r.param) },
+    "final": function (r) { return finalView() },
+    "oral": function (r) { return oralView() },
+    "dialogue": function (r) { return dialogueView(r.param) },
+    "radio": function (r) { return radioView(r.param) },
+    "map": function (r) { return mapView() },
+    "method": function (r) { return methodView(r.param) },
+    "decode": function (r) { return decodeView() },
+    "typing": function (r) { return typingView() },
+    "journal": function (r) { return journalView(r.param) },
+    "writing": function (r) { return writingView(r.param) },
+    "wordbook": function (r) { return wordbookView() },
+    "reading": function (r) { return readingView(r.param) },
+    "post30": function (r) { return post30View() }
+  }
+  function renderViewHtml(r) { return (ROUTE_VIEW_MAP[r.name] || function () { return todayView() })(r) }
 
-    var c = ensureChrome()
-    syncTopbar(r)
-    c.main.className = 'shell'
-    c.main.innerHTML = view.replace(/♪/g, icon('play', 'icon-inline'))
-    hkbSyncUi()
-    // 顶栏返回键与页头返回链接共用同一语义；一级标签上的上下文来源（上手/搜索）也走同一目标。
+  function syncBackButtonFromHead(r, c) {
     var headBack = c.main.querySelector('.page-head .back-link[data-action="app-back"]')
     var cbTop = contextBackSpec(r)
     if (headBack && headBack.dataset.backTarget) c.back.dataset.backTarget = headBack.dataset.backTarget
@@ -9552,18 +9712,9 @@
     else delete c.back.dataset.backHistory
     var topBackText = headBack ? headBack.textContent.replace('←', '').trim() : (cbTop ? cbTop.label : '')
     c.back.setAttribute('aria-label', topBackText ? '返回：' + topBackText : '返回')
-    if (swap) {
-      var swaps = c.main.querySelectorAll('[data-swap]')
-      for (var si = 0; si < swaps.length; si++) swaps[si].classList.add('swap-' + swap)
-    }
-    if (motion) {
-      // 类名相同（比如连着切两个标签）也要重放入场：先清掉、让浏览器认一次样式，再挂回去
-      void c.main.offsetWidth
-      c.main.classList.add('page-' + motion)
-    }
-    syncTabbar(activeTabFor(r))
-    // 整块 innerHTML 换成新页面时，读屏不会自己“看到”换页；
-    // 用一个 status 区把新页标题念一遍，只有真的换页才播报。
+  }
+
+  function announceRouteForRender(r, c, samePage, swap) {
     if (!samePage) {
       var h1 = c.main.querySelector('h1')
       var title = h1 ? h1.textContent.replace(/\s+/g, ' ').trim() : ''
@@ -9583,7 +9734,9 @@
       }
     }
     if (currentAudio) setTimeout(updatePlayerBar, 0)
-    lastRender = { name: r.name, param: r.param || null, key: incomingKey }
+  }
+
+  function restoreScrollAfterRender(r, mem, y, samePage, inPageSwap, forceTop) {
     if (inPageSwap && !forceTop) {
       var swapMaxY = Math.max(0, document.body.scrollHeight - window.innerHeight)
       window.scrollTo(0, Math.min(y, swapMaxY))
@@ -9603,6 +9756,9 @@
         }
       }
     }
+  }
+
+  function postRenderPageHooks(r, motion) {
     if (r.name === 'check' && checkRun && !checkRun.done) startCheckClock()
     if (r.name !== 'decode') {
       if (decodeHighlightTimer) { clearInterval(decodeHighlightTimer); decodeHighlightTimer = null }
@@ -9618,7 +9774,9 @@
       if (!si) return
       if (motion !== 'back') si.focus()
     }, 0)
-    requestAnimationFrame(function () { revealActiveSceneChip(); updateTopBack() })
+  }
+
+  function autoSpeakAfterRender(r) {
     if (r.name === 'phonology' && phonoQuiz && !phonoQuiz.done && (phonoQuiz.mode === 'listen' || phonoQuiz.mode === 'final')) {
       var qkey = String(phonoQuiz.idx)
       if (phonoAutoKey !== qkey) {
@@ -9653,8 +9811,978 @@
     }
   }
 
+  function render(forceTop) {
+    var expectedHash = currentRouteHash()
+    if (location.hash !== expectedHash) {
+      try { history.replaceState({ h30: expectedHash, h30Pos: histPos, h30Return: navReturn || null }, '', expectedHash) } catch (e0) {}
+    }
+    histByPos[histPos] = expectedHash
+    var r = route()
+    var incomingKey = expectedHash
+    if (lastRender.key && lastRender.name) pageMemory[lastRender.key] = capturePageMemory()
+    var mem = pageMemory[incomingKey]
+    var y = window.scrollY
+    var samePage = lastRender.name === r.name && lastRender.param === (r.param || null)
+    var inPageSwap = !!lastRender.name && lastRender.name === r.name && !samePage && isSelectParamChange({ name: lastRender.name, param: lastRender.param }, r)
+    var motion = ''
+    if (!lastRender.name) motion = 'first'
+    else if (!samePage && !inPageSwap) {
+      // 显式动作（应用内返回）优先；其余一律按层级差定方向，
+      // 系统返回 / 深链 / 点标签走同一套规则，不会各说各话。
+      if (pendingBack) motion = 'back'
+      else {
+        var fromDepth = pageDepth(lastRender)
+        var toDepth = pageDepth(r)
+        motion = toDepth > fromDepth ? 'in' : toDepth < fromDepth ? 'back' : 'tab'
+      }
+    }
+    var swap = swapDir || (inPageSwap ? 'in' : '')
+    swapDir = ''
+    pendingBack = false
+    if (lastRender.name && lastRender.name !== r.name && (recording || recStream || recUrl)) resetRecording()
+    else if (r.name !== 'speak' && r.name !== 'intro' && r.name !== 'oral' && r.name !== 'dialogue' && (recording || recStream || recUrl)) resetRecording()
+    if (r.name !== 'speak' && r.name !== 'intro' && r.name !== 'oral' && r.name !== 'radio') stopSpeech()
+    if (r.name !== 'check') stopCheckClock()
+    var view = renderViewHtml(r)
+    var c = ensureChrome()
+    syncTopbar(r)
+    c.main.className = 'shell'
+    c.main.innerHTML = view.replace(/♪/g, icon('play', 'icon-inline'))
+    hkbSyncUi()
+    syncBackButtonFromHead(r, c)
+    if (swap) {
+      var swaps = c.main.querySelectorAll('[data-swap]')
+      for (var si = 0; si < swaps.length; si++) swaps[si].classList.add('swap-' + swap)
+    }
+    if (motion) {
+      // 类名相同（比如连着切两个标签）也要重放入场：先清掉、让浏览器认一次样式，再挂回去
+      void c.main.offsetWidth
+      c.main.classList.add('page-' + motion)
+    }
+    syncTabbar(activeTabFor(r))
+    announceRouteForRender(r, c, samePage, swap)
+    if (currentAudio) setTimeout(updatePlayerBar, 0)
+    lastRender = { name: r.name, param: r.param || null, key: incomingKey }
+    restoreScrollAfterRender(r, mem, y, samePage, inPageSwap, forceTop)
+    postRenderPageHooks(r, motion)
+    requestAnimationFrame(function () { revealActiveSceneChip(); updateTopBack() })
+    autoSpeakAfterRender(r)
+  }
+
   /* ---------- 事件 ---------- */
-  app.addEventListener('click', async function (e) {
+    /* 覆盖动作（保持原顺序）：radio-prev, radio-next, radio-jump, radio-toggle-kr, radio-toggle-zh, radio-restart, radio-play-all, hkb-toggle, hkb-hide, hkb-key, hkb-space, hkb-back, picker-toggle, picker-choose */
+  async function handleClickActionsRadio(t, action, e) {
+    if (action === 'radio-prev' || action === 'radio-next' || action === 'radio-jump') {
+      var rscene = route().param
+      if (!rscene || !DIALOGUES[rscene]) return true
+      stopSpeech()
+      var rlines = radioLines(rscene)
+      var ridx = radioState.idx
+      if (action === 'radio-jump') ridx = Number(t.dataset.idx) || 0
+      else ridx += action === 'radio-next' ? 1 : -1
+      radioState.idx = Math.max(0, Math.min(rlines.length - 1, ridx))
+      render()
+      return true
+    }
+    if (action === 'radio-toggle-kr') { radioState.hideKr = !radioState.hideKr; render(); return true }
+    if (action === 'radio-toggle-zh') { radioState.showZh = !radioState.showZh; render(); return true }
+    if (action === 'radio-restart') {
+      stopSpeech()
+      radioState.idx = 0
+      radioState.hideKr = true
+      radioState.showZh = false
+      render(true)
+      return true
+    }
+    if (action === 'radio-play-all') {
+      var pscene = route().param
+      var plines = radioLines(pscene || '')
+      if (!plines.length) return true
+      var prate = state.settings.playerRate || 1
+      playSequence(plines.map(function (x) { return x.kr }), prate, 420, function (i) {
+        radioMark(pscene, i)
+        if (route().name === 'radio' && route().param === pscene) {
+          radioState.idx = i
+          render()
+        }
+      })
+      return true
+    }
+    if (action === 'hkb-toggle') {
+      var hfid = t.dataset.for
+      if (!HKB_FIELDS[hfid]) return true
+      if (hkbOpenId !== hfid) {
+        hkbOpenFor(hfid)
+        var hcode = document.getElementById(hfid)
+        if (hcode) hcode.focus()
+      } else hkbCloseFor(hfid)
+      return true
+    }
+    if (action === 'hkb-hide') {
+      hkbCloseFor(t.closest('.h30-kbd') && t.closest('.h30-kbd').dataset.for)
+      return true
+    }
+    if (action === 'hkb-key') { hkbKey(t.dataset.jamo); return true }
+    if (action === 'hkb-space') { hkbSpace(); return true }
+    if (action === 'hkb-back') { hkbBack(); return true }
+    if (action === 'picker-toggle') {
+      var pick = t.closest('.picker')
+      if (!pick) return true
+      var opening = !pick.classList.contains('open')
+      closePickers(pick)
+      pick.classList.toggle('open', opening)
+      var pp = pick.querySelector('.picker-panel')
+      if (pp) pp.hidden = !opening
+      t.setAttribute('aria-expanded', opening ? 'true' : 'false')
+      if (opening) placePicker(pick)
+      return true
+    }
+    if (action === 'picker-choose') {
+      var pick2 = t.closest('.picker')
+      if (!pick2) return true
+      var hidden = pick2.querySelector('input[type="hidden"]')
+      if (!hidden) return true
+      if (setPickerValue(hidden.id, t.dataset.pickerValue)) {
+        closePickers()
+        hidden.dispatchEvent(new Event('change', { bubbles: true }))
+      }
+      return true
+    }
+    return false
+  }
+
+  /* 覆盖动作（保持原顺序）：search-open, onboard-goal, onboard-next, onboard-back, onboard-finish, onboard-skip, app-back, trace-clear, trace-guide, start, plan-toggle, method-gate-open */
+  async function handleClickActionsOnboard(t, action, e) {
+    if (action === 'search-open') {
+      if (t.dataset.name) navUser(t.dataset.name, t.dataset.param || null, 'search')
+      return true
+    }
+    if (action === 'onboard-goal') {
+      var og = Number(t.dataset.goal)
+      if ([10, 15, 20, 30].indexOf(og) >= 0) state.settings.dailyGoal = og
+      save(); render(); return true
+    }
+    if (action === 'onboard-next') { onboardStep = Math.min(2, onboardStep + 1); render(); return true }
+    if (action === 'onboard-back') { onboardStep = Math.max(0, onboardStep - 1); render(); return true }
+    if (action === 'onboard-finish') { finishOnboarding(false); return true }
+    if (action === 'onboard-skip') { finishOnboarding(true); return true }
+    if (action === 'app-back') { appBack(t.dataset.backTarget || '', t.dataset.backHistory === '1'); return true }
+    if (action === 'trace-clear') { clearLetterTrace(); return true }
+    if (action === 'trace-guide') {
+      var tp = document.getElementById('tracePad')
+      if (tp) {
+        tp.classList.toggle('hide-ghost')
+        t.textContent = tp.classList.contains('hide-ghost') ? '显示外框' : '隐藏外框'
+      }
+      return true
+    }
+    if (action === 'start') { startSession(); return true }
+    if (action === 'plan-toggle') { togglePlanDone(Number(t.dataset.plan)); return true }
+    if (action === 'method-gate-open') {
+      var mgi = Number(t.dataset.gate) || 0
+      if (!METHOD || !METHOD.gates || !METHOD.gates[mgi]) return true
+      stopSpeech()
+      methodUI.run = { gate: mgi, q: 0, picked: null, correct: 0, done: false }
+      render()
+      methodScrollTo('.gate-run')
+      return true
+    }
+    return false
+  }
+
+  /* 覆盖动作（保持原顺序）：method-gate-pick, method-gate-next, method-gate-close, method-builder-subj, method-builder-obj, method-wrap-verb, method-wrap-form, method-particle-pick, method-particle-next, method-reg-case, method-reg-level, method-pack */
+  async function handleClickActionsMethod(t, action, e) {
+    if (action === 'method-gate-pick') {
+      var mrun = methodUI.run
+      if (!mrun || mrun.done || mrun.picked !== null || !METHOD || !METHOD.gates) return true
+      var mgate = METHOD.gates[mrun.gate]
+      var mq = mgate && mgate.questions[mrun.q]
+      var midx = Number(t.dataset.idx)
+      if (!mq || !(midx >= 0 && midx < mq.options.length)) return true
+      mrun.picked = midx
+      if (midx === mq.answer) mrun.correct++
+      render()
+      return true
+    }
+    if (action === 'method-gate-next') {
+      var mrun2 = methodUI.run
+      if (!mrun2 || mrun2.done || mrun2.picked === null || !METHOD || !METHOD.gates) return true
+      var mgate2 = METHOD.gates[mrun2.gate]
+      if (!mgate2) return true
+      if (mrun2.q < mgate2.questions.length - 1) {
+        mrun2.q++
+        mrun2.picked = null
+        render()
+        methodScrollTo('.gate-run')
+      } else {
+        mrun2.done = true
+        state.method = state.method || { gates: {} }
+        state.method.gates = state.method.gates || {}
+        var mprev = state.method.gates[mgate2.id] || { best: 0, passed: false }
+        var mbest = Math.max(Number(mprev.best) || 0, mrun2.correct)
+        var mpass = !!mprev.passed || mrun2.correct >= mgate2.pass
+        state.method.gates[mgate2.id] = { best: mbest, passed: mpass, at: new Date().toISOString() }
+        save()
+        render()
+        methodScrollTo('.gate-run')
+        toast(mrun2.correct >= mgate2.pass ? '通过：' + mrun2.correct + ' / ' + mgate2.questions.length + ' 题' : '最佳 ' + mbest + ' / ' + mgate2.questions.length + '，先回 ' + mgate2.nextLabel + ' 复习')
+      }
+      return true
+    }
+    if (action === 'method-gate-close') { methodUI.run = null; render(); methodScrollTo('#method-gates'); return true }
+    if (action === 'method-builder-subj') { methodUI.subj = Math.max(0, Number(t.dataset.i) || 0); render(); return true }
+    if (action === 'method-builder-obj') { methodUI.obj = Math.max(0, Number(t.dataset.i) || 0); render(); return true }
+    if (action === 'method-wrap-verb') { methodUI.verb = Math.max(0, Number(t.dataset.i) || 0); render(); return true }
+    if (action === 'method-wrap-form') { methodUI.form = Math.max(0, Number(t.dataset.i) || 0); render(); return true }
+    if (action === 'method-particle-pick') {
+      if (methodUI.particleAns !== null) return true
+      var pqs = (METHOD && METHOD.particles && METHOD.particles.quiz) || []
+      var pqi = methodUI.particleQ
+      var pidx = Number(t.dataset.i)
+      if (!pqs[pqi] || !(pidx >= 0 && pidx < pqs[pqi].options.length)) return true
+      methodUI.particleAns = pidx
+      render()
+      return true
+    }
+    if (action === 'method-particle-next') {
+      var plist = (METHOD && METHOD.particles && METHOD.particles.quiz) || []
+      methodUI.particleAns = null
+      methodUI.particleQ = (methodUI.particleQ + 1) % Math.max(1, plist.length)
+      render()
+      return true
+    }
+    if (action === 'method-reg-case') { methodUI.regCase = Math.max(0, Number(t.dataset.i) || 0); render(); return true }
+    if (action === 'method-reg-level') { methodUI.regLevel = Math.max(0, Number(t.dataset.i) || 0); render(); return true }
+    if (action === 'method-pack') { methodUI.pack = Math.max(0, Number(t.dataset.i) || 0); render(); return true }
+    return false
+  }
+
+  /* 覆盖动作（保持原顺序）：ahead-start, ahead-reset, practice-start, drill-start, drill-menu, drill-dictation-submit, dict-hint, drill-choice, drill-token, drill-undo, drill-order-submit, drill-next */
+  async function handleClickActionsDrill(t, action, e) {
+    if (action === 'ahead-start') {
+      if (dayIndex() >= 30) { toast('已经是第 30 天'); return true }
+      state.aheadDate = dateKey()
+      save()
+      toast('已解锁第 ' + (dayIndex() + 1) + ' 天新卡；只提前一天')
+      startSession()
+      return true
+    }
+    if (action === 'ahead-reset') {
+      state.aheadDate = null
+      save()
+      render()
+      return true
+    }
+    if (action === 'practice-start') { startPracticeBurst(Number(t.dataset.min) || 5); return true }
+    if (action === 'drill-start') { startDrill(t.dataset.mode, Number(t.dataset.count) || 0); return true }
+    if (action === 'drill-menu') { drillRun = null; navUser('practice'); return true }
+    if (action === 'drill-dictation-submit') { drillSubmitDictation(); return true }
+    if (action === 'dict-hint') { dictHint = t.dataset.level || 'first'; render(); return true }
+    if (action === 'drill-choice') { drillPickChoice(t.dataset.choice); return true }
+    if (action === 'drill-token') { drillPickToken(Number(t.dataset.index)); return true }
+    if (action === 'drill-undo') { drillUndoToken(); return true }
+    if (action === 'drill-order-submit') { drillSubmitOrder(); return true }
+    if (action === 'drill-next') { drillNext(); return true }
+    return false
+  }
+
+  /* 覆盖动作（保持原顺序）：drill-retry, drill-retry-same, freeze-streak, toggle-reminder, restore-preimport, lan-offer, lan-accept, lan-connect, lan-copy, lan-cancel, card-new, card-edit */
+  async function handleClickActionsLan(t, action, e) {
+    if (action === 'drill-retry') {
+      var dmode = t.dataset.mode
+      drillRun = null
+      startDrill(dmode, 2)
+      return true
+    }
+    if (action === 'drill-retry-same') {
+      if (!drillRun) return true
+      drillRun.feedback = null
+      dictDraft = ''
+      var rq = currentDrill()
+      render()
+      if (rq) {
+        var ra = rq.audio || rq.target || rq.answer
+        if (ra) speak(ra)
+      }
+      var ri = document.getElementById('dictationInput')
+      if (ri) ri.focus()
+      return true
+    }
+    if (action === 'freeze-streak') { freezeStreak(); return true }
+    if (action === 'toggle-reminder') {
+      state.settings.reminderOn = !state.settings.reminderOn
+      save(); render(); return true
+    }
+    if (action === 'restore-preimport') { restorePreImport(); return true }
+    if (action === 'lan-offer') { lanMakeOffer(); return true }
+    if (action === 'lan-accept') { lanAccept(); return true }
+    if (action === 'lan-connect') { lanConnect(); return true }
+    if (action === 'lan-copy') { lanCopy(); return true }
+    if (action === 'lan-cancel') { lanReset(); toast('已取消直传'); render(); return true }
+    if (action === 'card-new') { session = null; navUser('cards', 'new'); return true }
+    if (action === 'card-edit') { session = null; navUser('cards', t.dataset.id); return true }
+    return false
+  }
+
+  /* 覆盖动作（保持原顺序）：card-save, card-del, card-exit, review-day, review-practice, review-filter, review-resume, start-check, check-good, check-bad, check-asr, asr-test */
+  async function handleClickActionsReview(t, action, e) {
+    if (action === 'card-save') { saveCardForm(); return true }
+    if (action === 'card-del') { deleteCustomCard(t.dataset.id); return true }
+    if (action === 'card-exit') {
+      endSession()
+      return true
+    }
+    if (action === 'review-day') {
+      navUser('review', t.dataset.date === dateKey() ? null : t.dataset.date)
+      return true
+    }
+    if (action === 'review-practice') { practiceReview(t.dataset.date || dateKey()); return true }
+    if (action === 'review-filter') { state.ui.reviewWrong = !state.ui.reviewWrong; save(); render(); return true }
+    if (action === 'review-resume') { resumeLastSession(); return true }
+    if (action === 'start-check') { startCheck(); return true }
+    if (action === 'check-good') { markCheck(true); return true }
+    if (action === 'check-bad') { markCheck(false); return true }
+    if (action === 'check-asr') { startCheckAsr(); return true }
+    if (action === 'asr-test') { testAsr(); return true }
+    return false
+  }
+
+  /* 覆盖动作（保持原顺序）：grammar-pattern, grammar-quiz-start, final-record, quiz-start, quiz-answer, quiz-next, quiz-retry, journal-save, writing-pattern, writing-pick, writing-filter, writing-clear */
+  async function handleClickActionsQuiz(t, action, e) {
+    if (action === 'grammar-pattern') {
+      grammarPick = null
+      navUser('grammar', t.dataset.pattern); return true
+    }
+    if (action === 'grammar-quiz-start') {
+      startGrammarQuiz(!!t.dataset.all); return true
+    }
+    if (action === 'final-record') {
+      var qz = state.quizzes || {}
+      var gl = state.grammar.quizLast
+      var ol = state.oral.last
+      var hits = [
+        !!(qz.sound && qz.sound.accuracy >= 90),
+        !!(qz.pairs && qz.pairs.accuracy >= 80),
+        !!(qz.vocab && qz.vocab.accuracy >= 80),
+        !!(qz.listen && qz.listen.accuracy >= 80),
+        !!(gl && gl.accuracy >= 80),
+        !!(ol && ol.score >= 3)
+      ].filter(Boolean).length
+      var run = { at: new Date().toISOString(), passed: hits, total: 6 }
+      state.final.runs = (state.final.runs || []).concat([run]).slice(-6)
+      state.final.last = run
+      save()
+      toast('已记录：' + hits + '/6 项达标')
+      render(); return true
+    }
+    if (action === 'quiz-start') { startQuiz(t.dataset.mode); return true }
+    if (action === 'quiz-answer') { quizAnswer(t.dataset.choice); return true }
+    if (action === 'quiz-next') { quizNext(); return true }
+    if (action === 'quiz-retry') { startQuiz(t.dataset.mode, 2); return true }
+    if (action === 'journal-save') {
+      var jn = document.getElementById('journalNote')
+      var jv = jn ? jn.value.trim() : ''
+      var jday = Number(t.dataset.day) || dayIndex()
+      var jdk = t.dataset.date || dateKeyOfDay(jday)
+      if (!jv) { toast('先写一句再保存，手账会更有用'); return true }
+      if (!state.journal.notes) state.journal.notes = {}
+      if (!state.journal.savedAt || typeof state.journal.savedAt !== 'object') state.journal.savedAt = {}
+      state.journal.notes[jdk] = jv
+      state.journal.savedAt[jdk] = new Date().toISOString()
+      save()
+      toast('已保存第 ' + jday + ' 天手账笔记（盖章仍由当天三段计划 3/3 决定）')
+      render(); return true
+    }
+    if (action === 'writing-pattern') {
+      captureWritingInput()
+      flushWritingDraft()
+      hkbCommit()
+      var nextWritingId = t.dataset.pattern
+      if (nextWritingId && nextWritingId !== writingPattern) {
+        writingPattern = nextWritingId
+        writingPick = null
+        writingText = writingDraftOf(writingPattern)
+      }
+      hkbOpenId = ''
+      save()
+      goRoute('writing', writingPattern, { replace: true, returnTo: navReturn })
+      return true
+    }
+    if (action === 'writing-pick') {
+      captureWritingInput()
+      writingPick = t.dataset.word
+      render(); return true
+    }
+    if (action === 'writing-filter') {
+      captureWritingInput()
+      if (writingPattern) {
+        if (!state.writing.drafts || typeof state.writing.drafts !== 'object' || Array.isArray(state.writing.drafts)) state.writing.drafts = {}
+        if (writingText) state.writing.drafts[writingPattern] = writingText
+        else delete state.writing.drafts[writingPattern]
+      }
+      writingFilter = t.dataset.filter || 'week'
+      save(); render(); return true
+    }
+    if (action === 'writing-clear') {
+      writingText = ''
+      if (writingPattern && state.writing && state.writing.drafts && typeof state.writing.drafts === 'object') delete state.writing.drafts[writingPattern]
+      save(); toast('已清空当前句型草稿'); render(); return true
+    }
+    return false
+  }
+
+  /* 覆盖动作（保持原顺序）：writing-submit, wordbook-add, wordbook-del, wordbook-to-card, wordbook-all-cards, wordbook-quiz-start, wordbook-quiz-weak, wordbook-reveal, wordbook-grade, wordbook-next, wordbook-quiz-exit, reading-done */
+  async function handleClickActionsWordbook(t, action, e) {
+    if (action === 'writing-submit') {
+      var win = document.getElementById('writingInput')
+      var wtext = win ? win.value.trim() : ''
+      if (!wtext) { toast('先写一句韩语'); return true }
+      var pats = (C.grammar && C.grammar.patterns) || []
+      var cp = pats.filter(function (x) { return x.id === writingPattern })[0] || pats.filter(function (x) { return x.id === writingDefaultPatternId() })[0] || pats[0]
+      writingPattern = cp.id
+      var used = writingPick ? wtext.indexOf(writingPick) >= 0 : (cp.substitutions || []).some(function (w) { return wtext.indexOf(w) >= 0 })
+      var ok = used && normalizeKr(wtext).length >= 2
+      var run = { pattern: cp.id, word: writingPick || '', text: wtext, ok: ok, at: new Date().toISOString() }
+      if (!state.writing.drafts || typeof state.writing.drafts !== 'object' || Array.isArray(state.writing.drafts)) state.writing.drafts = {}
+      state.writing.drafts[cp.id] = wtext
+      state.writing.runs = (state.writing.runs || []).concat([run]).slice(-20)
+      save()
+      writingText = wtext
+      toast(ok ? '已保存：句子里已包含所选替换词' : '已保存：句子里还没出现所选替换词')
+      render(); return true
+    }
+    if (action === 'wordbook-add') {
+      var added = wordbookToggle(t.dataset.kr, t.dataset.zh)
+      toast(added ? '已收进生词本' : '已从生词本移除')
+      Array.prototype.forEach.call(document.querySelectorAll('[data-action="wordbook-add"]'), function (el) {
+        if (el.dataset.kr !== t.dataset.kr) return
+        var has = wordbookHas(el.dataset.kr)
+        el.setAttribute('aria-pressed', has ? 'true' : 'false')
+        el.setAttribute('aria-label', has ? '从生词本移除' : '收进生词本')
+        if (el.classList.contains('icon-btn')) el.textContent = has ? '★' : '☆'
+        else el.textContent = has ? '★ 已在生词本' : '☆ 收进生词本'
+      })
+      return true
+    }
+    if (action === 'wordbook-del') {
+      state.wordbook = (state.wordbook || []).filter(function (w) { return w.kr !== t.dataset.kr })
+      save(); toast('已移出生词本'); render(); return true
+    }
+    if (action === 'wordbook-to-card') {
+      var wk = String(t.dataset.kr || '')
+      var ww = (state.wordbook || []).filter(function (w) { return w.kr === wk })[0]
+      if (!ww) return true
+      var ref = 'wordbook:' + ww.kr
+      if ((state.customCards || []).some(function (c) { return c.refId === ref })) { toast('这个词已经转成卡片了'); return true }
+      state.customCards = [{ id: 'card-' + Date.now() + '-' + Math.floor(Math.random() * 1000), front: ww.kr, back: ww.zh || '（待补释义）', source: '生词本', refId: ref, day: dayIndex(), createdAt: new Date().toISOString() }].concat(state.customCards || []).slice(0, 100)
+      save(); toast('已转成自定义卡片'); render(); return true
+    }
+    if (action === 'wordbook-all-cards') {
+      var wbList = state.wordbook || []
+      var have = {}
+      ;(state.customCards || []).forEach(function (c) { if (c.refId) have[c.refId] = 1 })
+      var addN = 0
+      var fresh = []
+      wbList.forEach(function (w) {
+        var rf = 'wordbook:' + w.kr
+        if (have[rf]) return
+        var room = 100 - ((state.customCards || []).length + fresh.length)
+        if (room <= 0) return
+        have[rf] = 1
+        fresh.push({ id: 'card-' + Date.now() + '-' + addN, front: w.kr, back: w.zh || '（待补释义）', source: '生词本', refId: rf, day: dayIndex(), createdAt: new Date().toISOString() })
+        addN++
+      })
+      if (!addN) { toast('这些词都已经有自定义卡片了'); return true }
+      state.customCards = fresh.concat(state.customCards || []).slice(0, 100)
+      save(); toast('已转成 ' + addN + ' 张自定义卡片' + ((state.customCards || []).length >= 100 ? '（上限 100 张）' : '')); render(); return true
+    }
+    if (action === 'wordbook-quiz-start') {
+      var wbl = state.wordbook || []
+      if (!wbl.length) { toast('生词本还是空的'); return true }
+      wbQuiz = { order: shuffle(wbl.map(function (_, i) { return i })), idx: 0, reveal: false, stats: { know: 0, fuzzy: 0, unknown: 0 }, weak: [], done: false }
+      render(); return true
+    }
+    if (action === 'wordbook-quiz-weak') {
+      if (!wbQuiz || !(wbQuiz.weak || []).length) { toast('这一轮没有模糊/不认识的词'); return true }
+      var weakIdx = wbQuiz.weak.slice()
+      wbQuiz = { order: shuffle(weakIdx), idx: 0, reveal: false, stats: { know: 0, fuzzy: 0, unknown: 0 }, weak: [], done: false }
+      render(); return true
+    }
+    if (action === 'wordbook-reveal') { if (wbQuiz) wbQuiz.reveal = true; render(); return true }
+    if (action === 'wordbook-grade') {
+      if (!wbQuiz || wbQuiz.done) return true
+      var g = String(t.dataset.wbGrade || '')
+      if (['know', 'fuzzy', 'unknown'].indexOf(g) < 0) return true
+      wbQuiz.stats = wbQuiz.stats || { know: 0, fuzzy: 0, unknown: 0 }
+      wbQuiz.stats[g] = (wbQuiz.stats[g] || 0) + 1
+      if (g !== 'know' && wbQuiz.order[wbQuiz.idx] != null) wbQuiz.weak = (wbQuiz.weak || []).concat([wbQuiz.order[wbQuiz.idx]])
+      wbQuiz.idx++
+      wbQuiz.reveal = false
+      if (wbQuiz.idx >= wbQuiz.order.length) wbQuiz.done = true
+      render(); return true
+    }
+    if (action === 'wordbook-next') {
+      if (wbQuiz && !wbQuiz.done) {
+        wbQuiz.idx++; wbQuiz.reveal = false
+        if (wbQuiz.idx >= wbQuiz.order.length) wbQuiz.done = true
+      }
+      render(); return true
+    }
+    if (action === 'wordbook-quiz-exit') { wbQuiz = null; render(); return true }
+    if (action === 'reading-done') {
+      var rid = t.dataset.id
+      if (!state.reading.read) state.reading.read = {}
+      state.reading.read[rid] = new Date().toISOString()
+      state.reading.last = rid
+      save(); toast('已标记读完'); render(); return true
+    }
+    return false
+  }
+
+  /* 覆盖动作（保持原顺序）：reading-zh-toggle, reading-quiz, play-reading, ext-toggle, mistake-filter, mistake-redo, mistake-remove, mistake-redo-pick, mistake-redo-submit, mistake-redo-next, mistake-redo-exit, mistake-clear */
+  async function handleClickActionsMistake(t, action, e) {
+    if (action === 'reading-zh-toggle') {
+      readingZhHidden = !readingZhHidden
+      render(); return true
+    }
+    if (action === 'reading-quiz') {
+      var qid = t.dataset.id
+      var storyQ = ((C.reading && C.reading.stories) || []).filter(function (s) { return s.id === qid })[0]
+      if (!storyQ) return true
+      var quizzes = ((C.reading && C.reading.stories) || [])
+      var qd = readingQuizData(storyQ, quizzes)
+      if (!qd) return true
+      var choiceQ = String(t.dataset.choice || '')
+      var okQ = choiceQ === qd.answer
+      if (!state.reading.quiz) state.reading.quiz = {}
+      state.reading.quiz[qid] = { choice: choiceQ, ok: okQ, at: new Date().toISOString() }
+      save(); if (okQ) toast('答对了'); render(); return true
+    }
+    if (action === 'play-reading') {
+      var rst = ((C.reading && C.reading.stories) || []).filter(function (s) { return s.id === t.dataset.id })[0]
+      if (rst) {
+        var rSid = rst.id
+        playSequence(rst.sentences.map(function (x) { return x.kr }), 1, 380, function (idx) {
+          readingMark(rSid, idx, 'heard')
+          var lineEl = document.querySelector('.reading-line[data-read-idx="' + rSid + '-' + idx + '"]')
+          if (lineEl) {
+            lineEl.classList.add('is-heard')
+            var nEl = lineEl.querySelector('.reading-n')
+            if (nEl) nEl.textContent = '✓'
+          }
+        })
+      }
+      return true
+    }
+    if (action === 'ext-toggle') {
+      var ek = t.dataset.key
+      var curExt = extTaskDone(ek, t.dataset.nav)
+      if (!state.extension.manual) state.extension.manual = {}
+      state.extension.manual[ek] = curExt ? 0 : 1
+      if (!state.extension.done) state.extension.done = {}
+      if (curExt) delete state.extension.done[ek]
+      else state.extension.done[ek] = 1
+      save(); render(); return true
+    }
+    if (action === 'mistake-filter') { mistakeFilter = t.dataset.mode || 'all'; render(); return true }
+    if (action === 'mistake-redo') { startMistakeRedo(); return true }
+    if (action === 'mistake-remove') {
+      var mkey = t.dataset.key
+      state.mistakes = (state.mistakes || []).filter(function (x) { return x.key !== mkey })
+      save(); toast('已移除这条错题'); render(); return true
+    }
+    if (action === 'mistake-redo-pick') { finishMistakeRedo(String(t.dataset.val) === String((mistakeRedo && mistakeRedo.items[mistakeRedo.idx] || {}).answer || ''), t.dataset.val); return true }
+    if (action === 'mistake-redo-submit') {
+      var mEl = document.getElementById('mistakeRedoInput')
+      var mm2 = mistakeRedo && mistakeRedo.items[mistakeRedo.idx]
+      if (!mm2) return true
+      var typedM = mEl ? mEl.value : ''
+      if (!String(typedM || '').trim()) { toast('先写出答案'); return true }
+      finishMistakeRedo(normalizeKr(typedM) === normalizeKr(mm2.answer) || String(typedM).trim() === String(mm2.answer).trim(), typedM)
+      return true
+    }
+    if (action === 'mistake-redo-next') { if (mistakeRedo) { mistakeRedo.fb = null; mistakeRedo.idx++; if (mistakeRedo.idx >= mistakeRedo.items.length) mistakeRedo.done = true; render() } return true }
+    if (action === 'mistake-redo-exit') { mistakeRedo = null; render(); return true }
+    if (action === 'mistake-clear') {
+      if (!(state.mistakes || []).length) return true
+      if (await ask('清空全部错题？清空后不能恢复。')) {
+        state.mistakes = []
+        mistakeFilter = 'all'
+        mistakeRedo = null
+        save(); toast('错题已清空'); render()
+      }
+      return true
+    }
+    return false
+  }
+
+  /* 覆盖动作（保持原顺序）：dialogue-start, dialogue-answer, dialogue-next, dialogue-rec, dialogue-rate, oral-record, oral-rate, grammar-quiz-answer, grammar-quiz-next, grammar-pick, grammar-mark, spell-jamo */
+  async function handleClickActionsDialogue(t, action, e) {
+    if (action === 'dialogue-start') { startDialogue(t.dataset.scene); return true }
+    if (action === 'dialogue-answer') { answerDialogue(Number(t.dataset.i)); return true }
+    if (action === 'dialogue-next') { nextDialogue(); return true }
+    if (action === 'dialogue-rec') {
+      if (recording) stopRecording()
+      else {
+        var dr = DIALOGUES[t.dataset.scene]
+        var dstep = dr && dialogueRun && dr.steps[dialogueRun.idx]
+        var dOk = dstep && (dstep.options || []).filter(function (o) { return o.ok })[0]
+        if (!dOk) { toast('先选出正确回应，再录这句回应'); return true }
+        var dTask = 'dialogue-' + t.dataset.scene + '-' + dialogueRun.idx + '-resp'
+        startRecording(dTask, { kind: 'dialogue', kr: dOk.kr, scene: t.dataset.scene, task: dTask, step: dialogueRun.idx })
+      }
+      return true
+    }
+    if (action === 'dialogue-rate') {
+      if (!state.dialogue.ratings) state.dialogue.ratings = {}
+      state.dialogue.ratings[t.dataset.scene + ':' + t.dataset.step] = Number(t.dataset.score) || 0
+      save(); render(); return true
+    }
+    if (action === 'oral-record') {
+      if (recording) stopRecording()
+      else {
+        if (recUrl && recMeta && recMeta.kind === 'oral') resetRecording()
+        startRecording('oral-100', { kind: 'oral', label: '100 词口述' })
+      }
+      return true
+    }
+    if (action === 'oral-rate') {
+      var oscore = Number(t.dataset.score) || 0
+      if (!state.oral.attempts.length) { toast('先录一段口述'); return true }
+      var olast = state.oral.attempts[state.oral.attempts.length - 1]
+      olast.score = oscore
+      state.oral.last = olast
+      save()
+      toast('已记录口述自评 ' + oscore + '/5')
+      render(); return true
+    }
+    if (action === 'grammar-quiz-answer') {
+      grammarQuizAnswer(t.dataset.value); return true
+    }
+    if (action === 'grammar-quiz-next') {
+      grammarQuizNext(); return true
+    }
+    if (action === 'grammar-pick') {
+      grammarPick = { pattern: t.dataset.pattern, word: t.dataset.word }
+      render(); return true
+    }
+    if (action === 'grammar-mark') {
+      var gkey = t.dataset.pattern + ':' + t.dataset.word
+      state.grammar.practiced[gkey] = (Number(state.grammar.practiced[gkey]) || 0) + 1
+      if (t.dataset.ok === '1') state.grammar.correct[gkey] = (Number(state.grammar.correct[gkey]) || 0) + 1
+      else state.grammar.wrong[gkey] = (Number(state.grammar.wrong[gkey]) || 0) + 1
+      grammarPick = null
+      save()
+      toast(t.dataset.ok === '1' ? '已记录：说对了' : '已记录：还不熟，下次再练')
+      render(); return true
+    }
+    if (action === 'spell-jamo') {
+      var kind = t.dataset.kind
+      if (kind === 'cho') state.spell.cho = t.dataset.jamo
+      else if (kind === 'jung') state.spell.jung = t.dataset.jamo
+      else if (kind === 'jong') state.spell.jong = t.dataset.jamo
+      save(); render(); return true
+    }
+    return false
+  }
+
+  /* 覆盖动作（保持原顺序）：spell-commit, spell-space, spell-back, spell-clear, spell-quiz-start, spell-submit, spell-next, phonology-rule, shadow-rate, shadow-play, stop-audio, player-stop */
+  async function handleClickActionsSpell(t, action, e) {
+    if (action === 'spell-commit') {
+      var blk = composeSyllable(state.spell.cho, state.spell.jung, state.spell.jong)
+      if (!blk) { toast('这个组合不成立'); return true }
+      state.spell.out = (state.spell.out + blk).slice(0, 80)
+      save(); render(); return true
+    }
+    if (action === 'spell-space') {
+      if (state.spell.out && !/\s$/.test(state.spell.out)) state.spell.out += ' '
+      save(); render(); return true
+    }
+    if (action === 'spell-back') {
+      state.spell.out = String(state.spell.out || '').slice(0, -1)
+      save(); render(); return true
+    }
+    if (action === 'spell-clear') {
+      state.spell.out = ''
+      save(); render(); return true
+    }
+    if (action === 'spell-quiz-start') { startSpellQuiz(); return true }
+    if (action === 'spell-submit') { spellSubmit(); return true }
+    if (action === 'spell-next') { spellNext(); return true }
+    if (action === 'phonology-rule') {
+      phonoQuiz = null
+      navUser('phonology', t.dataset.rule); return true
+    }
+    if (action === 'shadow-rate') {
+      state.settings.shadowRate = t.dataset.rate === '1' ? 1 : 0.8
+      save(); stopSpeech(); render(); return true
+    }
+    if (action === 'shadow-play') {
+      var shScene = C.phrases.scenes.filter(function (s) { return s.id === state.speak.scene })[0]
+      if (!shScene) return true
+      var shItems = shScene.items.slice(Math.max(0, state.speak.idx))
+      playSequence(shItems.map(function (it) { return it.kr }), state.settings.shadowRate, 120)
+      toast(state.settings.shadowRate.toFixed(1) + 'x 影子跟读 · ' + shItems.length + ' 句')
+      return true
+    }
+    if (action === 'stop-audio') { stopSpeech(); toast('已停止播放'); return true }
+    if (action === 'player-stop') { stopPlayer(); return true }
+    return false
+  }
+
+  /* 覆盖动作（保持原顺序）：player-rate, player-loop, voice-measure, lib-new, lib-edit, lib-save, lib-del, lib-draft, lib-card, lib-draft-del, start-phonology, phono-answer */
+  async function handleClickActionsLib(t, action, e) {
+    if (action === 'player-rate') {
+      var rates = [0.75, 1, 1.25]
+      var ri = rates.indexOf(Number(state.settings.playerRate))
+      state.settings.playerRate = rates[(ri + 1) % rates.length]
+      if (currentAudio) {
+        try { currentAudio.playbackRate = state.settings.playerRate } catch (e) {}
+      }
+      save(); updatePlayerBar(); return true
+    }
+    if (action === 'player-loop') {
+      state.settings.playerLoop = !state.settings.playerLoop
+      if (currentAudio) currentAudio.loop = state.settings.playerLoop
+      save(); updatePlayerBar(); return true
+    }
+    if (action === 'voice-measure') { paintVoiceCompare(); return true }
+    if (action === 'lib-new') { navUser('library', 'new'); return true }
+    if (action === 'lib-edit') { navUser('library', t.dataset.id); return true }
+    if (action === 'lib-save') { saveLibForm(); return true }
+    if (action === 'lib-del') { deleteLib(t.dataset.id); return true }
+    if (action === 'lib-draft') { makeLibDraft(t.dataset.id); return true }
+    if (action === 'lib-card') { draftToCard(t.dataset.id); return true }
+    if (action === 'lib-draft-del') {
+      state.library.drafts = (state.library.drafts || []).filter(function (d) { return d.id !== t.dataset.id })
+      save(); toast('草稿已删除'); render(); return true
+    }
+    if (action === 'start-phonology') { startPhonoQuiz(t.dataset.mode); return true }
+    if (action === 'phono-answer') { phonoAnswer(t.dataset.choice); return true }
+    return false
+  }
+
+  /* 覆盖动作（保持原顺序）：intro-record, play-intro, play-intro-script, checkpoint, flip, letter, letter-kind, letter-playall, trace-replay, trace-grade, letter-tab, scene */
+  async function handleClickActionsLetter(t, action, e) {
+    if (action === 'intro-record') {
+      if (recording) stopRecording()
+      else startRecording('intro-' + dateKey() + '-' + Date.now(), { kind: 'intro', label: 'D' + dayIndex() + ' 自介', kr: '1 分钟自介', scene: 'intro' })
+      return true
+    }
+    if (action === 'play-intro') { playMine(); return true }
+    if (action === 'play-intro-script') {
+      if (INTRO_SCENE) playSequence(INTRO_SCENE.items.map(function (it) { return it.kr }))
+      return true
+    }
+    if (action === 'checkpoint') {
+      if (!state.check.last) { toast('先做一次拼读自测，再记录检查点'); return true }
+      var cpSaved = saveCheckpoint(Number(t.dataset.day))
+      if (!cpSaved) return true
+      toast('已记录 D' + t.dataset.day + ' 检查点')
+      render(); return true
+    }
+    if (action === 'flip') { if (session) { session.flipped = true; render() } return true }
+    if (action === 'letter') {
+      if (letterPressFired) { letterPressFired = false; return true }
+      goLetter(t.dataset.letter, t.dataset.dir || '')
+      return true
+    }
+    if (action === 'letter-kind') {
+      stopSpeech()
+      var kindTo = t.dataset.kind === 'vowel' ? 'vowel' : 'consonant'
+      var seqKind = letterSequence(kindTo)
+      if (!seqKind.length) return true
+      var lastOfKind = C.letters.filter(function (l) { return l.id === state.ui.lastLetter && l.kind === kindTo })[0]
+      goLetter(lastOfKind ? lastOfKind.id : seqKind[0].id, '')
+      return true
+    }
+    if (action === 'letter-playall') {
+      var srAll = route()
+      if (srAll.name !== 'letters' || !srAll.param) return true
+      var curL = C.letters.filter(function (l) { return l.id === srAll.param })[0]
+      if (!curL) return true
+      var seqAll = letterSequence(curL.kind)
+      stopSpeech()
+      playSequence(seqAll.map(function (l) { return l.id }), 1, 420)
+      toast('连播 ' + seqAll.length + ' 个字母，点任意字母或返回可停')
+      return true
+    }
+    if (action === 'trace-replay') { replayLetterTrace(); return true }
+    if (action === 'trace-grade') {
+      if (!traceStrokes.length) { toast('先在浅色字形上描一笔，再判分'); return true }
+      if (window.__h30Trace && window.__h30Trace.grade) window.__h30Trace.grade()
+      bumpHaptic(4)
+      return true
+    }
+    if (action === 'letter-tab') {
+      state.ui.letterTab = t.dataset.kind === 'vowel' ? 'vowel' : 'consonant'
+      requestSwap('in')
+      save(); render(); return true
+    }
+    if (action === 'scene') {
+      var sceneNow = route().param || C.phrases.scenes[0].id
+      requestSwap(sceneSwapDir(sceneNow, t.dataset.scene))
+      navUser('phrases', t.dataset.scene); return true
+    }
+    return false
+  }
+
+  /* 覆盖动作（保持原顺序）：phrase-role, speak-scene, speak-pick, speak-step, record, play-mine, ab, play-clip, delete-clip, clear-clips, rate, toggle-zh */
+  async function handleClickActionsSpeak(t, action, e) {
+    if (action === 'phrase-role') {
+      state.ui.phraseRole = ['A', 'B'].indexOf(t.dataset.role) >= 0 ? t.dataset.role : 'off'
+      save(); render(); return true
+    }
+    if (action === 'speak-scene') {
+      resetRecording()
+      requestSwap(sceneSwapDir(state.speak.scene, t.dataset.scene))
+      state.speak.scene = t.dataset.scene
+      state.speak.idx = 0
+      save(); render(); return true
+    }
+    if (action === 'speak-pick') {
+      resetRecording()
+      state.speak.idx = Math.max(0, Number(t.dataset.idx) || 0)
+      save(); render(); return true
+    }
+    if (action === 'speak-step') {
+      resetRecording()
+      var sc = C.phrases.scenes.filter(function (s) { return s.id === state.speak.scene })[0] || C.phrases.scenes[0]
+      var last = Math.max(0, (sc && sc.items ? sc.items.length : 1) - 1)
+      state.speak.idx = Math.max(0, Math.min(last, state.speak.idx + (Number(t.dataset.step) || 0)))
+      save(); render(); return true
+    }
+    if (action === 'record') {
+      if (recording) stopRecording()
+      else startRecording(t.dataset.task)
+      return true
+    }
+    if (action === 'play-mine') { playMine(); return true }
+    if (action === 'ab') { playAB(t.dataset.text); return true }
+    if (action === 'play-clip') { playClip(t.dataset.id); return true }
+    if (action === 'delete-clip') { deleteClip(t.dataset.id); return true }
+    if (action === 'clear-clips') {
+      if (await ask('删除全部已保存录音？此操作不可撤销。')) {
+        clipClear().then(refreshClips).then(function () { render(); toast('录音库已清空') })
+      }
+      return true
+    }
+    if (action === 'rate') {
+      var task = t.dataset.task
+      if (recSupported() && !(recUrl && recTask === task)) {
+        toast(state.speak.ratings[task] ? '重录后可更新这次自评' : '先录一遍，再给这次跟读打分')
+        return true
+      }
+      if (!state.speak.ratings[task]) state.speak.ratings[task] = {}
+      state.speak.ratings[task][t.dataset.dim] = Number(t.dataset.score) || 0
+      state.speak.lastAt = new Date().toISOString()
+      save(); render(); return true
+    }
+    if (action === 'toggle-zh') { state.settings.showZh = !state.settings.showZh; save(); render(); return true }
+    return false
+  }
+
+  /* 覆盖动作（保持原顺序）：go-phrases, decode-scene, decode-sentence, decode-move, decode-word, decode-play, typing-start, typing-key, typing-back, typing-submit, typing-skip, collect-scene */
+  async function handleClickActionsDecode(t, action, e) {
+    if (action === 'go-phrases') { navUser('phrases'); return true }
+    if (action === 'decode-scene') {
+      stopSpeech()
+      state.ui.decodeScene = t.dataset.scene || ''
+      state.ui.decodeIdx = 0
+      save(); render(); return true
+    }
+    if (action === 'decode-sentence') {
+      stopSpeech()
+      state.ui.decodeIdx = Math.max(0, Number(t.dataset.i) || 0)
+      save(); render(); return true
+    }
+    if (action === 'decode-move') {
+      var dcur = decodeCurrent()
+      if (!dcur) return true
+      stopSpeech()
+      state.ui.decodeScene = dcur.scene.id
+      state.ui.decodeIdx = Math.max(0, Math.min(dcur.scene.items.length - 1, dcur.idx + (Number(t.dataset.step) || 0)))
+      save(); render(); return true
+    }
+    if (action === 'decode-word') { showDecodeLookup(Number(t.dataset.idx) || 0); return true }
+    if (action === 'decode-play') { decodePlay(); return true }
+    if (action === 'typing-start') { startTypingRun(); return true }
+    if (action === 'typing-key') { typingKey(t.dataset.jamo); return true }
+    if (action === 'typing-back') { typingBack(); return true }
+    if (action === 'typing-submit') {
+      if (!typingRun || typingRun.done) return true
+      if (typingRun.feedback === 'ok') typingNext()
+      else if (typingRun.items[typingRun.idx] && typingCompose(typingRun.keys).length >= typingRun.items[typingRun.idx].kr.length) typingEvaluate()
+      else toast('还没打满这个词')
+      return true
+    }
+    if (action === 'typing-skip') {
+      if (!typingRun || typingRun.done) return true
+      if (typingTimer) { clearTimeout(typingTimer); typingTimer = null }
+      typingRun.results.push({ kr: typingRun.items[typingRun.idx].kr, ok: false, firstTry: false })
+      typingRun.feedback = null
+      typingNext(); return true
+    }
+    if (action === 'collect-scene') { navUser('phrases', t.dataset.scene); return true }
+    return false
+  }
+
+  /* 覆盖动作（保持原顺序）：play-scene, export, export-bundle, import, import-merge, reset */
+  async function handleClickActionsExport(t, action, e) {
+    if (action === 'play-scene') {
+      var scene = C.phrases.scenes.filter(function (s) { return s.id === t.dataset.scene })[0]
+      if (scene) {
+        var sceneIdPlay = scene.id
+        playSequence(scene.items.map(function (it) { return it.kr }), null, null, function (i) {
+          var curPhraseRoute = route()
+          if (curPhraseRoute.name !== 'phrases') return
+          var phraseNodes = document.querySelectorAll('.phrase-list [data-phrase-idx]')
+          Array.prototype.forEach.call(phraseNodes, function (el, j) { el.classList.toggle('is-speaking', j === i) })
+          if (scene.items[i]) markHeard(sceneIdPlay + '-' + pad(i + 1))
+        })
+      }
+      return true
+    }
+    if (action === 'export') { exportState(); return true }
+    if (action === 'export-bundle') { exportBundle(); return true }
+    if (action === 'import') { pendingImportMode = 'replace'; var f = document.getElementById('importFile'); if (f) f.click(); return true }
+    if (action === 'import-merge') {
+      pendingImportMode = 'merge'
+      var fm = document.getElementById('importFile')
+      if (fm) fm.click()
+      return true
+    }
+    if (action === 'reset') {
+      if (await ask('清空全部学习记录与录音，从今天重新开始 30 天？此操作不可撤销。')) {
+        state = defaultState()
+        session = null
+        clearLastSession()
+        if (recording || recStream || recUrl) resetRecording()
+        checkRun = null
+        grammarPick = null
+        grammarQuiz = null
+        phonoQuiz = null
+        spellQuiz = null
+        quizRun = null
+        drillRun = null
+        dialogueRun = null
+        persistDialogueRun()
+        typingRun = null
+        if (typingTimer) { clearTimeout(typingTimer); typingTimer = null }
+        try { localStorage.removeItem(SESSION_KEY) } catch (e) {}
+        introDeadline = 0
+        clipCache = []
+        clipTotal = 0
+        clipClear().catch(function () {})
+        save()
+        toast('已重新开始')
+        render(true)
+      }
+    }
+    return false
+  }
+
+    app.addEventListener('click', async function (e) {
     var skip = e.target.closest && e.target.closest('.skip-link')
     if (skip) {
       // 不让 href="#main" 改写路由 hash；只移动焦点并滚到主内容。
@@ -9734,838 +10862,30 @@
     }
 
     var action = t.dataset.action
-    if (action === 'radio-prev' || action === 'radio-next' || action === 'radio-jump') {
-      var rscene = route().param
-      if (!rscene || !DIALOGUES[rscene]) return
-      stopSpeech()
-      var rlines = radioLines(rscene)
-      var ridx = radioState.idx
-      if (action === 'radio-jump') ridx = Number(t.dataset.idx) || 0
-      else ridx += action === 'radio-next' ? 1 : -1
-      radioState.idx = Math.max(0, Math.min(rlines.length - 1, ridx))
-      render()
-      return
-    }
-    if (action === 'radio-toggle-kr') { radioState.hideKr = !radioState.hideKr; render(); return }
-    if (action === 'radio-toggle-zh') { radioState.showZh = !radioState.showZh; render(); return }
-    if (action === 'radio-restart') {
-      stopSpeech()
-      radioState.idx = 0
-      radioState.hideKr = true
-      radioState.showZh = false
-      render(true)
-      return
-    }
-    if (action === 'radio-play-all') {
-      var pscene = route().param
-      var plines = radioLines(pscene || '')
-      if (!plines.length) return
-      var prate = state.settings.playerRate || 1
-      playSequence(plines.map(function (x) { return x.kr }), prate, 420, function (i) {
-        radioMark(pscene, i)
-        if (route().name === 'radio' && route().param === pscene) {
-          radioState.idx = i
-          render()
-        }
-      })
-      return
-    }
-    if (action === 'hkb-toggle') {
-      var hfid = t.dataset.for
-      if (!HKB_FIELDS[hfid]) return
-      if (hkbOpenId !== hfid) {
-        hkbOpenFor(hfid)
-        var hcode = document.getElementById(hfid)
-        if (hcode) hcode.focus()
-      } else hkbCloseFor(hfid)
-      return
-    }
-    if (action === 'hkb-hide') {
-      hkbCloseFor(t.closest('.h30-kbd') && t.closest('.h30-kbd').dataset.for)
-      return
-    }
-    if (action === 'hkb-key') { hkbKey(t.dataset.jamo); return }
-    if (action === 'hkb-space') { hkbSpace(); return }
-    if (action === 'hkb-back') { hkbBack(); return }
-    if (action === 'picker-toggle') {
-      var pick = t.closest('.picker')
-      if (!pick) return
-      var opening = !pick.classList.contains('open')
-      closePickers(pick)
-      pick.classList.toggle('open', opening)
-      var pp = pick.querySelector('.picker-panel')
-      if (pp) pp.hidden = !opening
-      t.setAttribute('aria-expanded', opening ? 'true' : 'false')
-      if (opening) placePicker(pick)
-      return
-    }
-    if (action === 'picker-choose') {
-      var pick2 = t.closest('.picker')
-      if (!pick2) return
-      var hidden = pick2.querySelector('input[type="hidden"]')
-      if (!hidden) return
-      if (setPickerValue(hidden.id, t.dataset.pickerValue)) {
-        closePickers()
-        hidden.dispatchEvent(new Event('change', { bubbles: true }))
+    if (action === 'stats-jump') {
+      var sjEl = t.dataset.target ? document.getElementById(t.dataset.target) : null
+      if (sjEl) {
+        if (sjEl.tagName === 'DETAILS') sjEl.open = true
+        sjEl.scrollIntoView({ behavior: 'smooth', block: 'start' })
       }
       return
     }
-    if (action === 'search-open') {
-      if (t.dataset.name) navUser(t.dataset.name, t.dataset.param || null, 'search')
-      return
-    }
-    if (action === 'onboard-goal') {
-      var og = Number(t.dataset.goal)
-      if ([10, 15, 20, 30].indexOf(og) >= 0) state.settings.dailyGoal = og
-      save(); render(); return
-    }
-    if (action === 'onboard-next') { onboardStep = Math.min(2, onboardStep + 1); render(); return }
-    if (action === 'onboard-back') { onboardStep = Math.max(0, onboardStep - 1); render(); return }
-    if (action === 'onboard-finish') { finishOnboarding(false); return }
-    if (action === 'onboard-skip') { finishOnboarding(true); return }
-    if (action === 'app-back') { appBack(t.dataset.backTarget || '', t.dataset.backHistory === '1'); return }
-    if (action === 'trace-clear') { clearLetterTrace(); return }
-    if (action === 'trace-guide') {
-      var tp = document.getElementById('tracePad')
-      if (tp) {
-        tp.classList.toggle('hide-ghost')
-        t.textContent = tp.classList.contains('hide-ghost') ? '显示外框' : '隐藏外框'
-      }
-      return
-    }
-    if (action === 'start') { startSession(); return }
-    if (action === 'plan-toggle') { togglePlanDone(Number(t.dataset.plan)); return }
-    if (action === 'method-gate-open') {
-      var mgi = Number(t.dataset.gate) || 0
-      if (!METHOD || !METHOD.gates || !METHOD.gates[mgi]) return
-      stopSpeech()
-      methodUI.run = { gate: mgi, q: 0, picked: null, correct: 0, done: false }
-      render()
-      methodScrollTo('.gate-run')
-      return
-    }
-    if (action === 'method-gate-pick') {
-      var mrun = methodUI.run
-      if (!mrun || mrun.done || mrun.picked !== null || !METHOD || !METHOD.gates) return
-      var mgate = METHOD.gates[mrun.gate]
-      var mq = mgate && mgate.questions[mrun.q]
-      var midx = Number(t.dataset.idx)
-      if (!mq || !(midx >= 0 && midx < mq.options.length)) return
-      mrun.picked = midx
-      if (midx === mq.answer) mrun.correct++
-      render()
-      return
-    }
-    if (action === 'method-gate-next') {
-      var mrun2 = methodUI.run
-      if (!mrun2 || mrun2.done || mrun2.picked === null || !METHOD || !METHOD.gates) return
-      var mgate2 = METHOD.gates[mrun2.gate]
-      if (!mgate2) return
-      if (mrun2.q < mgate2.questions.length - 1) {
-        mrun2.q++
-        mrun2.picked = null
-        render()
-        methodScrollTo('.gate-run')
-      } else {
-        mrun2.done = true
-        state.method = state.method || { gates: {} }
-        state.method.gates = state.method.gates || {}
-        var mprev = state.method.gates[mgate2.id] || { best: 0, passed: false }
-        var mbest = Math.max(Number(mprev.best) || 0, mrun2.correct)
-        var mpass = !!mprev.passed || mrun2.correct >= mgate2.pass
-        state.method.gates[mgate2.id] = { best: mbest, passed: mpass, at: new Date().toISOString() }
-        save()
-        render()
-        methodScrollTo('.gate-run')
-        toast(mrun2.correct >= mgate2.pass ? '通过：' + mrun2.correct + ' / ' + mgate2.questions.length + ' 题' : '最佳 ' + mbest + ' / ' + mgate2.questions.length + '，先回 ' + mgate2.nextLabel + ' 复习')
-      }
-      return
-    }
-    if (action === 'method-gate-close') { methodUI.run = null; render(); methodScrollTo('#method-gates'); return }
-    if (action === 'method-builder-subj') { methodUI.subj = Math.max(0, Number(t.dataset.i) || 0); render(); return }
-    if (action === 'method-builder-obj') { methodUI.obj = Math.max(0, Number(t.dataset.i) || 0); render(); return }
-    if (action === 'method-wrap-verb') { methodUI.verb = Math.max(0, Number(t.dataset.i) || 0); render(); return }
-    if (action === 'method-wrap-form') { methodUI.form = Math.max(0, Number(t.dataset.i) || 0); render(); return }
-    if (action === 'method-particle-pick') {
-      if (methodUI.particleAns !== null) return
-      var pqs = (METHOD && METHOD.particles && METHOD.particles.quiz) || []
-      var pqi = methodUI.particleQ
-      var pidx = Number(t.dataset.i)
-      if (!pqs[pqi] || !(pidx >= 0 && pidx < pqs[pqi].options.length)) return
-      methodUI.particleAns = pidx
-      render()
-      return
-    }
-    if (action === 'method-particle-next') {
-      var plist = (METHOD && METHOD.particles && METHOD.particles.quiz) || []
-      methodUI.particleAns = null
-      methodUI.particleQ = (methodUI.particleQ + 1) % Math.max(1, plist.length)
-      render()
-      return
-    }
-    if (action === 'method-reg-case') { methodUI.regCase = Math.max(0, Number(t.dataset.i) || 0); render(); return }
-    if (action === 'method-reg-level') { methodUI.regLevel = Math.max(0, Number(t.dataset.i) || 0); render(); return }
-    if (action === 'method-pack') { methodUI.pack = Math.max(0, Number(t.dataset.i) || 0); render(); return }
-    if (action === 'ahead-start') {
-      if (dayIndex() >= 30) { toast('已经是第 30 天'); return }
-      state.aheadDate = dateKey()
-      save()
-      toast('已解锁第 ' + (dayIndex() + 1) + ' 天新卡；只提前一天')
-      startSession()
-      return
-    }
-    if (action === 'ahead-reset') {
-      state.aheadDate = null
-      save()
-      render()
-      return
-    }
-    if (action === 'practice-start') { startPracticeBurst(Number(t.dataset.min) || 5); return }
-    if (action === 'drill-start') { startDrill(t.dataset.mode, Number(t.dataset.count) || 0); return }
-    if (action === 'drill-menu') { drillRun = null; navUser('practice'); return }
-    if (action === 'drill-dictation-submit') { drillSubmitDictation(); return }
-    if (action === 'dict-hint') { dictHint = t.dataset.level || 'first'; render(); return }
-    if (action === 'drill-choice') { drillPickChoice(t.dataset.choice); return }
-    if (action === 'drill-token') { drillPickToken(Number(t.dataset.index)); return }
-    if (action === 'drill-undo') { drillUndoToken(); return }
-    if (action === 'drill-order-submit') { drillSubmitOrder(); return }
-    if (action === 'drill-next') { drillNext(); return }
-    if (action === 'drill-retry') {
-      var dmode = t.dataset.mode
-      drillRun = null
-      startDrill(dmode, 2)
-      return
-    }
-    if (action === 'drill-retry-same') {
-      if (!drillRun) return
-      drillRun.feedback = null
-      dictDraft = ''
-      var rq = currentDrill()
-      render()
-      if (rq) {
-        var ra = rq.audio || rq.target || rq.answer
-        if (ra) speak(ra)
-      }
-      var ri = document.getElementById('dictationInput')
-      if (ri) ri.focus()
-      return
-    }
-    if (action === 'freeze-streak') { freezeStreak(); return }
-    if (action === 'toggle-reminder') {
-      state.settings.reminderOn = !state.settings.reminderOn
-      save(); render(); return
-    }
-    if (action === 'restore-preimport') { restorePreImport(); return }
-    if (action === 'lan-offer') { lanMakeOffer(); return }
-    if (action === 'lan-accept') { lanAccept(); return }
-    if (action === 'lan-connect') { lanConnect(); return }
-    if (action === 'lan-copy') { lanCopy(); return }
-    if (action === 'lan-cancel') { lanReset(); toast('已取消直传'); render(); return }
-    if (action === 'card-new') { session = null; navUser('cards', 'new'); return }
-    if (action === 'card-edit') { session = null; navUser('cards', t.dataset.id); return }
-    if (action === 'card-save') { saveCardForm(); return }
-    if (action === 'card-del') { deleteCustomCard(t.dataset.id); return }
-    if (action === 'card-exit') {
-      endSession()
-      return
-    }
-    if (action === 'review-day') {
-      navUser('review', t.dataset.date === dateKey() ? null : t.dataset.date)
-      return
-    }
-    if (action === 'review-practice') { practiceReview(t.dataset.date || dateKey()); return }
-    if (action === 'review-filter') { state.ui.reviewWrong = !state.ui.reviewWrong; save(); render(); return }
-    if (action === 'review-resume') { resumeLastSession(); return }
-    if (action === 'start-check') { startCheck(); return }
-    if (action === 'check-good') { markCheck(true); return }
-    if (action === 'check-bad') { markCheck(false); return }
-    if (action === 'check-asr') { startCheckAsr(); return }
-    if (action === 'asr-test') { testAsr(); return }
-    if (action === 'grammar-pattern') {
-      grammarPick = null
-      navUser('grammar', t.dataset.pattern); return
-    }
-    if (action === 'grammar-quiz-start') {
-      startGrammarQuiz(!!t.dataset.all); return
-    }
-    if (action === 'final-record') {
-      var qz = state.quizzes || {}
-      var gl = state.grammar.quizLast
-      var ol = state.oral.last
-      var hits = [
-        !!(qz.sound && qz.sound.accuracy >= 90),
-        !!(qz.pairs && qz.pairs.accuracy >= 80),
-        !!(qz.vocab && qz.vocab.accuracy >= 80),
-        !!(qz.listen && qz.listen.accuracy >= 80),
-        !!(gl && gl.accuracy >= 80),
-        !!(ol && ol.score >= 3)
-      ].filter(Boolean).length
-      var run = { at: new Date().toISOString(), passed: hits, total: 6 }
-      state.final.runs = (state.final.runs || []).concat([run]).slice(-6)
-      state.final.last = run
-      save()
-      toast('已记录：' + hits + '/6 项达标')
-      render(); return
-    }
-    if (action === 'quiz-start') { startQuiz(t.dataset.mode); return }
-    if (action === 'quiz-answer') { quizAnswer(t.dataset.choice); return }
-    if (action === 'quiz-next') { quizNext(); return }
-    if (action === 'quiz-retry') { startQuiz(t.dataset.mode, 2); return }
-    if (action === 'journal-save') {
-      var jn = document.getElementById('journalNote')
-      var jv = jn ? jn.value.trim() : ''
-      var jday = Number(t.dataset.day) || dayIndex()
-      var jdk = t.dataset.date || dateKeyOfDay(jday)
-      if (!jv) { toast('先写一句再保存，手账会更有用'); return }
-      if (!state.journal.notes) state.journal.notes = {}
-      if (!state.journal.savedAt || typeof state.journal.savedAt !== 'object') state.journal.savedAt = {}
-      state.journal.notes[jdk] = jv
-      state.journal.savedAt[jdk] = new Date().toISOString()
-      save()
-      toast('已保存第 ' + jday + ' 天手账笔记（盖章仍由当天三段计划 3/3 决定）')
-      render(); return
-    }
-    if (action === 'writing-pattern') {
-      captureWritingInput()
-      flushWritingDraft()
-      hkbCommit()
-      var nextWritingId = t.dataset.pattern
-      if (nextWritingId && nextWritingId !== writingPattern) {
-        writingPattern = nextWritingId
-        writingPick = null
-        writingText = writingDraftOf(writingPattern)
-      }
-      hkbOpenId = ''
-      save()
-      goRoute('writing', writingPattern, { replace: true, returnTo: navReturn })
-      return
-    }
-    if (action === 'writing-pick') {
-      captureWritingInput()
-      writingPick = t.dataset.word
-      render(); return
-    }
-    if (action === 'writing-filter') {
-      captureWritingInput()
-      if (writingPattern) {
-        if (!state.writing.drafts || typeof state.writing.drafts !== 'object' || Array.isArray(state.writing.drafts)) state.writing.drafts = {}
-        if (writingText) state.writing.drafts[writingPattern] = writingText
-        else delete state.writing.drafts[writingPattern]
-      }
-      writingFilter = t.dataset.filter || 'week'
-      save(); render(); return
-    }
-    if (action === 'writing-clear') {
-      writingText = ''
-      if (writingPattern && state.writing && state.writing.drafts && typeof state.writing.drafts === 'object') delete state.writing.drafts[writingPattern]
-      save(); toast('已清空当前句型草稿'); render(); return
-    }
-    if (action === 'writing-submit') {
-      var win = document.getElementById('writingInput')
-      var wtext = win ? win.value.trim() : ''
-      if (!wtext) { toast('先写一句韩语'); return }
-      var pats = (C.grammar && C.grammar.patterns) || []
-      var cp = pats.filter(function (x) { return x.id === writingPattern })[0] || pats.filter(function (x) { return x.id === writingDefaultPatternId() })[0] || pats[0]
-      writingPattern = cp.id
-      var used = writingPick ? wtext.indexOf(writingPick) >= 0 : (cp.substitutions || []).some(function (w) { return wtext.indexOf(w) >= 0 })
-      var ok = used && normalizeKr(wtext).length >= 2
-      var run = { pattern: cp.id, word: writingPick || '', text: wtext, ok: ok, at: new Date().toISOString() }
-      if (!state.writing.drafts || typeof state.writing.drafts !== 'object' || Array.isArray(state.writing.drafts)) state.writing.drafts = {}
-      state.writing.drafts[cp.id] = wtext
-      state.writing.runs = (state.writing.runs || []).concat([run]).slice(-20)
-      save()
-      writingText = wtext
-      toast(ok ? '已保存：句子里已包含所选替换词' : '已保存：句子里还没出现所选替换词')
-      render(); return
-    }
-    if (action === 'wordbook-add') {
-      var added = wordbookToggle(t.dataset.kr, t.dataset.zh)
-      toast(added ? '已收进生词本' : '已从生词本移除')
-      Array.prototype.forEach.call(document.querySelectorAll('[data-action="wordbook-add"]'), function (el) {
-        if (el.dataset.kr !== t.dataset.kr) return
-        var has = wordbookHas(el.dataset.kr)
-        el.setAttribute('aria-pressed', has ? 'true' : 'false')
-        el.setAttribute('aria-label', has ? '从生词本移除' : '收进生词本')
-        if (el.classList.contains('icon-btn')) el.textContent = has ? '★' : '☆'
-        else el.textContent = has ? '★ 已在生词本' : '☆ 收进生词本'
-      })
-      return
-    }
-    if (action === 'wordbook-del') {
-      state.wordbook = (state.wordbook || []).filter(function (w) { return w.kr !== t.dataset.kr })
-      save(); toast('已移出生词本'); render(); return
-    }
-    if (action === 'wordbook-to-card') {
-      var wk = String(t.dataset.kr || '')
-      var ww = (state.wordbook || []).filter(function (w) { return w.kr === wk })[0]
-      if (!ww) return
-      var ref = 'wordbook:' + ww.kr
-      if ((state.customCards || []).some(function (c) { return c.refId === ref })) { toast('这个词已经转成卡片了'); return }
-      state.customCards = [{ id: 'card-' + Date.now() + '-' + Math.floor(Math.random() * 1000), front: ww.kr, back: ww.zh || '（待补释义）', source: '生词本', refId: ref, day: dayIndex(), createdAt: new Date().toISOString() }].concat(state.customCards || []).slice(0, 100)
-      save(); toast('已转成自定义卡片'); render(); return
-    }
-    if (action === 'wordbook-all-cards') {
-      var wbList = state.wordbook || []
-      var have = {}
-      ;(state.customCards || []).forEach(function (c) { if (c.refId) have[c.refId] = 1 })
-      var addN = 0
-      var fresh = []
-      wbList.forEach(function (w) {
-        var rf = 'wordbook:' + w.kr
-        if (have[rf]) return
-        var room = 100 - ((state.customCards || []).length + fresh.length)
-        if (room <= 0) return
-        have[rf] = 1
-        fresh.push({ id: 'card-' + Date.now() + '-' + addN, front: w.kr, back: w.zh || '（待补释义）', source: '生词本', refId: rf, day: dayIndex(), createdAt: new Date().toISOString() })
-        addN++
-      })
-      if (!addN) { toast('这些词都已经有自定义卡片了'); return }
-      state.customCards = fresh.concat(state.customCards || []).slice(0, 100)
-      save(); toast('已转成 ' + addN + ' 张自定义卡片' + ((state.customCards || []).length >= 100 ? '（上限 100 张）' : '')); render(); return
-    }
-    if (action === 'wordbook-quiz-start') {
-      var wbl = state.wordbook || []
-      if (!wbl.length) { toast('生词本还是空的'); return }
-      wbQuiz = { order: shuffle(wbl.map(function (_, i) { return i })), idx: 0, reveal: false, stats: { know: 0, fuzzy: 0, unknown: 0 }, weak: [], done: false }
-      render(); return
-    }
-    if (action === 'wordbook-quiz-weak') {
-      if (!wbQuiz || !(wbQuiz.weak || []).length) { toast('这一轮没有模糊/不认识的词'); return }
-      var weakIdx = wbQuiz.weak.slice()
-      wbQuiz = { order: shuffle(weakIdx), idx: 0, reveal: false, stats: { know: 0, fuzzy: 0, unknown: 0 }, weak: [], done: false }
-      render(); return
-    }
-    if (action === 'wordbook-reveal') { if (wbQuiz) wbQuiz.reveal = true; render(); return }
-    if (action === 'wordbook-grade') {
-      if (!wbQuiz || wbQuiz.done) return
-      var g = String(t.dataset.wbGrade || '')
-      if (['know', 'fuzzy', 'unknown'].indexOf(g) < 0) return
-      wbQuiz.stats = wbQuiz.stats || { know: 0, fuzzy: 0, unknown: 0 }
-      wbQuiz.stats[g] = (wbQuiz.stats[g] || 0) + 1
-      if (g !== 'know' && wbQuiz.order[wbQuiz.idx] != null) wbQuiz.weak = (wbQuiz.weak || []).concat([wbQuiz.order[wbQuiz.idx]])
-      wbQuiz.idx++
-      wbQuiz.reveal = false
-      if (wbQuiz.idx >= wbQuiz.order.length) wbQuiz.done = true
-      render(); return
-    }
-    if (action === 'wordbook-next') {
-      if (wbQuiz && !wbQuiz.done) {
-        wbQuiz.idx++; wbQuiz.reveal = false
-        if (wbQuiz.idx >= wbQuiz.order.length) wbQuiz.done = true
-      }
-      render(); return
-    }
-    if (action === 'wordbook-quiz-exit') { wbQuiz = null; render(); return }
-    if (action === 'reading-done') {
-      var rid = t.dataset.id
-      if (!state.reading.read) state.reading.read = {}
-      state.reading.read[rid] = new Date().toISOString()
-      state.reading.last = rid
-      save(); toast('已标记读完'); render(); return
-    }
-    if (action === 'reading-zh-toggle') {
-      readingZhHidden = !readingZhHidden
-      render(); return
-    }
-    if (action === 'reading-quiz') {
-      var qid = t.dataset.id
-      var storyQ = ((C.reading && C.reading.stories) || []).filter(function (s) { return s.id === qid })[0]
-      if (!storyQ) return
-      var quizzes = ((C.reading && C.reading.stories) || [])
-      var qd = readingQuizData(storyQ, quizzes)
-      if (!qd) return
-      var choiceQ = String(t.dataset.choice || '')
-      var okQ = choiceQ === qd.answer
-      if (!state.reading.quiz) state.reading.quiz = {}
-      state.reading.quiz[qid] = { choice: choiceQ, ok: okQ, at: new Date().toISOString() }
-      save(); if (okQ) toast('答对了'); render(); return
-    }
-    if (action === 'play-reading') {
-      var rst = ((C.reading && C.reading.stories) || []).filter(function (s) { return s.id === t.dataset.id })[0]
-      if (rst) {
-        var rSid = rst.id
-        playSequence(rst.sentences.map(function (x) { return x.kr }), 1, 380, function (idx) {
-          readingMark(rSid, idx, 'heard')
-          var lineEl = document.querySelector('.reading-line[data-read-idx="' + rSid + '-' + idx + '"]')
-          if (lineEl) {
-            lineEl.classList.add('is-heard')
-            var nEl = lineEl.querySelector('.reading-n')
-            if (nEl) nEl.textContent = '✓'
-          }
-        })
-      }
-      return
-    }
-    if (action === 'ext-toggle') {
-      var ek = t.dataset.key
-      var curExt = extTaskDone(ek, t.dataset.nav)
-      if (!state.extension.manual) state.extension.manual = {}
-      state.extension.manual[ek] = curExt ? 0 : 1
-      if (!state.extension.done) state.extension.done = {}
-      if (curExt) delete state.extension.done[ek]
-      else state.extension.done[ek] = 1
-      save(); render(); return
-    }
-    if (action === 'mistake-filter') { mistakeFilter = t.dataset.mode || 'all'; render(); return }
-    if (action === 'mistake-redo') { startMistakeRedo(); return }
-    if (action === 'mistake-remove') {
-      var mkey = t.dataset.key
-      state.mistakes = (state.mistakes || []).filter(function (x) { return x.key !== mkey })
-      save(); toast('已移除这条错题'); render(); return
-    }
-    if (action === 'mistake-redo-pick') { finishMistakeRedo(String(t.dataset.val) === String((mistakeRedo && mistakeRedo.items[mistakeRedo.idx] || {}).answer || ''), t.dataset.val); return }
-    if (action === 'mistake-redo-submit') {
-      var mEl = document.getElementById('mistakeRedoInput')
-      var mm2 = mistakeRedo && mistakeRedo.items[mistakeRedo.idx]
-      if (!mm2) return
-      var typedM = mEl ? mEl.value : ''
-      if (!String(typedM || '').trim()) { toast('先写出答案'); return }
-      finishMistakeRedo(normalizeKr(typedM) === normalizeKr(mm2.answer) || String(typedM).trim() === String(mm2.answer).trim(), typedM)
-      return
-    }
-    if (action === 'mistake-redo-next') { if (mistakeRedo) { mistakeRedo.fb = null; mistakeRedo.idx++; if (mistakeRedo.idx >= mistakeRedo.items.length) mistakeRedo.done = true; render() } return }
-    if (action === 'mistake-redo-exit') { mistakeRedo = null; render(); return }
-    if (action === 'mistake-clear') {
-      if (!(state.mistakes || []).length) return
-      if (await ask('清空全部错题？清空后不能恢复。')) {
-        state.mistakes = []
-        mistakeFilter = 'all'
-        mistakeRedo = null
-        save(); toast('错题已清空'); render()
-      }
-      return
-    }
-    if (action === 'dialogue-start') { startDialogue(t.dataset.scene); return }
-    if (action === 'dialogue-answer') { answerDialogue(Number(t.dataset.i)); return }
-    if (action === 'dialogue-next') { nextDialogue(); return }
-    if (action === 'dialogue-rec') {
-      if (recording) stopRecording()
-      else {
-        var dr = DIALOGUES[t.dataset.scene]
-        var dstep = dr && dialogueRun && dr.steps[dialogueRun.idx]
-        var dOk = dstep && (dstep.options || []).filter(function (o) { return o.ok })[0]
-        if (!dOk) { toast('先选出正确回应，再录这句回应'); return }
-        var dTask = 'dialogue-' + t.dataset.scene + '-' + dialogueRun.idx + '-resp'
-        startRecording(dTask, { kind: 'dialogue', kr: dOk.kr, scene: t.dataset.scene, task: dTask, step: dialogueRun.idx })
-      }
-      return
-    }
-    if (action === 'dialogue-rate') {
-      if (!state.dialogue.ratings) state.dialogue.ratings = {}
-      state.dialogue.ratings[t.dataset.scene + ':' + t.dataset.step] = Number(t.dataset.score) || 0
-      save(); render(); return
-    }
-    if (action === 'oral-record') {
-      if (recording) stopRecording()
-      else {
-        if (recUrl && recMeta && recMeta.kind === 'oral') resetRecording()
-        startRecording('oral-100', { kind: 'oral', label: '100 词口述' })
-      }
-      return
-    }
-    if (action === 'oral-rate') {
-      var oscore = Number(t.dataset.score) || 0
-      if (!state.oral.attempts.length) { toast('先录一段口述'); return }
-      var olast = state.oral.attempts[state.oral.attempts.length - 1]
-      olast.score = oscore
-      state.oral.last = olast
-      save()
-      toast('已记录口述自评 ' + oscore + '/5')
-      render(); return
-    }
-    if (action === 'grammar-quiz-answer') {
-      grammarQuizAnswer(t.dataset.value); return
-    }
-    if (action === 'grammar-quiz-next') {
-      grammarQuizNext(); return
-    }
-    if (action === 'grammar-pick') {
-      grammarPick = { pattern: t.dataset.pattern, word: t.dataset.word }
-      render(); return
-    }
-    if (action === 'grammar-mark') {
-      var gkey = t.dataset.pattern + ':' + t.dataset.word
-      state.grammar.practiced[gkey] = (Number(state.grammar.practiced[gkey]) || 0) + 1
-      if (t.dataset.ok === '1') state.grammar.correct[gkey] = (Number(state.grammar.correct[gkey]) || 0) + 1
-      else state.grammar.wrong[gkey] = (Number(state.grammar.wrong[gkey]) || 0) + 1
-      grammarPick = null
-      save()
-      toast(t.dataset.ok === '1' ? '已记录：说对了' : '已记录：还不熟，下次再练')
-      render(); return
-    }
-    if (action === 'spell-jamo') {
-      var kind = t.dataset.kind
-      if (kind === 'cho') state.spell.cho = t.dataset.jamo
-      else if (kind === 'jung') state.spell.jung = t.dataset.jamo
-      else if (kind === 'jong') state.spell.jong = t.dataset.jamo
-      save(); render(); return
-    }
-    if (action === 'spell-commit') {
-      var blk = composeSyllable(state.spell.cho, state.spell.jung, state.spell.jong)
-      if (!blk) { toast('这个组合不成立'); return }
-      state.spell.out = (state.spell.out + blk).slice(0, 80)
-      save(); render(); return
-    }
-    if (action === 'spell-space') {
-      if (state.spell.out && !/\s$/.test(state.spell.out)) state.spell.out += ' '
-      save(); render(); return
-    }
-    if (action === 'spell-back') {
-      state.spell.out = String(state.spell.out || '').slice(0, -1)
-      save(); render(); return
-    }
-    if (action === 'spell-clear') {
-      state.spell.out = ''
-      save(); render(); return
-    }
-    if (action === 'spell-quiz-start') { startSpellQuiz(); return }
-    if (action === 'spell-submit') { spellSubmit(); return }
-    if (action === 'spell-next') { spellNext(); return }
-    if (action === 'phonology-rule') {
-      phonoQuiz = null
-      navUser('phonology', t.dataset.rule); return
-    }
-    if (action === 'shadow-rate') {
-      state.settings.shadowRate = t.dataset.rate === '1' ? 1 : 0.8
-      save(); stopSpeech(); render(); return
-    }
-    if (action === 'shadow-play') {
-      var shScene = C.phrases.scenes.filter(function (s) { return s.id === state.speak.scene })[0]
-      if (!shScene) return
-      var shItems = shScene.items.slice(Math.max(0, state.speak.idx))
-      playSequence(shItems.map(function (it) { return it.kr }), state.settings.shadowRate, 120)
-      toast(state.settings.shadowRate.toFixed(1) + 'x 影子跟读 · ' + shItems.length + ' 句')
-      return
-    }
-    if (action === 'stop-audio') { stopSpeech(); toast('已停止播放'); return }
-    if (action === 'player-stop') { stopPlayer(); return }
-    if (action === 'player-rate') {
-      var rates = [0.75, 1, 1.25]
-      var ri = rates.indexOf(Number(state.settings.playerRate))
-      state.settings.playerRate = rates[(ri + 1) % rates.length]
-      if (currentAudio) {
-        try { currentAudio.playbackRate = state.settings.playerRate } catch (e) {}
-      }
-      save(); updatePlayerBar(); return
-    }
-    if (action === 'player-loop') {
-      state.settings.playerLoop = !state.settings.playerLoop
-      if (currentAudio) currentAudio.loop = state.settings.playerLoop
-      save(); updatePlayerBar(); return
-    }
-    if (action === 'voice-measure') { paintVoiceCompare(); return }
-    if (action === 'lib-new') { navUser('library', 'new'); return }
-    if (action === 'lib-edit') { navUser('library', t.dataset.id); return }
-    if (action === 'lib-save') { saveLibForm(); return }
-    if (action === 'lib-del') { deleteLib(t.dataset.id); return }
-    if (action === 'lib-draft') { makeLibDraft(t.dataset.id); return }
-    if (action === 'lib-card') { draftToCard(t.dataset.id); return }
-    if (action === 'lib-draft-del') {
-      state.library.drafts = (state.library.drafts || []).filter(function (d) { return d.id !== t.dataset.id })
-      save(); toast('草稿已删除'); render(); return
-    }
-    if (action === 'start-phonology') { startPhonoQuiz(t.dataset.mode); return }
-    if (action === 'phono-answer') { phonoAnswer(t.dataset.choice); return }
-    if (action === 'intro-record') {
-      if (recording) stopRecording()
-      else startRecording('intro-' + dateKey() + '-' + Date.now(), { kind: 'intro', label: 'D' + dayIndex() + ' 自介', kr: '1 分钟自介', scene: 'intro' })
-      return
-    }
-    if (action === 'play-intro') { playMine(); return }
-    if (action === 'play-intro-script') {
-      if (INTRO_SCENE) playSequence(INTRO_SCENE.items.map(function (it) { return it.kr }))
-      return
-    }
-    if (action === 'checkpoint') {
-      if (!state.check.last) { toast('先做一次拼读自测，再记录检查点'); return }
-      var cpSaved = saveCheckpoint(Number(t.dataset.day))
-      if (!cpSaved) return
-      toast('已记录 D' + t.dataset.day + ' 检查点')
-      render(); return
-    }
-    if (action === 'flip') { if (session) { session.flipped = true; render() } return }
-    if (action === 'letter') {
-      if (letterPressFired) { letterPressFired = false; return }
-      goLetter(t.dataset.letter, t.dataset.dir || '')
-      return
-    }
-    if (action === 'letter-kind') {
-      stopSpeech()
-      var kindTo = t.dataset.kind === 'vowel' ? 'vowel' : 'consonant'
-      var seqKind = letterSequence(kindTo)
-      if (!seqKind.length) return
-      var lastOfKind = C.letters.filter(function (l) { return l.id === state.ui.lastLetter && l.kind === kindTo })[0]
-      goLetter(lastOfKind ? lastOfKind.id : seqKind[0].id, '')
-      return
-    }
-    if (action === 'letter-playall') {
-      var srAll = route()
-      if (srAll.name !== 'letters' || !srAll.param) return
-      var curL = C.letters.filter(function (l) { return l.id === srAll.param })[0]
-      if (!curL) return
-      var seqAll = letterSequence(curL.kind)
-      stopSpeech()
-      playSequence(seqAll.map(function (l) { return l.id }), 1, 420)
-      toast('连播 ' + seqAll.length + ' 个字母，点任意字母或返回可停')
-      return
-    }
-    if (action === 'trace-replay') { replayLetterTrace(); return }
-    if (action === 'trace-grade') {
-      if (!traceStrokes.length) { toast('先在浅色字形上描一笔，再判分'); return }
-      if (window.__h30Trace && window.__h30Trace.grade) window.__h30Trace.grade()
-      bumpHaptic(4)
-      return
-    }
-    if (action === 'letter-tab') {
-      state.ui.letterTab = t.dataset.kind === 'vowel' ? 'vowel' : 'consonant'
-      requestSwap('in')
-      save(); render(); return
-    }
-    if (action === 'scene') {
-      var sceneNow = route().param || C.phrases.scenes[0].id
-      requestSwap(sceneSwapDir(sceneNow, t.dataset.scene))
-      navUser('phrases', t.dataset.scene); return
-    }
-    if (action === 'phrase-role') {
-      state.ui.phraseRole = ['A', 'B'].indexOf(t.dataset.role) >= 0 ? t.dataset.role : 'off'
-      save(); render(); return
-    }
-    if (action === 'speak-scene') {
-      resetRecording()
-      requestSwap(sceneSwapDir(state.speak.scene, t.dataset.scene))
-      state.speak.scene = t.dataset.scene
-      state.speak.idx = 0
-      save(); render(); return
-    }
-    if (action === 'speak-pick') {
-      resetRecording()
-      state.speak.idx = Math.max(0, Number(t.dataset.idx) || 0)
-      save(); render(); return
-    }
-    if (action === 'speak-step') {
-      resetRecording()
-      var sc = C.phrases.scenes.filter(function (s) { return s.id === state.speak.scene })[0] || C.phrases.scenes[0]
-      var last = Math.max(0, (sc && sc.items ? sc.items.length : 1) - 1)
-      state.speak.idx = Math.max(0, Math.min(last, state.speak.idx + (Number(t.dataset.step) || 0)))
-      save(); render(); return
-    }
-    if (action === 'record') {
-      if (recording) stopRecording()
-      else startRecording(t.dataset.task)
-      return
-    }
-    if (action === 'play-mine') { playMine(); return }
-    if (action === 'ab') { playAB(t.dataset.text); return }
-    if (action === 'play-clip') { playClip(t.dataset.id); return }
-    if (action === 'delete-clip') { deleteClip(t.dataset.id); return }
-    if (action === 'clear-clips') {
-      if (await ask('删除全部已保存录音？此操作不可撤销。')) {
-        clipClear().then(refreshClips).then(function () { render(); toast('录音库已清空') })
-      }
-      return
-    }
-    if (action === 'rate') {
-      var task = t.dataset.task
-      if (recSupported() && !(recUrl && recTask === task)) {
-        toast(state.speak.ratings[task] ? '重录后可更新这次自评' : '先录一遍，再给这次跟读打分')
-        return
-      }
-      if (!state.speak.ratings[task]) state.speak.ratings[task] = {}
-      state.speak.ratings[task][t.dataset.dim] = Number(t.dataset.score) || 0
-      state.speak.lastAt = new Date().toISOString()
-      save(); render(); return
-    }
-    if (action === 'toggle-zh') { state.settings.showZh = !state.settings.showZh; save(); render(); return }
-        if (action === 'go-phrases') { navUser('phrases'); return }
-    if (action === 'decode-scene') {
-      stopSpeech()
-      state.ui.decodeScene = t.dataset.scene || ''
-      state.ui.decodeIdx = 0
-      save(); render(); return
-    }
-    if (action === 'decode-sentence') {
-      stopSpeech()
-      state.ui.decodeIdx = Math.max(0, Number(t.dataset.i) || 0)
-      save(); render(); return
-    }
-    if (action === 'decode-move') {
-      var dcur = decodeCurrent()
-      if (!dcur) return
-      stopSpeech()
-      state.ui.decodeScene = dcur.scene.id
-      state.ui.decodeIdx = Math.max(0, Math.min(dcur.scene.items.length - 1, dcur.idx + (Number(t.dataset.step) || 0)))
-      save(); render(); return
-    }
-    if (action === 'decode-word') { showDecodeLookup(Number(t.dataset.idx) || 0); return }
-    if (action === 'decode-play') { decodePlay(); return }
-    if (action === 'typing-start') { startTypingRun(); return }
-    if (action === 'typing-key') { typingKey(t.dataset.jamo); return }
-    if (action === 'typing-back') { typingBack(); return }
-    if (action === 'typing-submit') {
-      if (!typingRun || typingRun.done) return
-      if (typingRun.feedback === 'ok') typingNext()
-      else if (typingRun.items[typingRun.idx] && typingCompose(typingRun.keys).length >= typingRun.items[typingRun.idx].kr.length) typingEvaluate()
-      else toast('还没打满这个词')
-      return
-    }
-    if (action === 'typing-skip') {
-      if (!typingRun || typingRun.done) return
-      if (typingTimer) { clearTimeout(typingTimer); typingTimer = null }
-      typingRun.results.push({ kr: typingRun.items[typingRun.idx].kr, ok: false, firstTry: false })
-      typingRun.feedback = null
-      typingNext(); return
-    }
-    if (action === 'collect-scene') { navUser('phrases', t.dataset.scene); return }
-    if (action === 'play-scene') {
-      var scene = C.phrases.scenes.filter(function (s) { return s.id === t.dataset.scene })[0]
-      if (scene) {
-        var sceneIdPlay = scene.id
-        playSequence(scene.items.map(function (it) { return it.kr }), null, null, function (i) {
-          var curPhraseRoute = route()
-          if (curPhraseRoute.name !== 'phrases') return
-          var phraseNodes = document.querySelectorAll('.phrase-list [data-phrase-idx]')
-          Array.prototype.forEach.call(phraseNodes, function (el, j) { el.classList.toggle('is-speaking', j === i) })
-          if (scene.items[i]) markHeard(sceneIdPlay + '-' + pad(i + 1))
-        })
-      }
-      return
-    }
-    if (action === 'export') { exportState(); return }
-    if (action === 'export-bundle') { exportBundle(); return }
-    if (action === 'import') { pendingImportMode = 'replace'; var f = document.getElementById('importFile'); if (f) f.click(); return }
-    if (action === 'import-merge') {
-      pendingImportMode = 'merge'
-      var fm = document.getElementById('importFile')
-      if (fm) fm.click()
-      return
-    }
-    if (action === 'reset') {
-      if (await ask('清空全部学习记录与录音，从今天重新开始 30 天？此操作不可撤销。')) {
-        state = defaultState()
-        session = null
-        clearLastSession()
-        if (recording || recStream || recUrl) resetRecording()
-        checkRun = null
-        grammarPick = null
-        grammarQuiz = null
-        phonoQuiz = null
-        spellQuiz = null
-        quizRun = null
-        drillRun = null
-        dialogueRun = null
-        persistDialogueRun()
-        typingRun = null
-        if (typingTimer) { clearTimeout(typingTimer); typingTimer = null }
-        try { localStorage.removeItem(SESSION_KEY) } catch (e) {}
-        introDeadline = 0
-        clipCache = []
-        clipTotal = 0
-        clipClear().catch(function () {})
-        save()
-        toast('已重新开始')
-        render(true)
-      }
-    }
+    if (await handleClickActionsRadio(t, action, e)) return
+    if (await handleClickActionsOnboard(t, action, e)) return
+    if (await handleClickActionsMethod(t, action, e)) return
+    if (await handleClickActionsDrill(t, action, e)) return
+    if (await handleClickActionsLan(t, action, e)) return
+    if (await handleClickActionsReview(t, action, e)) return
+    if (await handleClickActionsQuiz(t, action, e)) return
+    if (await handleClickActionsWordbook(t, action, e)) return
+    if (await handleClickActionsMistake(t, action, e)) return
+    if (await handleClickActionsDialogue(t, action, e)) return
+    if (await handleClickActionsSpell(t, action, e)) return
+    if (await handleClickActionsLib(t, action, e)) return
+    if (await handleClickActionsLetter(t, action, e)) return
+    if (await handleClickActionsSpeak(t, action, e)) return
+    if (await handleClickActionsDecode(t, action, e)) return
+    if (await handleClickActionsExport(t, action, e)) return
   })
 
   app.addEventListener('input', function (e) {
@@ -10680,7 +11000,89 @@
     if (!e.target.closest('.picker')) closePickers()
   })
 
-  document.addEventListener('keydown', function (e) {
+    function handleStudyModeKeydown(e, er2) {
+    if (er2.name === 'letters' && er2.param && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+      var kbT = e.target
+      if (kbT && (kbT.tagName === 'INPUT' || kbT.tagName === 'TEXTAREA' || kbT.tagName === 'SELECT' || kbT.isContentEditable)) return true
+      var kbDir = e.key === 'ArrowRight' ? 'next' : 'prev'
+      var kbL = letterNeighbor(er2.param, kbDir)
+      if (!kbL) return true
+      e.preventDefault()
+      bumpHaptic(5)
+      goLetter(kbL.id, kbDir)
+      return true
+    }
+    if (er2.name === 'drill' && drillRun && !drillRun.done) {
+      if (e.key === 'Enter') {
+        e.preventDefault()
+        if (drillRun.feedback) drillNext()
+        else if (drillRun.mode === 'order') drillSubmitOrder()
+        else drillSubmitDictation()
+        return true
+      }
+      if (!drillRun.feedback && /^[1-4]$/.test(e.key)) {
+        var dch = document.querySelectorAll('[data-action="drill-choice"]')[Number(e.key) - 1]
+        if (dch) dch.click()
+      }
+      return true
+    }
+    if (er2.name === 'quiz' && quizRun && !quizRun.done) {
+      if (e.key === 'Enter' && quizRun.feedback) {
+        e.preventDefault(); quizNext(); return true
+      }
+      if (/^[1-4]$/.test(e.key) && !quizRun.feedback) {
+        var qch = document.querySelectorAll('[data-action="quiz-answer"]')[Number(e.key) - 1]
+        if (qch) qch.click()
+      }
+      return true
+    }
+    if (er2.name === 'grammar' && grammarQuiz && !grammarQuiz.done) {
+      if (e.key === 'Enter' && grammarQuiz.feedback) {
+        e.preventDefault()
+        var gnext = document.querySelector('[data-action="grammar-quiz-next"]')
+        if (gnext) gnext.click()
+        return true
+      }
+      if (/^[1-4]$/.test(e.key) && !grammarQuiz.feedback) {
+        var gch = document.querySelectorAll('[data-action="grammar-quiz-answer"]')[Number(e.key) - 1]
+        if (gch) gch.click()
+      }
+      return true
+    }
+    if (er2.name === 'phonology' && phonoQuiz && !phonoQuiz.done && /^[1-4]$/.test(e.key)) {
+      var pch = document.querySelectorAll('[data-action="phono-answer"]')[Number(e.key) - 1]
+      if (pch) pch.click()
+      return true
+    }
+    if (er2.name === 'typing' && typingRun && !typingRun.done) {
+      if (e.key === 'Backspace') { e.preventDefault(); typingBack(); return true }
+      if (e.key === 'Enter') {
+        e.preventDefault()
+        var tsub = document.querySelector('[data-action="typing-submit"]')
+        if (tsub) tsub.click()
+        return true
+      }
+      var tj = TYPING_KEYMAP[e.key]
+      if (tj) { e.preventDefault(); typingKey(tj); return true }
+      return true
+    }
+    if (route().name !== 'cards' || !session || session.idx >= session.queue.length) return true
+    var ktag = e.target && e.target.tagName
+    var onInteractive = ktag === 'BUTTON' || ktag === 'A' || ktag === 'INPUT' || ktag === 'TEXTAREA' || ktag === 'SELECT'
+    if (e.code === 'Space' && !onInteractive) {
+      e.preventDefault()
+      if (!session.flipped) { session.flipped = true; render() }
+      return true
+    }
+    if (!session.flipped || onInteractive) return true
+    if (e.key === '1') grade('again')
+    if (e.key === '2') grade('hard')
+    if (e.key === '3') grade('good')
+    if (e.key === '4') grade('easy')
+    return false
+  }
+
+document.addEventListener('keydown', function (e) {
     var askOpen = !!(askEl && !askEl.hidden)
     if (askOpen) {
       // Escape / Enter / Tab 由 ensureAsk 的焦点陷阱统一处理；其余按键阻止默认行为，防止背景滚动或快捷键穿透。
@@ -10740,85 +11142,7 @@
     }
     if (e.ctrlKey || e.metaKey || e.altKey) return
     var er2 = route()
-    // 字母详情：← → 切上一个 / 下一个，首尾循环。输入框里不抢方向键。
-    if (er2.name === 'letters' && er2.param && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
-      var kbT = e.target
-      if (kbT && (kbT.tagName === 'INPUT' || kbT.tagName === 'TEXTAREA' || kbT.tagName === 'SELECT' || kbT.isContentEditable)) return
-      var kbDir = e.key === 'ArrowRight' ? 'next' : 'prev'
-      var kbL = letterNeighbor(er2.param, kbDir)
-      if (!kbL) return
-      e.preventDefault()
-      bumpHaptic(5)
-      goLetter(kbL.id, kbDir)
-      return
-    }
-    if (er2.name === 'drill' && drillRun && !drillRun.done) {
-      if (e.key === 'Enter') {
-        e.preventDefault()
-        if (drillRun.feedback) drillNext()
-        else if (drillRun.mode === 'order') drillSubmitOrder()
-        else drillSubmitDictation()
-        return
-      }
-      if (!drillRun.feedback && /^[1-4]$/.test(e.key)) {
-        var dch = document.querySelectorAll('[data-action="drill-choice"]')[Number(e.key) - 1]
-        if (dch) dch.click()
-      }
-      return
-    }
-    if (er2.name === 'quiz' && quizRun && !quizRun.done) {
-      if (e.key === 'Enter' && quizRun.feedback) {
-        e.preventDefault(); quizNext(); return
-      }
-      if (/^[1-4]$/.test(e.key) && !quizRun.feedback) {
-        var qch = document.querySelectorAll('[data-action="quiz-answer"]')[Number(e.key) - 1]
-        if (qch) qch.click()
-      }
-      return
-    }
-    if (er2.name === 'grammar' && grammarQuiz && !grammarQuiz.done) {
-      if (e.key === 'Enter' && grammarQuiz.feedback) {
-        e.preventDefault()
-        var gnext = document.querySelector('[data-action="grammar-quiz-next"]')
-        if (gnext) gnext.click()
-        return
-      }
-      if (/^[1-4]$/.test(e.key) && !grammarQuiz.feedback) {
-        var gch = document.querySelectorAll('[data-action="grammar-quiz-answer"]')[Number(e.key) - 1]
-        if (gch) gch.click()
-      }
-      return
-    }
-    if (er2.name === 'phonology' && phonoQuiz && !phonoQuiz.done && /^[1-4]$/.test(e.key)) {
-      var pch = document.querySelectorAll('[data-action="phono-answer"]')[Number(e.key) - 1]
-      if (pch) pch.click()
-      return
-    }
-    if (er2.name === 'typing' && typingRun && !typingRun.done) {
-      if (e.key === 'Backspace') { e.preventDefault(); typingBack(); return }
-      if (e.key === 'Enter') {
-        e.preventDefault()
-        var tsub = document.querySelector('[data-action="typing-submit"]')
-        if (tsub) tsub.click()
-        return
-      }
-      var tj = TYPING_KEYMAP[e.key]
-      if (tj) { e.preventDefault(); typingKey(tj); return }
-      return
-    }
-    if (route().name !== 'cards' || !session || session.idx >= session.queue.length) return
-    var ktag = e.target && e.target.tagName
-    var onInteractive = ktag === 'BUTTON' || ktag === 'A' || ktag === 'INPUT' || ktag === 'TEXTAREA' || ktag === 'SELECT'
-    if (e.code === 'Space' && !onInteractive) {
-      e.preventDefault()
-      if (!session.flipped) { session.flipped = true; render() }
-      return
-    }
-    if (!session.flipped || onInteractive) return
-    if (e.key === '1') grade('again')
-    if (e.key === '2') grade('hard')
-    if (e.key === '3') grade('good')
-    if (e.key === '4') grade('easy')
+    handleStudyModeKeydown(e, er2)
   })
 
   // Android 硬件返回 / 预测性返回：先关弹层与页内态；只有今日一级根页且无上下文来源时交回原生退出。

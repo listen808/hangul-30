@@ -448,11 +448,163 @@ async function visible(page, sel) {
     check(overflowBad.length === 0, S('全路由无横向溢出'), overflowBad)
     check(backMismatch.length === 0, S('顶栏返回与页头返回文案一致'), backMismatch)
 
+    // 13. 0.31.0 统一离开守卫：SRS 卡片会话三条离开路径均正确暂存、不残留内存半途 session
+    async function resetClean(hash) {
+      await page.evaluate(() => { localStorage.clear(); sessionStorage.clear() })
+      await page.goto(URL_BASE + '#/today')
+      await page.evaluate(() => localStorage.setItem('hangul30.state.v1', JSON.stringify({ onboardedAt: '2026-01-01' })))
+      await page.reload()
+      await page.waitForSelector('main.shell')
+      if (hash && hash !== '#/today') await goHash(page, hash)
+    }
+    async function startCardsOneGrade() {
+      await goHash(page, '#/cards')
+      await page.click('button[data-action="start"]')
+      await page.waitForSelector('[data-grade="good"]', { timeout: 5000 })
+      await page.click('[data-grade="good"]')
+      await page.waitForTimeout(200)
+    }
+    const S031 = s => label + ' · ' + s
+    for (const pathKind of ['appback', 'tab', 'browserback']) {
+      await resetClean('#/today')
+      await goHash(page, '#/today')
+      await page.click('.tabbar button.tab[data-nav="cards"]')
+      await page.waitForTimeout(220)
+      await page.click('button[data-action="start"]')
+      await page.waitForSelector('[data-action="flip"]', { timeout: 5000 })
+      await page.click('[data-action="flip"]')
+      await page.waitForSelector('[data-grade="good"]', { timeout: 5000 })
+      await page.click('[data-grade="good"]')
+      await page.waitForTimeout(200)
+      if (pathKind === 'appback') await page.evaluate(() => window.h30HandleBack())
+      else if (pathKind === 'tab') await page.click('.tabbar button.tab[data-nav="today"]')
+      else await page.goBack()
+      await page.waitForTimeout(450)
+      const leftState = await page.evaluate(() => ({
+        activeRaw: localStorage.getItem('hangul30.session.v2'),
+        snapRaw: localStorage.getItem('hangul30.last-session.v2')
+      }))
+      check(!leftState.activeRaw && !!leftState.snapRaw, S031('SRS 卡片会话 ' + pathKind + ' 离开暂存快照并清活动会话'), leftState)
+      await goHash(page, '#/cards')
+      const startVisible = await visible(page, 'button[data-action="start"]')
+      check(startVisible, S031('SRS 卡片会话 ' + pathKind + ' 离开后回卡片页为干净入口而非半途第 2 张'), { hash: await currentHash(page) })
+    }
+
+    // 14. drill 已答离开弹确认、取消保留、确认清空不复活；未作答预览直接离开
+    await resetClean('#/today')
+    await goHash(page, '#/drill/cloze')
+    await page.click('[data-action="drill-start"]')
+    await page.waitForSelector('[data-action="drill-choice"]')
+    await page.click('[data-action="drill-choice"]')
+    await page.waitForTimeout(120)
+    await page.click('.tabbar button.tab[data-nav="today"]')
+    await page.waitForSelector('.ask:not([hidden])', { timeout: 3000 })
+    const drillAskMsg = await page.evaluate(() => document.querySelector('.ask-msg').textContent)
+    await page.click('.ask-no')
+    await page.waitForTimeout(250)
+    const drillCancelOk = (await currentHash(page)) === '#/drill/cloze' && (await visible(page, '[data-action="drill-choice"]'))
+    check(drillCancelOk && drillAskMsg.indexOf('练习') >= 0, S031('drill 已答底部 tab 离开先弹确认，取消留在原题'), { drillAskMsg, hash: await currentHash(page) })
+    await page.click('.tabbar button.tab[data-nav="today"]')
+    await page.waitForSelector('.ask:not([hidden])', { timeout: 3000 })
+    await page.click('.ask-yes')
+    await page.waitForTimeout(350)
+    await goHash(page, '#/drill/cloze')
+    check(await visible(page, '[data-action="drill-start"]'), S031('drill 确认离开后再进为开始页、无半途复活'))
+
+    // 浏览器 Back 离开已答 drill 同样走统一守卫
+    await page.click('[data-action="drill-start"]')
+    await page.waitForSelector('[data-action="drill-choice"]')
+    await page.click('[data-action="drill-choice"]')
+    await page.waitForTimeout(120)
+    await page.goBack()
+    await page.waitForSelector('.ask:not([hidden])', { timeout: 3000 })
+    await page.click('.ask-yes')
+    await page.waitForTimeout(350)
+    const drillBackLeft = (await currentHash(page)) !== '#/drill/cloze'
+    await goHash(page, '#/drill/cloze')
+    check(drillBackLeft && await visible(page, '[data-action="drill-start"]'), S031('drill 已答浏览器 Back 弹确认且确认后不残留 run'), { hash: await currentHash(page) })
+
+    // 未作答预览直接离开不弹窗
+    await resetClean('#/today')
+    await goHash(page, '#/drill/cloze')
+    await page.click('[data-action="drill-start"]')
+    await page.waitForSelector('[data-action="drill-choice"]')
+    await page.click('.tabbar button.tab[data-nav="today"]')
+    await page.waitForTimeout(350)
+    const noAskPreview = await page.evaluate(() => { const a = document.querySelector('.ask'); return !a || a.hidden })
+    check((await currentHash(page)) === '#/today' && noAskPreview, S031('drill 未作答预览底部 tab 离开不弹窗'), { hash: await currentHash(page) })
+
+    // 15. 分支对话中途浏览器 Back 与应用内返回一致弹确认并在确认后清理
+    await resetClean('#/today')
+    await goHash(page, '#/dialogue/hotel')
+    await page.click('[data-action="dialogue-start"]')
+    await page.waitForTimeout(250)
+    await page.goBack()
+    await page.waitForSelector('.ask:not([hidden])', { timeout: 3000 })
+    const dlgMsg = await page.evaluate(() => document.querySelector('.ask-msg').textContent)
+    await page.click('.ask-yes')
+    await page.waitForTimeout(400)
+    await goHash(page, '#/dialogue/hotel')
+    check(dlgMsg.indexOf('退出这段对话') >= 0 && await visible(page, '[data-action="dialogue-start"]'), S031('分支对话浏览器 Back 弹确认并清理进度',), { dlgMsg })
+
+    // 16. 新手引导第 2/3 步 Esc 与硬件返回退回上一步；完成后 Back 不回 #/start
+    await resetClean('#/start')
+    await page.click('[data-action="onboard-next"]')
+    await page.waitForTimeout(150)
+    const step1Text = await page.evaluate(() => document.querySelector('main').innerText)
+    await page.keyboard.press('Escape')
+    await page.waitForTimeout(200)
+    const step0AfterEsc = await page.evaluate(() => document.querySelector('main').innerText)
+    check(step1Text.indexOf('02 / 03') >= 0 && step0AfterEsc.indexOf('01 / 03') >= 0, S031('新手引导第 2 步 Esc 退回第 1 步'))
+    await page.click('[data-action="onboard-next"]')
+    await page.waitForTimeout(150)
+    const hwBackRet = await page.evaluate(() => window.h30HandleBack())
+    await page.waitForTimeout(200)
+    const step0AfterHw = await page.evaluate(() => document.querySelector('main').innerText)
+    check(hwBackRet === true && step0AfterHw.indexOf('01 / 03') >= 0, S031('新手引导第 2 步硬件返回退回第 1 步且返回 true'), { hwBackRet })
+    await page.click('[data-action="onboard-next"]')
+    await page.waitForTimeout(120)
+    await page.click('[data-action="onboard-next"]')
+    await page.waitForTimeout(150)
+    await page.click('[data-action="onboard-finish"]')
+    await page.waitForTimeout(300)
+    await page.goBack()
+    await page.waitForTimeout(350)
+    const afterOnboardBack = await currentHash(page)
+    check(afterOnboardBack !== '#/start' && (await currentHash(page)).indexOf('#/start') !== 0, S031('新手引导完成后浏览器 Back 不再回 #/start'), { afterOnboardBack })
+
+    // 17. stats 页学习设置纯净、19 行明细与局域网/录音默认折叠、快捷定位展开、页高下降
+    await resetClean('#/stats')
+    await page.waitForTimeout(250)
+    const statsInfo = await page.evaluate(() => {
+      const foldIds = ['statsMetricsFold', 'statsClipsFold', 'statsLanFold']
+      const setSec = document.querySelector('#statsSettingsSec')
+      return {
+        foldExists: foldIds.every(id => !!document.getElementById(id)),
+        foldsClosed: foldIds.every(id => { const el = document.getElementById(id); return el && !el.open }),
+        settingsOk: !!setSec && setSec.innerText.indexOf('课程新卡每日上限') >= 0 && setSec.innerText.indexOf('到期复习') < 0,
+        metricRows: document.querySelectorAll('#statsMetricsFold .setting').length,
+        screens: document.documentElement.scrollHeight / window.innerHeight
+      }
+    })
+    check(statsInfo.foldExists && statsInfo.foldsClosed && statsInfo.settingsOk && statsInfo.metricRows === 19 && statsInfo.screens < 6.5, S031('stats 页设置卡纯净 + 3 折叠默认收起 + 明细 19 行完整 + 页高减负'), statsInfo)
+    await page.click('[data-action="stats-jump"][data-target="statsMetricsFold"]')
+    await page.waitForTimeout(250)
+    check(await page.evaluate(() => document.getElementById('statsMetricsFold').open), S031('stats 快捷定位点击后自动展开成绩明细折叠区'))
+
+    // 18. 方法课四个 tab 渲染完整无异常
+    const methodTabLens = []
+    for (const mt of ['sound', 'sentence', 'speak', 'rhythm']) {
+      await goHash(page, '#/method/' + mt)
+      methodTabLens.push(await page.evaluate(() => document.querySelector('main').innerText.length))
+    }
+    check(methodTabLens.every(n => n > 800), S031('方法课 sound/sentence/speak/rhythm 四 tab 内容完整'), methodTabLens)
+
     // 手机视口截几张关键页供人工抽查
     if (label === '手机') {
-      const shotDir = path.join(ROOT, 'dist/verify-0.30.0')
+      const shotDir = path.join(ROOT, 'dist/verify-0.31.0')
       fs.mkdirSync(shotDir, { recursive: true })
-      for (const shot of ['today', 'letters/%E3%84%B1', 'decode', 'writing/g-48']) {
+      for (const shot of ['today', 'letters/%E3%84%B1', 'decode', 'writing/g-48', 'stats']) {
         await goHash(page, '#/' + shot)
         await page.screenshot({ path: path.join(shotDir, shot.replace(/[%/]/g, '_') + '.png') })
       }

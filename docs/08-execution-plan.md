@@ -592,3 +592,10 @@
 - 改动：导航收敛为浏览器 history 单一时间线（`h30Pos`/`h30Return` 状态标记 + `popstate` 同步分发），统一 `parseRouteTarget` 斜杠路由解析与 `isSelectParamChange` 筛选 replace 规则；返回按「弹层 → 页内临时态 → 确认 → 明确文案 → 上下文来源 → 规范父级」执行；修复写作句型 chip 假死、拆读来源返回、`skip-link` 路由劫持、搜索词丢失与强制聚焦、表单保存历史回环、确认弹窗快捷键穿透与 Esc 连带后退、答题 Enter 下一题、屏幕键盘自动双弹/重绘丢失、下拉隐藏 listbox 屏蔽 tooltip；Android 原生返回先收输入法再调 `h30HandleBack`。
 - 验收：`npm run check` / `npm run test:srs` / `npm run build:web` 通过；新增 `npm run verify:interaction` 桌面与手机共 **93/93** 通过、44 路由横向溢出 0、0 pageerror。
 - 版本与产物：0.30.0 / versionCode 60；Web 内核 2,497,046 bytes / `6d0ba9ff…`；四包 30,366,637 / 155,946,637 / 17,446,941 / 17,704,188；详见 `docs/05-platforms.md` 五十五与 `docs/39-interaction-hierarchy-fixes-0.30.0.md`。
+
+## 0.31.0 使用交互逻辑与复杂度安全收口执行状态（2026-12-29，个人非商用）
+
+- 依据：全量 AST 圈复杂度测量 + Playwright 学习会话中途离开真旅程实测；安全收口档（不动 localStorage schema、导入导出、data-action/data-nav 与原生桥契约）。
+- 改动：唯一两阶段离开守卫 `guardSessionLeave` 统一三条离开通道，补齐 SRS 会话快照暂存、drill 确认与清理、对话浏览器 Back 确认清理；新手引导返回层级与 replace 完成跳转；进度页学习设置与 19 行明细分离、3 个默认折叠区与快捷定位；click/normalize/render/methodView/statsView/keydown/mergeProgress 七处大函数安全拆分与 4 个死函数清理。
+- 验收：`npm run check` / `npm run test:srs` / `npm run build:web` 通过；`normalize`/`mergeProgress` 200 组随机等价 0 差异，方法课四 tab 与原版渲染逐字节一致；`npm run verify:interaction` 双视口 **127/127** 通过、0 pageerror；具名函数 CC>100 归零、>200 行归零（最高 CC 82、最长 190 行）。
+- 版本与产物：0.31.0 / versionCode 61；Web 内核 2,510,056 bytes / `61b390f8…`；四包 30373949 / 155953949 / 17450226 / 17706791；详见 `docs/05-platforms.md` 五十六与 `docs/40-interaction-complexity-0.31.0.md`。

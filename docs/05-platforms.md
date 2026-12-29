@@ -762,3 +762,15 @@ M6 若换 SQLite，可改为 zip：`progress.json` + `recordings/` + `manifest.j
 - **专项修复**：写作带参 URL 句型 chip 真切换与草稿隔离、跨页前草稿立即落盘（`flushDrafts`）；拆读按结构化上下文返回阅读/对话/句型/场景原句页并移除重复返回按钮；搜索返回保留关键词且不自动弹键盘；`skip-link` 不劫持路由；保存表单/结束会话后不污染浏览器返回；确认框防并发覆盖、`stopImmediatePropagation` 阻断 Esc 连带退页与背景 Space 穿透；答题键盘 Enter 下一题；HKB 不再聚焦自动双弹且重绘保持状态；下拉隐藏 listbox 不再屏蔽 tooltip；Android 原生返回先收系统软键盘，确认框/下拉框打开时先关弹层而非退出 App。
 - **验收**：新增常驻脚本 `scripts/verify-interaction.cjs`（`npm run verify:interaction`），桌面 1280×800 与手机 390×844 各 46 项 + 全局 1 项共 **93/93 通过**；`npm run check`、`npm run test:srs`、`npm run build:web` 全通过；44 条路由无横向溢出、顶栏与页头返回文案一致、0 pageerror。
 - **版本与四包**：0.30.0 / versionCode 60；Web 内核 2,497,046 bytes / SHA256 `6d0ba9ff300e62eca6071d03dac4ba64d0820c4de90281668d1e5e23fe512c14`；轻量 APK 30,366,637 / `b87223b2…`；完整 APK 155,946,637 / `086f0998…`；便携 ZIP 17,446,941 / `4bdf65b7…`；安装包 17,704,188 / `e02344ae…`；两版 APK 签名通过、内置 index 同 SHA；`dist/SHA256SUMS-0.30.0.txt`。详见 `docs/39-interaction-hierarchy-fixes-0.30.0.md`。
+
+---
+
+## 五十六、0.31.0 使用交互逻辑统一与复杂度安全收口（2026-12-29，个人非商用）
+
+- **起因**：0.30.0 路由与层级治理完成后，继续全面检查使用过程中的交互一致性、页面层级与单文件代码复杂度。
+- **统一离开守卫**：新增全应用唯一两阶段事务守卫 `guardSessionLeave`（先确认后清理，取消零破坏），接入 `navUser`（底部 tab / 链接）、`handleNativePop`（浏览器 Back / Android 硬件返回）与 `doAppBack`（顶栏 / 页内返回 / Esc）。修复 SRS 卡片会话从底部 tab 或浏览器 Back 离开时不落快照、半途内存 session 残留复活；drill 已答后离开不确认且 `drillRun` 下次突然复活（现未答预览直接离开不残留，已答确认后清空，取消保留）；分支对话浏览器 Back 不弹窗且留 sessionStorage（现与应用内返回一致确认并清除）。
+- **新手引导**：第 2/3 步 Esc / 硬件返回 / 页头返回统一退回上一步，页头文案同步「上一步」；完成或跳过改用 `goRoute('today', null, { replace: true })` 替换当前历史条目，完成后浏览器 Back 不再回 `#/start`。
+- **进度页层级减负**：原「设置」卡拆为纯「学习设置」（`#statsSettingsSec`）与默认折叠的「19 行成绩与数据明细」（`#statsMetricsFold`）；录音库（`#statsClipsFold`）与局域网直传 WebRTC 面板（`#statsLanFold`）默认折叠，备份保持可见；页头下新增 3 个快捷定位按钮（`stats-jump` 自动展开目标折叠区并滚动定位）。手机 390×844 页高从 7.66 屏降到 5.73 屏，原版按钮 `data-action` 零丢失。
+- **代码复杂度安全收口**：保持单 IIFE、不改存储 schema / 导入导出 / `data-action` / `h30HandleBack` 契约。主 click 回调 913 行 CC 517 → 105 行 CC 55（拆 16 个动作子处理器，覆盖 188→189 action 零遗漏）；`normalize` 246/CC 225 → 5/CC 3（8 个业务域子构建器）；`render` 181/CC 152 → 57/CC 41（`ROUTE_VIEW_MAP` 31 路映射 + 钩子子函数）；`methodView` 389/CC 78 → 34/CC 13（4 个 tab 子函数）；`statsView` 277/CC 138 → 141/CC 82（10 个展示子函数）；`keydown` 140/CC 119 → 62/CC 53；`mergeProgress` 103/CC 118 → 10/CC 1（6 个域子函数）；清理 4 个零引用死函数（`speakTTS`、`clipList`、`syncHistState`、`lanCodeBox`）。具名函数 CC>100 从 6 个降为 0，>200 行函数清零（最长 `todayView` 190 行）。
+- **验收**：`npm run check`、`test:srs`、`build:web` 全通过；`normalize` 与 `mergeProgress` 各 200 组随机等价测试逐字节 0 差异；方法课四 tab 正文与 0.30.0 原版文本长度完全一致（2485/1304/933/866）；`scripts/verify-interaction.cjs` 扩展第 13–18 节离开守卫与层级断言，桌面 1280×800 与手机 390×844 共 **127/127 通过**，0 pageerror / 非资源 console error。
+- **版本与四包**：0.31.0 / versionCode 61；Web 内核 2,510,056 bytes / SHA256 `61b390f814728d6f450c701a8aa2f419e789cfc9d65421d2e0f979dd64316cbd`；轻量 APK 30373949 / `6dd8972f…`；完整 APK 155953949 / `3901e4de…`；便携 ZIP 17450226 / `31d64c47…`；安装包 17706791 / `63f75668…`；两版 APK 签名通过、内置 index 同 SHA；`dist/SHA256SUMS-0.31.0.txt`。详见 `docs/40-interaction-complexity-0.31.0.md`。

@@ -4272,3 +4272,15 @@ span.chip {
 }
 .method-inline > span { flex: 1 1 220px; min-width: 0; }
 .method-inline .btn { flex: none; }
+html, body { scroll-behavior: auto; }
+.fold-panel { scroll-margin-top: 88px; padding-top: 12px !important; padding-bottom: 12px !important; }
+.fold-panel summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; font-weight: 700; color: var(--ink); }
+.fold-panel summary::-webkit-details-marker { display: none; }
+.fold-panel summary .count { margin-left: auto; color: var(--muted); font-size: 11px; font-weight: 500; }
+.fold-panel summary::after { content: "▾"; color: var(--muted); font-size: 12px; margin-left: 2px; }
+.fold-panel[open] summary::after { content: "▴"; }
+.fold-panel[open] summary { padding-bottom: 10px; margin-bottom: 8px; border-bottom: 1px solid var(--line); }
+.fold-panel summary .count + ::after { margin-left: 0; }
+.stats-quick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: var(--sp-3); scroll-margin-top: 88px; }
+#statsSettingsSec, #statsBackupSec { scroll-margin-top: 88px; }
+
