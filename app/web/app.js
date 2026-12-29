@@ -182,12 +182,27 @@
     })
     return out
   }
+  function normalizeSearchRecent(arr) {
+    if (!Array.isArray(arr)) return []
+    var out = [], seen = {}
+    arr.forEach(function (x) {
+      var v = String(x == null ? '' : x).replace(/\s+/g, ' ').trim().slice(0, 60)
+      if (!v) return
+      var low = v.toLowerCase()
+      if (seen[low]) return
+      seen[low] = 1
+      out.push(v)
+    })
+    return out.slice(0, 6)
+  }
+
   function defaultState() {
     return {
       startDate: dateKey(),
       onboardedAt: null,
       lastBackupAt: null,
       lastBackupPrompt: null,
+      searchRecent: [],
       seen: {},
       log: {},
       reviewLog: {},
@@ -232,6 +247,7 @@
         : (s.seen && typeof s.seen === 'object' && Object.keys(s.seen).length ? 'legacy' : null),
     lastBackupAt: typeof s.lastBackupAt === 'string' ? s.lastBackupAt : null,
     lastBackupPrompt: typeof s.lastBackupPrompt === 'string' ? s.lastBackupPrompt : null,
+    searchRecent: normalizeSearchRecent(s.searchRecent),
     seen: s.seen && typeof s.seen === 'object' ? s.seen : {},
     log: s.log && typeof s.log === 'object' ? s.log : {},
     reviewLog: normalizeReviewLog(s.reviewLog),
@@ -522,6 +538,18 @@ function normalize(s) {
     }
   }
   var state = loadState()
+  ;(function migrateLegacySearchRecent() {
+    var raw = null
+    try { raw = localStorage.getItem('hangul30.search-recent.v1') } catch (e) {}
+    if (!raw) return
+    var legacy = []
+    try { legacy = JSON.parse(raw) } catch (e2) {}
+    if (Array.isArray(legacy) && legacy.length) {
+      state.searchRecent = normalizeSearchRecent((state.searchRecent || []).concat(legacy))
+      try { localStorage.setItem(KEY, JSON.stringify(state)) } catch (e3) {}
+    }
+    try { localStorage.removeItem('hangul30.search-recent.v1') } catch (e4) {}
+  })()
   if (window.H30Db && typeof H30Db.saveProgress === 'function') {
     try { H30Db.saveProgress(JSON.stringify(state)) } catch (e) {}
   }
@@ -548,6 +576,8 @@ function normalize(s) {
   var pageMemory = {}
   // 方法课的页内实验状态（三关自测另存 state.method.gates）
   var methodUI = { subj: 0, obj: 0, verb: 0, form: 0, particleQ: 0, particleAns: null, regCase: 0, regLevel: 0, pack: 0, run: null }
+  // 方法课可折叠章节：记住用户展开/收起选择（窄屏默认只展开第一节）
+  var methodFoldOpen = {}
   // 转场来路只认「这次导航动作」，render() 消费一次即清空；
   // 不再用全局布尔等下一次渲染来读，避免一次没渲染就把后续切换全染成返回。
   var pendingBack = false
@@ -6554,27 +6584,19 @@ function normalize(s) {
     });
     return out
   }
-  var RECENT_SEARCH_KEY = 'hangul30.search-recent.v1'
   function recentSearches() {
-    var arr = []
-    try { arr = JSON.parse(localStorage.getItem(RECENT_SEARCH_KEY) || '[]') } catch (e) {}
-    if (!Array.isArray(arr)) arr = []
-    var out = []
-    arr.forEach(function (x) {
-      var v = String(x == null ? '' : x).replace(/\s+/g, ' ').trim()
-      if (v && v.length <= 60 && out.indexOf(v) < 0) out.push(v)
-    })
-    return out.slice(0, 6)
+    return normalizeSearchRecent(state.searchRecent)
   }
   function rememberSearch(q) {
-    var v = String(q || '').replace(/\s+/g, ' ').trim().slice(0, 60)
-    if (!v) return
-    var arr = recentSearches().filter(function (x) { return x.toLowerCase() !== v.toLowerCase() })
-    arr.unshift(v)
-    try { localStorage.setItem(RECENT_SEARCH_KEY, JSON.stringify(arr.slice(0, 6))) } catch (e) {}
+    var arr = normalizeSearchRecent([q])
+    if (!arr.length) return
+    state.searchRecent = normalizeSearchRecent(arr.concat(state.searchRecent || []))
+    save()
   }
   function clearRecentSearches() {
-    try { localStorage.removeItem(RECENT_SEARCH_KEY) } catch (e) {}
+    if (!state.searchRecent || !state.searchRecent.length) return
+    state.searchRecent = []
+    save()
   }
   function searchHomeHtml() {
     var recent = recentSearches()
@@ -6926,31 +6948,49 @@ function normalize(s) {
           '<div class="small muted">' + esc(d.split + ' · ' + d.why) + '</div></div>'
       }).join('')
 
+      var narrowMethod = false
+      try { narrowMethod = window.matchMedia('(max-width: 640px)').matches } catch (eFold) {}
+      function foldOpen(key, force) {
+        if (force) return true
+        return typeof methodFoldOpen[key] === 'boolean' ? methodFoldOpen[key] : (!narrowMethod || key === 'sound-teams')
+      }
+      function foldHead(num, title, meta) {
+        return '<summary class="between method-sec-sum"><h2><span class="method-n">' + num + '</span>' + title + '</h2>' +
+          '<span class="tiny muted">' + meta + ' <span class="method-fold-ico" aria-hidden="true"></span></span></summary>'
+      }
       body = '<div class="method-tab-body" data-swap="1">' +
         '<div class="method-lead"><b>先练嘴，再练耳</b><span>字 → 词 → 句：发音是固定的，先看部位和嘴型，再跟读。</span></div>' +
-        '<section class="method-sec">' +
-          '<div class="between"><h2><span class="method-n">1</span>发音部位 · 三支施工队</h2><span class="tiny muted">7 个代表音</span></div>' +
-          '<p class="small muted method-sec-desc">27 个收音不用逐个背，按双唇、舌尖、舌根三队归到 7 个代表音；先分「堵死 / 鼻音」。</p>' +
-          '<div class="team-grid">' + teamsHTML + '</div>' +
-          '<ul class="method-notes">' + METHOD.articulationNotes.map(function (n) { return '<li>' + esc(n) + '</li>' }).join('') + '</ul>' +
-        '</section>' +
-        '<section class="method-sec" id="method-gates">' +
-          '<div class="between"><h2><span class="method-n">2</span>三关自测</h2><span class="tiny muted">已过 ' + gatesPassed + ' / 3 关</span></div>' +
-          '<p class="small muted method-sec-desc">见字能拼 → 收音与双收音 → 连读与音变。按门槛分流，不必一次全测。</p>' +
-          gateHTML +
-        '</section>' +
-        '<section class="method-sec">' +
-          '<div class="between"><h2><span class="method-n">6</span>易混音 · 最小组对比</h2><span class="tiny muted">送气 / 松 / 紧 · 元音</span></div>' +
-          '<p class="small muted method-sec-desc">先慢速对比同部位的三档，再带入元音拼读；元音 ㅐ/ㅔ、ㅒ/ㅖ 口语近同，但拼写不能混。</p>' +
-          '<div class="triplet-grid">' + tripletsHTML + '</div>' +
-          '<div class="method-more"><span class="small muted">已内置 15 组最小对立，可继续做听音选词。</span><button type="button" class="btn ghost small" data-nav="quiz/pairs">去最小对立听辨 →</button></div>' +
-        '</section>' +
-        '<section class="method-sec">' +
-          '<div class="between"><h2><span class="method-n">7</span>螺旋复习 · 收音 → 连读 → 音变</h2><span class="tiny muted">4 步</span></div>' +
-          '<p class="small muted method-sec-desc">不要求背规则；先分别读两个字，再快速连读，剩下靠例词积累。</p>' +
-          '<div class="spiral-list">' + spiralHTML + '</div>' +
-          '<div class="spiral-demos soft"><div class="eyebrow">连读 / 音变拆步</div>' + spiralDemo + '</div>' +
-        '</section>' +
+        '<details class="method-sec method-fold" data-msec="sound-teams"' + (foldOpen('sound-teams') ? ' open' : '') + '>' +
+          foldHead(1, '发音部位 · 三支施工队', '7 个代表音') +
+          '<div class="method-sec-body">' +
+            '<p class="small muted method-sec-desc">27 个收音不用逐个背，按双唇、舌尖、舌根三队归到 7 个代表音；先分「堵死 / 鼻音」。</p>' +
+            '<div class="team-grid">' + teamsHTML + '</div>' +
+            '<ul class="method-notes">' + METHOD.articulationNotes.map(function (n) { return '<li>' + esc(n) + '</li>' }).join('') + '</ul>' +
+          '</div>' +
+        '</details>' +
+        '<details class="method-sec method-fold" id="method-gates" data-msec="sound-gates"' + (foldOpen('sound-gates', !!methodUI.run) ? ' open' : '') + '>' +
+          foldHead(2, '三关自测', '已过 ' + gatesPassed + ' / 3 关') +
+          '<div class="method-sec-body">' +
+            '<p class="small muted method-sec-desc">见字能拼 → 收音与双收音 → 连读与音变。按门槛分流，不必一次全测。</p>' +
+            gateHTML +
+          '</div>' +
+        '</details>' +
+        '<details class="method-sec method-fold" data-msec="sound-triplets"' + (foldOpen('sound-triplets') ? ' open' : '') + '>' +
+          foldHead(6, '易混音 · 最小组对比', '送气 / 松 / 紧 · 元音') +
+          '<div class="method-sec-body">' +
+            '<p class="small muted method-sec-desc">先慢速对比同部位的三档，再带入元音拼读；元音 ㅐ/ㅔ、ㅒ/ㅖ 口语近同，但拼写不能混。</p>' +
+            '<div class="triplet-grid">' + tripletsHTML + '</div>' +
+            '<div class="method-more"><span class="small muted">已内置 15 组最小对立，可继续做听音选词。</span><button type="button" class="btn ghost small" data-nav="quiz/pairs">去最小对立听辨 →</button></div>' +
+          '</div>' +
+        '</details>' +
+        '<details class="method-sec method-fold" data-msec="sound-spiral"' + (foldOpen('sound-spiral') ? ' open' : '') + '>' +
+          foldHead(7, '螺旋复习 · 收音 → 连读 → 音变', '4 步') +
+          '<div class="method-sec-body">' +
+            '<p class="small muted method-sec-desc">不要求背规则；先分别读两个字，再快速连读，剩下靠例词积累。</p>' +
+            '<div class="spiral-list">' + spiralHTML + '</div>' +
+            '<div class="spiral-demos soft"><div class="eyebrow">连读 / 音变拆步</div>' + spiralDemo + '</div>' +
+          '</div>' +
+        '</details>' +
         '</div>'
     return body
   }
@@ -7868,7 +7908,7 @@ var learned = learnCount()
           format: 'hangul30.h30',
           version: 2,
           schemaVersion: 2,
-          app: '0.33.0',
+          app: '0.34.0',
           exportedAt: new Date().toISOString(),
           checksum: bundleChecksum(state, recordings),
           progress: state,
@@ -8088,6 +8128,7 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
     mergeCheckpointsAndQuizzes(out, incoming)
     mergeSpeakAndDialogue(out, incoming)
     mergeFinalCheckSpell(out, incoming)
+    out.searchRecent = normalizeSearchRecent((incoming.searchRecent || []).concat(out.searchRecent || []))
     return normalize(out)
   }
 
@@ -9794,6 +9835,7 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
         for (var ni = 0; ni < NAV.length; ni++) if (NAV[ni][0] === r.name) title = NAV[ni][1]
       }
       if (title) c.live.textContent = title
+      if (title) { try { document.title = title + ' · 한글 30' } catch (eT) {} }
     } else if (swap) {
       // 页内换场景 / 换字母：标题没变，读屏要听到的是「换到了哪一个」
       if (r.name === 'letters' && r.param) {
@@ -11220,9 +11262,21 @@ document.addEventListener('keydown', function (e) {
     if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'k' || e.key === 'K')) {
       e.preventDefault()
       if (route().name !== 'search') navUser('search')
+      else {
+        var sFocus = document.getElementById('searchInput')
+        if (sFocus) { try { sFocus.focus(); if (sFocus.select) sFocus.select() } catch (eK) {} }
+      }
       return
     }
     if (e.key === 'Escape') {
+      if (e.target && e.target.id === 'searchInput' && e.target.value) {
+        e.preventDefault()
+        e.target.value = ''
+        searchQuery = ''
+        var sEscBox = document.getElementById('searchResults')
+        if (sEscBox) sEscBox.innerHTML = searchHomeHtml()
+        return
+      }
       if (document.querySelector('.picker.open')) {
         var pickerBtn = document.querySelector('.picker.open .picker-btn')
         closePickers()
@@ -11245,6 +11299,10 @@ document.addEventListener('keydown', function (e) {
     var er2 = route()
     handleStudyModeKeydown(e, er2)
   })
+  document.addEventListener('toggle', function (e) {
+    var d = e.target
+    if (d && d.classList && d.classList.contains('method-fold') && d.dataset && d.dataset.msec) methodFoldOpen[d.dataset.msec] = !!d.open
+  }, true)
 
   // Android 硬件返回 / 预测性返回：先关弹层与页内态；只有今日一级根页且无上下文来源时交回原生退出。
   window.h30HandleBack = function () {

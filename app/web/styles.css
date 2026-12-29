@@ -4894,3 +4894,56 @@ details.radio-script > summary + * { margin: 0; padding: 0 18px 16px; }
   .cp-tile strong { font-size: 20px; }
   .cp-actions .cp-record { min-height: 44px; padding: 0 14px; }
 }
+
+/* ==========================================================================
+   0.34.0 方法课折叠章节（窄屏默认只展开第一节）
+   ========================================================================== */
+.method-fold > summary.method-sec-sum {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  row-gap: 4px;
+  list-style: none;
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.method-fold > summary.method-sec-sum::-webkit-details-marker { display: none; }
+.method-fold > summary.method-sec-sum:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 8px; }
+.method-fold-ico {
+  display: inline-flex;
+  width: 20px;
+  height: 20px;
+  align-items: center;
+  justify-content: center;
+  margin-left: 4px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1;
+  vertical-align: middle;
+}
+.method-fold-ico::before { content: "＋"; }
+.method-fold[open] > summary .method-fold-ico::before { content: "－"; }
+@media (max-width: 640px) {
+  .method-fold {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--paper);
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow-paper-sm);
+  }
+  .method-fold[open] { padding-bottom: 14px; }
+  .method-fold > summary.method-sec-sum { align-items: center; min-height: 44px; }
+  .method-fold > summary.method-sec-sum h2 { font-size: 16px; }
+  .method-fold > summary.method-sec-sum .tiny { display: inline-flex; align-items: center; gap: 4px; }
+  .method-fold-ico { width: 26px; height: 26px; font-size: 14px; }
+  .method-fold[open] > summary.method-sec-sum { padding-bottom: 10px; border-bottom: 1px solid var(--line); margin-bottom: 2px; }
+  .method-fold > .method-sec-body > .method-sec-desc { margin-top: 10px; }
+  .method-fold > .method-sec-body > .method-notes:last-child { margin-bottom: 0; }
+}

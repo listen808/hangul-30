@@ -310,6 +310,11 @@ async function visible(page, sel) {
     await page.waitForTimeout(150)
     const recentAfterEnter = await page.locator('#searchResults .search-recent-chip').allInnerTexts()
     check(recentAfterEnter[0] === '감사', S('搜索框回车后记入最近搜索'), recentAfterEnter)
+    const recentState = await page.evaluate(() => {
+      const st = JSON.parse(localStorage.getItem('hangul30.state.v1') || '{}')
+      return { arr: st.searchRecent, legacy: localStorage.getItem('hangul30.search-recent.v1') }
+    })
+    check(Array.isArray(recentState.arr) && recentState.arr[0] === '감사' && recentState.legacy === null, S('0.34 最近搜索写入进度 schema 并清理旧独立键'), recentState)
     await page.click('[data-action="search-clear-recent"]')
     await page.waitForTimeout(120)
     const afterClear = await page.evaluate(() => ({ chips: document.querySelectorAll('.search-recent-chip').length, quick: document.querySelectorAll('.search-quick').length }))
@@ -317,6 +322,27 @@ async function visible(page, sel) {
     await page.locator('#searchResults .search-quick[data-nav="grammar"]').click()
     await page.waitForTimeout(220)
     check((await currentHash(page)) === '#/grammar', S('搜索空状态常用入口可进入 48 句型'), await currentHash(page))
+
+    // 8.2 搜索快捷键与页面标题：Ctrl+K 任意页打开/页内聚焦全选，Esc 清空回空状态
+    await goHash(page, '#/today')
+    await page.evaluate(() => { if (document.activeElement && document.activeElement.blur) document.activeElement.blur() })
+    await page.keyboard.press('Control+k')
+    await page.waitForTimeout(220)
+    const ctrlK1 = await page.evaluate(() => ({ hash: location.hash, active: document.activeElement && document.activeElement.id, title: document.title }))
+    check(ctrlK1.hash === '#/search' && ctrlK1.active === 'searchInput' && ctrlK1.title.indexOf('搜索') >= 0, S('0.34 Ctrl+K 打开搜索并聚焦输入框且页面标题同步'), ctrlK1)
+    await page.fill('#searchInput', '감사')
+    await page.evaluate(() => { if (document.activeElement && document.activeElement.blur) document.activeElement.blur() })
+    await page.keyboard.press('Control+k')
+    await page.waitForTimeout(120)
+    const selAll = await page.evaluate(() => {
+      const el = document.getElementById('searchInput')
+      return { active: document.activeElement && document.activeElement.id, v: el.value, s: el.selectionStart, e: el.selectionEnd }
+    })
+    check(selAll.active === 'searchInput' && selAll.v === '감사' && selAll.s === 0 && selAll.e === 2, S('0.34 搜索页再按 Ctrl+K 聚焦并全选关键词'), selAll)
+    await page.keyboard.press('Escape')
+    await page.waitForTimeout(150)
+    const escClear = await page.evaluate(() => ({ val: document.getElementById('searchInput').value, quick: document.querySelectorAll('.search-quick').length, rows: document.querySelectorAll('.search-row').length }))
+    check(escClear.val === '' && escClear.quick === 6 && escClear.rows === 0, S('0.34 搜索框按 Esc 清空关键词并回空状态'), escClear)
 
     // 9. 表单保存/返回后浏览器 Back 不回到脏表单；未保存确认弹窗不穿透
     await goHash(page, '#/today')
@@ -654,9 +680,41 @@ async function visible(page, sel) {
     const methodTabLens = []
     for (const mt of ['sound', 'sentence', 'speak', 'rhythm']) {
       await goHash(page, '#/method/' + mt)
-      methodTabLens.push(await page.evaluate(() => document.querySelector('main').innerText.length))
+      // 方法课章节可折叠，用 textContent 统计包含折叠区在内的全部内容
+      methodTabLens.push(await page.evaluate(() => document.querySelector('main').textContent.trim().length))
     }
     check(methodTabLens.every(n => n > 800), S031('方法课 sound/sentence/speak/rhythm 四 tab 内容完整'), methodTabLens)
+
+    // 18.1 方法课折叠章节：手机默认只展开首节并压缩页高，桌面全展开；三关自测重绘后保持展开
+    await goHash(page, '#/method/sound')
+    await page.waitForTimeout(240)
+    const foldInfo = await page.evaluate(() => {
+      const folds = Array.from(document.querySelectorAll('.method-fold'))
+      const narrow = window.innerWidth <= 640
+      return {
+        n: folds.length,
+        open: folds.filter(x => x.open).length,
+        openKeys: folds.filter(x => x.open).map(x => x.dataset.msec),
+        h: Math.round(document.querySelector('.page').scrollHeight),
+        narrow
+      }
+    })
+    check(foldInfo.n === 4 && (foldInfo.narrow ? (foldInfo.open === 1 && foldInfo.openKeys[0] === 'sound-teams' && foldInfo.h < 3500) : foldInfo.open === 4), S('0.34 方法课四节可折叠：手机仅首节展开且页高下降，桌面全展开'), foldInfo)
+    if (foldInfo.narrow) {
+      await page.click('.method-fold[data-msec="sound-gates"] > summary')
+      await page.waitForTimeout(160)
+      const gateOpen = await page.evaluate(() => {
+        const d = document.querySelector('.method-fold[data-msec="sound-gates"]')
+        return { open: d.open, btn: !!d.querySelector('[data-action="method-gate-open"]') }
+      })
+      check(gateOpen.open && gateOpen.btn, S('0.34 点开三关自测折叠区可见开始按钮'), gateOpen)
+      await page.click('.method-fold[data-msec="sound-gates"] [data-action="method-gate-open"]')
+      await page.waitForTimeout(1100)
+      const runOpen = await page.evaluate(() => ({ open: document.getElementById('method-gates').open, run: !!document.querySelector('.gate-run') }))
+      check(runOpen.open && runOpen.run, S('0.34 开始三关自测后章节保持展开不因重绘收起'), runOpen)
+      const closeBtn = await page.$('[data-action="method-gate-close"]')
+      if (closeBtn) { await closeBtn.click(); await page.waitForTimeout(220) }
+    }
 
     // 手机视口截几张关键页供人工抽查
     if (label === '手机') {
