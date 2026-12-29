@@ -1,0 +1,231 @@
+version: 1
+culture:
+  - id: cu-01
+    level: L1
+    title: 韩国的问候与称谓
+    kr: 인사와 호칭
+    text: 韩国人初次见面会问姓名、年龄和职业，以便决定称呼。年龄相近可做朋友，年龄差大时要用敬语和职务/关系称呼。
+  - id: cu-02
+    level: L1
+    title: 韩服与韩屋
+    kr: 한복과 한옥
+    text: 韩服由上衣 저고리 和下装 치마/바지 组成，传统韩屋采用 온돌（地暖）与 마당（院子）结构。节日常穿韩服游览宫阙。
+  - id: cu-03
+    level: L2
+    title: 餐桌礼仪
+    kr: 식사 예절
+    text: 长辈先动筷；米饭和汤放在自己的右手边；倒酒侧身，接酒双手。餐桌上不要用筷子指人，也不要插在饭里。
+  - id: cu-04
+    level: L2
+    title: 韩国交通卡
+    kr: 교통카드
+    text: 首尔常用 T-money 交通卡，可乘地铁、公交和出租车。换乘公交在 30 分钟内可享优惠；下车时记得刷卡。
+  - id: cu-05
+    level: L3
+    title: 韩国职场文化
+    kr: 직장 문화
+    text: 称呼常用 직함（部长、科长、代理等），会议和邮件使用正式体。近年弹性工作制与远程办公增加，但等级礼节仍受重视。
+  - id: cu-06
+    level: L3
+    title: 韩国节日
+    kr: 설날과 추석
+    text: 春节吃 떡국、行 세배；中秋吃 송편、祭祖。节日前后交通拥堵，家庭团聚与祭礼是核心文化。
+  - id: cu-07
+    level: L4
+    title: 韩国教育
+    kr: 교육
+    text: 韩国重视教育，升学竞争激烈；大学入学考试（수능）是重要节点。近年职业教育和终身学习也逐渐受到重视。
+  - id: cu-08
+    level: L4
+    title: 韩国流行文化
+    kr: 한류
+    text: K-pop、韩剧、电影与综艺带动的 “한류” 成为韩国文化输出主力。粉丝文化与社交媒体传播紧密相连。
+  - id: cu-09
+    level: L5
+    title: 韩国社会议题
+    kr: 사회 이슈
+    text: 低生育率、老龄化、住房成本、青年就业与数字差距是媒体报道中的高频议题。阅读新闻时可关注数据来源与正反立场。
+  - id: cu-10
+    level: L5
+    title: 韩国经济与产业
+    kr: 경제와 산업
+    text: 韩国以半导体、汽车、造船、文化内容等产业见长。财阀（재벌）与中小企业并存，出口导向型经济特征明显。
+  - id: cu-11
+    level: L6
+    title: 韩国文学与艺术
+    kr: 문학과 예술
+    text: 韩国现代文学、电影与视觉艺术在国际上受到关注。理解文学表达时注意比喻、反讽与省略等修辞手法。
+  - id: cu-12
+    level: L6
+    title: 韩语与汉字词
+    kr: 한자어
+    text: 韩语词汇中约六成是汉字词，如 학교(學校)、경제(經濟)、사회(社會)。掌握常见汉字词根能大幅提升阅读和猜词能力。
+hanja:
+  - char: 人
+    reading: 인
+    meaning: 人
+    examples:
+      - 인간
+      - 인구
+      - 원인
+  - char: 大
+    reading: 대
+    meaning: 大
+    examples:
+      - 대학
+      - 대한민국
+      - 대규모
+  - char: 小
+    reading: 소
+    meaning: 小
+    examples:
+      - 소규모
+      - 소학생
+      - 축소
+  - char: 學
+    reading: 학
+    meaning: 学习
+    examples:
+      - 학교
+      - 학생
+      - 학습
+  - char: 生
+    reading: 생
+    meaning: 生 / 生命
+    examples:
+      - 선생님
+      - 생활
+      - 학생
+  - char: 活
+    reading: 활
+    meaning: 活动
+    examples:
+      - 생활
+      - 활동
+      - 활용
+  - char: 國
+    reading: 국
+    meaning: 国家
+    examples:
+      - 한국
+      - 국가
+      - 외국
+  - char: 家
+    reading: 가
+    meaning: 家
+    examples:
+      - 가족
+      - 국가
+      - 작가
+  - char: 文
+    reading: 문
+    meaning: 文字 / 文化
+    examples:
+      - 문화
+      - 문학
+      - 문장
+  - char: 化
+    reading: 화
+    meaning: 变化 / 化
+    examples:
+      - 문화
+      - 변화
+      - 현대화
+  - char: 經
+    reading: 경
+    meaning: 经过
+    examples:
+      - 경제
+      - 경험
+      - 경로
+  - char: 濟
+    reading: 제
+    meaning: 帮助 / 济
+    examples:
+      - 경제
+      - 제도
+      - 구제
+  - char: 社
+    reading: 사
+    meaning: 社会
+    examples:
+      - 사회
+      - 회사
+      - 사교
+  - char: 會
+    reading: 회
+    meaning: 会 / 聚集
+    examples:
+      - 회사
+      - 회의
+      - 사회
+  - char: 時
+    reading: 시
+    meaning: 时间
+    examples:
+      - 시간
+      - 시계
+      - 동시
+  - char: 間
+    reading: 간
+    meaning: 之间 / 空间
+    examples:
+      - 시간
+      - 기간
+      - 공간
+  - char: 電
+    reading: 전
+    meaning: 电
+    examples:
+      - 전화
+      - 전자
+      - 전기
+  - char: 話
+    reading: 화
+    meaning: 话 / 说话
+    examples:
+      - 전화
+      - 대화
+      - 회화
+  - char: 食
+    reading: 식
+    meaning: 食物 / 吃
+    examples:
+      - 식당
+      - 음식
+      - 식사
+  - char: 物
+    reading: 물
+    meaning: 东西
+    examples:
+      - 음식
+      - 물건
+      - 식물
+  - char: 道
+    reading: 도
+    meaning: 道路 / 道理
+    examples:
+      - 도로
+      - 도서관
+      - 철도
+  - char: 路
+    reading: 로
+    meaning: 路
+    examples:
+      - 도로
+      - 교통로
+      - 노선
+  - char: 心
+    reading: 심
+    meaning: 心
+    examples:
+      - 마음
+      - 중심
+      - 관심
+  - char: 體
+    reading: 체
+    meaning: 身体
+    examples:
+      - 신체
+      - 체육
+      - 구체

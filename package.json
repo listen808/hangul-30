@@ -1,9 +1,9 @@
 {
   "name": "hangul-30",
-  "version": "0.38.1",
+  "version": "0.40.0",
   "private": true,
   "type": "module",
-  "description": "Hangul 30 — 30 天离线韩文练习册：40 音、SRS、48 句型、260 词、20 场景与双端离线学习器",
+  "description": "Hangul 30 — 全阶段离线韩语学习系统：40 音、6 级课程、语法库、分级词库、写作实验室、TOPIK 模拟考与双端离线学习器",
   "license": "MIT",
   "author": "listen808",
   "repository": {

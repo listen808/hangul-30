@@ -3,15 +3,17 @@
 ![Hangul 30 — 一天一页，30 天开口](brand/exports/readme-hero.png)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-211f1a?style=flat-square&labelColor=f4efe5)](LICENSE)
-![Version](https://img.shields.io/badge/version-0.38.1-b23a2a?style=flat-square)
+![Version](https://img.shields.io/badge/version-0.40.0-b23a2a?style=flat-square)
 ![Platforms](https://img.shields.io/badge/platform-Windows%20%C2%B7%20Android%20%C2%B7%20Web-334c80?style=flat-square)
 ![Offline](https://img.shields.io/badge/offline-first-2f6853?style=flat-square)
 
-**30 天离线韩文练习册。一天一页，30 天开口。**
+**全阶段离线韩语学习系统。30 天入门，长期进阶到 TOPIK 6 级。**
+
+> 品牌说明：`한글 30` 保留“30”作为入门主线的起点符号；产品不再局限于 30 天，6 级课程、语法库、分级词库、写作实验室与模拟考可按自己的节奏长期使用。
 
 [English README](README.en.md) · [品牌资产](brand/README.md) · [贡献指南](CONTRIBUTING.md) · [更新记录](CHANGELOG.md)
 
-Hangul 30 是一个本地优先、完全离线的韩语学习工具，跑在 Windows 电脑、Android 手机和任意现代浏览器里。它不卖连续打卡，不做角色养成，也不要求注册账号——只把「40 音 → 拼读 → 句型 → 开口」拆成 30 天可执行的小任务，学习进度只保存在你自己的设备上。
+Hangul 30 是一个本地优先、完全离线的韩语学习工具，跑在 Windows 电脑、Android 手机和任意现代浏览器里。它不卖连续打卡，不做角色养成，也不要求注册账号——先用 30 天主线完成「40 音 → 拼读 → 句型 → 开口」的入门加速，再按 6 级课程（L1–L6，对标 TOPIK 1–6 与主流教材结构）长期进阶。学习进度只保存在你自己的设备上。
 
 ## 为什么做它
 
@@ -28,7 +30,11 @@ Hangul 30 把这三件事固化成一份可执行内容和一套同源双端界�
 | 模块 | 内容 |
 | --- | --- |
 | 发音地基 | 40 音（19 辅音 + 21 元音）、7 条音变规则、7 个收音代表音、最小对立与听辨 |
-| 每日学习 | 30 天计划、387 张 SRS 卡片、10 分钟复习 + 20 分钟新内容 + 10 分钟开口 |
+| 全阶段课程（0.40） | 6 级 · 24 单元 · 每单元词汇/语法/对话/精读/文化/写作/测验；分级测试与结业记录；教材对标 9 套 |
+| 语法与词库（0.40） | 语法库 120 条（48 核心句型 + 72 课程语法）、不规则变活 7 类；分级词库 451 词（主线 260 + 课程 240 去重） |
+| 写作与模考（0.40） | 写作实验室 11 任务（句子扩写→邮件通知→TOPIK 53 图表/54 议论文，字数统计）；TOPIK 模拟考 3 套 36 题，自动判分/薄弱分析/等级预测 |
+| 文化与汉字（0.40） | 12 篇韩国社会文化专题 + 24 个高频汉字词根与例词 |
+| 每日学习 | 30 天入门主线（可保留为 L1 加速路径）、387 张 SRS 卡片、10 分钟复习 + 20 分钟新内容 + 10 分钟开口 |
 | 句型与词汇 | 48 个核心句型（含正式/礼貌/半语三档）、260 个主动词 + 200 个被动词、12 主题词包与活用表达 |
 | 场景输出 | 20 个场景 230 句、15 组分支对话、跟读录音自评、写作/听写/翻译练习室、韩语屏幕键盘与打字闯关 |
 | 阅读与方法 | 20 篇阅读（8 篇基础 + 12 篇分级）、每日电台、拆读页（句 → 词 → 音节 → 字母）、方法课（10 个模块）、韩语词典 |
@@ -63,7 +69,7 @@ npm run test:srs              # SRS 调度模拟测试
 npm run verify:interaction    # Playwright 交互回归（需本机 Playwright）
 ```
 
-> **想打包 Windows / Android？** 见 [`docs/05-platforms.md`](docs/05-platforms.md) 与 [`CONTRIBUTING.md`](CONTRIBUTING.md)。本地正式打包命令为 `pwsh -File scripts\release.ps1 -Version 0.38.1`，它会用 `--strict-audio` 校验音频完整。**当前公开仓库不附带含第三方音频的二进制安装包**，原因见下文「许可边界」。
+> **想打包 Windows / Android？** 见 [`docs/05-platforms.md`](docs/05-platforms.md) 与 [`CONTRIBUTING.md`](CONTRIBUTING.md)。本地正式打包命令为 `pwsh -File scripts\release.ps1 -Version 0.40.0`，它会用 `--strict-audio` 校验音频完整。**当前公开仓库不附带含第三方音频的二进制安装包**，原因见下文「许可边界」。
 
 ## 仓库结构
 

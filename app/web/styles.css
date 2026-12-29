@@ -5114,3 +5114,62 @@ main small, .collect-no, .method-tab span, .tok-tag, .letterstrip .letter-chip .
 }
 .journal-page .play { min-width: 40px; min-height: 40px; }
 .letterstrip .letter-chip .r { line-height: 1.25; }
+
+/* ---------- 0.40.0 全阶段课程 / 写作实验室 / 模拟考 / 文化 ---------- */
+.course-today { margin: 0 0 16px; padding: 16px; }
+.course-today h2, .course-card h2 { font-family: var(--font-serif, inherit); }
+.course-intro, .course-level, .course-goals, .course-vocab, .course-dialogue, .course-reading, .course-culture, .course-writing, .course-quiz, .grammar-row, .wlab-task, .exam-set-card, .exam-result, .exam-q, .culture-item, .book-card, .irregular-box, .placement-q, .placement-top {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin: 12px 0;
+}
+.course-level.is-current { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-wash); }
+.course-unit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; margin-top: 10px; }
+.course-unit { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper-2, #f7f1e5); color: var(--ink); }
+.course-unit:hover { border-color: var(--ink); }
+.course-unit.is-done { border-color: var(--green, #2f6853); background: #f1f7f3; }
+.cu-order { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--ink); color: var(--ink-press, #fff); background-color: var(--paper-3); color: var(--ink); font-size: 12px; }
+.cu-copy { flex: 1; display: flex; flex-direction: column; min-width: 0; gap: 1px; }
+.cu-copy b { font-size: 14px; }
+.cu-state { flex: none; color: var(--accent); font-weight: 700; }
+.course-word-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; margin-top: 8px; }
+.course-word { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper-hi, #fffaf0); }
+.course-line { display: flex; gap: 10px; padding: 7px 0; border-bottom: 1px dashed var(--line); }
+.course-line:last-child { border-bottom: 0; }
+.course-line .who { flex: none; min-width: 36px; font-size: 12px; color: var(--muted); padding-top: 3px; }
+.course-q { padding: 10px 0; border-bottom: 1px dashed var(--line); }
+.course-q:last-of-type { border-bottom: 0; }
+.q-title { font-weight: 600; margin: 6px 0; line-height: 1.55; }
+.quiz-opt { border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 10px; padding: 8px 12px; font-size: 13px; text-align: left; }
+.quiz-opt:hover { border-color: var(--ink); }
+.quiz-opt.is-right { border-color: var(--green, #2f6853); background: #edf6f1; font-weight: 700; }
+.quiz-opt.is-wrong { border-color: var(--accent); background: var(--accent-wash); text-decoration: line-through; }
+.ok-text { color: var(--green, #2f6853); }
+.err-text { color: var(--accent); }
+.goal-list { margin: 8px 0 0; padding-left: 20px; }
+.goal-list li { margin: 4px 0; }
+.example-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px; }
+.linklike { border: 0; background: transparent; color: var(--accent); text-decoration: underline; padding: 0; font: inherit; }
+.grammar-lib { display: flex; flex-direction: column; }
+.irregular-item { padding: 8px 0; border-bottom: 1px dashed var(--line); }
+.irregular-item:last-child { border-bottom: 0; }
+.vocab-lib-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; margin-top: 8px; }
+.vocab-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper-hi, #fffaf0); }
+.wlab-prompt { background: var(--paper-2, #f7f1e5); border-left: 3px solid var(--accent); padding: 10px 12px; border-radius: 0 10px 10px 0; font-size: 14px; margin: 10px 0; }
+.wlab-input { width: 100%; min-height: 180px; resize: vertical; margin-top: 4px; }
+.wlab-bar { margin-top: 8px; }
+.wlab-sample { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--accent-wash); }
+.wlab-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.exam-bar { position: sticky; top: 56px; z-index: 5; margin: 10px 0; }
+.exam-script { background: var(--paper-2, #f7f1e5); padding: 8px 10px; border-radius: 10px; margin: 6px 0; }
+.exam-analysis { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.exam-section > h2 { margin: 18px 0 6px; font-family: var(--font-serif, inherit); }
+.placement-result { margin-top: 12px; padding: 12px; border-radius: 12px; background: var(--accent-wash); }
+.placement-q .chip:first-child { font-weight: 700; }
+.hanja-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; }
+.hanja-card { display: flex; gap: 12px; align-items: center; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+.hanja-char { font-family: var(--font-serif, inherit); font-size: 30px; line-height: 1; color: var(--accent); flex: none; width: 38px; text-align: center; }
+.culture-item p, .book-card p { line-height: 1.7; }
+@media (max-width: 560px) {
+  .topbar .brand .sub { display: none; }
+  .exam-bar { top: 50px; }
+  .course-word-grid, .vocab-lib-grid { grid-template-columns: 1fr; }
+}

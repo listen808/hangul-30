@@ -163,6 +163,31 @@ for ci, case in enumerate((method.get("register") or {}).get("cases") or [], 1):
         jobs.append((f"audio/method/reg-{ci}-{fi}.mp3", form["form"], f"method-reg-{ci}-{fi}", VOICE))
 
 audio_map = bundle.get("audioMap") or {}
+seen_course = set()
+
+def add_course(rel, text, key):
+    if not text or text in audio_map or text in seen_course:
+        return
+    seen_course.add(text)
+    jobs.append((rel, text, key, VOICE))
+
+for u in (bundle.get("curriculum") or {}).get("units", []):
+    for i, v in enumerate(u.get("vocab", []), 1):
+        add_course(f"audio/course/vocab-{u['id']}-{i}.mp3", v.get("kr"), f"course-vocab-{u['id']}-{i}")
+    for g in u.get("grammar", []):
+        add_course(f"audio/course/gram-{g['id']}.mp3", g.get("exampleKr"), f"course-gram-{g['id']}")
+    for i, l in enumerate((u.get("dialogue") or {}).get("lines", []), 1):
+        add_course(f"audio/course/dia-{u['id']}-{i}.mp3", l.get("kr"), f"course-dia-{u['id']}-{i}")
+    for i, l in enumerate((u.get("reading") or {}).get("lines", []), 1):
+        add_course(f"audio/course/read-{u['id']}-{i}.mp3", l.get("kr"), f"course-read-{u['id']}-{i}")
+for s in (bundle.get("exam") or {}).get("sets", []):
+    for sec in s.get("sections", []):
+        for q in sec.get("questions", []):
+            if q.get("script"):
+                add_course(f"audio/course/exam-{s['id']}-{q['id']}.mp3", q["script"], f"course-exam-{s['id']}-{q['id']}")
+for h in (bundle.get("extras") or {}).get("hanja", []):
+    for i, ex in enumerate(h.get("examples", []), 1):
+        add_course(f"audio/course/hanja-{h['reading']}-{i}.mp3", ex, f"course-hanja-{h['reading']}-{i}")
 for lesson in ((tori.get("village") or {}).get("lessons") or []):
     for qi, q in enumerate(lesson.get("quiz") or [], 1):
         say = q.get("say")

@@ -1,0 +1,494 @@
+version: 1
+sets:
+  - id: topik1-a
+    title: TOPIK I 模拟 A
+    levelRange: 1–2 级
+    durationMin: 30
+    desc: TOPIK I 风格：听力 6 题 + 阅读 6 题，共 12 题；每题 1 分。用于入门阶段检测。
+    sections:
+      - id: listening
+        title: 听力（듣기）
+        questions:
+          - id: t1a-l1
+            section: listening
+            kind: listening
+            prompt: 听录音，选择听到的内容。
+            options:
+              - 감사합니다
+              - 죄송합니다
+              - 안녕히 가세요
+              - 안녕하세요
+            answer: 3
+            explain: 录音为 안녕하세요（你好）。
+            script: 안녕하세요.
+            unitId: u1-1
+          - id: t1a-l2
+            section: listening
+            kind: listening
+            prompt: 听录音，选择正确的回答。
+            options:
+              - 네, 여섯 시예요.
+              - 물이에요.
+              - 네, 학생이에요.
+              - 아니요, 커피예요.
+            answer: 2
+            explain: 问的是 학생이에요?，回答 네, 학생이에요。
+            script: 학생이에요?
+            unitId: u1-1
+          - id: t1a-l3
+            section: listening
+            kind: listening
+            prompt: 听录音，选择地点。
+            options:
+              - 은행
+              - 학교
+              - 병원
+              - 식당
+            answer: 3
+            explain: 点餐对话发生在 식당。
+            script: 어서 오세요. 무엇을 주문하시겠어요?
+            unitId: u1-1
+          - id: t1a-l4
+            section: listening
+            kind: listening
+            prompt: 听录音，选择时间。
+            options:
+              - 오전 일곱 시
+              - 오전 여덟 시
+              - 오후 두 시
+              - 오후 다섯 시
+            answer: 0
+            explain: 录音中说的是 일곱 시。
+            script: 저는 아침 일곱 시에 일어나요.
+            unitId: u1-2
+          - id: t1a-l5
+            section: listening
+            kind: listening
+            prompt: 听录音，选择数字。
+            options:
+              - 세 잔
+              - 두 개
+              - 세 개
+              - 두 잔
+            answer: 3
+            explain: 录音要两杯咖啡。
+            script: 커피 두 잔 주세요.
+            unitId: u1-2
+          - id: t1a-l6
+            section: listening
+            kind: listening
+            prompt: 听录音，选择天气。
+            options:
+              - 맑아요
+              - 더워요
+              - 비가 와요
+              - 눈이 와요
+            answer: 2
+            explain: 录音说下雨。
+            script: 오늘은 비가 와요.
+            unitId: u1-2
+      - id: reading
+        title: 阅读（읽기）
+        questions:
+          - id: t1a-r1
+            section: reading
+            kind: reading
+            prompt: 选择与图片/句子意思相符的选项：도서관에서 책을 읽어요.
+            options:
+              - 在图书馆看书
+              - 在餐厅吃饭
+              - 在医院看病
+              - 在银行取钱
+            answer: 0
+            explain: 도서관 图书馆，책을 읽다 看书。
+            unitId: u1-3
+          - id: t1a-r2
+            section: reading
+            kind: reading
+            prompt: 选择正确助词：친구__ 만나서 영화를 봤어요.
+            options:
+              - 에
+              - 에서
+              - 도
+              - 를
+            answer: 3
+            explain: 만나다 的宾语用 를：친구를 만나다。
+            unitId: u1-3
+          - id: t1a-r3
+            section: reading
+            kind: reading
+            prompt: 选择正确选项：저는 아침을 먹__ 학교에 가요.
+            options:
+              - 지만
+              - 면
+              - 고
+              - 서
+            answer: 2
+            explain: -고 表先后连接。
+            unitId: u1-3
+          - id: t1a-r4
+            section: reading
+            kind: reading
+            prompt: 读句子选择正确答案：왕리는 매일 지하철로 회사에 갑니다. 왕리는 어떻게 회사에 갑니까?
+            options:
+              - 자전거로 갑니다.
+              - 지하철로 갑니다.
+              - 버스로 갑니다.
+              - 걸어서 갑니다.
+            answer: 1
+            explain: 지하철로 = 坐地铁。
+            unitId: u2-1
+          - id: t1a-r5
+            section: reading
+            kind: reading
+            prompt: 选择句子意思相同的一项：이 방은 작지만 조용해요.
+            options:
+              - 房间小但安静
+              - 房间大且安静
+              - 房间小且吵
+              - 房间大但吵
+            answer: 0
+            explain: 작지만 = 小但是；조용해요 = 安静。
+            unitId: u2-1
+          - id: t1a-r6
+            section: reading
+            kind: reading
+            prompt: 选择正确句子：周末去看电影。
+            options:
+              - 주말에 영화를 보세요.
+              - 주말에 영화가 있어요.
+              - 주말에 영화를 먹어요.
+              - 주말에 영화를 봤어요.
+            answer: 3
+            explain: 看电影用 보다，过去时 봤어요。
+            unitId: u2-1
+    writingTasks: []
+  - id: topik1-b
+    title: TOPIK I 模拟 B
+    levelRange: 1–2 级
+    durationMin: 30
+    desc: TOPIK I 风格：听力 6 题 + 阅读 6 题，共 12 题；覆盖数字、时间、日常对话与基础阅读。
+    sections:
+      - id: listening
+        title: 听力（듣기）
+        questions:
+          - id: t1b-l1
+            section: listening
+            kind: listening
+            prompt: 听录音，选择正确回答。
+            options:
+              - 네, 학생이에요.
+              - 아니요, 커피를 마셔요.
+              - 네, 감사합니다.
+              - 네, 여섯 시예요.
+            answer: 3
+            explain: 问 시간이에요? 应回答时间。
+            script: 지금 몇 시예요?
+            unitId: u1-1
+          - id: t1b-l2
+            section: listening
+            kind: listening
+            prompt: 听录音，选择数字。
+            options:
+              - 두 명
+              - 다섯 명
+              - 세 명
+              - 네 명
+            answer: 2
+            explain: 录音说三个人。
+            script: 세 명이에요.
+            unitId: u1-1
+          - id: t1b-l3
+            section: listening
+            kind: listening
+            prompt: 听录音，选择地点。
+            options:
+              - 은행
+              - 카페
+              - 병원
+              - 공항
+            answer: 1
+            explain: 点咖啡发生在 카페。
+            script: 커피 한 잔 주세요.
+            unitId: u1-1
+          - id: t1b-l4
+            section: listening
+            kind: listening
+            prompt: 听录音，选择天气。
+            options:
+              - 추워요
+              - 더워요
+              - 비가 와요
+              - 눈이 와요
+            answer: 0
+            explain: 录音说天气冷。
+            script: 오늘은 날씨가 추워요.
+            unitId: u1-2
+          - id: t1b-l5
+            section: listening
+            kind: listening
+            prompt: 听录音，选择正确回答。
+            options:
+              - 아니요, 물이에요.
+              - 네, 학교에 가요.
+              - 아니요, 두 개예요.
+              - 네, 친구예요.
+            answer: 3
+            explain: 问的是 누구예요? 应回答人。
+            script: 이 사람은 누구예요?
+            unitId: u1-2
+          - id: t1b-l6
+            section: listening
+            kind: listening
+            prompt: 听录音，选择时间。
+            options:
+              - 오후 두 시
+              - 오전 두 시
+              - 오후 세 시
+              - 오전 세 시
+            answer: 2
+            explain: 录音说下午三点。
+            script: 오후 세 시에 만나요.
+            unitId: u1-2
+      - id: reading
+        title: 阅读（읽기）
+        questions:
+          - id: t1b-r1
+            section: reading
+            kind: reading
+            prompt: 选择正确助词：커피__ 마셔요.
+            options:
+              - 를
+              - 에
+              - 에서
+              - 고
+            answer: 0
+            explain: 마시다 的宾语用 를。
+            unitId: u1-3
+          - id: t1b-r2
+            section: reading
+            kind: reading
+            prompt: 选择与句子意思相符的一项：친구가 회사원이에요.
+            options:
+              - 朋友是学生
+              - 我是公司职员
+              - 老师是朋友
+              - 朋友是公司职员
+            answer: 3
+            explain: 친구가 회사원이에요 = 朋友是公司职员。
+            unitId: u1-3
+          - id: t1b-r3
+            section: reading
+            kind: reading
+            prompt: 选择正确选项：도서관에서 음식__ 먹으면 안 돼요.
+            options:
+              - 에서
+              - 에
+              - 을
+              - 이
+            answer: 2
+            explain: 먹다 的宾语用 을：음식을 먹다。
+            unitId: u1-3
+          - id: t1b-r4
+            section: reading
+            kind: reading
+            prompt: 读句子选择答案：저는 아침을 먹고 회사에 가요. 무엇을 먼저 해요?
+            options:
+              - 커피를 주문해요.
+              - 아침을 먹어요.
+              - 회사에 가요.
+              - 잠을 자요.
+            answer: 1
+            explain: -고 表示先后，先吃早饭。
+            unitId: u2-1
+          - id: t1b-r5
+            section: reading
+            kind: reading
+            prompt: 选择句子意思相同的一项：도서관은 조용해요.
+            options:
+              - 图书馆很安静
+              - 图书馆很吵
+              - 图书馆很大
+              - 图书馆很冷
+            answer: 0
+            explain: 조용하다 安静。
+            unitId: u2-1
+          - id: t1b-r6
+            section: reading
+            kind: reading
+            prompt: 选择正确句子：我想去韩国。
+            options:
+              - 한국에 갔어요.
+              - 한국에 가고 있어요.
+              - 한국에 가지 않아요.
+              - 한국에 가고 싶어요.
+            answer: 3
+            explain: -고 싶어요 表愿望。
+            unitId: u2-1
+    writingTasks: []
+  - id: topik2-a
+    title: TOPIK II 模拟 A
+    levelRange: 3–6 级
+    durationMin: 45
+    desc: TOPIK II 风格：听力 6 题 + 阅读 6 题 + 写作任务（链接写作实验室 51/53/54 题）。
+    sections:
+      - id: listening
+        title: 听力（듣기）
+        questions:
+          - id: t2a-l1
+            section: listening
+            kind: listening
+            prompt: 听对话，选择正确答案。
+            options:
+              - 식당에서 밥을 먹었다
+              - 병원에서 진찰을 받았다
+              - 은행에서 돈을 찾았다
+              - 도서관에서 책을 빌렸다
+            answer: 3
+            explain: 对话在图书馆借书。
+            script: 학생증을 보여 주시면 책을 세 권까지 빌릴 수 있어요.
+            unitId: u3-1
+          - id: t2a-l2
+            section: listening
+            kind: listening
+            prompt: 听对话，选择正确答案。
+            options:
+              - 아직 이사하지 않았다
+              - 다음 달에 이사할 예정이다
+              - 이사한 지 한 달 됐다
+              - 이사한 지 일 년 됐다
+            answer: 2
+            explain: 录音说搬家一个月了。
+            script: 이 집에 이사온 지 한 달 됐어요.
+            unitId: u3-1
+          - id: t2a-l3
+            section: listening
+            kind: listening
+            prompt: 听对话，选择正确答案。
+            options:
+              - 전화를 끊었다
+              - 회의 중이어서 통화할 수 없다
+              - 지금 바로 통화할 수 있다
+              - 회의가 끝났다
+            answer: 1
+            explain: 负责人正在开会，不能通话。
+            script: 지금 회의 중이세요. 메시지를 남겨 주시겠어요?
+            unitId: u3-1
+          - id: t2a-l4
+            section: listening
+            kind: listening
+            prompt: 听对话，选择正确答案。
+            options:
+              - 예약할 수 없다
+              - 예약이 가능하다
+              - 가격이 비싸다
+              - 식당이 문을 닫았다
+            answer: 0
+            explain: 对话说可以预约。
+            script: 금요일 저녁 일곱 시는 예약이 가능합니다.
+            unitId: u3-2
+          - id: t2a-l5
+            section: listening
+            kind: listening
+            prompt: 听对话，选择正确答案。
+            options:
+              - 재활용을 늘리면 쓰레기가 늘어난다
+              - 분리수거를 하지 않는다
+              - 환경 문제가 해결됐다
+              - 재활용을 늘리면 쓰레기가 줄어든다
+            answer: 3
+            explain: 录音说回收越多垃圾越少。
+            script: 재활용을 많이 할수록 쓰레기가 줄어들어요.
+            unitId: u3-2
+          - id: t2a-l6
+            section: listening
+            kind: listening
+            prompt: 听对话，选择正确答案。
+            options:
+              - 공연장이 조용했다
+              - 사람이 거의 없었다
+              - 공연이 생각보다 많은 사람으로 붐볐다
+              - 공연이 취소되었다
+            answer: 2
+            explain: 录音说现场人比想象中多。
+            script: 공연장에 사람이 정말 많더라고요.
+            unitId: u3-2
+      - id: reading
+        title: 阅读（읽기）
+        questions:
+          - id: t2a-r1
+            section: reading
+            kind: reading
+            prompt: 选择最符合句意的词语：도시가 발전하면서 환경 오염이 ___.
+            options:
+              - 심각해졌다
+              - 편리해졌다
+              - 조용해졌다
+              - 따뜻해졌다
+            answer: 0
+            explain: 环境问题变得严重：심각해지다。
+            unitId: u4-1
+          - id: t2a-r2
+            section: reading
+            kind: reading
+            prompt: 选择正确连接：열이 나서 약을 먹었어요. 이 문장은 어떤 관계인가요?
+            options:
+              - 转折
+              - 条件
+              - 并列
+              - 原因—结果
+            answer: 3
+            explain: -아/어서 表原因。
+            unitId: u4-1
+          - id: t2a-r3
+            section: reading
+            kind: reading
+            prompt: 选择正确选项：이 식당은 음식이 맛있는 반면에 ___.
+            options:
+              - 종업원이 친절하다
+              - 위치가 좋다
+              - 값이 비싸다
+              - 손님이 많다
+            answer: 2
+            explain: 반면에 表对比，需要与前句相反/相对的信息。
+            unitId: u4-1
+          - id: t2a-r4
+            section: reading
+            kind: reading
+            prompt: 阅读选择：조사에 따르면 대학생의 절반이 아르바이트를 한다고 한다. 이 글의 내용과 같은 것은？
+            options:
+              - 대학생은 아르바이트를 하지 않는다
+              - 대학생의 50%가 아르바이트를 한다
+              - 대학생의 30%가 아르바이트를 한다
+              - 모든 대학생이 아르바이트를 한다
+            answer: 1
+            explain: 절반 = 一半 = 50%。
+            unitId: u4-2
+          - id: t2a-r5
+            section: reading
+            kind: reading
+            prompt: 选择最适合填入的词语：음식을 먹기 ___에 손을 씻어요.
+            options:
+              - 전
+              - 후
+              - 때
+              - 중
+            answer: 0
+            explain: 먹기 전에 = 吃之前。
+            unitId: u4-2
+          - id: t2a-r6
+            section: reading
+            kind: reading
+            prompt: 选择正确的一项：친구가 내일 온다고 했어요. 친구는 언제 와요?
+            options:
+              - 오늘
+              - 어제
+              - 모레
+              - 내일
+            answer: 3
+            explain: -다고 하다 转述“明天来”。
+            unitId: u4-2
+    writingTasks:
+      - w-51-1
+      - w-53-1
+      - w-54-1

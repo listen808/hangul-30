@@ -64,6 +64,10 @@ const readingFile = readYaml('reading.yaml')
 const extensionFile = readYaml('extension.yaml')
 const methodFile = readYaml('method.yaml') // 方法课：朴老师教学法产品化练习
 const toriFile = readYaml('tori.yaml') // 0.35.0：对照兔莉补齐的原创内容（新手村/语法室/词包/分级阅读/输出练习/短剧）
+const curriculumFile = readYaml('curriculum.yaml') // 0.40.0：全阶段 6 级课程 / 24 单元 / 72 语法 / 240 词 / 教材对标
+const writinglabFile = readYaml('writinglab.yaml') // 0.40.0：写作实验室
+const examFile = readYaml('exam.yaml') // 0.40.0：TOPIK 风格模拟卷
+const extrasFile = readYaml('extras.yaml') // 0.40.0：文化 / 汉字词
 
 // ---------- 字母 ----------
 const letters = hangul?.letters ?? []
@@ -758,6 +762,34 @@ for (const l of toriVillageLessons) {
     }
   })
 }
+// 0.40.0：全阶段课程 / 模拟卷 / 汉字词 离线音频（已存在音轨的文本不重复映射）
+const courseAudio = { vocab: 0, grammar: 0, dialogue: 0, reading: 0, exam: 0, hanja: 0, total: 0, missing: 0 }
+function mapCourseAudio(text, rel, bucket) {
+  if (!text || audioMap[text]) return
+  courseAudio.total++
+  if (fs.existsSync(path.join(ROOT, rel))) {
+    audioMap[text] = rel
+    courseAudio[bucket]++
+  } else {
+    courseAudio.missing++
+    if (strictAudio) err(`0.40.0 离线音频缺失：${rel}（${text}）`)
+    else warn(`0.40.0 离线音频缺失：${rel}（${text}）`)
+  }
+}
+for (const u of curriculumFile?.units ?? []) {
+  ;(u.vocab ?? []).forEach((v, i) => mapCourseAudio(v.kr, `audio/course/vocab-${u.id}-${i + 1}.mp3`, 'vocab'))
+  ;(u.grammar ?? []).forEach((g) => mapCourseAudio(g.exampleKr, `audio/course/gram-${g.id}.mp3`, 'grammar'))
+  ;(u.dialogue?.lines ?? []).forEach((l, i) => mapCourseAudio(l.kr, `audio/course/dia-${u.id}-${i + 1}.mp3`, 'dialogue'))
+  ;(u.reading?.lines ?? []).forEach((l, i) => mapCourseAudio(l.kr, `audio/course/read-${u.id}-${i + 1}.mp3`, 'reading'))
+}
+for (const s of examFile?.sets ?? []) {
+  ;(s.sections ?? []).forEach((sec) => (sec.questions ?? []).forEach((q) => {
+    if (q.script) mapCourseAudio(q.script, `audio/course/exam-${s.id}-${q.id}.mp3`, 'exam')
+  }))
+}
+for (const h of extrasFile?.hanja ?? []) {
+  ;(h.examples ?? []).forEach((ex, i) => mapCourseAudio(ex, `audio/course/hanja-${h.reading}-${i + 1}.mp3`, 'hanja'))
+}
 for (const d of planDays ?? []) {
   const tk = d.takeaway
   if (tk?.kr) {
@@ -815,6 +847,62 @@ else {
   if ((methodData.rhythm?.checkpoints ?? []).length !== 4) err('method.rhythm.checkpoints 应为 4 个阶段')
 }
 
+// ---------- 0.40.0 全阶段课程 / 写作 / 模考 / 文化 ----------
+const curriculum = { levels: [], units: [], textbooks: [], irregulars: [] }
+if (curriculumFile) {
+  curriculum.levels = curriculumFile.levels ?? []
+  curriculum.units = curriculumFile.units ?? []
+  curriculum.textbooks = curriculumFile.textbooks ?? []
+  curriculum.irregulars = curriculumFile.irregulars ?? []
+  if (curriculum.levels.length !== 6) err(`课程等级 ${curriculum.levels.length}，应为 6`)
+  if (curriculum.units.length < 24) err(`课程单元 ${curriculum.units.length}，至少 24`)
+  const uids = new Set()
+  for (const u of curriculum.units) {
+    if (!u.id || uids.has(u.id)) err(`课程单元 id 缺失或重复：${u.id}`)
+    uids.add(u.id)
+    if (!curriculum.levels.some((l) => l.id === u.level)) err(`${u.id}: level 非法（${u.level}）`)
+    if (!u.title || !u.titleKr) err(`${u.id}: 缺少标题`)
+    if (!Array.isArray(u.vocab) || u.vocab.length < 8) err(`${u.id}: 词汇不足 8 条`)
+    if (!Array.isArray(u.grammar) || u.grammar.length < 3) err(`${u.id}: 语法不足 3 条`)
+    for (const g of u.grammar ?? []) {
+      if (!g.point || !g.exampleKr) err(`${u.id}: 语法缺少 point/exampleKr`)
+    }
+    if (!u.dialogue?.lines?.length) err(`${u.id}: 缺少对话`)
+    if (!u.reading?.lines?.length) err(`${u.id}: 缺少阅读`)
+    if (!u.culture?.text) err(`${u.id}: 缺少文化`
+    )
+    if (!Array.isArray(u.quiz) || u.quiz.length < 2) err(`${u.id}: 单元测验不足 2 题`)
+    for (const qz of u.quiz ?? []) {
+      if (!Array.isArray(qz.options) || qz.options.length < 2) err(`${u.id}: 测验选项不足`)
+      if (!Number.isInteger(qz.answer) || qz.answer < 0 || qz.answer >= (qz.options?.length ?? 0)) err(`${u.id}: 测验 answer 越界`)
+    }
+  }
+  if (curriculum.irregulars.length < 6) err('不规则变活表不足 6 类')
+}
+const writinglab = writinglabFile && Array.isArray(writinglabFile.tasks) ? writinglabFile : { tasks: [] }
+if (writinglab.tasks.length < 10) err(`写作任务 ${writinglab.tasks.length}，至少 10`)
+for (const w of writinglab.tasks) {
+  if (!w.id || !w.title || !w.prompt) err(`写作任务缺少 id/title/prompt：${w.id ?? '?'}`)
+  if (!Number.isInteger(w.minChars) || !Number.isInteger(w.maxChars) || w.minChars > w.maxChars) err(`${w.id}: 字数区间非法`)
+}
+const exam = examFile && Array.isArray(examFile.sets) ? examFile : { sets: [] }
+if (exam.sets.length < 3) err(`模拟卷 ${exam.sets.length}，至少 3 套`)
+for (const s of exam.sets) {
+  if (!s.id || !s.title) err(`模拟卷缺少 id/title：${s.id ?? '?'}`)
+  const qs = (s.sections ?? []).flatMap((x) => x.questions ?? [])
+  if (qs.length < 10) err(`${s.id}: 题目不足 10`)
+  const qids = new Set()
+  for (const qq of qs) {
+    if (qids.has(qq.id)) err(`${s.id}: 题目 id 重复 ${qq.id}`)
+    qids.add(qq.id)
+    if (!Array.isArray(qq.options) || qq.options.length < 2) err(`${qq.id}: 选项不足`)
+    if (!Number.isInteger(qq.answer) || qq.answer < 0 || qq.answer >= (qq.options?.length ?? 0)) err(`${qq.id}: answer 越界`)
+  }
+}
+const extras = extrasFile && typeof extrasFile === 'object' ? extrasFile : { culture: [], hanja: [] }
+if ((extras.culture ?? []).length < 10) err('文化专题不足 10 篇')
+if ((extras.hanja ?? []).length < 20) err('汉字词表不足 20 字')
+
 // ---------- 输出 ----------
 const audioFileSet = new Set()
 for (const rel of Object.values(audioMap)) if (rel) audioFileSet.add(rel)
@@ -840,6 +928,10 @@ const bundle = {
   extension: { weeks: extWeeks },
   method: methodData ?? null,
   tori: toriOut,
+  curriculum,
+  writinglab,
+  exam,
+  extras,
   cards,
   audioMap,
   audioBMap,
@@ -856,7 +948,7 @@ const bundle = {
     passive: passiveWords.length,
     phrases: scenes.reduce((n, s) => n + (s.items?.length ?? 0), 0),
     planDays: planDays.length,
-    audio: fixedCardAudio + fixedPhraseAudio + fixedFinalAudio + fixedFinalWordAudio + fixedPairAudio + fixedExampleAudio + Object.keys(audioBMap).length + tongueAudioReady + displayAudio.total,
+    audio: fixedCardAudio + fixedPhraseAudio + fixedFinalAudio + fixedFinalWordAudio + fixedPairAudio + fixedExampleAudio + Object.keys(audioBMap).length + tongueAudioReady + displayAudio.total + courseAudio.total,
     cardAudio: fixedCardAudio,
     phraseAudio: fixedPhraseAudio,
     finalAudio: fixedFinalAudio,
@@ -875,7 +967,14 @@ const bundle = {
     numbersAudio: displayAudio.numbers,
     methodAudio: displayAudio.method,
     villageAudio: displayAudio.village,
+    courseAudio: courseAudio.total,
+    courseAudioBySection: { vocab: courseAudio.vocab, grammar: courseAudio.grammar, dialogue: courseAudio.dialogue, reading: courseAudio.reading, exam: courseAudio.exam, hanja: courseAudio.hanja },
     displayAudio: displayAudio.total,
+    courseUnits: curriculum.units.length,
+    courseGrammar: curriculum.units.reduce((n, u) => n + (u.grammar?.length ?? 0), 0),
+    courseVocab: curriculum.units.reduce((n, u) => n + (u.vocab?.length ?? 0), 0),
+    writingTasks: writinglab.tasks.length,
+    examQuestions: exam.sets.reduce((n, s) => n + (s.sections ?? []).reduce((m, x) => m + (x.questions?.length ?? 0), 0), 0),
     audioFiles: audioFileSet.size,
     audioBytes,
     cards: cards.length
@@ -888,6 +987,7 @@ const report = [
   `计划 ${bundle.stats.planDays}/30  卡片 ${bundle.stats.cards}/387  音频 ${bundle.stats.audio} 条（卡 ${bundle.stats.cardAudio} + 句 ${bundle.stats.phraseAudio} + 收音 ${bundle.stats.finalAudio} + 收音词 ${bundle.stats.finalWordAudio} + 对立 ${bundle.stats.pairAudio} + 例词 ${bundle.stats.exampleAudio} + 字母B音 ${bundle.stats.letterAudioB} + 句B音 ${bundle.stats.phraseAudioB} + 句型例句 ${bundle.stats.grammarExamplesAudio} + 语体 ${bundle.stats.registerAudio} + 对话 ${bundle.stats.dialogueAudio} + 阅读 ${bundle.stats.readingAudio} + 词卡例句 ${bundle.stats.vocabExamplesAudio} + 数字 ${bundle.stats.numbersAudio} + 方法课 ${bundle.stats.methodAudio} + 新手村 ${bundle.stats.villageAudio}；展示句缺失 ${displayAudio.missing}）`,
   `对话 ${dialogueIds.length} 场景 × ${dialogueIds.length ? dialogues[dialogueIds[0]].steps.length : 0} 轮  微阅读 ${stories.length} 篇/${stories.reduce((n, s) => n + (s.sentences?.length ?? 0), 0)} 句  延展 ${extWeeks.length} 周`,
   `0.35.0 补齐内容：新手村 ${toriVillageLessons.length} 课 + 易混对 ${toriConfusion.length} 组 + 语法章节 ${toriGrammarChapters.length} 章/练习 ${toriGrammarLab.length} 题 + 主题词包 ${toriPacks.length} 个 + 活用表达 ${(toriExpr.idioms ?? []).length + (toriExpr.slang ?? []).length + (toriExpr.loanwords ?? []).length} 条 + 分级阅读 ${toriReading.length} 篇/${toriReading.reduce((n, a) => n + (a.sentences?.length ?? 0), 0)} 句 + 短剧 ${toriSkits.length} 段（tori 音频 ${displayAudio.tori} 条）`,
+  `0.40.0 全阶段内容：等级 ${curriculumFile?.levels?.length ?? 0} 级 · 课程单元 ${curriculumFile?.units?.length ?? 0} 个 · 新增语法 ${(curriculumFile?.units ?? []).reduce((n, u) => n + (u.grammar?.length ?? 0), 0)} 条 · 单元词 ${(curriculumFile?.units ?? []).reduce((n, u) => n + (u.vocab?.length ?? 0), 0)} 个 · 教材对标 ${curriculumFile?.textbooks?.length ?? 0} 套 · 写作任务 ${writinglabFile?.tasks?.length ?? 0} 个 · 模考 ${examFile?.sets?.length ?? 0} 套/${bundle.stats.examQuestions} 题 · 文化 ${(extrasFile?.culture ?? []).length} 篇 · 汉字词 ${(extrasFile?.hanja ?? []).length} 字 · 不规则变活 ${curriculumFile?.irregulars?.length ?? 0} 类 · 课程音频 ${courseAudio.total} 条（缺失 ${courseAudio.missing}）`,
   `离线音频文件 ${bundle.stats.audioFiles} 个 / ${(bundle.stats.audioBytes / 1048576).toFixed(1)} MB（随包内置）`,
   `方法课 ${methodData ? '10 个模块' : '缺失'}：发音三队 7 代表音 · 三关 15 题 · 包装纸 8 动词 × 5 词尾 · 助词 6 题 · 易混音 7 组 · 句型包 4 个`
 ]

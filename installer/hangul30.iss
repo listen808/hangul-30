@@ -1,5 +1,5 @@
 #define MyAppName "한글 30"
-#define MyAppVersion "0.38.1"
+#define MyAppVersion "0.40.0"
 #define MyAppPublisher "Hangul 30"
 #define MyAppExeName "Hangul30.bat"
 
@@ -13,7 +13,7 @@ DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 OutputDir=..\dist
-OutputBaseFilename=Hangul30-0.38.1-windows-setup
+OutputBaseFilename=Hangul30-0.40.0-windows-setup
 SetupIconFile=..\brand\exports\app-icon.ico
 UninstallDisplayIcon={app}\app.ico
 Compression=lzma2

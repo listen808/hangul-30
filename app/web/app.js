@@ -157,6 +157,64 @@
   var PASSIVE = (C.passive && C.passive.words) || []
   var INTRO_SCENE = (C.phrases.scenes || []).filter(function (s) { return s.id === 'intro' })[0] || null
   function hasOfflineAudio(text) { return !!(text && C.audioMap && C.audioMap[text]) }
+  var CURRICULUM = C.curriculum || { levels: [], units: [], textbooks: [], irregulars: [] }
+  var WRITINGLAB = C.writinglab || { tasks: [] }
+  var EXAM = C.exam || { sets: [] }
+  var EXTRAS = C.extras || { culture: [], hanja: [] }
+  var COURSE_LEVELS = CURRICULUM.levels || []
+  var COURSE_UNITS = CURRICULUM.units || []
+  var WRITING_TASKS = WRITINGLAB.tasks || []
+  var EXAM_SETS = EXAM.sets || []
+  function courseUnitsOf(level) { return COURSE_UNITS.filter(function (u) { return u.level === level }).sort(function (a, b) { return a.order - b.order }) }
+  function courseUnitById(id) { return COURSE_UNITS.filter(function (u) { return u.id === id })[0] || null }
+  function courseLevelById(id) { return COURSE_LEVELS.filter(function (l) { return l.id === id })[0] || COURSE_LEVELS[0] || { id: 'L1', title: 'L1 · 入门' } }
+  function courseUnitDone(id) { return !!(state.course && state.course.done && state.course.done[id]) }
+  function courseUnitsDone(level) { return courseUnitsOf(level).filter(function (u) { return courseUnitDone(u.id) }).length }
+  function nextCourseUnit(levelId) {
+    var lv = levelId || (state.course && state.course.level) || 'L1'
+    var list = courseUnitsOf(lv)
+    var found = list.filter(function (u) { return !courseUnitDone(u.id) })[0]
+    if (found) return found
+    var li = COURSE_LEVELS.findIndex(function (l) { return l.id === lv })
+    if (li >= 0 && li < COURSE_LEVELS.length - 1) {
+      var nextLv = COURSE_LEVELS[li + 1].id
+      return courseUnitsOf(nextLv).filter(function (u) { return !courseUnitDone(u.id) })[0] || null
+    }
+    return null
+  }
+  function grammarPointList() {
+    var out = []
+    ;((C.grammar && C.grammar.patterns) || []).forEach(function (p) {
+      out.push({ id: 'pat-' + p.id, level: 'L1–L2', point: p.pattern || p.title || '', zh: p.zh || p.meaning || '', exampleKr: (p.examples && p.examples[0] && (p.examples[0].kr || p.examples[0])) || '', exampleZh: '', source: '核心句型', unitId: '' })
+    })
+    COURSE_UNITS.forEach(function (u) {
+      ;(u.grammar || []).forEach(function (g) {
+        out.push({ id: g.id, level: u.level, point: g.point, zh: g.zh, exampleKr: g.exampleKr, exampleZh: g.exampleZh, formula: g.formula, tip: g.tip, source: u.title, unitId: u.id })
+      })
+    })
+    return out
+  }
+  var GRAMMAR_ALL = grammarPointList()
+  function vocabLevelList() {
+    var out = []
+    var seen = {}
+    ;(C.vocab && C.vocab.words || []).forEach(function (w) {
+      var k = w.kr
+      if (!k || seen[k]) return
+      seen[k] = 1
+      out.push({ kr: w.kr, zh: w.zh, pos: w.pos || 'n', level: '入门主线', day: w.day || 0 })
+    })
+    COURSE_UNITS.forEach(function (u) {
+      ;(u.vocab || []).forEach(function (v) {
+        if (seen[v.kr]) return
+        seen[v.kr] = 1
+        out.push({ kr: v.kr, zh: v.zh, pos: v.pos || 'n', level: u.level, unit: u.id, unitTitle: u.title })
+      })
+    })
+    return out
+  }
+  var VOCAB_LEVEL_ALL = vocabLevelList()
+  var LAB_UI = { examSet: '', examAns: {}, examDone: false, examStart: 0, examLimitMin: 0, placementAns: {}, placementIdx: 0, placementMode: false, unitPick: {}, courseQ: '' }
 
   /* ---------- 状态 ---------- */
   function pad(n) { return (n < 10 ? '0' : '') + n }
@@ -249,7 +307,11 @@
       radioDaily: { heard: {}, fav: {}, added: {}, lastDate: '', streak: 0, lastListen: '' },
       day90: { done: {} },
       planSteps: { days: {} },
-      ngplus: { mode: '', runs: [] }
+      ngplus: { mode: '', runs: [] },
+      course: { level: 'L1', unit: '', done: {}, quiz: {}, lastUnit: '' },
+      writingLab: { drafts: {}, results: {}, selected: 'w-01' },
+      exam: { runs: [], best: {} },
+      placement: { last: null, history: [] }
     }
   }
     function normalizePartCore(s, d) {
@@ -564,7 +626,27 @@ function normalizePartStudio(s, d) {
       radioDaily: { heard: obj(rd.heard), fav: obj(rd.fav), added: obj(rd.added), lastDate: typeof rd.lastDate === 'string' ? rd.lastDate : '', streak: Math.max(0, Number(rd.streak) || 0), lastListen: typeof rd.lastListen === 'string' ? rd.lastListen : '' },
       day90: { done: obj(d90.done) },
       planSteps: { days: obj(ps.days) },
-      ngplus: { mode: typeof ng.mode === 'string' ? ng.mode : '', runs: Array.isArray(ng.runs) ? ng.runs.slice(-20) : [] }
+      ngplus: { mode: typeof ng.mode === 'string' ? ng.mode : '', runs: Array.isArray(ng.runs) ? ng.runs.slice(-20) : [] },
+      course: {
+        level: ['L1', 'L2', 'L3', 'L4', 'L5', 'L6'].indexOf(obj(s.course).level) >= 0 ? obj(s.course).level : 'L1',
+        unit: typeof obj(s.course).unit === 'string' ? obj(s.course).unit : '',
+        done: obj(obj(s.course).done),
+        quiz: obj(obj(s.course).quiz),
+        lastUnit: typeof obj(s.course).lastUnit === 'string' ? obj(s.course).lastUnit : ''
+      },
+      writingLab: {
+        drafts: obj(obj(s.writingLab).drafts),
+        results: obj(obj(s.writingLab).results),
+        selected: typeof obj(s.writingLab).selected === 'string' && obj(s.writingLab).selected ? obj(s.writingLab).selected : 'w-01'
+      },
+      exam: {
+        runs: Array.isArray(obj(s.exam).runs) ? obj(s.exam).runs.slice(-20) : [],
+        best: obj(obj(s.exam).best)
+      },
+      placement: {
+        last: obj(s.placement).last && typeof obj(s.placement).last === 'object' ? obj(s.placement).last : null,
+        history: Array.isArray(obj(s.placement).history) ? obj(s.placement).history.slice(-10) : []
+      }
     }
   }
 
@@ -978,13 +1060,17 @@ function normalize(s) {
     }
   }
 
-  function dayIndex() {
+  function rawStudyDay() {
     var start = new Date(state.startDate + 'T00:00:00')
     var now = new Date()
     now.setHours(0, 0, 0, 0)
     var diff = Math.floor((now.getTime() - start.getTime()) / MS)
     if (!isFinite(diff)) return 1
-    return Math.max(1, Math.min(30, diff + 1))
+    return Math.max(1, diff + 1)
+  }
+
+  function dayIndex() {
+    return Math.min(30, rawStudyDay())
   }
 
   function weekOfDay(day) {
@@ -2297,7 +2383,8 @@ function normalize(s) {
     'check', 'spell', 'grammar', 'phonology', 'intro', 'library', 'numbers', 'quiz', 'final',
     'oral', 'dialogue', 'radio', 'map', 'method', 'decode', 'typing', 'journal', 'writing',
     'wordbook', 'reading', 'post30', 'search', 'start',
-    'village', 'grammarlab', 'studio', 'wordpacks', 'dictionary', 'skits', 'typeclub', 'challenge'
+    'village', 'grammarlab', 'studio', 'wordpacks', 'dictionary', 'skits', 'typeclub', 'challenge',
+    'course', 'placement', 'grammarcat', 'vocabcat', 'writinglab', 'exam', 'culture', 'textbooks'
   ]
 
   function isNavName(name) {
@@ -2375,6 +2462,12 @@ function normalize(s) {
     if (r.name === 'reading' && r.param) return { name: 'reading', param: null }
     if (r.name === 'wordpacks' && r.param) return { name: 'wordpacks', param: null }
     if (r.name === 'skits' && r.param) return { name: 'skits', param: null }
+    if (r.name === 'course' && r.param) return { name: 'course', param: null }
+    if (r.name === 'writinglab' && r.param) return { name: 'writinglab', param: null }
+    if (r.name === 'exam' && r.param) return { name: 'exam', param: null }
+    if (r.name === 'grammarcat' && r.param) return { name: 'grammarcat', param: null }
+    if (r.name === 'vocabcat' && r.param) return { name: 'vocabcat', param: null }
+    if (r.name === 'culture' && r.param) return { name: 'culture', param: null }
     if (r.name === 'oral') return { name: 'final', param: null }
     return { name: 'today', param: null }
   }
@@ -3087,7 +3180,7 @@ function normalize(s) {
   function topbarHTML() {
     return '<header class="topbar"><div class="topbar-inner">' +
       '<button type="button" class="top-back" data-action="app-back" aria-label="返回" hidden><span aria-hidden="true">←</span></button>' +
-      '<div class="brand"><span class="mark"><span class="word">한글</span><b class="stamp">30</b><i class="brand-stroke" aria-hidden="true"></i></span><span class="sub">30 DAYS</span></div>' +
+      '<div class="brand"><span class="mark"><span class="word">한글</span><b class="stamp">30</b><i class="brand-stroke" aria-hidden="true"></i></span><span class="sub">FULL COURSE · 全阶段</span></div>' +
       '<div class="top-progress" role="progressbar" aria-label="学习进度" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-valuetext="0 / 0 张"><div class="bar"><i></i></div><span></span></div>' +
       '</div></header>'
   }
@@ -3212,7 +3305,8 @@ function normalize(s) {
     '练习中心': 'practice', '生词本': 'wordbook', '微阅读': 'reading', '精听电台': 'radio',
     '分支对话': 'dialogue', '结营测试': 'final', '字母表': 'letters', '打字': 'typing', '打字练习': 'typing',
     '音变规则': 'phonology', '场景句': 'phrases', '搜索结果': 'search', '3 分钟上手': 'start',
-    '48 句型': 'grammar', '词包': 'wordpacks', '短剧台词': 'skits', '语法练习室': 'grammarlab'
+    '48 句型': 'grammar', '词包': 'wordpacks', '短剧台词': 'skits', '语法练习室': 'grammarlab',
+    '全阶段课程': 'course', 'TOPIK 模拟考': 'exam'
   }
   function pageHead(o) {
     o = o || {}
@@ -3333,9 +3427,10 @@ function normalize(s) {
   /* ---------- 今日 ---------- */
   function todayView() {
     var day = dayIndex()
+    var rawDay = rawStudyDay()
     var study = studyDay()
     var aheadOn = study !== day
-    var p = PLAN[day - 1]
+    var p = PLAN[Math.min(day, 30) - 1]
     var planLinks = PLAN_LINKS[p.day] || ['cards', 'speak', 'review']
     var planDone = planDoneFor(dateKey())
     var planCount = planDone.filter(Boolean).length
@@ -3372,6 +3467,18 @@ function normalize(s) {
     var todayStories = (C.reading && C.reading.stories) || []
     var todayStory = todayStories.length ? todayStories[(day - 1) % todayStories.length] : null
     var moreGroups = [
+      {
+        title: '全阶段课程（0.40 新增）', items: [
+          { nav: 'course', ic: 'library', t: '分级课程', d: COURSE_LEVELS.length + ' 级 · ' + COURSE_UNITS.length + ' 单元 · 教材主线' },
+          { nav: 'placement', ic: 'check', t: '分级测试', d: '12 题定位起点 · 预测等级' },
+          { nav: 'grammarcat', ic: 'grammar', t: '语法库', d: '48 句型 + ' + GRAMMAR_ALL.length + ' 语法 · 分类速查' },
+          { nav: 'vocabcat', ic: 'vocab', t: '分级词库', d: VOCAB_LEVEL_ALL.length + ' 词 · 等级/词性/汉字词' },
+          { nav: 'writinglab', ic: 'spell', t: '写作实验室', d: WRITING_TASKS.length + ' 任务 · 字数统计 · TOPIK 51–54' },
+          { nav: 'exam', ic: 'final', t: 'TOPIK 模拟考', d: EXAM_SETS.length + ' 套原创卷 · 计时 · 等级预测' },
+          { nav: 'culture', ic: 'intro', t: '文化与汉字词', d: (EXTRAS.culture || []).length + ' 文化 + ' + (EXTRAS.hanja || []).length + ' 汉字词' },
+          { nav: 'textbooks', ic: 'library', t: '教材对标', d: '延世/首尔大/西江/标准/世宗' }
+        ]
+      },
       {
         title: '发音与输入', items: [
           { nav: 'letters', ic: 'letters', t: '字母表', d: '40 音 + 口型 + 例词' },
@@ -3451,15 +3558,17 @@ function normalize(s) {
     return '<div class="page today-page">' +
       '<div class="today-top">' +
       '<header class="page-head today-head">' +
-        '<div class="between"><span class="eyebrow">第 ' + day + ' 天 · 今日计划' + (aheadOn ? ' · 已提前 D' + study : '') + '</span>' +
+        '<div class="between"><span class="eyebrow">' + (rawDay > 30 ? '持续学习 · 第 ' + rawDay + ' 天' : '第 ' + rawDay + ' 天 · 今日计划') + (aheadOn ? ' · 已提前 D' + study : '') + '</span>' +
           '<span class="chip">已勾 ' + planCount + '/3</span></div>' +
         '<div class="page-head-title"><div class="page-head-copy">' +
-          '<div class="dayline"><span class="num">' + day + '</span><span class="of">/ 30</span>' +
-            '<span class="weektag">W' + p.week + ' · ' + esc(C.plan.weeks[p.week - 1].zh) + '</span></div>' +
-          '<h1>' + esc(p.title) + '</h1>' +
+          (rawDay > 30
+            ? '<div class="dayline"><span class="num">' + rawDay + '</span><span class="of">全阶段</span><span class="weektag">长期学习 · 按 6 级课程进阶</span></div>'
+            : '<div class="dayline"><span class="num">' + rawDay + '</span><span class="of">/ 30</span>' +
+              '<span class="weektag">W' + p.week + ' · ' + esc(C.plan.weeks[p.week - 1].zh) + '</span></div>') +
+          '<h1>' + (rawDay > 30 ? '全阶段课程 · 继续进阶' : esc(p.title)) + '</h1>' +
         '</div></div>' +
-        '<p class="lede">' + esc(C.plan.weeks[p.week - 1].goal) + '</p>' +
-        '<div class="example-chips" style="margin-top:var(--sp-3)"><span class="chip">本周课程新卡 ' + weekUsed + ' / ' + WEEK_BUDGET[week - 1] + '</span>' +
+        '<p class="lede">' + (rawDay > 30 ? '30 天入门主线已完成，接下来按分级课程继续学习，不再受天数上限限制。' : esc(C.plan.weeks[p.week - 1].goal)) + '</p>' +
+        '<div class="example-chips" style="margin-top:var(--sp-3)">' + (rawDay > 30 ? '<span class="chip">已学卡 ' + learned + ' 张</span>' : '<span class="chip">本周课程新卡 ' + weekUsed + ' / ' + WEEK_BUDGET[week - 1] + '</span>') +
           (aheadOn ? '<span class="chip">已提前解锁 D' + study + '</span>' : '') + '</div>' +
       '</header>' +
       '<section class="hero">' +
@@ -3483,7 +3592,8 @@ function normalize(s) {
         (todayDone ? '<button type="button" class="review-cta" data-nav="review"><span>今天学了什么？</span><b>看今日回顾 →</b></button>' : '') +
       '</section>' +
       '</div>' +
-      '<div class="between plan-head zone-head"><h2>今日三段计划</h2><span class="small muted">' + planCount + '/3 已勾</span></div>' +
+      courseTodayCard() +
+      '<div class="between plan-head zone-head"><h2>' + (rawDay > 30 ? '30 天入门计划（已解锁，可回看）' : '今日三段计划') + '</h2><span class="small muted">' + planCount + '/3 已勾</span></div>' +
       '<div class="blocks" data-return="today">' +
         planRows.map(function (row, i) {
           return '<div class="block plan-row' + (planDone[i] ? ' is-done' : '') + '">' +
@@ -8330,7 +8440,7 @@ var learned = learnCount()
           format: 'hangul30.h30',
           version: 2,
           schemaVersion: 2,
-          app: '0.38.1',
+          app: '0.40.0',
           exportedAt: new Date().toISOString(),
           checksum: bundleChecksum(state, recordings),
           progress: state,
@@ -11764,6 +11874,490 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
       '<div class="footer-note">贴纸墙按本机有练习记录的天数点亮（最多 30 枚）；二周目题目来自自写语法练习库。</div></div>'
   }
 
+  /* ---------- 0.40.0 全阶段课程 / 写作 / 模考 / 文化 ---------- */
+  function courseTodayCard() {
+    var lv = courseLevelById(state.course && state.course.level)
+    var list = courseUnitsOf(lv.id)
+    var done = list.filter(function (u) { return courseUnitDone(u.id) }).length
+    var next = nextCourseUnit(lv.id)
+    var pct = list.length ? Math.round(done / list.length * 100) : 0
+    return '<section class="card course-today">' +
+      '<div class="between"><div><span class="eyebrow">全阶段课程 · 不再限于 30 天</span>' +
+        '<h2 style="margin:4px 0 2px">' + esc(lv.title) + ' · ' + esc(lv.topik) + '</h2>' +
+        '<p class="small muted" style="margin:0">' + esc(lv.summary) + '</p></div>' +
+        '<button type="button" class="btn ghost small" data-nav="placement">分级测试</button></div>' +
+      '<div class="goalline" style="margin-top:12px"><span>' + esc(lv.id) + ' 进度</span><div class="bar"><i style="transform:scaleX(' + Math.max(0, Math.min(1, pct / 100)) + ')"></i></div><span class="goalnum">' + done + '/' + list.length + ' 单元</span></div>' +
+      '<div class="row wrap" style="margin-top:12px">' +
+        (next ? '<button type="button" class="btn primary" data-nav="course/' + esc(next.id) + '">' + (done ? '继续下一单元' : '开始第一单元') + ' · ' + esc(next.title) + '</button>' : '<button type="button" class="btn primary" data-nav="course">查看全部课程</button>') +
+        '<button type="button" class="btn ghost" data-nav="course">6 级课程总览</button>' +
+        '<button type="button" class="btn ghost" data-nav="exam">TOPIK 模拟考</button>' +
+        '<button type="button" class="btn ghost" data-nav="writinglab">写作实验室</button>' +
+      '</div>' +
+      '<div class="row wrap" style="margin-top:8px">' +
+        '<button type="button" class="btn ghost small" data-nav="grammarcat">语法库 ' + GRAMMAR_ALL.length + '</button>' +
+        '<button type="button" class="btn ghost small" data-nav="vocabcat">分级词库 ' + VOCAB_LEVEL_ALL.length + '</button>' +
+        '<button type="button" class="btn ghost small" data-nav="culture">文化与汉字词</button>' +
+        '<button type="button" class="btn ghost small" data-nav="textbooks">教材对标</button>' +
+      '</div>' +
+      '<p class="small muted" style="margin:10px 0 0">30 天主线仍保留在下方，可随时回看；长期学习按 6 级课程继续推进。</p>' +
+    '</section>'
+  }
+
+  function courseView(param) {
+    if (param) return courseUnitView(param)
+    var curLv = (state.course && state.course.level) || 'L1'
+    return '<div class="page course-page">' +
+      pageHead({ back: '今日', title: '全阶段课程', eyebrow: '6 级 · 24 单元 · 教材对标', desc: '从 40 音入门到 TOPIK 6 级。内容为项目原创，按主流教材知识点与等级结构组织，不复制教材原文与题目。' }) +
+      '<section class="card course-intro"><div class="row wrap"><button type="button" class="btn primary" data-nav="placement">先做分级测试</button><button type="button" class="btn ghost" data-nav="textbooks">看教材对标</button><button type="button" class="btn ghost" data-nav="exam">去模拟考</button></div>' +
+        '<p class="small muted" style="margin:10px 0 0">当前主线：' + esc(courseLevelById(curLv).title) + ' · 已完成 ' + COURSE_UNITS.filter(function (u) { return courseUnitDone(u.id) }).length + ' / ' + COURSE_UNITS.length + ' 单元</p></section>' +
+      COURSE_LEVELS.map(function (lv) {
+        var list = courseUnitsOf(lv.id)
+        var done = list.filter(function (u) { return courseUnitDone(u.id) }).length
+        var isCur = lv.id === curLv
+        return '<section class="card course-level' + (isCur ? ' is-current' : '') + '">' +
+          '<div class="between"><div><span class="eyebrow">' + esc(lv.id) + ' · ' + esc(lv.topik) + ' · 目标 ' + lv.vocabTarget + ' 词 / ' + lv.grammarTarget + ' 语法</span>' +
+            '<h2 style="margin:4px 0 2px">' + esc(lv.title) + ' <span class="korean small muted">' + esc(lv.titleKr) + '</span></h2>' +
+            '<p class="small muted" style="margin:0">' + esc(lv.summary) + '</p>' +
+            '<p class="small muted" style="margin:2px 0 0">教材：' + esc(lv.books) + '</p></div>' +
+            '<span class="chip">' + done + '/' + list.length + ' 单元</span></div>' +
+          '<div class="course-unit-grid">' + list.map(function (u) {
+            var d = courseUnitDone(u.id)
+            return '<button type="button" class="course-unit' + (d ? ' is-done' : '') + '" data-nav="course/' + esc(u.id) + '">' +
+              '<span class="cu-order">' + u.order + '</span><span class="cu-copy"><b>' + esc(u.title) + '</b><span class="korean small muted">' + esc(u.titleKr) + '</span><span class="small muted">' + u.grammar.length + ' 语法 · ' + u.vocab.length + ' 词</span></span>' +
+              '<span class="cu-state">' + (d ? '✓' : '→') + '</span></button>'
+          }).join('') + '</div></section>'
+      }).join('') +
+      '<p class="footer-note">全阶段课程为长期主线，不设总天数上限；30 天主线保留为 L1 入门加速路径。</p></div>'
+  }
+
+  function courseUnitView(unitId) {
+    var u = courseUnitById(unitId)
+    if (!u) return '<div class="page">' + pageHead({ back: '全阶段课程', backTarget: 'course', title: '没有这个单元', desc: '链接中的课程单元不存在。' }) + '<button class="btn primary" data-nav="course">回课程列表</button></div>'
+    var lv = courseLevelById(u.level)
+    var picks = LAB_UI.unitPick[u.id] || {}
+    var answered = u.quiz.filter(function (_, i) { return picks[i] !== undefined }).length
+    var correct = u.quiz.filter(function (qz, i) { return picks[i] === qz.answer }).length
+    if (state.course.unit !== u.id) { state.course.unit = u.id; state.course.lastUnit = u.id }
+    var done = courseUnitDone(u.id)
+    return '<div class="page course-unit-page">' +
+      pageHead({ back: '全阶段课程', backTarget: 'course', title: u.title, eyebrow: u.level + ' · 第 ' + u.order + ' 单元 · ' + u.topik, desc: u.titleKr + ' · 教材参考：' + (u.books || []).join(' / ') }) +
+      '<div class="row wrap" style="margin-bottom:12px"><span class="chip">' + esc(lv.title) + '</span><span class="chip">语法 ' + u.grammar.length + '</span><span class="chip">词汇 ' + u.vocab.length + '</span><span class="chip">测验 ' + u.quiz.length + ' 题</span>' + (done ? '<span class="chip on">已完成 ✓</span>' : '') + '</div>' +
+      '<section class="card course-goals"><h2>学习目标</h2><ul class="goal-list">' + (u.goals || []).map(function (g) { return '<li>' + esc(g) + '</li>' }).join('') + '</ul></section>' +
+      '<section class="card course-vocab"><div class="between"><h2>本课词汇</h2><span class="small muted">点击加入生词本</span></div><div class="course-word-grid">' +
+        u.vocab.map(function (v) {
+          var inWb = (state.wordbook || []).some(function (w) { return w && w.kr === v.kr })
+          return '<div class="course-word"><div><b class="korean">' + esc(v.kr) + '</b> <span class="small muted">' + esc(POS_ZH[v.pos] || v.pos || '') + '</span><div class="small">' + esc(v.zh) + '</div></div>' +
+            '<div class="row"><button type="button" class="icon-btn" data-say="' + esc(v.kr) + '" aria-label="播放发音">♪</button>' +
+            '<button type="button" class="chip' + (inWb ? ' on' : '') + '" data-action="vocab-add" data-kr="' + esc(v.kr) + '" data-zh="' + esc(v.zh) + '">' + (inWb ? '已在生词本' : '+ 生词本') + '</button></div></div>'
+        }).join('') + '</div></section>' +
+      '<section class="course-section"><h2>语法点</h2>' + u.grammar.map(function (g) {
+        return '<div class="card course-grammar" id="gram-' + esc(g.id) + '"><div class="between"><h3 class="korean">' + esc(g.point) + '</h3><span class="chip">' + esc(g.id) + '</span></div>' +
+          '<div class="small muted">' + esc(g.zh) + ' · ' + esc(g.formula) + '</div>' +
+          '<div class="example-line" style="margin-top:8px"><span class="korean">' + esc(g.exampleKr) + '</span>' + sayBtn(g.exampleKr) + '<div class="small muted">' + esc(g.exampleZh) + '</div></div>' +
+          (g.tip ? '<p class="small muted" style="margin:6px 0 0">提示：' + esc(g.tip) + '</p>' : '') + '</div>'
+      }).join('') + '</section>' +
+      '<section class="card course-dialogue"><h2>对话 · ' + esc(u.dialogue.title) + '</h2>' + u.dialogue.lines.map(function (l) {
+        return '<div class="course-line"><span class="who">' + esc(l.who) + '</span><div><div class="korean">' + esc(l.kr) + ' ' + sayBtn(l.kr) + '</div><div class="small muted">' + esc(l.zh) + '</div></div></div>'
+      }).join('') + '</section>' +
+      '<section class="card course-reading"><h2>精读 · ' + esc(u.reading.title) + '</h2>' + u.reading.lines.map(function (l) {
+        return '<div class="course-line"><div><div class="korean">' + esc(l.kr) + ' ' + sayBtn(l.kr) + '</div><div class="small muted">' + esc(l.zh) + '</div></div></div>'
+      }).join('') + '</section>' +
+      '<section class="card course-culture"><h2>文化小贴士 · ' + esc(u.culture.title) + '</h2><p class="small">' + esc(u.culture.text) + '</p></section>' +
+      '<section class="card course-writing"><div class="between"><h2>本课写作</h2><button type="button" class="btn ghost small" data-nav="writinglab">打开写作实验室 →</button></div><p class="small"><b>' + esc(u.writing.title) + '</b>：' + esc(u.writing.prompt) + '</p>' +
+        '<details><summary>参考示例（可对照，不必照抄）</summary><p class="small korean" style="margin-top:6px">' + esc(u.writing.sample) + '</p></details></section>' +
+      '<section class="card course-quiz"><div class="between"><h2>单元测验</h2><span class="small muted">' + answered + '/' + u.quiz.length + ' 已答 · 答对 ' + correct + '</span></div>' +
+        u.quiz.map(function (qz, qi) {
+          var pick = picks[qi]
+          return '<div class="course-q"><div class="q-title">' + (qi + 1) + '. ' + esc(qz.q) + '</div><div class="row wrap">' +
+            qz.options.map(function (opt, oi) {
+              var cls = 'quiz-opt'
+              if (pick !== undefined) cls += oi === qz.answer ? ' is-right' : (oi === pick ? ' is-wrong' : '')
+              return '<button type="button" class="' + cls + '" data-action="unit-quiz-pick" data-unit="' + esc(u.id) + '" data-qi="' + qi + '" data-oi="' + oi + '">' + esc(opt) + '</button>'
+            }).join('') + '</div>' +
+            (pick !== undefined ? '<div class="small ' + (pick === qz.answer ? 'ok-text' : 'err-text') + '">' + (pick === qz.answer ? '✓ ' : '✗ ') + esc(qz.explain) + '</div>' : '') + '</div>'
+        }).join('') +
+        '<div class="row wrap" style="margin-top:12px"><button type="button" class="btn primary" data-action="course-done" data-unit="' + esc(u.id) + '">' + (done ? '已完成本单元 ✓' : '标记本单元已完成') + '</button>' +
+        (nextCourseUnit(u.level) && nextCourseUnit(u.level).id !== u.id ? '<button type="button" class="btn ghost" data-nav="course/' + esc(nextCourseUnit(u.level).id) + '">下一单元 →</button>' : '') + '</div></section>' +
+      '</div>'
+  }
+
+  function sayBtn(text) {
+    if (!text) return ''
+    return '<button type="button" class="icon-btn" data-say="' + esc(text) + '" aria-label="播放发音">♪</button>'
+  }
+
+  function placementQuestions() {
+    var out = []
+    COURSE_LEVELS.forEach(function (lv) {
+      var units = courseUnitsOf(lv.id)
+      units.slice(0, 2).forEach(function (u) {
+        var qz = (u.quiz || [])[0]
+        if (qz) out.push({ id: u.id + '-p', level: lv.id, unitId: u.id, q: qz.q, options: qz.options, answer: qz.answer, explain: qz.explain })
+      })
+    })
+    return out
+  }
+  function placementScore() {
+    var qs = placementQuestions()
+    var ans = LAB_UI.placementAns || {}
+    var answered = qs.filter(function (x) { return ans[x.id] !== undefined }).length
+    var correct = qs.filter(function (x) { return ans[x.id] === x.answer }).length
+    return { total: qs.length, answered: answered, correct: correct }
+  }
+  function placementLevel(correct, total) {
+    var pct = total ? correct / total : 0
+    if (pct >= 0.85) return { id: 'L5', label: 'L5–L6 · 高级', note: '可直接从 L5 高级课程开始，重点补写作与学术表达。' }
+    if (pct >= 0.65) return { id: 'L4', label: 'L4 · 中级下', note: '建议从 L4 开始，巩固 indirect speech 与新闻阅读。' }
+    if (pct >= 0.45) return { id: 'L3', label: 'L3 · 中级上', note: '建议从 L3 开始，先补连接词尾与社会话题词汇。' }
+    if (pct >= 0.25) return { id: 'L2', label: 'L2 · 初级', note: '建议从 L2 开始，巩固时态、原因与条件表达。' }
+    return { id: 'L1', label: 'L1 · 入门', note: '建议从 L1 入门课程开始，配合 40 音与音变规则打基础。' }
+  }
+
+  function placementView() {
+    var qs = placementQuestions()
+    var ans = LAB_UI.placementAns || {}
+    var sc = placementScore()
+    var finished = sc.answered >= sc.total
+    var rec = placementLevel(sc.correct, sc.total)
+    return '<div class="page placement-page">' +
+      pageHead({ back: '今日', title: '分级测试', eyebrow: '12 题 · 约 6 分钟', desc: '覆盖 L1–L6 的语法、词汇与表达；答完给出建议起点与课程入口。结果只保存在本机。' }) +
+      '<section class="card placement-top"><div class="between"><div><b>已答 ' + sc.answered + '/' + sc.total + '</b><span class="small muted"> · 答对 ' + sc.correct + '</span></div>' +
+        '<button type="button" class="btn ghost small" data-action="placement-reset">重新测试</button></div>' +
+        (finished ? '<div class="placement-result"><h2>建议起点：' + esc(rec.label) + '</h2><p class="small">' + esc(rec.note) + '</p><div class="row wrap"><button type="button" class="btn primary" data-action="placement-apply" data-level="' + esc(rec.id) + '">设为我的当前等级</button><button type="button" class="btn ghost" data-nav="course">查看课程</button></div></div>'
+          : '<p class="small muted" style="margin:8px 0 0">逐题作答，答完后自动出现建议起点；也可以随时去 <button type="button" class="linklike" data-nav="course">课程总览</button> 自己选。</p>') +
+      '</section>' +
+      qs.map(function (qz, i) {
+        var pick = ans[qz.id]
+        return '<section class="card placement-q"><div class="between"><span class="chip">' + esc(qz.level) + '</span><span class="small muted">第 ' + (i + 1) + ' / ' + qs.length + ' 题</span></div>' +
+          '<div class="q-title">' + esc(qz.q) + '</div><div class="row wrap">' +
+          qz.options.map(function (opt, oi) {
+            var cls = 'quiz-opt'
+            if (pick !== undefined) cls += oi === qz.answer ? ' is-right' : (oi === pick ? ' is-wrong' : '')
+            return '<button type="button" class="' + cls + '" data-action="placement-pick" data-id="' + esc(qz.id) + '" data-oi="' + oi + '">' + esc(opt) + '</button>'
+          }).join('') + '</div>' +
+          (pick !== undefined ? '<div class="small ' + (pick === qz.answer ? 'ok-text' : 'err-text') + '">' + (pick === qz.answer ? '✓ ' : '✗ ') + esc(qz.explain) + '</div>' : '') + '</section>'
+      }).join('') +
+      '</div>'
+  }
+
+  function grammarcatView(param) {
+    var levels = ['全部', 'L1', 'L2', 'L3', 'L4', 'L5', 'L6']
+    var cur = param && param !== '全部' ? param : '全部'
+    var list = GRAMMAR_ALL.filter(function (g) { return cur === '全部' || g.level === cur || (cur === 'L1' && g.level === 'L1–L2') || (cur === 'L2' && g.level === 'L1–L2') })
+    return '<div class="page grammarcat-page">' +
+      pageHead({ back: '今日', title: '语法库', eyebrow: '核心句型 + 课程语法 + 不规则变活', desc: '共 ' + GRAMMAR_ALL.length + ' 个语法点（48 句型 + ' + COURSE_UNITS.reduce(function (n, u) { return n + u.grammar.length }, 0) + ' 课程语法），可按等级筛选，点例句可播放。' }) +
+      '<div class="scenechips">' + levels.map(function (x) {
+        return '<button type="button" class="chip' + (x === cur ? ' on' : '') + '" data-nav="' + (x === '全部' ? 'grammarcat' : 'grammarcat/' + x) + '">' + x + '</button>'
+      }).join('') + '</div>' +
+      '<p class="small muted">筛选：' + esc(cur) + ' · ' + list.length + ' 条</p>' +
+      '<div class="grammar-lib">' + list.map(function (g) {
+        return '<article class="card grammar-row" id="' + esc(g.id) + '"><div class="between"><h3 class="korean">' + esc(g.point) + '</h3><span class="chip">' + esc(g.level) + '</span></div>' +
+          '<div class="small muted">' + esc(g.zh || '') + (g.formula ? ' · ' + esc(g.formula) : '') + '</div>' +
+          (g.exampleKr ? '<div class="example-line"><span class="korean">' + esc(g.exampleKr) + '</span>' + sayBtn(g.exampleKr) + (g.exampleZh ? '<span class="small muted">' + esc(g.exampleZh) + '</span>' : '') + '</div>' : '') +
+          (g.tip ? '<p class="small muted" style="margin:4px 0 0">' + esc(g.tip) + '</p>' : '') +
+          '<div class="small muted">来源：' + esc(g.source || '课程') + (g.unitId ? ' · <button type="button" class="linklike" data-nav="course/' + esc(g.unitId) + '">去单元</button>' : '') + '</div></article>'
+      }).join('') + '</div>' +
+      '<section class="card irregular-box"><h2>不规则变活全表</h2>' + (CURRICULUM.irregulars || []).map(function (ir) {
+        return '<details class="irregular-item"><summary><b>' + esc(ir.title) + '</b> <span class="small muted">' + esc(ir.rule) + '</span></summary>' +
+          '<div class="row wrap" style="margin-top:8px">' + ir.examples.map(function (ex) {
+            return '<span class="chip"><span class="korean">' + esc(ex.base) + ' → ' + esc(ex.conj) + '</span> <span class="muted">' + esc(ex.zh) + '</span></span>'
+          }).join('') + '</div></details>'
+      }).join('') + '</section></div>'
+  }
+
+  function vocabcatView(param) {
+    var levels = ['全部', '入门主线', 'L1', 'L2', 'L3', 'L4', 'L5', 'L6']
+    var cur = param || '全部'
+    if (levels.indexOf(cur) < 0) cur = '全部'
+    var list = VOCAB_LEVEL_ALL.filter(function (w) { return cur === '全部' || w.level === cur })
+    var wbCount = (state.wordbook || []).length
+    var shown = list.slice(0, 400)
+    return '<div class="page vocabcat-page">' +
+      pageHead({ back: '今日', title: '分级词库', eyebrow: '主线词 + 24 单元词 · 共 ' + VOCAB_LEVEL_ALL.length + ' 词', desc: '按等级筛选，点♪听发音，一键加入生词本。目标：L1–L2 约 1500 词、L3–L4 约 3500 词、L5–L6 约 6000+ 词；当前版本先覆盖课程核心词。' }) +
+      '<div class="scenechips">' + levels.map(function (x) {
+        return '<button type="button" class="chip' + (x === cur ? ' on' : '') + '" data-nav="' + (x === '全部' ? 'vocabcat' : 'vocabcat/' + encodeURIComponent(x)) + '">' + esc(x) + '</button>'
+      }).join('') + '</div>' +
+      '<div class="between"><span class="small muted">' + esc(cur) + ' · ' + list.length + ' 词' + (list.length > shown.length ? '（显示前 400）' : '') + '</span><button type="button" class="btn ghost small" data-nav="wordbook">生词本 ' + wbCount + '</button></div>' +
+      '<div class="card vocab-lib"><div class="vocab-lib-grid">' + shown.map(function (w) {
+        var inWb = (state.wordbook || []).some(function (x) { return x && x.kr === w.kr })
+        return '<div class="vocab-row"><div><b class="korean">' + esc(w.kr) + '</b> <span class="small muted">' + esc(POS_ZH[w.pos] || w.pos || '') + '</span><div class="small">' + esc(w.zh) + '</div></div>' +
+          '<div class="row">' + sayBtn(w.kr) + '<button type="button" class="chip' + (inWb ? ' on' : '') + '" data-action="vocab-add" data-kr="' + esc(w.kr) + '" data-zh="' + esc(w.zh) + '">' + (inWb ? '✓' : '+') + '</button></div></div>'
+      }).join('') + '</div></div></div>'
+  }
+
+  function writingLabView(taskId) {
+    var sel = taskId || (state.writingLab && state.writingLab.selected) || 'w-01'
+    var task = WRITING_TASKS.filter(function (t) { return t.id === sel })[0] || WRITING_TASKS[0]
+    if (!task) return '<div class="page">' + pageHead({ back: '今日', title: '写作实验室', desc: '写作任务尚未加载。' }) + '</div>'
+    state.writingLab.selected = task.id
+    var draft = (state.writingLab.drafts && state.writingLab.drafts[task.id]) || ''
+    var res = state.writingLab.results && state.writingLab.results[task.id]
+    var total = draft.replace(/\s/g, '').length
+    var withSpace = draft.length
+    var inRange = total >= task.minChars && total <= task.maxChars
+    return '<div class="page writinglab-page">' +
+      pageHead({ back: '今日', title: '写作实验室', eyebrow: '句子扩写 → 段落 → 邮件通知 → 图表 → TOPIK 54', desc: WRITING_TASKS.length + ' 个原创任务，覆盖 TOPIK II 51–54 题型。写作只保存在本机，不自动上传。' }) +
+      '<div class="scenechips">' + ['L1','L2','L3','L4','L5','L6'].map(function (lv) {
+        var active = task.level === lv
+        return '<button type="button" class="chip' + (active ? ' on' : '') + '" data-action="wlab-cycle" data-level="' + lv + '">' + lv + '</button>'
+      }).join('') + '</div>' +
+      '<section class="card wlab-task"><div class="between"><div><span class="eyebrow">' + esc(task.level) + ' · ' + esc(task.type) + '</span><h2 style="margin:4px 0">' + esc(task.title) + '</h2></div><span class="chip">' + task.minChars + '–' + task.maxChars + ' 字</span></div>' +
+        '<p class="wlab-prompt korean" style="white-space:pre-wrap">' + esc(task.prompt) + '</p>' +
+        '<details class="wlab-guide"><summary>写作指导与提纲</summary><p class="small" style="margin-top:6px">' + esc(task.guide) + '</p><ul class="small">' + (task.tips || []).map(function (t) { return '<li>' + esc(t) + '</li>' }).join('') + '</ul></details>' +
+        '<label class="small muted" for="wlabInput">你的作文</label><textarea id="wlabInput" class="drill-input wlab-input korean" rows="9" placeholder="在这里写韩语作文……">' + esc(draft) + '</textarea>' +
+        '<div class="between wlab-bar"><span class="small">字数（不含空格）：<b class="' + (inRange ? 'ok-text' : '') + '">' + total + '</b> / 含空格 ' + withSpace + ' · 目标 ' + task.minChars + '–' + task.maxChars + '</span>' +
+          '<button type="button" class="btn primary small" data-action="wlab-save" data-task="' + esc(task.id) + '">保存并统计</button></div>' +
+        (res ? '<div class="small muted">上次保存：' + esc(String(res.at || '').slice(0, 16).replace('T', ' ')) + ' · ' + res.total + ' 字' + (res.inRange ? ' · 达标 ✓' : ' · 未达标') + '</div>' : '') +
+        '<div class="row wrap" style="margin-top:8px"><button type="button" class="btn ghost small" data-action="wlab-sample" data-task="' + esc(task.id) + '">' + (LAB_UI.showSample === task.id ? '收起范文/提纲' : '查看范文/提纲') + '</button>' +
+          (WRITING_TASKS.filter(function (t) { return t.level === task.level && t.id > task.id })[0] ? '<button type="button" class="btn ghost small" data-action="wlab-next" data-level="' + esc(task.level) + '" data-id="' + esc(task.id) + '">同等级下一题 →</button>' : '') + '</div>' +
+        (LAB_UI.showSample === task.id ? '<div class="wlab-sample"><b>参考范文 / 提纲</b><p class="small korean" style="white-space:pre-wrap">' + esc(task.sample) + '</p></div>' : '') +
+        '<div class="row wrap" style="margin-top:8px">' + (task.checklist || []).map(function (c, i) {
+          return '<span class="chip"><label><input type="checkbox" data-wlab-check="' + esc(task.id) + '" data-ci="' + i + '"> ' + esc(c) + '</label></span>'
+        }).join('') + '</div></section>' +
+      '<section class="card"><div class="between"><h2>任务列表</h2><span class="small muted">按等级</span></div><div class="wlab-list">' + WRITING_TASKS.map(function (t) {
+        var saved = (state.writingLab.drafts && state.writingLab.drafts[t.id] || '').length > 0
+        return '<button type="button" class="course-unit' + (t.id === task.id ? ' is-done' : '') + '" data-nav="writinglab/' + esc(t.id) + '"><span class="cu-order">' + esc(t.level.replace('L', '')) + '</span><span class="cu-copy"><b>' + esc(t.title) + '</b><span class="small muted">' + esc(t.type) + ' · ' + t.minChars + '–' + t.maxChars + ' 字' + (saved ? ' · 已写草稿' : '') + '</span></span><span class="cu-state">→</span></button>'
+      }).join('') + '</div></section></div>'
+  }
+
+  function examLevelText(set, score, total) {
+    var pct = total ? score / total : 0
+    if (set.id.indexOf('topik1') === 0) return pct >= 0.7 ? 'TOPIK I 2 级水平' : (pct >= 0.4 ? 'TOPIK I 1 级水平' : '入门夯实阶段')
+    if (pct >= 0.85) return 'TOPIK II 5–6 级潜力'
+    if (pct >= 0.65) return 'TOPIK II 4 级水平'
+    if (pct >= 0.4) return 'TOPIK II 3 级水平'
+    return 'TOPIK II 冲刺 3 级'
+  }
+  function examView(setId) {
+    if (!setId) {
+      return '<div class="page exam-page">' +
+        pageHead({ back: '今日', title: 'TOPIK 模拟考', eyebrow: EXAM_SETS.length + ' 套原创模拟卷', desc: '题型对标 TOPIK I / TOPIK II，题目与听力录音均为项目原创；本机自动判分、记录薄弱项并给出等级预测。' }) +
+        EXAM_SETS.map(function (s) {
+          var best = state.exam.best && state.exam.best[s.id]
+          var totalQ = (s.sections || []).reduce(function (n, sec) { return n + (sec.questions || []).length }, 0)
+          return '<section class="card exam-set-card"><div class="between"><div><span class="eyebrow">' + esc(s.levelRange) + ' · 限时 ' + s.durationMin + ' 分钟</span><h2 style="margin:4px 0">' + esc(s.title) + '</h2></div>' + (best ? '<span class="chip on">最佳 ' + best.score + '/' + best.total + '</span>' : '') + '</div>' +
+            '<p class="small muted">' + esc(s.desc) + '</p>' +
+            '<div class="row wrap"><span class="chip">' + totalQ + ' 题</span>' + (s.writingTasks && s.writingTasks.length ? '<span class="chip">写作 ' + s.writingTasks.length + ' 题</span>' : '') + '<span class="chip">自动判分</span></div>' +
+            '<div class="row wrap" style="margin-top:10px"><button type="button" class="btn primary" data-nav="exam/' + esc(s.id) + '">进入模拟卷</button></div></section>'
+        }).join('') +
+        (state.exam.runs && state.exam.runs.length ? '<section class="card"><h2>最近成绩</h2>' + state.exam.runs.slice(-5).reverse().map(function (r) {
+          return '<div class="between small"><span>' + esc(String(r.at || '').slice(0, 16).replace('T', ' ')) + ' · ' + esc(r.setTitle || r.setId) + '</span><b>' + r.score + ' / ' + r.total + ' · ' + esc(r.levelText || '') + '</b></div>'
+        }).join('') + '</section>' : '') +
+        '</div>'
+    }
+    var set = EXAM_SETS.filter(function (s) { return s.id === setId })[0]
+    if (!set) return '<div class="page">' + pageHead({ back: 'TOPIK 模拟考', backTarget: 'exam', title: '没有这套模拟卷', desc: '链接中的模拟卷不存在。' }) + '<button class="btn primary" data-nav="exam">回模拟考列表</button></div>'
+    if (LAB_UI.examSet !== set.id) { LAB_UI.examSet = set.id; LAB_UI.examAns = {}; LAB_UI.examDone = false; LAB_UI.examStart = 0 }
+    var ans = LAB_UI.examAns || {}
+    var allQ = []
+    ;(set.sections || []).forEach(function (sec) { (sec.questions || []).forEach(function (qq) { allQ.push(Object.assign({ section: sec.title }, qq)) }) })
+    var answered = allQ.filter(function (qq) { return ans[qq.id] !== undefined }).length
+    var lastRun = (state.exam.runs || []).filter(function (r) { return r.setId === set.id }).slice(-1)[0]
+    var result = LAB_UI.examDone ? LAB_UI.examResult : null
+    return '<div class="page exam-run-page">' +
+      pageHead({ back: 'TOPIK 模拟考', backTarget: 'exam', title: set.title, eyebrow: set.levelRange + ' · 限时 ' + set.durationMin + ' 分钟', desc: set.desc }) +
+      '<section class="card exam-bar"><div class="between"><span class="small">已答 <b>' + answered + '</b> / ' + allQ.length + ' 题</span>' +
+        '<div class="row wrap">' + (!LAB_UI.examStart && !LAB_UI.examDone ? '<button type="button" class="btn primary small" data-action="exam-start">开始计时</button>' : '') +
+        '<button type="button" class="btn ghost small" data-action="exam-reset" data-set="' + esc(set.id) + '">重置本卷</button>' +
+        (answered === allQ.length && !LAB_UI.examDone ? '<button type="button" class="btn primary small" data-action="exam-submit" data-set="' + esc(set.id) + '">交卷判分</button>' : '') + '</div></div>' +
+        (LAB_UI.examStart && !LAB_UI.examDone ? '<div class="small muted">计时已开始 · 限时 ' + set.durationMin + ' 分钟（到点后建议自行交卷）</div>' : '') + '</section>' +
+      (result ? '<section class="card exam-result"><h2>成绩：' + result.score + ' / ' + result.total + '（' + Math.round(result.score / result.total * 100) + '%）</h2><p><b>等级预测：' + esc(result.levelText) + '</b></p>' +
+        '<p class="small muted">用时 ' + Math.round((result.elapsedSec || 0) / 60) + ' 分 ' + ((result.elapsedSec || 0) % 60) + ' 秒</p>' +
+        '<div class="exam-analysis">' + result.bySection.map(function (x) { return '<span class="chip">' + esc(x.title) + '：' + x.correct + '/' + x.total + '</span>' }).join('') + '</div>' +
+        (result.weak && result.weak.length ? '<p class="small">薄弱单元：' + result.weak.map(function (id) { return '<button type="button" class="linklike" data-nav="course/' + esc(id) + '">' + esc((courseUnitById(id) || {}).title || id) + '</button>' }).join('、') + '</p>' : '') +
+        '<div class="row wrap"><button type="button" class="btn primary" data-nav="exam">返回模拟考</button>' + ((set.writingTasks || []).length ? '<button type="button" class="btn ghost" data-nav="writinglab/' + esc(set.writingTasks[0]) + '">去写本次作文</button>' : '') + '</div></section>' : '') +
+      (lastRun && !LAB_UI.examDone ? '<p class="small muted">上次成绩：' + lastRun.score + '/' + lastRun.total + ' · ' + esc(lastRun.levelText || '') + '</p>' : '') +
+      (set.writingTasks && set.writingTasks.length ? '<section class="card"><h2>写作任务</h2><div class="row wrap">' + set.writingTasks.map(function (tid) {
+        var t = WRITING_TASKS.filter(function (x) { return x.id === tid })[0]
+        return t ? '<button type="button" class="btn ghost small" data-nav="writinglab/' + esc(tid) + '">' + esc(t.title) + ' →</button>' : ''
+      }).join('') + '</div></section>' : '') +
+      (set.sections || []).map(function (sec) {
+        return '<section class="exam-section"><h2>' + esc(sec.title) + '</h2>' + (sec.questions || []).map(function (qq, qi) {
+          var pick = ans[qq.id]
+          var showResult = LAB_UI.examDone || pick !== undefined
+          return '<div class="card exam-q" id="q-' + esc(qq.id) + '"><div class="between"><span class="small muted">第 ' + (qi + 1) + ' 题</span>' + (LAB_UI.examDone ? '<span class="chip">' + esc((courseUnitById(qq.unitId) || {}).title || '') + '</span>' : '') + '</div>' +
+            (qq.script ? '<div class="exam-script"><span class="small muted">听力文本（离线环境可朗读）：</span> <span class="korean">' + esc(qq.script) + '</span> ' + sayBtn(qq.script) + '</div>' : '') +
+            '<div class="q-title">' + esc(qq.prompt) + '</div><div class="row wrap">' +
+            qq.options.map(function (opt, oi) {
+              var cls = 'quiz-opt'
+              if (showResult) cls += oi === qq.answer ? ' is-right' : (oi === pick ? ' is-wrong' : '')
+              return '<button type="button" class="' + cls + '" data-action="exam-pick" data-qid="' + esc(qq.id) + '" data-oi="' + oi + '"' + (LAB_UI.examDone ? ' disabled' : '') + '>' + esc(opt) + '</button>'
+            }).join('') + '</div>' +
+            (showResult ? '<div class="small ' + (pick === qq.answer ? 'ok-text' : 'err-text') + '">' + (pick === qq.answer ? '✓ ' : '✗ ') + esc(qq.explain) + '</div>' : '') + '</div>'
+        }).join('') + '</section>'
+      }).join('') +
+      '</div>'
+  }
+
+  function cultureView(param) {
+    var tab = param === 'hanja' ? 'hanja' : 'culture'
+    return '<div class="page culture-page">' +
+      pageHead({ back: '今日', title: '文化与汉字词', eyebrow: '韩国社会 · 汉字词系统', desc: '每单元文化延伸为课程补充；汉字词表帮助建立“看见汉字就能猜词”的能力。' }) +
+      '<div class="scenechips"><button type="button" class="chip' + (tab === 'culture' ? ' on' : '') + '" data-nav="culture">文化专题 ' + (EXTRAS.culture || []).length + '</button><button type="button" class="chip' + (tab === 'hanja' ? ' on' : '') + '" data-nav="culture/hanja">汉字词 ' + (EXTRAS.hanja || []).length + '</button></div>' +
+      (tab === 'hanja'
+        ? '<div class="hanja-grid">' + (EXTRAS.hanja || []).map(function (h) {
+            return '<div class="card hanja-card"><div class="hanja-char">' + esc(h.char) + '</div><div><b>' + esc(h.reading) + '</b> <span class="small muted">' + esc(h.meaning) + '</span><div class="small korean">' + h.examples.map(function (e) { return esc(e) + ' ' + sayBtn(e) }).join(' · ') + '</div></div></div>'
+          }).join('') + '</div>'
+        : (EXTRAS.culture || []).map(function (c) {
+            return '<article class="card culture-item"><div class="between"><div><span class="eyebrow">' + esc(c.level) + '</span><h2 style="margin:4px 0">' + esc(c.title) + ' <span class="korean small muted">' + esc(c.kr) + '</span></h2></div></div><p class="small">' + esc(c.text) + '</p></article>'
+          }).join('')) +
+      '</div>'
+  }
+
+  function textbooksView() {
+    return '<div class="page textbooks-page">' +
+      pageHead({ back: '今日', title: '教材对标', eyebrow: '主流韩语教材结构参考', desc: '本应用只对标教材的等级体系与知识点，不复制任何教材原文、题目、插图或音频。' }) +
+      (CURRICULUM.textbooks || []).map(function (b) {
+        return '<article class="card book-card"><div class="between"><div><h2 style="margin:0">' + esc(b.name) + '</h2><span class="small muted">' + esc(b.author) + '</span></div><span class="chip">' + esc(b.levels) + '</span></div>' +
+          '<p class="small" style="margin:8px 0 4px"><b>特点：</b>' + esc(b.feature) + '</p>' +
+          '<p class="small" style="margin:0 0 4px"><b>适合：</b>' + esc(b.fit) + '</p>' +
+          '<p class="small muted" style="margin:0"><b>课程映射：</b>' + esc(b.map) + '</p></article>'
+      }).join('') +
+      '<section class="card"><h2>等级词汇/语法目标</h2>' + COURSE_LEVELS.map(function (lv) {
+        return '<div class="between small"><span>' + esc(lv.title) + '（' + esc(lv.topik) + '）</span><b>' + lv.vocabTarget + ' 词 · ' + lv.grammarTarget + ' 语法</b></div>'
+      }).join('') + '<p class="small muted" style="margin:8px 0 0">当前已上线：核心句型 48 + 课程语法 ' + COURSE_UNITS.reduce(function (n, u) { return n + u.grammar.length }, 0) + '，主线词 + 课程词 ' + VOCAB_LEVEL_ALL.length + '；后续版本继续向完整分级词库与语法库扩充。</p></section></div>'
+  }
+
+  async function handleClickActionsCourse(t, action, e) {
+    if (action === 'course-level') {
+      var lv = t.dataset.level
+      if (lv) { state.course.level = lv; save(); render() }
+      return true
+    }
+    if (action === 'course-done') {
+      var uid = t.dataset.unit
+      if (uid) {
+        state.course.done[uid] = true
+        state.course.lastUnit = uid
+        var next = nextCourseUnit(state.course.level)
+        toast(next ? '单元已完成，下一站：' + next.title : '单元已完成')
+        save(); render()
+      }
+      return true
+    }
+    if (action === 'vocab-add') {
+      var kr = t.dataset.kr || '', zh = t.dataset.zh || ''
+      if (kr) {
+        var wb = state.wordbook || (state.wordbook = [])
+        var idx = wb.findIndex(function (w) { return w && w.kr === kr })
+        if (idx >= 0) wb.splice(idx, 1)
+        else wb.push({ kr: kr, zh: zh, addedAt: new Date().toISOString() })
+        save(); render()
+      }
+      return true
+    }
+    if (action === 'unit-quiz-pick') {
+      var unit = t.dataset.unit, qi = Number(t.dataset.qi), oi = Number(t.dataset.oi)
+      if (!LAB_UI.unitPick[unit]) LAB_UI.unitPick[unit] = {}
+      LAB_UI.unitPick[unit][qi] = oi
+      render()
+      return true
+    }
+    if (action === 'placement-pick') {
+      var id = t.dataset.id, poi = Number(t.dataset.oi)
+      LAB_UI.placementAns[id] = poi
+      var ps = placementScore()
+      if (ps.answered >= ps.total) {
+        var rec = placementLevel(ps.correct, ps.total)
+        var record = { at: new Date().toISOString(), correct: ps.correct, total: ps.total, level: rec.id, label: rec.label }
+        state.placement.last = record
+        state.placement.history = (state.placement.history || []).concat([record]).slice(-10)
+        save()
+      }
+      render()
+      return true
+    }
+    if (action === 'placement-reset') {
+      LAB_UI.placementAns = {}
+      render()
+      return true
+    }
+    if (action === 'placement-apply') {
+      var level = t.dataset.level || 'L1'
+      state.course.level = level
+      save(); toast('当前等级已设为 ' + courseLevelById(level).title); render()
+      return true
+    }
+    if (action === 'wlab-cycle') {
+      var lv2 = t.dataset.level
+      var first = WRITING_TASKS.filter(function (x) { return x.level === lv2 })[0]
+      if (first) { state.writingLab.selected = first.id; save(); navUser('writinglab/' + first.id) }
+      return true
+    }
+    if (action === 'wlab-next') {
+      var dl = t.dataset.level, did = t.dataset.id
+      var nxt = WRITING_TASKS.filter(function (x) { return x.level === dl && x.id > did })[0]
+      if (nxt) { state.writingLab.selected = nxt.id; save(); navUser('writinglab/' + nxt.id) }
+      return true
+    }
+    if (action === 'wlab-save') {
+      var tid = t.dataset.task
+      var ta = document.getElementById('wlabInput')
+      var val = ta ? ta.value : ''
+      var task = WRITING_TASKS.filter(function (x) { return x.id === tid })[0]
+      if (!task) return true
+      state.writingLab.drafts[tid] = val
+      var total = val.replace(/\s/g, '').length
+      var inRange = total >= task.minChars && total <= task.maxChars
+      state.writingLab.results[tid] = { total: total, withSpace: val.length, inRange: inRange, at: new Date().toISOString() }
+      save(); toast(inRange ? '已保存 · 字数达标' : '已保存 · 字数 ' + total + '，目标 ' + task.minChars + '–' + task.maxChars); render()
+      return true
+    }
+    if (action === 'wlab-sample') {
+      var sid = t.dataset.task
+      LAB_UI.showSample = LAB_UI.showSample === sid ? '' : sid
+      // 先保存当前输入避免重渲染丢失
+      var ta2 = document.getElementById('wlabInput')
+      if (ta2 && state.writingLab.selected) state.writingLab.drafts[state.writingLab.selected] = ta2.value
+      render()
+      return true
+    }
+    if (action === 'exam-reset') {
+      LAB_UI.examAns = {}; LAB_UI.examDone = false; LAB_UI.examStart = 0; LAB_UI.examResult = null
+      render()
+      return true
+    }
+    if (action === 'exam-start') {
+      LAB_UI.examStart = Date.now()
+      render()
+      return true
+    }
+    if (action === 'exam-pick') {
+      if (LAB_UI.examDone) return true
+      LAB_UI.examAns[t.dataset.qid] = Number(t.dataset.oi)
+      if (!LAB_UI.examStart) LAB_UI.examStart = Date.now()
+      render()
+      return true
+    }
+    if (action === 'exam-submit') {
+      var setId = t.dataset.set
+      var set = EXAM_SETS.filter(function (s) { return s.id === setId })[0]
+      if (!set) return true
+      var ans = LAB_UI.examAns || {}
+      var score = 0, total = 0, bySection = [], weak = []
+      ;(set.sections || []).forEach(function (sec) {
+        var c = 0, n = 0
+        ;(sec.questions || []).forEach(function (qq) {
+          n++; total++
+          if (ans[qq.id] === qq.answer) { c++; score++ }
+          else if (qq.unitId && weak.indexOf(qq.unitId) < 0) weak.push(qq.unitId)
+        })
+        bySection.push({ title: sec.title, correct: c, total: n })
+      })
+      var elapsed = LAB_UI.examStart ? Math.max(0, Math.round((Date.now() - LAB_UI.examStart) / 1000)) : 0
+      var levelText = examLevelText(set, score, total)
+      var result = { setId: set.id, setTitle: set.title, score: score, total: total, bySection: bySection, weak: weak.slice(0, 5), levelText: levelText, elapsedSec: elapsed, at: new Date().toISOString() }
+      LAB_UI.examDone = true
+      LAB_UI.examResult = result
+      state.exam.runs = (state.exam.runs || []).concat([result]).slice(-20)
+      var prevBest = state.exam.best[set.id]
+      if (!prevBest || score > prevBest.score) state.exam.best[set.id] = { score: score, total: total, at: result.at }
+      save(); render()
+      return true
+    }
+    return false
+  }
+
   /* ---------- 渲染 ---------- */
     var ROUTE_VIEW_MAP = {
     "letters": function (r) { return lettersView(r.param) },
@@ -11804,7 +12398,15 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
     "dictionary": function (r) { return dictionaryView() },
     "skits": function (r) { return skitsView(r.param) },
     "typeclub": function (r) { return typeclubView() },
-    "challenge": function (r) { return challengeView(r.param) }
+    "challenge": function (r) { return challengeView(r.param) },
+    "course": function (r) { return courseView(r.param) },
+    "placement": function (r) { return placementView() },
+    "grammarcat": function (r) { return grammarcatView(r.param) },
+    "vocabcat": function (r) { return vocabcatView(r.param) },
+    "writinglab": function (r) { return writingLabView(r.param) },
+    "exam": function (r) { return examView(r.param) },
+    "culture": function (r) { return cultureView(r.param) },
+    "textbooks": function (r) { return textbooksView() }
   }
   function renderViewHtml(r) { return (ROUTE_VIEW_MAP[r.name] || function () { return todayView() })(r) }
 
@@ -13728,6 +14330,7 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
       }
       return
     }
+    if (await handleClickActionsCourse(t, action, e)) return
     if (await handleClickActionsTori(t, action, e)) return
     if (await handleClickActionsRadio(t, action, e)) return
     if (await handleClickActionsOnboard(t, action, e)) return
