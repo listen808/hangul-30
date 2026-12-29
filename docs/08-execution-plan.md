@@ -600,6 +600,15 @@
 - 验收：`npm run check` / `npm run test:srs` / `npm run build:web` 通过；`normalize`/`mergeProgress` 200 组随机等价 0 差异，方法课四 tab 与原版渲染逐字节一致；`npm run verify:interaction` 双视口 **127/127** 通过、0 pageerror；具名函数 CC>100 归零、>200 行归零（最高 CC 82、最长 190 行）。
 - 版本与产物：0.31.0 / versionCode 61；Web 内核 2,510,056 bytes / `61b390f8…`；四包 30373949 / 155953949 / 17450226 / 17706791；详见 `docs/05-platforms.md` 五十六与 `docs/40-interaction-complexity-0.31.0.md`。
 
+## 0.37.0 品牌识别系统 v2.0 执行状态（2026-12-29，个人非商用）
+
+- 状态：完成（品牌研究、标识/印章/标记/30 格资产、品牌手册、规范 v2.0、应用页眉/favicon/启动骨架、Android 图标与启动图、四包与文档）
+- 研究：对标 torikorean.com（兔莉韩语），确定「30 天离线韩文练习册」定位与「一天一页，30 天开口。」主张；不进入角色/游戏化赛道，不承诺流利。
+- 资产：`brand/` 6 个自包含 SVG（`scripts/make-brand-svg.py` 转路径）；`docs/brand-board.html`；`docs/brand-guidelines.md` v2.0；`DESIGN.md` 品牌资产章节。
+- 应用：页眉锁定、favicon 内联、`.boot-shell` 同步、Android 图标/11 张启动图（`scripts/make-icons.py`）、启动背景 `#F4EFE5`、release 载荷补 favicon。
+- 验证：品牌手册 1440/390 shoot 无错误/溢出/坏图；应用 320/390/1280 无溢出、0 pageerror、favicon 0 失败请求；`node --check` / `npm run check` / `npm run build:web` / `npm run test:srs` / `npm run verify:interaction` 153/153 通过；四包 APK 签名与内置 index 一致。
+- 版本与产物：0.37.0 / versionCode 67；Web 内核 2,853,746 bytes / `9cab7c59f57ea7f7ccd09ffecbbdd2d371caf7ce9054f244bf432580a5acd904`；四包 37,059,952 / 162,639,648 / 22,028,098 / 21,631,623；详见 `docs/05-platforms.md` 五十九与 `docs/47-brand-identity-0.37.0.md`。
+
 ## 0.36.0 全页面布局与内容分区优化执行状态（2026-12-29，个人非商用）
 
 - 状态：完成（全页面布局、内容分区、字号与触控下限、阅读重名篇目修正）

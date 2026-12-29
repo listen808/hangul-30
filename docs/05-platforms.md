@@ -793,3 +793,13 @@ M6 若换 SQLite，可改为 zip：`progress.json` + `recordings/` + `manifest.j
 - **方案**：统一 `.tor-tabs` 可换行标签栏与折叠区样式；今日页按 6 主题分组并默认折叠 6 步；阅读合并为 20 篇 + 难度筛选；进度页模块进度与收藏收进折叠；词典引导 + 每页 20 条分页；词包四 tab；输出练习室单行仪表盘；语法练习室默认收起句型；拆读调整顺序并补查词；30 天后扩为 9 周；二周目三列、分支对话列表化；学习地图阶段入口补全；辅助字 ≥11px、手账播放键 ≥40px；修正 `rp-06` 重名篇目。
 - **验收**：`node --check` / `npm run check` / `npm run test:srs` / `npm run build:web` / `npm run verify:interaction` **153/153** 通过；双视口（1280×900 / 390×844）51 路由审计 0 横向溢出、每页 1 个 h1、0 可见小字 <11px、0 按钮 <34px、0 pageerror。
 - **版本与四包**：0.36.0 / versionCode 66；Web 内核 2,851,436 bytes / `0be1ccd2a84bdf0f592cb29bf2da031b70889390b1a955dcd8b39274a3f66822`；轻量 APK 36,782,717 / `ed390515…`；完整 APK 162,362,409 / `6d7e3071…`；便携 ZIP 22,026,367 / `f2ecb112…`；安装包 21,630,670 / `d1ebb047…`；`dist/SHA256SUMS-0.36.0.txt`。详见 `docs/46-layout-partition-0.36.0.md`。
+
+---
+
+## 五十九、0.37.0 品牌识别系统 v2.0（2026-12-29，个人非商用）
+
+- **研究判断**：对标 `torikorean.com`（兔莉韩语）与语言学习品类，放弃「吉祥物 + 游戏世界」与「30 天流利」承诺；定位「30 天离线韩文练习册」，主张「一天一页，30 天开口。」（`하루 한 장, 30일의 한글.`），色彩比例纸 70 / 墨 25 / 朱 5。
+- **资产与文档**：新增 `brand/` 6 个自包含 SVG（`logo-lockup.svg`、`logo-lockup-ink.svg`、`seal-30.svg`、`mark-hangul30.svg`、`app-icon.svg`、`day-grid-30.svg`，文字转路径由 `scripts/make-brand-svg.py` 生成）；`docs/brand-board.html` 8 章品牌手册；`docs/brand-guidelines.md` 升至 v2.0；`DESIGN.md` 增加品牌资产章节并修正版心/字号/内边距口径。
+- **应用落地**：`app/web/app.js` 与 `styles.css` 页眉改为「한글 + 22px 朱红 30 日印 + 14×2 朱批短线」，≤370px 降为 19px/20px/12×2，带返回键左侧留白 64px；启动骨架同步；新增 `app/web/favicon.svg` 并由 `scripts/build-web.mjs` 内联为 data URI；`scripts/make-icons.py` 重写，重生成传统/圆形/自适应图标与 11 张竖横屏启动图，背景色 `#F4EFE5`；`scripts/release.ps1` Windows 载荷复制 favicon。
+- **验收**：品牌手册 shoot 1440×900 / 全页 / 390×844 无控制台错误、无溢出、无坏图；应用 1280 / 390 / 320 宽无溢出、favicon 0 失败请求、`document.fonts.check('16px "Hangul Serif"')` 为真；`node --check` / `npm run check` / `npm run build:web` / `npm run test:srs` / `npm run verify:interaction` **153/153** 通过；四包 `pwsh -File scripts/release.ps1 -Version 0.37.0` 生成，APK 签名与内置 index 一致。
+- **版本与四包**：0.37.0 / versionCode 67；Web 内核 2,853,746 bytes / `9cab7c59f57ea7f7ccd09ffecbbdd2d371caf7ce9054f244bf432580a5acd904`；轻量 APK 37,059,952 / `318549cc…`；完整 APK 162,639,648 / `16268209…`；便携 ZIP 22,028,098 / `2690eb8b…`；安装包 21,631,623 / `6d47d62a…`；`dist/SHA256SUMS-0.37.0.txt`。详见 `docs/47-brand-identity-0.37.0.md`。

@@ -21,6 +21,11 @@ const template = fs.readFileSync(path.join(WEB, 'index.template.html'), 'utf8')
 const css = fs.readFileSync(path.join(WEB, 'styles.css'), 'utf8')
 const app = fs.readFileSync(path.join(WEB, 'app.js'), 'utf8')
 const fontB64 = fs.readFileSync(path.join(WEB, 'fonts', 'NotoSerifKR-h30.woff2')).toString('base64')
+const faviconB64 = fs.readFileSync(path.join(WEB, 'favicon.svg')).toString('base64')
+if (!template.includes('__FAVICON_B64__')) {
+  console.error('index.template.html 缺少 favicon 占位符 __FAVICON_B64__')
+  process.exit(1)
+}
 if (!css.includes('__H30_FONT_B64__')) {
   console.error('styles.css 缺少字体占位符 __H30_FONT_B64__')
   process.exit(1)
@@ -43,6 +48,7 @@ function inject(text, marker, value) {
 }
 
 let out = inject(template, '/*__CSS__*/', css.replace('__H30_FONT_B64__', fontB64))
+out = inject(out, '__FAVICON_B64__', faviconB64)
 out = inject(out, '/*__CONTENT__*/', json)
 out = inject(out, '/*__FSRS__*/', fsrs)
 out = inject(out, '/*__SQLJS__*/', sqljs)

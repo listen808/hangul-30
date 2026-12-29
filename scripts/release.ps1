@@ -69,6 +69,7 @@ if (-not $SkipWindows) {
   Step 'Windows 载荷'
   if (-not (Test-Path dist\windows)) { New-Item -ItemType Directory dist\windows | Out-Null }
   Copy-Item app\web\index.html dist\windows\index.html -Force
+  Copy-Item app\web\favicon.svg dist\windows\favicon.svg -Force
   if (Test-Path dist\windows\audio) { Remove-Item dist\windows\audio -Recurse -Force }
   Copy-Item app\web\audio dist\windows\audio -Recurse -Force
 

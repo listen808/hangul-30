@@ -3086,7 +3086,7 @@ function normalize(s) {
   function topbarHTML() {
     return '<header class="topbar"><div class="topbar-inner">' +
       '<button type="button" class="top-back" data-action="app-back" aria-label="返回" hidden><span aria-hidden="true">←</span></button>' +
-      '<div class="brand"><span class="mark">한글 <b class="stamp">30</b></span><span class="sub">30 DAYS</span></div>' +
+      '<div class="brand"><span class="mark"><span class="word">한글</span><b class="stamp">30</b><i class="brand-stroke" aria-hidden="true"></i></span><span class="sub">30 DAYS</span></div>' +
       '<div class="top-progress" role="progressbar" aria-label="学习进度" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-valuetext="0 / 0 张"><div class="bar"><i></i></div><span></span></div>' +
       '</div></header>'
   }
@@ -8328,7 +8328,7 @@ var learned = learnCount()
           format: 'hangul30.h30',
           version: 2,
           schemaVersion: 2,
-          app: '0.36.0',
+          app: '0.37.0',
           exportedAt: new Date().toISOString(),
           checksum: bundleChecksum(state, recordings),
           progress: state,

@@ -11,15 +11,22 @@
 
 ## 视觉方向
 
-「暖纸写字练习册」：纸底 `--bg`，墨色字 `--ink`，朱红只做笔锋与主操作；韩文用衬线，中文与数据用无衬线；卡片用 1px 线而不是重阴影分层。
+「暖纸写字练习册」：纸底 `--bg`，墨色字 `--ink`，朱红只做笔锋与主操作（纸 70 / 墨 25 / 朱 5）；韩文用衬线，中文与界面数据用无衬线；卡片用 1px 线而不是重阴影分层。品牌主张见 `docs/brand-guidelines.md`：**一天一页，30 天开口。**
 
 不做：纯白 SaaS 卡片墙、玻璃拟态、渐变主按钮、彩色图标、无限循环装饰动画。
+
+## 品牌资产
+
+- 规范与视觉总览：`docs/brand-guidelines.md`（v2.0）、`docs/brand-board.html`。
+- 标识 / 印章 / 标记 / 30 格：`brand/*.svg`；`logo-lockup*.svg`、`seal-30.svg` 为文字转路径的自包含 SVG，由 `scripts/make-brand-svg.py` 生成。
+- 应用页眉：`app/web/app.js` 品牌头模板 + `app/web/styles.css` `.brand`；结构为 `.brand > .mark > .word + .stamp + .brand-stroke`。favicon 源文件为 `app/web/favicon.svg`，构建时内联为 data URI 进 `index.html`。
+- Android 图标与启动图：由 `scripts/make-icons.py` 生成到 `android/app/src/main/res/`；启动背景色 `values/ic_launcher_background.xml` 固定 `#F4EFE5`，不手改 PNG。
 
 ## 布局
 
 | 断点 | 结构 |
 | --- | --- |
-| ≤979px | 单列，左右 20px；底部 6 项导航，`--nav-h 68px`；播放条固定底部 |
+| ≤979px | 单列，左右 16px；底部 6 项导航，`--nav-h 68px`；播放条固定底部 |
 | ≥980px | `#app` 三列 `168px minmax(0,760px) 168px`；左侧 148px 竖向导航；topbar 跨全宽；无底部导航；播放条 `bottom:24px` |
 | ≤560px | 数字格 3 列 |
 | ≤340px | 数字格 2 列 |
@@ -29,8 +36,8 @@
 ## 字体与字号
 
 - `--font-ui`：中文/数字无衬线；`--font-kr`：韩文衬线。
-- 字号 token：`--fs-title`（clamp 27–30px）、`--fs-section 18px`、`--fs-body 15px`、`--fs-copy 13px`、`--fs-caption 12px`、`--fs-micro 11px`。
-- 韩文不使用合成斜体；不靠 letter-spacing 拉宽韩文。
+- 字号 token：`--fs-title`（clamp 28–34px）、`--fs-section 19px`、`--fs-body 15px`、`--fs-copy 13px`、`--fs-caption 12px`、`--fs-micro 11px`。
+- 韩文不使用合成斜体；不靠 letter-spacing 拉宽韩文（字标按品牌规范收紧 −0.04em）。
 
 ## 颜色与状态
 
@@ -52,7 +59,7 @@
 ## 组件约束
 
 - 按钮：主按钮朱红实底；次按钮纸底 + 1px 线；最小高度 44px；按压 90ms。
-- 卡片：`--paper` 底、1px `--line`、`--radius 14px`、`--panel-pad 20px`；不使用左侧 4px 彩色边条。
+- 卡片：`--paper` 底、1px `--line`、`--radius 14px`、`--panel-pad 16px`；不使用左侧 4px 彩色边条。
 - 数字格：`--r-2` 圆角，右侧 24px 给箭头留位，数值 `white-space:nowrap`；词不拆行。
 - 表单：每个输入有可见 label 或 `sr-only` label；错误就地显示；不用 placeholder 代替 label。
 - Toast：单一持久 `#toast`，`role="status"`、`aria-live="polite"`、`aria-atomic="true"`；不要每次重建节点。

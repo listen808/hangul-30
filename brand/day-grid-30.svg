@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 238" role="img" aria-label="30일 격자">
+  <g fill="none" stroke="#211f1a" stroke-opacity=".22" stroke-width="1.5">
+    <rect x="1" y="1" width="30" height="30" rx="2"/><rect x="43" y="1" width="30" height="30" rx="2"/><rect x="85" y="1" width="30" height="30" rx="2"/><rect x="127" y="1" width="30" height="30" rx="2"/><rect x="169" y="1" width="30" height="30" rx="2"/>
+    <rect x="1" y="43" width="30" height="30" rx="2"/><rect x="43" y="43" width="30" height="30" rx="2"/><rect x="85" y="43" width="30" height="30" rx="2"/><rect x="127" y="43" width="30" height="30" rx="2"/><rect x="169" y="43" width="30" height="30" rx="2"/>
+    <rect x="1" y="85" width="30" height="30" rx="2"/><rect x="43" y="85" width="30" height="30" rx="2"/><rect x="85" y="85" width="30" height="30" rx="2"/><rect x="127" y="85" width="30" height="30" rx="2"/><rect x="169" y="85" width="30" height="30" rx="2"/>
+    <rect x="1" y="127" width="30" height="30" rx="2"/><rect x="43" y="127" width="30" height="30" rx="2"/><rect x="85" y="127" width="30" height="30" rx="2"/><rect x="127" y="127" width="30" height="30" rx="2"/><rect x="169" y="127" width="30" height="30" rx="2"/>
+    <rect x="1" y="169" width="30" height="30" rx="2"/><rect x="43" y="169" width="30" height="30" rx="2"/><rect x="85" y="169" width="30" height="30" rx="2"/><rect x="127" y="169" width="30" height="30" rx="2"/><rect x="169" y="169" width="30" height="30" rx="2"/>
+    <rect x="1" y="211" width="30" height="26" rx="2"/><rect x="43" y="211" width="30" height="26" rx="2"/><rect x="85" y="211" width="30" height="26" rx="2"/><rect x="127" y="211" width="30" height="26" rx="2"/>
+  </g>
+  <rect x="169" y="211" width="30" height="26" rx="2" fill="#b23a2a"/>
+</svg>

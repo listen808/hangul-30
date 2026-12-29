@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>한글 30 品牌识别手册 · Brand Book</title>
+<style>
+  @font-face { font-family: 'Hangul Serif'; src: url('../app/web/fonts/NotoSerifKR-h30.woff2') format('woff2'); font-weight: 400 700; font-display: swap; }
+  :root {
+    --desk: #e7dfd0;
+    --paper: #f4efe5;
+    --paper-hi: #fffdf7;
+    --paper-2: #ede6d8;
+    --ink: #211f1a;
+    --muted: #6b6356;
+    --line: rgba(33,31,26,.16);
+    --line-strong: rgba(33,31,26,.34);
+    --accent: #b23a2a;
+    --gold: #966827;
+    --green: #2f6853;
+    --blue: #334c80;
+    --kr: 'Hangul Serif', 'Noto Serif KR', 'Nanum Myeongjo', serif;
+    --ui: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--desk); }
+  body { margin: 0; color: var(--ink); font-family: var(--ui); font-size: 15px; line-height: 1.75; background:
+      radial-gradient(1200px 600px at 50% -10%, rgba(255,253,247,.7), transparent 70%), var(--desk); }
+  img { max-width: 100%; display: block; }
+  .book { width: min(1120px, calc(100% - 40px)); margin: 36px auto 72px; }
+  .sheet { position: relative; background: var(--paper); border: 1px solid rgba(33,31,26,.12); padding: clamp(28px, 5vw, 72px); margin-bottom: 22px; overflow: hidden; }
+  .sheet::before { content: ''; position: absolute; inset: 14px; border: 1px solid rgba(33,31,26,.06); pointer-events: none; }
+  .folio { position: absolute; right: clamp(22px, 4vw, 46px); bottom: clamp(18px, 3vw, 34px); font-size: 11px; letter-spacing: .16em; color: var(--muted); text-transform: uppercase; }
+  .kicker { display: flex; align-items: center; gap: 10px; font-size: 11px; letter-spacing: .18em; color: var(--muted); text-transform: uppercase; }
+  .kicker::before { content: ''; width: 22px; height: 1px; background: var(--accent); }
+  h2 { font-family: var(--ui); font-size: clamp(24px, 3.2vw, 38px); line-height: 1.25; margin: 14px 0 22px; font-weight: 500; letter-spacing: -.02em; }
+  h3 { font-size: 16px; margin: 0 0 8px; font-weight: 600; }
+  p { margin: 0 0 12px; }
+  .muted { color: var(--muted); }
+  .kr { font-family: var(--kr); letter-spacing: -.03em; }
+  .rule { height: 1px; background: var(--line); margin: 28px 0; }
+  .small { font-size: 12px; line-height: 1.7; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* cover */
+  .cover { min-height: 680px; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(240px, .85fr); gap: clamp(24px, 5vw, 64px); align-items: center; padding-top: clamp(34px, 6vw, 78px); padding-bottom: clamp(34px, 6vw, 78px); }
+  .cover-head { position: absolute; top: clamp(26px, 4vw, 44px); left: clamp(28px, 5vw, 72px); right: clamp(28px, 5vw, 72px); display: flex; justify-content: space-between; align-items: center; font-size: 11px; letter-spacing: .16em; color: var(--muted); text-transform: uppercase; }
+  .cover-copy { padding-top: 24px; }
+  .cover-title { margin: 0 0 10px; display: flex; align-items: center; gap: clamp(10px, 2vw, 22px); line-height: 1; font-weight: 600; font-size: clamp(68px, 12vw, 146px); letter-spacing: -.07em; }
+  .cover-title .h { font-family: var(--kr); }
+  .cover-seal { display: inline-flex; align-items: center; justify-content: center; width: clamp(62px, 10vw, 126px); height: clamp(62px, 10vw, 126px); border-radius: clamp(8px, 1.3vw, 15px); background: var(--accent); color: var(--paper-hi); font-family: var(--kr); font-size: clamp(33px, 5.2vw, 64px); font-weight: 700; letter-spacing: -.05em; line-height: 1; transform: rotate(-2deg); position: relative; box-shadow: 0 3px 0 rgba(70,24,16,.18); flex: 0 0 auto; }
+  .cover-seal::after { content: ''; position: absolute; inset: clamp(4px, .7vw, 8px); border: 1px solid rgba(255,253,247,.55); border-radius: clamp(4px, .7vw, 8px); pointer-events: none; }
+  .cover-stroke { width: clamp(26px, 4vw, 52px); height: clamp(4px, .55vw, 7px); border-radius: 99px; background: var(--accent); flex: 0 0 auto; }
+  .cover .tagline { font-size: clamp(22px, 3.2vw, 36px); line-height: 1.3; margin: 16px 0 6px; font-weight: 500; }
+  .cover .tagline-kr { font-family: var(--kr); font-size: clamp(15px, 1.7vw, 20px); color: var(--muted); margin: 0 0 22px; }
+  .cover .lead { max-width: 34em; color: var(--muted); font-size: 14px; }
+  .cover-art { position: relative; min-height: 420px; display: flex; align-items: center; justify-content: center; }
+  .cover-art .gridbg { width: min(300px, 78%); opacity: .9; transform: rotate(3deg); }
+  .cover-art .markfloat { position: absolute; width: min(210px, 52%); left: 10%; top: 16%; filter: drop-shadow(0 18px 24px rgba(33,31,26,.06)); }
+  .cover-art .sealfloat { position: absolute; right: 5%; bottom: 17%; width: 74px; transform: rotate(-6deg); }
+  .cover-foot { position: absolute; left: clamp(28px, 5vw, 72px); bottom: clamp(24px, 4vw, 44px); font-size: 11px; letter-spacing: .12em; color: var(--muted); }
+
+  .lockup { display: inline-flex; align-items: center; gap: 12px; font-family: var(--kr); font-weight: 600; letter-spacing: -.06em; line-height: 1; }
+  .lockup .word { font-size: 64px; }
+  .seal { display: inline-flex; align-items: center; justify-content: center; background: var(--accent); color: var(--paper-hi); font-family: var(--kr); font-weight: 700; letter-spacing: -.04em; line-height: 1; position: relative; border-radius: 7px; transform: rotate(-2deg); }
+  .seal::after { content: ''; position: absolute; inset: 4px; border: 1px solid rgba(255,253,247,.55); border-radius: 4px; pointer-events: none; }
+  .lockup .seal { width: 60px; height: 60px; font-size: 31px; margin-left: 4px; }
+  .lockup .stroke { width: 46px; height: 5px; border-radius: 3px; background: var(--accent); margin-left: 12px; }
+  .lockup.ink .seal { background: transparent; color: var(--ink); border: 2px solid var(--ink); }
+  .lockup.ink .seal::after { border-color: rgba(33,31,26,.35); }
+  .lockup.ink .stroke { background: var(--ink); }
+
+  .grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(26px, 4vw, 56px); }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+  .statement { font-family: var(--kr); font-size: clamp(26px, 2.8vw, 36px); line-height: 1.38; letter-spacing: -.03em; margin: 0; }
+  .statement .zh { display: block; font-family: var(--ui); font-size: 18px; line-height: 1.7; letter-spacing: 0; margin-top: 18px; color: var(--muted); }
+  .compare { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .compare th { text-align: left; font-size: 11px; letter-spacing: .12em; color: var(--muted); font-weight: 500; padding: 0 12px 10px 0; border-bottom: 1px solid var(--line-strong); }
+  .compare td { vertical-align: top; padding: 13px 12px 13px 0; border-bottom: 1px solid var(--line); }
+  .compare td:first-child { width: 23%; color: var(--muted); }
+  .compare td:first-child + td { width: 38%; }
+  .note { border-left: 2px solid var(--accent); padding: 2px 0 2px 14px; color: var(--muted); font-size: 13px; margin-top: 18px; }
+
+  .tenets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin-top: 26px; border-top: 1px solid var(--line-strong); }
+  .tenet { padding: 18px 22px 4px 0; border-right: 1px solid var(--line); margin-right: 22px; }
+  .tenet:last-child { border-right: 0; margin-right: 0; padding-right: 0; }
+  .tenet b { display: block; font-size: 11px; letter-spacing: .14em; color: var(--accent); margin-bottom: 8px; font-weight: 600; }
+  .tenet strong { display: block; font-size: 17px; font-weight: 500; margin-bottom: 6px; }
+  .tenet p { font-size: 13px; color: var(--muted); }
+
+  .logo-stage { background: var(--paper-hi); border: 1px solid var(--line); padding: clamp(28px, 5vw, 54px); display: flex; align-items: center; justify-content: center; min-height: 210px; }
+  .logo-stage .lockup .word { font-size: clamp(44px, 7vw, 86px); }
+  .logo-stage .lockup .seal { width: clamp(42px, 6vw, 76px); height: clamp(42px, 6vw, 76px); font-size: clamp(23px, 3.2vw, 40px); }
+  .logo-stage .lockup .stroke { width: clamp(28px, 4.5vw, 60px); height: 5px; }
+  .variants { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+  .variant { background: var(--paper-hi); padding: 18px 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: 118px; }
+  .variant.dark { background: var(--ink); }
+  .variant.dark .label { color: rgba(255,253,247,.6); }
+  .variant .label { font-size: 11px; color: var(--muted); letter-spacing: .06em; }
+  .variant img { width: 48px; }
+  .variant .mini-lockup { display: flex; align-items: center; gap: 6px; font-family: var(--kr); font-size: 30px; font-weight: 600; letter-spacing: -.05em; }
+  .variant .mini-seal { width: 28px; height: 28px; border-radius: 4px; background: var(--accent); color: var(--paper-hi); display: inline-flex; align-items: center; justify-content: center; font-family: var(--kr); font-size: 15px; font-weight: 700; letter-spacing: -.04em; transform: rotate(-2deg); }
+  .variant.dark .mini-lockup { color: var(--paper); }
+  .variant.dark .mini-seal { background: var(--paper); color: var(--ink); }
+  .variant.dark .mini-stroke { background: var(--paper); }
+  .mini-stroke { width: 22px; height: 2.5px; background: var(--accent); border-radius: 2px; }
+
+  .specimen-row { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 18px; padding: 16px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+  .specimen-row:first-child { border-top: 1px solid var(--line-strong); }
+  .specimen-row .tag { font-size: 11px; letter-spacing: .1em; color: var(--muted); }
+  .specimen-row .sample.kr-large { font-family: var(--kr); font-size: clamp(42px, 6vw, 78px); line-height: 1.12; letter-spacing: -.06em; }
+  .specimen-row .sample.kr-mid { font-family: var(--kr); font-size: 28px; line-height: 1.4; }
+  .specimen-row .sample.zh-sample { font-size: 17px; }
+  .specimen-row .sample.num-sample { font-family: var(--kr); font-size: 56px; line-height: 1; }
+  .specimen-row .sample small { display: block; font-size: 12px; color: var(--muted); margin-top: 6px; font-family: var(--ui); letter-spacing: 0; }
+
+  .swatches { display: grid; grid-template-columns: 1.55fr 1.15fr .9fr; gap: 12px; align-items: stretch; }
+  .swatch { padding: 20px; min-height: 220px; display: flex; flex-direction: column; justify-content: space-between; border: 1px solid rgba(33,31,26,.08); }
+  .swatch .name { font-size: 12px; letter-spacing: .1em; }
+  .swatch .hex { font-size: 12px; opacity: 1; margin-top: 3px; }
+  .swatch .role { font-size: 13px; max-width: 22em; }
+  .swatch.paper { background: var(--paper-hi); color: var(--ink); }
+  .swatch.ink { background: var(--ink); color: var(--paper-hi); }
+  .swatch.accent { background: var(--accent); color: var(--paper-hi); }
+  .swatch .big { font-family: var(--kr); font-size: 44px; line-height: 1; margin-bottom: 18px; }
+  .status-line { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 14px; font-size: 12px; color: var(--muted); }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+  .ratio { display: flex; height: 8px; margin-top: 18px; border-radius: 99px; overflow: hidden; }
+  .ratio i { display: block; }
+  .ratio .r1 { width: 70%; background: #d9cebb; }
+  .ratio .r2 { width: 25%; background: var(--ink); }
+  .ratio .r3 { width: 5%; background: var(--accent); }
+
+  .motif-layout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(26px, 5vw, 64px); align-items: center; }
+  .motif-stage { background: var(--paper-hi); border: 1px solid var(--line); padding: 36px; display: flex; justify-content: center; align-items: center; }
+  .motif-stage img.grid { width: min(260px, 70%); }
+  .motif-notes { display: grid; gap: 18px; }
+  .motif-notes .item { padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+  .motif-notes .item:last-child { border-bottom: 0; padding-bottom: 0; }
+  .motif-notes b { display: block; font-size: 12px; letter-spacing: .12em; color: var(--accent); margin-bottom: 4px; }
+  .motif-notes strong { display: block; font-size: 17px; font-weight: 500; margin-bottom: 4px; }
+  .motif-notes p { font-size: 13px; color: var(--muted); margin: 0; }
+  .swatch-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .swatch-grid img { width: 100%; background: var(--paper-hi); border: 1px solid var(--line); padding: 12px; }
+
+  .applications { display: grid; grid-template-columns: 1.2fr .9fr .9fr; gap: 16px; align-items: end; }
+  .app-block { display: flex; flex-direction: column; gap: 10px; }
+  .app-block .caption { font-size: 11px; letter-spacing: .1em; color: var(--muted); }
+  .icon-stage { background: var(--paper-2); padding: 30px; display: flex; align-items: center; justify-content: center; gap: 22px; min-height: 216px; }
+  .icon-stage img.bigicon { width: 126px; border-radius: 28px; box-shadow: 0 14px 30px rgba(33,31,26,.14); }
+  .icon-stage img.smallicon { width: 54px; border-radius: 12px; box-shadow: 0 7px 14px rgba(33,31,26,.11); align-self: flex-end; }
+  .phone { width: 182px; max-width: 100%; aspect-ratio: 9 / 16; background: var(--paper); border: 1px solid rgba(33,31,26,.22); border-radius: 24px; margin: 0 auto; padding: 34px 16px 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 18px 34px rgba(33,31,26,.11); position: relative; overflow: hidden; }
+  .phone::before { content: ''; position: absolute; top: 10px; left: 50%; transform: translateX(-50%); width: 46px; height: 4px; border-radius: 99px; background: rgba(33,31,26,.16); }
+  .phone .pmark { width: 66px; }
+  .phone .plock { display: flex; align-items: center; gap: 5px; font-family: var(--kr); font-size: 29px; font-weight: 600; letter-spacing: -.06em; }
+  .phone .pseal { width: 27px; height: 27px; border-radius: 4px; background: var(--accent); color: var(--paper-hi); display: inline-flex; align-items: center; justify-content: center; font-family: var(--kr); font-size: 15px; font-weight: 700; letter-spacing: -.04em; transform: rotate(-2deg); }
+  .phone .pstroke { width: 22px; height: 2.5px; background: var(--accent); border-radius: 2px; }
+  .phone .ptag { font-size: 11px; color: var(--muted); letter-spacing: .08em; margin-top: 2px; }
+  .phone .pgrid { width: 34px; margin-top: 4px; opacity: .72; }
+  .poster { background: var(--paper-hi); padding: 26px 22px; min-height: 300px; display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden; }
+  .poster::after { content: ''; position: absolute; right: -28px; top: -28px; width: 108px; height: 108px; border: 1px solid rgba(33,31,26,.1); border-radius: 50%; }
+  .poster .p-kicker { font-size: 11px; letter-spacing: .14em; color: var(--muted); }
+  .poster .p-title { font-family: var(--kr); font-size: 38px; line-height: 1.16; letter-spacing: -.06em; }
+  .poster .p-zh { font-size: 13px; color: var(--muted); line-height: 1.7; }
+  .poster .p-grid { width: 62px; }
+  .poster .p-seal { position: absolute; right: 22px; bottom: 22px; width: 42px; }
+  .header-demo { background: var(--paper-hi); padding: 18px 22px; display: flex; align-items: center; gap: 10px; }
+  .header-demo .h-word { font-family: var(--kr); font-size: 23px; font-weight: 600; letter-spacing: -.05em; }
+  .header-demo .h-seal { width: 22px; height: 22px; border-radius: 3px; background: var(--accent); color: var(--paper-hi); display: inline-flex; align-items: center; justify-content: center; font-family: var(--kr); font-size: 11.5px; font-weight: 700; letter-spacing: -.04em; transform: translateY(-1px) rotate(-2deg); box-shadow: inset 0 0 0 1px rgba(255,253,247,.36); }
+  .header-demo .h-stroke { width: 14px; height: 2px; border-radius: 2px; background: var(--accent); margin-left: 2px; }
+
+  .dosdonts { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; }
+  .dosdonts th { width: 50%; text-align: left; padding: 0 14px 10px 0; font-size: 11px; letter-spacing: .12em; color: var(--muted); font-weight: 500; border-bottom: 1px solid var(--line-strong); }
+  .dosdonts td { width: 50%; vertical-align: top; padding: 14px 18px 14px 0; border-bottom: 1px solid var(--line); }
+  .dosdonts td + td { padding-left: 18px; border-left: 1px solid var(--line); }
+  .dosdonts strong { display: block; font-weight: 600; margin-bottom: 3px; }
+  .dosdonts .no strong { color: var(--accent); }
+  .dosdonts .ok strong { color: var(--green); }
+  .checklist { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 28px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 13px; }
+  .checklist li { padding: 9px 0; border-bottom: 1px solid var(--line); display: flex; gap: 9px; }
+  .checklist li::before { content: '□'; color: var(--accent); line-height: 1.5; }
+  .manifest { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; line-height: 1.9; color: var(--muted); }
+
+  @media (max-width: 820px) {
+    .book { width: calc(100% - 20px); margin: 10px auto 40px; }
+    .sheet { padding: 30px 22px 46px; }
+    .sheet::before { inset: 8px; }
+    .cover { grid-template-columns: 1fr; min-height: 0; padding-top: 82px; padding-bottom: 60px; gap: 14px; }
+    .cover-art { min-height: 250px; order: -1; }
+    .cover-art .gridbg { width: 150px; }
+    .cover-art .markfloat { width: 120px; left: 14%; top: 6%; }
+    .cover-art .sealfloat { width: 48px; right: 10%; bottom: 8%; }
+    .grid-2, .grid-3, .motif-layout, .applications { grid-template-columns: 1fr; }
+    .variants { grid-template-columns: 1fr 1fr; }
+    .swatches { grid-template-columns: 1fr; }
+    .swatch { min-height: 160px; }
+    .tenets { grid-template-columns: 1fr; border-top: 1px solid var(--line-strong); }
+    .tenet { border-right: 0; margin-right: 0; padding-right: 0; }
+    .specimen-row { grid-template-columns: 1fr; gap: 6px; }
+    .dosdonts th, .dosdonts td { display: block; width: 100%; }
+    .dosdonts th:last-child { display: none; }
+    .dosdonts td + td { padding-left: 0; border-left: 0; }
+    .checklist { grid-template-columns: 1fr; }
+    .applications { gap: 26px; }
+    .poster { max-width: 280px; margin: 0 auto; }
+  }
+</style>
+</head>
+<body>
+<div class="book">
+
+  <!-- COVER -->
+  <section class="sheet cover">
+    <div class="cover-head"><span>Brand Identity Guidelines</span><span>v2.0 · 2026.12</span></div>
+    <div class="cover-copy">
+      <div class="kicker">暖纸上的韩文练习册</div>
+      <h1 class="cover-title"><span class="h" lang="ko">한글</span><span class="cover-seal">30</span><span class="cover-stroke" aria-hidden="true"></span></h1>
+      <p class="tagline">一天一页，30 天开口。</p>
+      <p class="tagline-kr" lang="ko">하루 한 장, 30일의 한글.</p>
+      <p class="lead">不是考试课，不是词库，也不是打卡游戏。一个人、30 天，把韩文字母读到条件反射，再开口。品牌感来自暖纸、墨字与朱批：韩文是主角，界面是纸边。</p>
+    </div>
+    <div class="cover-art" aria-hidden="true">
+      <img class="gridbg" src="../brand/day-grid-30.svg" alt="">
+      <img class="markfloat" src="../brand/mark-hangul30.svg" alt="">
+    </div>
+    <div class="cover-foot">BRAND BOOK · HANGUL 30 · 2026</div>
+  </section>
+
+  <!-- 01 RESEARCH -->
+  <section class="sheet">
+    <div class="kicker">01 · 研究判断</div>
+    <h2>品类正在变甜，我们选择变静。</h2>
+    <div class="grid-2">
+      <div>
+        <p class="statement">别人在造一个“世界”，<br>我们回到一张纸。</p>
+        <p class="zh muted" style="font-size:14px; max-width:34em;">对标兔莉韩语（torikorean.com）可见：3D 毛绒角色、紫色童话小镇、90 天日记剧情，卖点是“因为喜欢，想听懂更多”的情感陪伴。语言学习品类普遍也在往游戏化、连续打卡、多色奖章和多邻国式吉祥物靠拢。</p>
+        <div class="note">我们不进入“可爱吉祥物 + 游戏世界”的拥挤赛道。空白位置是：成年自学者需要的安静、秩序、可完成的纸面感——一本会呼吸的韩文练习册。</div>
+      </div>
+      <div>
+        <table class="compare">
+          <tr><th>观察维度</th><th>品类常见做法</th><th>한글 30 的选择</th></tr>
+          <tr><td>情感载体</td><td>毛绒吉祥物、角色剧情、3D 场景</td><td>没有角色；纸张、字体与批改痕迹承担情绪</td></tr>
+          <tr><td>色彩气质</td><td>高饱和紫粉、糖果色、多色徽章</td><td>纸 70 / 墨 25 / 朱 5，状态色只做状态</td></tr>
+          <tr><td>核心隐喻</td><td>旅程、地图、世界、打卡</td><td>30 页练习册：一天一页，写完就翻页</td></tr>
+          <tr><td>记忆资产</td><td>角色脸、场景插画</td><td>衬线韩文、朱红印章「30」、ㅎ + 朱笔短线、30 格稿纸</td></tr>
+          <tr><td>成功承诺</td><td>90 天流利、AI 陪聊、海量课程</td><td>30 天能读、能开口；每天 45–60 分钟</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="tenets">
+      <div class="tenet"><b>定位</b><strong>30 天离线韩文练习册</strong><p>每天一页，把 40 音、260 卡与 230 句场景句写进手感里。</p></div>
+      <div class="tenet"><b>承诺</b><strong>30 天能读、能开口</strong><p>不承诺流利；承诺“看到字会读，张嘴有第一句”。</p></div>
+      <div class="tenet"><b>性格</b><strong>安静、克制、有笔锋</strong><p>像练习册边上的批注：不说教，不卖萌，不催打卡。</p></div>
+    </div>
+    <div class="folio">01 / 08</div>
+  </section>
+
+  <!-- 02 LOGO -->
+  <section class="sheet">
+    <div class="kicker">02 · 标识系统</div>
+    <h2>一个字，一枚印，一道朱批。</h2>
+    <div class="logo-stage">
+      <div class="lockup" aria-label="한글 30">
+        <span class="word" lang="ko">한글</span><span class="seal">30</span><span class="stroke" aria-hidden="true"></span>
+      </div>
+    </div>
+    <div class="variants">
+      <div class="variant">
+        <div class="mini-lockup"><span lang="ko">한글</span><span class="mini-seal">30</span><span class="mini-stroke"></span></div>
+        <span class="label">MINIMUM · 紧凑横版</span>
+      </div>
+      <div class="variant">
+        <div class="mini-lockup"><span lang="ko">한글</span><span class="mini-seal" style="background:var(--ink); color:var(--paper-hi);">30</span><span class="mini-stroke" style="background:var(--ink);"></span></div>
+        <span class="label">MONO · 单色版</span>
+      </div>
+      <div class="variant">
+        <img src="../brand/mark-hangul30.svg" alt="ㅎ 标记">
+        <span class="label">MARK · ㅎ + 朱笔</span>
+      </div>
+      <div class="variant dark">
+        <img src="../brand/seal-30.svg" alt="30 印">
+        <span class="label">SEAL · 30 日印</span>
+      </div>
+    </div>
+    <div class="rule"></div>
+    <div class="grid-3">
+      <div><h3>主标识</h3><p class="small muted">「한글」用韩文衬线（Hangul Serif / Noto Serif KR 子集），字距收紧；「30」落在朱红方形印章中，微旋 −2°；右侧短横是句号、也是笔锋，长度不超过印章边长。</p></div>
+      <div><h3>图形标记</h3><p class="small muted">ㅎ 由四笔构成：短竖、横、圈、朱红线。适合图标、加载、水印与极小尺寸；不加圆底、不加描边、不加投影。</p></div>
+      <div><h3>留白与禁用</h3><p class="small muted">标识四周留白不少于短横高度的 2 倍。禁止拉伸、换色、改成彩色渐变、加动物园吉祥物、把印章改成圆角胶囊或进度条。</p></div>
+    </div>
+    <div class="rule"></div>
+    <div class="grid-2">
+      <div>
+        <div class="header-demo">
+          <span class="h-word" lang="ko">한글</span><span class="h-seal">30</span><span class="h-stroke" aria-hidden="true"></span>
+        </div>
+        <p class="small muted" style="margin-top:8px;">应用内页眉：标识 20–22px，印章 22px，右侧短横 14×2px。页眉之外不重复放第二个 Logo。</p>
+      </div>
+      <div>
+        <div class="header-demo" style="background:var(--ink); color:var(--paper);">
+          <span class="h-word" style="color:var(--paper)" lang="ko">한글</span><span class="h-seal" style="background:var(--paper); color:var(--ink);">30</span><span class="h-stroke" style="background:var(--paper);"></span>
+        </div>
+        <p class="small muted" style="margin-top:8px;">深色底反白版：纸色印章反白，朱红短线改纸色；只在封面、启动页等深色纸张上使用。</p>
+      </div>
+    </div>
+    <div class="folio">02 / 08</div>
+  </section>
+
+  <!-- 03 COLOR -->
+  <section class="sheet">
+    <div class="kicker">03 · 色彩</div>
+    <h2>纸 70，墨 25，朱 5。</h2>
+    <div class="swatches">
+      <div class="swatch paper"><div><div class="big" lang="ko">紙</div><div class="name">纸 · PAPER</div><div class="hex">#F4EFE5 / --bg · 卡片 #FFFDF7</div></div><div class="role">页面与窗口底色；暖白卡片承载内容，像练习册内页与便签，不做纯白 SaaS 卡片墙。</div></div>
+      <div class="swatch ink"><div><div class="big" lang="ko">墨</div><div class="name">墨 · INK</div><div class="hex">#211F1A / --ink</div></div><div class="role">正文与标题；次级墨 #6B6356 负责说明与元信息。绝不用纯黑 #000。</div></div>
+      <div class="swatch accent"><div><div class="big" lang="ko">朱</div><div class="name">朱 · VERMILION</div><div class="hex">#B23A2A / --accent</div></div><div class="role">主操作、选中、印章与批改线；一页最多一个朱红实底按钮，不做大面积背景。</div></div>
+    </div>
+    <div class="ratio" aria-label="色彩比例：纸 70%，墨 25%，朱 5%"><i class="r1"></i><i class="r2"></i><i class="r3"></i></div>
+    <p class="small muted" style="margin-top:8px;">纸 70% · 墨 25% · 朱 5%。朱红是批改笔，不是装饰灯。</p>
+    <div class="status-line">
+      <span><i class="dot" style="background:#966827"></i>金褐 #966827 · 只有热力/成就</span>
+      <span><i class="dot" style="background:#2F6853"></i>松绿 #2F6853 · 正确/完成</span>
+      <span><i class="dot" style="background:#334C80"></i>靛蓝 #334C80 · 「简单」评级</span>
+      <span><i class="dot" style="background:#9E3B2B"></i>警示红 #9E3B2B · 错误/删除</span>
+    </div>
+    <div class="note">对比度底线：正文 ≥ 4.5:1，大字号 ≥ 3:1；状态不能只靠颜色表达，必须同时有文字或图标。</div>
+    <div class="folio">03 / 08</div>
+  </section>
+
+  <!-- 04 TYPE -->
+  <section class="sheet">
+    <div class="kicker">04 · 字体</div>
+    <h2>韩文站在纸上，中文靠边站。</h2>
+    <div class="specimen-row"><div class="tag">DISPLAY · KR</div><div><div class="sample kr-large" lang="ko">한글 30</div><small>Hangul Serif / Noto Serif KR 子集（OFL 1.1）；字距 −0.04em～−0.06em，不用合成斜体。</small></div></div>
+    <div class="specimen-row"><div class="tag">READING · KR</div><div><div class="sample kr-mid" lang="ko">가나다라마바사 아자차카타파하</div><small>韩文用衬线；正文 17–20px，词内不拆行（word-break: keep-all）。</small></div></div>
+    <div class="specimen-row"><div class="tag">UI · ZH</div><div><div class="sample zh-sample">今天做什么、做多久、做完得到什么。像练习册边上的批注，不像系统弹窗。</div><small>中文与界面控件：Noto Sans SC / PingFang SC / Microsoft YaHei / 系统无衬线。</small></div></div>
+    <div class="specimen-row"><div class="tag">NUMERALS</div><div><div class="sample num-sample">01 02 03 · 30</div><small>日号与统计用韩文衬线数字；界面计数用等宽数字（tabular-nums）。</small></div></div>
+    <div class="note">并置时韩文与中文同字号、基线对齐，不靠加粗制造层级。新增韩文内容必须重新生成字体子集，否则会掉回系统字体。</div>
+    <div class="folio">04 / 08</div>
+  </section>
+
+  <!-- 05 MOTIF -->
+  <section class="sheet">
+    <div class="kicker">05 · 图形母题</div>
+    <h2>30 个格子，最后一个是句号。</h2>
+    <div class="motif-layout">
+      <div class="motif-stage">
+        <img class="grid" src="../brand/day-grid-30.svg" alt="30 格稿纸图形：5×6 的 30 个方格里最后一格为朱红">
+      </div>
+      <div class="motif-notes">
+        <div class="item"><b>01 · 30 格稿纸</b><strong>一天一格，不多不少</strong><p>5×6 共 30 格，前 29 格是墨色细线，最后一格填朱红。可用于封面、启动页底部、结营与贴纸页；不做进度条，不替代真实学习进度。</p></div>
+        <div class="item"><b>02 · 朱批短线</b><strong>老师改完作业的那一笔</strong><p>只作为句号、重点标记与品牌短线；长度短、两端圆、不画箭头、不做发光。</p></div>
+        <div class="item"><b>03 · 30 日印</b><strong>完成感来自盖下去</strong><p>朱红方形，微旋 −2°，内嵌一圈纸色细线；用于首页印章、结营证书、徽章与封面角标。</p></div>
+      </div>
+    </div>
+    <div class="folio">05 / 08</div>
+  </section>
+
+  <!-- 06 APPLICATIONS -->
+  <section class="sheet">
+    <div class="kicker">06 · 应用</div>
+    <h2>从图标到一页纸，都是同一本练习册。</h2>
+    <div class="applications">
+      <div class="app-block">
+        <div class="icon-stage">
+          <img class="bigicon" src="../brand/app-icon.svg" alt="한글 30 应用图标">
+          <img class="smallicon" src="../brand/app-icon.svg" alt="小尺寸应用图标">
+        </div>
+        <div class="caption">APP ICON · 纸底 + ㅎ + 朱笔；圆角 22%，小尺寸仍可识别。</div>
+      </div>
+      <div class="app-block">
+        <div class="phone" aria-label="启动页示意">
+          <img class="pmark" src="../brand/mark-hangul30.svg" alt="">
+          <div class="plock"><span lang="ko">한글</span><span class="pseal">30</span><span class="pstroke"></span></div>
+          <div class="ptag">一天一页，30 天开口。</div>
+          <img class="pgrid" src="../brand/day-grid-30.svg" alt="">
+        </div>
+        <div class="caption">SPLASH · 竖屏：标记 → 衬线字标 → 一句承诺 → 30 格；背景始终是纸色。</div>
+      </div>
+      <div class="app-block">
+        <div class="poster">
+          <div>
+            <div class="p-kicker">하루 한 장 · 30일의 한글</div>
+            <div class="p-title" lang="ko">오늘의<br>한 글자</div>
+          </div>
+          <div>
+            <div class="p-zh">一天一页，<br>30 天开口。</div>
+            <img class="p-grid" src="../brand/day-grid-30.svg" alt="" style="margin-top:14px;">
+          </div>
+          <img class="p-seal" src="../brand/seal-30.svg" alt="">
+        </div>
+        <div class="caption">COVER / SHARE · 海报只放一个韩文主角、一句中文承诺、一枚日印。</div>
+      </div>
+    </div>
+    <div class="rule"></div>
+    <div class="grid-3">
+      <div><h3>页面</h3><p class="small muted">页眉左上是唯一标识位；标题用中文无衬线，韩文内容用衬线；章节序用 01 / 02 / 03，不堆叠彩色卡片。</p></div>
+      <div><h3>图标与启动图</h3><p class="small muted">图标不出现英文副标；启动图保持「ㅎ + 字标 + 承诺句 + 30 格」同一组合，竖屏横屏只改比例。</p></div>
+      <div><h3>文档与包装</h3><p class="small muted">README、docs、Windows/Android 包与商店图使用同一套纸/墨/朱与标识；不另造第二套品牌色。</p></div>
+    </div>
+    <div class="folio">06 / 08</div>
+  </section>
+
+  <!-- 07 VOICE -->
+  <section class="sheet">
+    <div class="kicker">07 · 语气与边界</div>
+    <h2>像练习册边上的批注。</h2>
+    <div class="grid-2">
+      <div>
+        <p class="statement" style="font-size:24px;">“今天先读 6 个字母，10 分钟。”</p>
+        <p class="zh muted" style="font-size:13px; max-width:30em;">用第二人称、短句、动词开头；说清「今天做什么、做多久、做完得到什么」，不说「提升学习体验」，不承诺流利。错误提示说「发生了什么 + 下一步」，不责备用户。</p>
+      </div>
+      <table class="dosdonts">
+        <tr><th>这样说</th><th>不这样说</th></tr>
+        <tr><td class="ok"><strong>一天一页，30 天开口。</strong>短、具体、可完成。</td><td class="no"><strong>30 天流利说韩语！</strong>无法兑现的承诺。</td></tr>
+        <tr><td class="ok"><strong>先读 3 个字母，再拼一个词。</strong>动作开头。</td><td class="no"><strong>开启你的韩语学习之旅～</strong>空泛、卖萌。</td></tr>
+        <tr><td class="ok"><strong>这题没选对，看看提示再试一次。</strong>描述事实 + 下一步。</td><td class="no"><strong>哎呀答错啦！</strong>责备或幼儿园语气。</td></tr>
+        <tr><td class="ok"><strong>卡片</strong>只指 SRS 记忆卡；界面容器叫面板/条目。</td><td class="no"><strong>把“卡片”同时当 UI 卡片和记忆卡。</strong>术语漂移。</td></tr>
+      </table>
+    </div>
+    <div class="folio">07 / 08</div>
+  </section>
+
+  <!-- 08 CHECKLIST -->
+  <section class="sheet">
+    <div class="kicker">08 · 规范摘要</div>
+    <h2>交付前，把这张纸写完。</h2>
+    <ul class="checklist">
+      <li>韩文使用衬线且没有掉回系统字体（document.fonts.check('16px "Hangul Serif"')）。</li>
+      <li>一页最多一个朱红实底主按钮；朱红只做笔锋、主操作、选中。</li>
+      <li>正文与背景对比度 ≥ 4.5:1；状态同时有文字或图标，不只靠颜色。</li>
+      <li>触控目标 ≥ 44×44；390 / 320 / 1024 无横向溢出。</li>
+      <li>页眉只有一个主标识；不重复放第二个 Logo，不改印章形状。</li>
+      <li>30 格母题只做品牌记忆，不冒充真实学习进度。</li>
+      <li>启动图/图标/文档使用同一纸色 #F4EFE5、墨色 #211F1A、朱红 #B23A2A。</li>
+      <li>文案说人话、不承诺流利、不卖萌；错误给下一步。</li>
+    </ul>
+    <div class="rule"></div>
+    <div class="grid-2">
+      <div>
+        <h3>资产清单</h3>
+        <div class="manifest">brand/mark-hangul30.svg<br>brand/app-icon.svg<br>brand/seal-30.svg<br>brand/day-grid-30.svg<br>brand/logo-lockup.svg<br>brand/logo-lockup-ink.svg<br>docs/brand-guidelines.md<br>docs/brand-board.html</div>
+      </div>
+      <div>
+        <h3>单一事实源</h3>
+        <p class="small muted">颜色、圆角、间距、触控 token 以 <span class="manifest">app/web/styles.css</span> 的 canonical <span class="manifest">:root</span> 为准；品牌取舍与标识规范以 <span class="manifest">docs/brand-guidelines.md</span> 为准；本手册是视觉总览，不复制一套会漂移的实现值。</p>
+      </div>
+    </div>
+    <div class="folio">08 / 08</div>
+  </section>
+</div>
+</body>
+</html>
