@@ -31,8 +31,8 @@
 | **P0** | 展示句音频依赖 Edge TTS 占位 | 本地 `audio/**/*.mp3` 由 `scripts/make-audio.py` 合成；项目自身文档口径为「仅本地占位，不作为发布资产」；**不随仓库**，但本地四包内含 | 替换为自录 / CC0 / 获明确再分发许可音源；或发布「无音频源码 + 本地生成脚本」版本；替换后执行 `python scripts/audit-audio-license.py` 复核 |
 | **P0** | 公开二进制发行 | 当前 `dist/Hangul30-0.38.0-*` 仍含上述本地音频，**不得上传到 GitHub Releases / 网盘公开分发** | 完成上面两项后再 `pwsh -File scripts\release.ps1 -Version 0.38.0` 重打并上传；此前只发布源码 |
 | **P1** | GitHub 仓库元数据 | 仓库 description 仍为 `hangul-30`，homepage 为空，topics 未设置，社交预览图未上传（GitHub API 需登录态，当前环境无 `gh`） | 在仓库 About 填：Description `한글 30 — 30 天离线韩文练习册 / A 30-day offline Korean workbook (MIT)`；Website 留空或填项目页；Topics `korean hangul language-learning offline srs capacitor`；Social preview 上传 `brand/exports/github-social-preview.png` |
-| **P1** | 正式 Release / Tag | 本轮会打 v0.38.0 tag 并推源码；Release 说明可引用 `CHANGELOG.md`，但**不要附当前本地四包** | 在 GitHub Releases 创建 `v0.38.0`（Source only，注明音频边界）；待音频替换后再发首个带二进制版本 |
-| **P1** | CI 首次运行与分支保护 | `.github/workflows/ci.yml` 本轮新增，尚未在 GitHub 运行 | push 后在 Actions 确认通过，可开启 main 分支保护（要求 CI 通过） |
+| **P1（进行中）** | 正式 Release / Tag | `v0.38.0` tag 与源码已推送（`d729cfb`）；GitHub Releases 页面尚未创建 | 在 GitHub Releases 基于 `v0.38.0` 创建 Source only Release，说明引用 `CHANGELOG.md` 并注明音频边界；**不要附当前本地四包**，待音频替换后再发首个带二进制版本 |
+| **P1（CI 已通过）** | CI 与分支保护 | `.github/workflows/ci.yml` 已在 GitHub 运行通过（run 52510663125）；main 分支保护尚未开启 | 可在 Settings → Branches 开启 main 保护并要求 CI 通过 |
 | **P2** | Android 签名 | `release.ps1` 产出 debug 签名 APK（个人使用可接受） | 正式公开 APK 前配置 release keystore 与签名流程，并保管密钥不入库 |
 | **P2** | Windows 代码签名 | 安装包未做 Authenticode 签名 | 可选：购买/申请开源代码签名证书后签名 `setup.exe`，减少 SmartScreen 提示 |
 | **P2** | 品牌外部渠道 | 资产已备齐，但账号/官网未更新 | 上传 GitHub 头像 `github-avatar.png`、社交预览 `github-social-preview.png`；如需域名/Logo 商标注册再单独办理 |
