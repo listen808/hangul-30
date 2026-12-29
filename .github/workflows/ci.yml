@@ -20,6 +20,8 @@ jobs:
       - run: npm ci
       - name: 校验内容数据
         run: npm run check
+      - name: 生成内容构建产物（供 SRS 测试读取）
+        run: npm run build
       - name: SRS 调度测试
         run: npm run test:srs
       - name: 检查前端语法

@@ -73,6 +73,6 @@
 - `python scripts/make-brand-svg.py`、`python scripts/export-brand-assets.py`：通过；品牌位图无重叠/缺字；`github-social-preview.png` 1280×640、`readme-hero.png` 1600×600、`app-icon.ico` 多尺寸。
 - `npm run check`、`npm run test:srs`、`node --check app/web/app.js`、`npm run build:web`：通过；Web 内核 2,853,141 bytes / `3fc662d309c79b91d8047ec2379e78c9c41e7739ee63fdf9be18dfb91a5dea98`（音频文件 1707 个 / 25.1 MB）。
 - `npm run verify:interaction`：通过（桌面 + 手机 153/153）。
-- 新 clone（无任何 MP3）构建验证：以 `git checkout-index --all` 导出暂存树到临时目录（0 个 MP3）执行 `npm ci`（103 包）、`node scripts/build.mjs`（退出 0，警告 85 条音频缺失）、`node scripts/build-web.mjs`（2755274 bytes）、`npm run test:srs` 通过；CI 使用同一路径。
+- 新 clone（无任何 MP3）构建验证：以 `git checkout-index --all` 导出暂存树到临时目录（0 个 MP3）执行 `npm ci`（103 包）、`node scripts/build.mjs`（退出 0，警告 85 条音频缺失）、`node scripts/build-web.mjs`（2755274 bytes）、`npm run test:srs` 通过；CI 使用同一路径，并在 `npm run check` 后显式执行 `npm run build` 生成 `data/content.bundle.json` 供 SRS 测试读取。
 - `pwsh -File scripts\release.ps1 -Version 0.38.0`：生成四包与 SHA256；`app.ico` 已进入安装器与 Windows 载荷（`dist/windows/app.ico`、便携 ZIP 含 `app.ico` / `favicon.ico`），APK 内置 `index.html` 含 `app: '0.38.0'`。**注意：本地四包仅限个人使用，不公开分发。**
 - 本地产物：轻量 APK 37,111,105 / `eb9d306d…`；完整 APK 162,690,801 / `2e31e524…`；便携 ZIP 22,111,926 / `0aa92ce8…`；安装包 21,683,512 / `3301022c…`；`dist/SHA256SUMS-0.38.0.txt`。品牌导出 26 文件与品牌手册 9 页已重截目检。
