@@ -784,3 +784,12 @@ M6 若换 SQLite，可改为 zip：`progress.json` + `recordings/` + `manifest.j
 - **前端**：新增 11 个路由（village / grammarlab / studio / wordpacks / dictionary / skits / typeclub / challenge / radio/daily / dialogue/call 与阅读分级视图），增强今日 6 步、31–90 天、拆读自由输入与小测、对话预习、进度页折叠仪表盘；`styles.css` 追加 `.tor-*` 组件样式。
 - **验收**：`npm run check` / `test:srs` / `build:web` 通过；`verify:interaction` **153/153** 通过；新增模块 Playwright 冒烟 0 pageerror。
 - **版本与四包**：0.35.0 / versionCode 65；Web 内核 2,838,823 bytes / `9a53c2ca1593f146ecc9731c9d0cc5021b922fab7bc2b10c05794061352057d0`；轻量 APK 36,776,417 / `f8c3c64d…`；完整 APK 162,356,109 / `a6cecc40…`；便携 ZIP 22,023,874 / `5545af05…`；安装包 21,628,810 / `d1744214…`；`dist/SHA256SUMS-0.35.0.txt`。详见 `docs/45-torikorean-gap-implementation-0.35.0.md`。
+
+---
+
+## 五十八、0.36.0 全页面布局与内容分区优化（2026-12-29，个人非商用）
+
+- **问题**：0.35.0 新增页面与长页面存在标签横滑不可发现、同类入口分散、阅读列表基础/分级重复、移动端阅读行按钮挤压、部分辅助字 10px 与手账播放键偏小。
+- **方案**：统一 `.tor-tabs` 可换行标签栏与折叠区样式；今日页按 6 主题分组并默认折叠 6 步；阅读合并为 20 篇 + 难度筛选；进度页模块进度与收藏收进折叠；词典引导 + 每页 20 条分页；词包四 tab；输出练习室单行仪表盘；语法练习室默认收起句型；拆读调整顺序并补查词；30 天后扩为 9 周；二周目三列、分支对话列表化；学习地图阶段入口补全；辅助字 ≥11px、手账播放键 ≥40px；修正 `rp-06` 重名篇目。
+- **验收**：`node --check` / `npm run check` / `npm run test:srs` / `npm run build:web` / `npm run verify:interaction` **153/153** 通过；双视口（1280×900 / 390×844）51 路由审计 0 横向溢出、每页 1 个 h1、0 可见小字 <11px、0 按钮 <34px、0 pageerror。
+- **版本与四包**：0.36.0 / versionCode 66；Web 内核 2,851,436 bytes / `0be1ccd2a84bdf0f592cb29bf2da031b70889390b1a955dcd8b39274a3f66822`；轻量 APK 36,782,717 / `ed390515…`；完整 APK 162,362,409 / `6d7e3071…`；便携 ZIP 22,026,367 / `f2ecb112…`；安装包 21,630,670 / `d1ebb047…`；`dist/SHA256SUMS-0.36.0.txt`。详见 `docs/46-layout-partition-0.36.0.md`。

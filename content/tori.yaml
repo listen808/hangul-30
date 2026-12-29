@@ -1080,8 +1080,8 @@ readingPlus:
     - id: rp-06
       level: 进阶
       topic: 生活
-      title: 비 오는 날
-      titleZh: 下雨天
+      title: 비 오는 날의 외출
+      titleZh: 雨天外出
       sentences:
         - kr: 오늘은 아침부터 비가 와요.
           zh: 今天从早上开始下雨。

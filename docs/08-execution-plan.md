@@ -600,6 +600,12 @@
 - 验收：`npm run check` / `npm run test:srs` / `npm run build:web` 通过；`normalize`/`mergeProgress` 200 组随机等价 0 差异，方法课四 tab 与原版渲染逐字节一致；`npm run verify:interaction` 双视口 **127/127** 通过、0 pageerror；具名函数 CC>100 归零、>200 行归零（最高 CC 82、最长 190 行）。
 - 版本与产物：0.31.0 / versionCode 61；Web 内核 2,510,056 bytes / `61b390f8…`；四包 30373949 / 155953949 / 17450226 / 17706791；详见 `docs/05-platforms.md` 五十六与 `docs/40-interaction-complexity-0.31.0.md`。
 
+## 0.36.0 全页面布局与内容分区优化执行状态（2026-12-29，个人非商用）
+
+- 状态：完成（全页面布局、内容分区、字号与触控下限、阅读重名篇目修正）
+- 验证：`node --check` / `npm run check` / `npm run build:web` / `npm run test:srs` / `npm run verify:interaction` 153/153 通过；双视口 51 路由布局审计 0 溢出 / 0 过小字号 / 0 过小按钮 / 0 pageerror。
+- 版本与产物：0.36.0 / versionCode 66；Web 内核 2,851,436 bytes / `0be1ccd2a84bdf0f592cb29bf2da031b70889390b1a955dcd8b39274a3f66822`；四包 36,782,717 / 162,362,409 / 22,026,367 / 21,630,670；详见 `docs/05-platforms.md` 五十八与 `docs/46-layout-partition-0.36.0.md`。
+
 ## 0.35.0 对照兔莉韩语缺口补齐执行状态（2026-12-29，个人非商用）
 
 - 依据：`docs/44-torikorean-gap-review-0.34.0.md` 第五节路线；P0/P1/P2 全部按顺序落地，内容原创，不搬运兔莉文案/图像/音频/题库。

@@ -3374,17 +3374,28 @@ function normalize(s) {
       {
         title: '发音与输入', items: [
           { nav: 'letters', ic: 'letters', t: '字母表', d: '40 音 + 口型 + 例词' },
+          { nav: 'village', ic: 'letters', t: '40 音新手村', d: '12 课主线 · 6 类听辨 · 4 组易混' },
           { nav: 'spell', ic: 'spell', t: '拼块与盲拼', d: '三选择拼块 · 软键盘 · 盲拼' },
           { nav: 'phonology', ic: 'phonology', t: '音变规则', d: '7 规则 · 32 例 · 15 组对立' },
           { nav: 'numbers', ic: 'numbers', t: '数字 / 时间', d: '两套数词 · 量词 · 报时间价格' },
-          { nav: 'typing', ic: 'spell', t: '韩语打字', d: '2-set 键盘 · 拼出单词 · 看正确率' }
+          { nav: 'typing', ic: 'spell', t: '韩语打字', d: '2-set 键盘 · 拼出单词 · 看正确率' },
+          { nav: 'typeclub', ic: 'spell', t: '打字闯关', d: '5 关 + 60 秒街机' }
         ]
       },
       {
-        title: '句型与写作', items: [
+        title: '语法与写作', items: [
           { nav: 'grammar', ic: 'grammar', t: PATTERN_COUNT + ' 句型', d: '5 例句 + ' + (PATTERN_COUNT * 3) + ' 槽 · 全量配对' },
+          { nav: 'grammarlab', ic: 'grammar', t: '语法练习室', d: '6 章 · 易错点 · 错题/收藏' },
           { nav: 'writing', ic: 'grammar', t: '写作练习', d: '48 句型 · 选词写句 · 草稿自动保存' },
-          { nav: 'decode', ic: 'phrases', t: '逐层拆读', d: '整句 → 词 → 音节 → 字母 · 点词查义' },
+          { nav: 'studio', ic: 'speak', t: '输出练习室', d: '7 类输出 · 本地校验与自评' },
+          { nav: 'decode', ic: 'phrases', t: '逐层拆读', d: '整句 → 词 → 音节 → 字母 · 点词查义' }
+        ]
+      },
+      {
+        title: '词汇与阅读', items: [
+          { nav: 'wordpacks', ic: 'vocab', t: '主题词包', d: '12 词包 · 36 活用表达 · 生词本拼写' },
+          { nav: 'dictionary', ic: 'review', t: '韩语词典', d: '本机词条 · 首字母 · 拆读收藏' },
+          { nav: 'reading', ic: 'library', t: '分级阅读', d: '基础 8 + 分级 12 + 我的文章' },
           { nav: 'wordbook', ic: 'vocab', t: '生词本', d: (state.wordbook || []).length + ' 词 · 乱序闪卡 / 一键转卡' }
         ]
       },
@@ -3393,13 +3404,20 @@ function normalize(s) {
           { nav: 'speak', ic: 'speak', t: '跟读录音', d: '原声 / 我的，AB 对比' },
           { nav: 'dialogue', ic: 'dialogue', t: '分支对话', d: Object.keys(DIALOGUES).length + ' 场景 · 回应录音自评' },
           { nav: 'radio', ic: 'listen', t: '精听电台', d: Object.keys(DIALOGUES).length + ' 场景 · 盲听 / 逐句 / 连听' },
-          { nav: 'post30', ic: 'final', t: '30 天后延展', d: '31–60 天 · 4 周路线' },
+          { nav: 'radio/daily', ic: 'listen', t: '每日电台', d: '1–3 分钟三档 · 往期 7 天' },
+          { nav: 'skits', ic: 'dialogue', t: '短剧台词卡', d: '4 段 90 秒 · 跟读录音' },
           { nav: 'intro', ic: 'intro', t: '1 分钟自介', d: '60 秒 · 录音 · 自评' }
         ]
       },
       {
+        title: '计划与挑战', items: [
+          { nav: 'post30', ic: 'final', t: '30 天后延展', d: '31–90 天 · 12 周路线' },
+          { nav: 'challenge', ic: 'final', t: '二周目挑战', d: '贴纸墙 · 毕业卡 · 三种严模式' },
+          { nav: 'map', ic: 'intro', t: '学习地图', d: '全部入口 · 进度总览 · 下一步' }
+        ]
+      },
+      {
         title: '测验与工具', items: [
-          { nav: 'map', ic: 'intro', t: '学习地图', d: '全部入口 · 进度总览 · 下一步' },
           { nav: 'check', ic: 'check', t: '拼读自测', d: '20 词 · 3 秒 · 最弱 5 音' },
           { nav: 'review', ic: 'review', t: '学习回顾', d: '逐卡答案 · 最近 30 天 · 错题筛选' },
           { nav: 'quiz/sound', ic: 'sound', t: '40 音抽样', d: '从 40 音里抽 20 题' },
@@ -3411,20 +3429,6 @@ function normalize(s) {
           { nav: 'search', ic: 'review', t: '搜索本机', d: '字母 · 场景 · 句型 · 词汇' },
           { nav: 'library', ic: 'library', t: '学习素材', d: '来源链接 · 卡片草稿' },
           { nav: 'start', ic: 'intro', t: '3 分钟上手', d: '目标 · 三件事 · 开始' }
-        ]
-      },
-      {
-        title: '0.35.0 · 兔莉对照补齐', items: [
-          { nav: 'village', ic: 'letters', t: '40 音新手村', d: '12 课主线 · 6 类听辨 · 4 组易混' },
-          { nav: 'grammarlab', ic: 'grammar', t: '语法练习室', d: '6 章 · 易错点 · 错题/收藏' },
-          { nav: 'studio', ic: 'speak', t: '输出练习室', d: '翻译/仿写/话题/口语/复述 + 仪表盘' },
-          { nav: 'wordpacks', ic: 'vocab', t: '主题词包', d: '12 词包 · 36 活用表达 · 生词本拼写' },
-          { nav: 'dictionary', ic: 'review', t: '韩语词典', d: '本机词条 · 首字母 · 拆读收藏' },
-          { nav: 'reading', ic: 'library', t: '分级阅读', d: '基础 8 + 分级 12 + 我的文章' },
-          { nav: 'radio/daily', ic: 'listen', t: '每日电台', d: '1–3 分钟三档 · 往期 7 天' },
-          { nav: 'skits', ic: 'dialogue', t: '短剧台词卡', d: '4 段 90 秒 · 跟读录音' },
-          { nav: 'typeclub', ic: 'spell', t: '打字闯关', d: '5 关 + 60 秒街机' },
-          { nav: 'challenge', ic: 'final', t: '二周目挑战', d: '贴纸墙 · 毕业卡 · 三种严模式' }
         ]
       }
     ]
@@ -3503,20 +3507,20 @@ function normalize(s) {
           { k: 'review', t: '回顾 1 句', d: '回看今日一句或错题本', nav: 'review' }
         ]
         var doneN = defs.filter(function (x) { return x.k === 'story' ? !!(ps.story && ps.story.trim()) : !!ps[x.k] }).length
-        return '<section class="soft tor-today6"><div class="between"><div><div class="eyebrow">今日 6 步微计划</div><h2 style="margin-top:2px">' + doneN + ' / 6 已完成</h2></div>' +
-          (ps.radio ? '<span class="chip">每日电台已加入</span>' : '<button class="btn ghost small" data-nav="radio/daily">去听每日电台</button>') + '</div>' +
+        return '<details class="soft tor-today6"><summary class="tor-today6-sum"><span><b>今日 6 步微计划</b> <span class="small muted">· ' + doneN + ' / 6 已完成</span></span><span class="small muted">' + (ps.radio ? '每日电台已加入' : '展开挑选') + '</span></summary>' +
           '<div class="tor-stepgrid">' + defs.map(function (st) {
             var done = st.k === 'story' ? !!(ps.story && ps.story.trim()) : !!ps[st.k]
             if (st.k === 'story') {
-              return '<div class="tor-step' + (done ? ' ok' : '') + '"><div class="tor-step-h"><b>' + st.t + '</b><span class="tiny muted">' + st.d + '</span></div>' +
+              return '<div class="tor-step tor-step-story' + (done ? ' ok' : '') + '"><div class="tor-step-h"><b>' + st.t + '</b><span class="small muted">' + st.d + '</span></div>' +
                 '<input id="torTodayStory" class="drill-input tor-input small" type="text" value="' + torEsc(ps.story || '') + '" placeholder="例：오늘은 친구와 커피를 마셨어요.">' +
                 '<button type="button" class="btn ghost small" data-action="tor-today-story-save">' + (done ? '已保存 ✓' : '保存这句') + '</button></div>'
             }
-            return '<div class="tor-step' + (done ? ' ok' : '') + '"><div class="tor-step-h"><b>' + st.t + '</b><span class="tiny muted">' + st.d + '</span></div>' +
+            return '<div class="tor-step' + (done ? ' ok' : '') + '"><div class="tor-step-h"><b>' + st.t + '</b><span class="small muted">' + st.d + '</span></div>' +
               '<div class="row wrap" style="margin-top:6px"><button type="button" class="btn ghost small" data-nav="' + st.nav + '">去完成 →</button>' +
               '<button type="button" class="chip' + (done ? ' on' : '') + '" data-action="tor-today-tick" data-step="' + st.k + '" aria-pressed="' + (done ? 'true' : 'false') + '">' + (done ? '✓ 完成' : '标记完成') + '</button></div></div>'
           }).join('') + '</div>' +
-          '<p class="tiny muted" style="margin-top:var(--sp-2)">没有硬性顺序：选一个最容易启动的步骤先做，6 步都完成即为今日打勾。</p></section>'
+          '<div class="row wrap" style="margin-top:var(--sp-2)"><button class="btn ghost small" data-nav="radio/daily">去听每日电台</button></div>' +
+          '<p class="small muted" style="margin-top:var(--sp-2)">没有硬性顺序：选一个最容易启动的步骤先做，6 步都完成即为今日打勾。</p></details>'
       })() +
       (function () {
         var tk = p && p.takeaway
@@ -6530,10 +6534,10 @@ function normalize(s) {
     var tab = TOR_UI.readTab || 'graded'
     var donePlus = arts.filter(function (a) { return state.readingPlus.done[a.id] }).length
     var doneBase = stories.filter(function (s) { return state.reading.read[s.id] }).length
-    var tabs = '<div class="scenechips tor-lsn-chips">' +
-      '<button type="button" class="chip' + (tab === 'graded' ? ' on' : '') + '" data-action="tor-read-tab" data-tab="graded">分级阅读</button>' +
-      '<button type="button" class="chip' + (tab === 'mine' ? ' on' : '') + '" data-action="tor-read-tab" data-tab="mine">我的文章</button>' +
-      '<button type="button" class="chip' + (tab === 'fav' ? ' on' : '') + '" data-action="tor-read-tab" data-tab="fav">收藏句子（' + torArr(state.readingPlus.fav).length + '）</button></div>'
+    var tabs = '<div class="tor-tabs tor-tabs-wrap">' +
+      '<button type="button" class="chip' + (tab === 'graded' ? ' on' : '') + '" data-action="tor-read-tab" data-tab="graded">分级阅读 · ' + (stories.length + arts.length) + '</button>' +
+      '<button type="button" class="chip' + (tab === 'mine' ? ' on' : '') + '" data-action="tor-read-tab" data-tab="mine">我的文章' + (mine.length ? ' · ' + mine.length : '') + '</button>' +
+      '<button type="button" class="chip' + (tab === 'fav' ? ' on' : '') + '" data-action="tor-read-tab" data-tab="fav">收藏句子 · ' + torArr(state.readingPlus.fav).length + '</button></div>'
     var body = ''
     if (tab === 'mine') {
       var myDraftTitle = TOR_UI.myArticleTitle || '', myDraftText = TOR_UI.myArticleDraft || ''
@@ -6541,7 +6545,7 @@ function normalize(s) {
         '<p class="small muted" style="margin:8px 0 0">适合放自己读过的短文、课文或歌词；按换行和句末标点自动切句，逐句可朗读（有离线音轨的句子）和拆读，只存本机。</p>' +
         '<label class="sr-only" for="torMyArticleTitle">文章标题</label><input id="torMyArticleTitle" class="drill-input tor-input" type="text" value="' + torEsc(myDraftTitle) + '" placeholder="文章标题（可不填）">' +
         '<label class="sr-only" for="torMyArticleInput">文章正文</label><textarea id="torMyArticleInput" class="drill-input tor-textarea" rows="5" placeholder="粘贴韩语文章，或选一个 .txt 文件…">' + torEsc(myDraftText) + '</textarea>' +
-        '<div class="row wrap" style="margin-top:var(--sp-2)"><input id="torMyArticleFile" type="file" accept=".txt,text/plain" class="tor-file"><span class="tiny muted">仅本地读取 .txt（UTF-8）</span></div>' +
+        '<div class="row wrap" style="margin-top:var(--sp-2)"><input id="torMyArticleFile" type="file" accept=".txt,text/plain" class="tor-file"><span class="small muted">仅本地读取 .txt（UTF-8）</span></div>' +
         '<button type="button" class="btn primary small" data-action="tor-myarticle-add" style="margin-top:var(--sp-2)">保存并切句</button></section>' +
         (mine.length ? '<div class="tor-mylist">' + mine.map(function (m) {
           var read = !!state.readingPlus.done[m.id]
@@ -6551,33 +6555,40 @@ function normalize(s) {
     } else if (tab === 'fav') {
       var favs = torArr(state.readingPlus.fav)
       body = favs.length ? '<div class="tor-sentfavs">' + favs.map(function (f, fi) {
-        return '<div class="tor-sentfav"><div><span class="korean">' + torEsc(f.kr) + '</span><div class="small muted">' + torEsc(f.zh || '') + ' · <span class="tiny">' + torEsc(f.src || '') + '</span></div></div>' +
+        return '<div class="tor-sentfav"><div><span class="korean">' + torEsc(f.kr) + '</span><div class="small muted">' + torEsc(f.zh || '') + ' · <span class="small">' + torEsc(f.src || '') + '</span></div></div>' +
           '<span class="row tight">' + (C.audioMap && C.audioMap[f.kr] ? '<button class="icon-btn" data-say="' + torEsc(f.kr) + '">♪</button>' : '') +
           '<button class="icon-btn" data-action="tor-rp-fav-del" data-i="' + fi + '" aria-label="取消收藏句子">×</button></span></div>'
       }).join('') + '</div>' : '<p class="small muted" style="margin-top:var(--sp-3)">还没有收藏句子；在分级阅读里点句子右侧 ☆ 收藏。</p>'
     } else {
-      var plusByLevel = TOR_RP_LEVELS.map(function (lv) {
-        var arr = arts.filter(function (a) { return a.level === lv })
-        if (!arr.length) return ''
-        return '<div class="tor-level-block"><div class="between"><h3 style="margin:0">' + lv + ' · ' + arr.length + ' 篇</h3><span class="tiny muted">每篇 4–6 句 · 2 题</span></div>' +
-          '<div class="quickgrid tor-two">' + arr.map(function (a) {
-            var done = !!state.readingPlus.done[a.id]
-            var qz = state.readingPlus.quiz && state.readingPlus.quiz[a.id]
-            return '<button type="button" class="quick' + (done ? ' is-read' : '') + '" data-nav="reading/' + torEsc(a.id) + '"><div class="t"><span class="korean">' + torEsc(a.title) + '</span></div><div class="d">' + torEsc(a.titleZh) + ' · ' + a.sentences.length + ' 句 · ' + (done ? '已读' : '未读') + (qz && qz.ok ? ' · 已答对' : '') + '</div></button>'
-          }).join('') + '</div></div>'
-      }).join('')
-      body = '<section class="soft tor-card"><div class="between"><div><div class="eyebrow">基础 8 篇</div><h2 style="margin-top:2px">A1–A2 六句短故事</h2></div><span class="chip">' + doneBase + ' / ' + stories.length + '</span></div>' +
-        '<div class="quickgrid reading-list tor-two" style="margin-top:var(--sp-2)">' + stories.map(function (s, i) {
+      var lv = TOR_UI.readLevel || 'all'
+      var levels = [['all', '全部 ' + (stories.length + arts.length)], ['base', '基础 ' + stories.length]].concat(TOR_RP_LEVELS.map(function (x) {
+        return [x, x + ' ' + arts.filter(function (a) { return a.level === x }).length]
+      }))
+      var cards = []
+      if (lv === 'all' || lv === 'base') {
+        stories.forEach(function (s, i) {
           var read = !!state.reading.read[s.id]
-          return '<button class="quick reading-card' + (read ? ' is-read' : '') + '" data-nav="reading/' + esc(s.id) + '"><div class="t">' + stickerSvg('story', i, s.id) + '<span class="korean">' + esc(s.title) + '</span></div><div class="d">' + esc(s.titleZh) + ' · ' + esc(s.level) + ' · ' + s.sentences.length + ' 句 · ' + (read ? '已读' : '未读') + '</div></button>'
-        }).join('') + '</div></section>' +
-        '<section class="soft tor-card" style="margin-top:var(--sp-3)"><div class="between"><div><div class="eyebrow">分级阅读 · 12 篇</div><h2 style="margin-top:2px">入门 → 精通 6 档</h2></div><span class="chip">' + donePlus + ' / ' + arts.length + '</span></div>' + plusByLevel + '</section>'
+          cards.push('<button class="quick reading-card' + (read ? ' is-read' : '') + '" data-nav="reading/' + esc(s.id) + '"><div class="t">' + stickerSvg('story', i, s.id) + '<span class="korean">' + esc(s.title) + '</span></div><div class="d">基础 · ' + esc(s.level) + ' · ' + s.sentences.length + ' 句 · ' + (read ? '已读' : '未读') + '</div></button>')
+        })
+      }
+      if (lv === 'all' || lv !== 'base') {
+        arts.filter(function (a) { return lv === 'all' || a.level === lv }).forEach(function (a) {
+          var done = !!state.readingPlus.done[a.id]
+          var qz = state.readingPlus.quiz && state.readingPlus.quiz[a.id]
+          cards.push('<button type="button" class="quick reading-card' + (done ? ' is-read' : '') + '" data-nav="reading/' + torEsc(a.id) + '"><div class="t"><span class="korean">' + torEsc(a.title) + '</span></div><div class="d">' + torEsc(a.level) + ' · ' + torEsc(a.titleZh) + ' · ' + a.sentences.length + ' 句 · ' + (done ? '已读' : '未读') + (qz && qz.ok ? ' · 已答对' : '') + '</div></button>')
+        })
+      }
+      body = '<div class="between" style="margin-top:var(--sp-2)"><span class="small muted">基础 ' + doneBase + '/' + stories.length + ' · 分级 ' + donePlus + '/' + arts.length + '（每篇 4–6 句 · 2 题）</span></div>' +
+        '<div class="tor-tabs tor-tabs-wrap tor-level-tabs" style="margin-top:var(--sp-2)">' + levels.map(function (x) {
+          return '<button type="button" class="chip' + (lv === x[0] ? ' on' : '') + '" data-action="tor-read-level" data-level="' + torEsc(x[0]) + '">' + torEsc(x[1]) + '</button>'
+        }).join('') + '</div>' +
+        (cards.length ? '<div class="quickgrid reading-list tor-two" style="margin-top:var(--sp-2)">' + cards.join('') + '</div>' : '<p class="small muted" style="margin-top:var(--sp-3)">这个难度暂时没有文章。</p>')
     }
     return '<div class="page reading-page">' +
       pageHead({ back: '今日', eyebrow: 'Reading · 分级阅读', title: '阅读拓展', desc: '基础 8 篇 + 分级 12 篇（入门 → 精通，每篇 2 题）+ 我的文章，逐句听、点词、拆读、收藏句子。', right: '<span class="chip">' + (doneBase + donePlus) + ' / ' + (stories.length + arts.length) + '</span>' }) +
-      torGuide('分级阅读与我的文章', '按难度挑一篇，先盲听整篇，再逐句点 ♪ 和拆读，最后做 2 道理解题；也可以导入自己的韩语文章。', ['分级阅读按 6 档排列，点开一篇', '逐句听、点「词」查义、拆读、☆ 收藏句子', '读完后标记已读并做 2 道理解题'], '去词典查词', 'dictionary') +
       tabs + '<div style="margin-top:var(--sp-3)">' + body + '</div>' +
-      '<div class="footer-note">分级阅读 12 篇与题目为 0.35.0 自写原创、音频随包离线；我的文章只存本机，不做翻译和 AI 讲解。</div></div>'
+      '<details class="soft tor-guide-fold" style="margin-top:var(--sp-3)"><summary>阅读方法：先盲听整篇，再逐句听、点词、拆读，最后做 2 题</summary><p class="small muted" style="margin:var(--sp-2) 0 0">按难度挑一篇，先盲听整篇，再逐句点 ♪ 和拆读，最后做 2 道理解题；也可以导入自己的韩语文章。想查词可去词典。<button type="button" class="btn ghost small" data-nav="dictionary">去词典</button></p></details>' +
+      '<div class="footer-note">分级阅读 12 篇与题目为自写原创、音频随包离线；我的文章只存本机，不做翻译和 AI 讲解。</div></div>'
   }
   function torPlusArticleView(a) {
     var done = !!state.readingPlus.done[a.id]
@@ -6607,10 +6618,10 @@ function normalize(s) {
         '<span class="reading-n" aria-label="第 ' + (i + 1) + ' 句">' + (i + 1) + '</span>' +
         '<div class="reading-copy"><div class="korean reading-kr">' + torEsc(line.kr) + '</div>' +
         '<div class="small muted reading-zh' + (hidden ? ' is-hidden' : '') + '">' + torEsc(line.zh) + '</div>' + wordRow + '</div>' +
-        '<span class="row tight">' + (C.audioMap && C.audioMap[line.kr] ? '<button class="icon-btn" data-say="' + torEsc(line.kr) + '" aria-label="播放第 ' + (i + 1) + ' 句">♪</button>' : '') +
+        '<div class="reading-actions">' + (C.audioMap && C.audioMap[line.kr] ? '<button class="icon-btn" data-say="' + torEsc(line.kr) + '" aria-label="播放第 ' + (i + 1) + ' 句">♪</button>' : '') +
         '<button type="button" class="chip" data-action="tor-rp-words" data-key="' + torEsc(fkey) + '">词</button>' +
         '<button type="button" class="icon-btn" data-action="tor-rp-sent-fav" data-aid="' + torEsc(a.id) + '" data-i="' + i + '" aria-pressed="' + (faved ? 'true' : 'false') + '" aria-label="收藏句子">' + (faved ? '★' : '☆') + '</button>' +
-        '<button type="button" class="chip" data-nav="' + torEsc(decodeHref(line.kr, line.zh, a.title, { k: 'reading', id: a.id, i: i })) + '">拆读</button></span></div>'
+        '<button type="button" class="chip" data-nav="' + torEsc(decodeHref(line.kr, line.zh, a.title, { k: 'reading', id: a.id, i: i })) + '">拆读</button></div></div>'
     }).join('')
     var quizHtml = '<section class="soft tor-card" style="margin-top:var(--sp-3)"><div class="between"><h2>读懂了吗 · ' + a.quiz.length + ' 题</h2>' +
       '<span class="chip">' + (qz.ok ? '已答对' : '未全对') + '</span></div>' +
@@ -6643,9 +6654,9 @@ function normalize(s) {
     var linesHtml = (m.lines || []).map(function (ln, i) {
       return '<div class="reading-line"><span class="reading-n">' + (i + 1) + '</span>' +
         '<div class="reading-copy"><div class="korean reading-kr">' + torEsc(ln) + '</div><div class="small muted reading-zh' + (hidden ? ' is-hidden' : '') + '">（无内置译文）</div></div>' +
-        '<span class="row tight">' + (C.audioMap && C.audioMap[ln] ? '<button class="icon-btn" data-say="' + torEsc(ln) + '" aria-label="播放">♪</button>' : '') +
+        '<div class="reading-actions">' + (C.audioMap && C.audioMap[ln] ? '<button class="icon-btn" data-say="' + torEsc(ln) + '" aria-label="播放">♪</button>' : '') +
         '<button type="button" class="icon-btn" data-action="tor-rp-sent-fav" data-aid="' + torEsc(m.id) + '" data-i="' + i + '" aria-label="收藏句子">☆</button>' +
-        '<button type="button" class="chip" data-nav="' + torEsc(decodeHref(ln, '', m.title, { k: 'my', id: m.id, i: i })) + '">拆读</button></span></div>'
+        '<button type="button" class="chip" data-nav="' + torEsc(decodeHref(ln, '', m.title, { k: 'my', id: m.id, i: i })) + '">拆读</button></div></div>'
     }).join('')
     return '<div class="page reading-page">' +
       pageHead({ back: '我的文章', eyebrow: 'Reading · 我的文章 · ' + (m.lines || []).length + ' 句', title: m.title, desc: '你自己导入的韩语短文；本地切句，逐句拆读与收藏。', right: '<span class="chip">' + (done ? '已读' : '未读') + '</span>' }) +
@@ -6687,8 +6698,8 @@ function normalize(s) {
       return '<div class="reading-line' + (heard ? ' is-heard' : '') + (decoded ? ' is-decoded' : '') + '" data-read-idx="' + esc(story.id) + '-' + i + '">' +
         '<span class="reading-n" aria-label="第 ' + (i + 1) + ' 句' + (heard ? '，已听' : '') + (decoded ? '，已拆读' : '') + '">' + (heard ? '✓' : (i + 1)) + '</span>' +
         '<div class="reading-copy"><div class="korean reading-kr">' + esc(line.kr) + '</div><div class="small muted reading-zh' + (readingZhHidden ? ' is-hidden' : '') + '">' + esc(line.zh) + '</div></div>' +
-        '<span class="row tight">' + (C.audioMap && C.audioMap[line.kr] ? '<button class="icon-btn" data-say="' + esc(line.kr) + '" data-read-hear="' + esc(story.id) + '|' + i + '" aria-label="播放第 ' + (i + 1) + ' 句">♪</button>' : '') +
-        '<button class="chip" data-nav="' + esc(decodeHref(line.kr, line.zh, story.title, { k: 'reading', id: story.id, i: i })) + '" data-read-decode="' + esc(story.id) + '|' + i + '">拆读</button></span></div>'
+        '<div class="reading-actions">' + (C.audioMap && C.audioMap[line.kr] ? '<button class="icon-btn" data-say="' + esc(line.kr) + '" data-read-hear="' + esc(story.id) + '|' + i + '" aria-label="播放第 ' + (i + 1) + ' 句">♪</button>' : '') +
+        '<button class="chip" data-nav="' + esc(decodeHref(line.kr, line.zh, story.title, { k: 'reading', id: story.id, i: i })) + '" data-read-decode="' + esc(story.id) + '|' + i + '">拆读</button></div></div>'
     }).join('')
     var quizHtml = ''
     if (quiz) {
@@ -6763,7 +6774,7 @@ function normalize(s) {
     return Object.prototype.hasOwnProperty.call(manual, key)
   }
   function torDay90List() {
-    var themes = ['点餐与咖啡', '问路与交通', '购物与付款', '看病与买药', '租房与家务', '聚会与社交', '旅行与计划', '复习与输出']
+    var themes = ['点餐与咖啡', '问路与交通', '购物与付款', '看病与买药', '租房与家务', '聚会与社交', '旅行与计划', '复习与输出', '综合冲刺与毕业']
     var cmds = [
       ['听 1 期每日电台并跟读 3 句', 'radio/daily'],
       ['学 1 个主题词包并拼写 5 个词', 'wordpacks'],
@@ -6786,7 +6797,7 @@ function normalize(s) {
     var done = state.day90.done || {}
     var doneN = list.filter(function (x) { return !!done[String(x.day)] }).length
     var curDay = Math.max(31, Math.min(90, dayIndex()))
-    var curWeek = Math.min(12, 5 + Math.floor((curDay - 31) / 7))
+    var curWeek = dayIndex() >= 31 ? Math.min(13, 5 + Math.floor((curDay - 31) / 7)) : 0
     var weeks = {}
     list.forEach(function (x) { (weeks[x.week] = weeks[x.week] || []).push(x) })
     var blocks = Object.keys(weeks).map(function (wk) {
@@ -6803,7 +6814,7 @@ function normalize(s) {
         }).join('') + '</div></details>'
     }).join('')
     return '<section style="margin-top:var(--sp-5)"><div class="between zone-head"><h2>31–90 天 · 60 天轻剧情线</h2><span class="chip">' + doneN + ' / 60 天</span></div>' +
-      '<p class="small muted" style="margin:0 0 var(--sp-2)">8 周生活主题，每天只做 1 个 5–10 分钟的小任务；完成后在 <button type="button" class="chip" data-nav="challenge">二周目与毕业页</button> 看 30 天贴纸墙与毕业卡。</p>' +
+      '<p class="small muted" style="margin:0 0 var(--sp-2)">9 周生活主题，每天只做 1 个 5–10 分钟的小任务；完成后去二周目页看贴纸墙与毕业卡。</p>' +
       blocks + '</section>'
   }
 
@@ -6817,7 +6828,7 @@ function normalize(s) {
     })
     var curWeek = Math.max(1, Math.min(weeks.length || 1, Math.floor(Math.max(0, dayIndex() - 30) / 7) + 1))
     return '<div class="page extension-page">' +
-      pageHead({ back: '今日', eyebrow: 'Post-30 · 31–60 天', title: '30 天后延展', desc: '4 周路线：复习回炉 → 句型进阶 → 情景应用 → 结业挑战。默认展开本周，其他周点开看；完成对应模块会自动回写勾选，也可以手动改。', right: '<span class="chip">' + done + ' / ' + total + '</span>' }) +
+      pageHead({ back: '今日', eyebrow: 'Post-30 · 31–90 天', title: '30 天后延展', desc: '前 4 周复习回炉 → 句型进阶 → 情景应用 → 结业挑战，再接 31–90 天 60 天轻剧情线。默认展开当前周，完成对应模块会自动回写勾选。', right: '<span class="chip">' + done + ' / ' + total + '</span>' }) +
       (weeks.map(function (w, wi) {
         var wdone = 0, wtotal = w.tasks.length + 1
         w.tasks.forEach(function (t, i) { if (extTaskDone('w' + w.id + '-t' + i, t.nav)) wdone++ })
@@ -6840,9 +6851,9 @@ function normalize(s) {
           '<div class="tiny muted" style="margin-top:var(--sp-2)">本周进度 ' + wdone + ' / ' + wtotal + (isCur ? ' · 当前周' : '') + '</div>' +
         '</details>'
       }).join('')) +
-      torGuide('30 天后延展与 60 天轻剧情线', '前 4 周继续巩固，31–90 天每天只做 1 个小任务；不追求强度，追求每天碰一下韩语。', ['本周路线会自动展开', '完成对应模块自动回写勾选，也可手动点', '往下滚动进入 31–90 天轻剧情线'], '去二周目挑战', 'challenge') +
       torDay90Html() +
-      '<div class="row wrap" style="margin-top:var(--sp-4)"><button type="button" class="btn primary small" data-nav="challenge">30 天贴纸墙 / 毕业卡 / 二周目挑战 →</button><button type="button" class="btn ghost small" data-nav="studio">去输出练习室</button></div>' +
+      '<details class="soft tor-guide-fold" style="margin-top:var(--sp-3)"><summary>延展方法：本周路线自动展开，完成对应模块自动回写勾选，也可手动点</summary><p class="small muted" style="margin:var(--sp-2) 0 0">前 4 周继续巩固，31–90 天每天只做 1 个小任务；不追求强度，追求每天碰一下韩语。想集中练习可去 <button type="button" class="btn ghost small" data-nav="challenge">二周目挑战</button></p></details>' +
+      '<div class="row wrap" style="margin-top:var(--sp-4)"><button type="button" class="btn primary small" data-nav="challenge">二周目与毕业页 · 贴纸墙 / 毕业卡 →</button><button type="button" class="btn ghost small" data-nav="studio">去输出练习室</button></div>' +
       '<div class="footer-note">延展路线复用本机已有卡片、场景、句型、对话、微阅读和测验；完成对应模块会自动打勾（标注「自动完成」），手动点勾可覆盖；之后仍按 SRS 继续复习到期卡。</div>' +
       '</div>'
   }
@@ -7072,10 +7083,9 @@ function normalize(s) {
     }
     return '<div class="page radio-page">' +
       pageHead({ back: '精听电台', eyebrow: 'Radio · 每日电台' + (offset ? ' · 往期' : ' · 今日'), title: offset ? dateStr + ' 往期' : '每日电台', desc: '每天按日期固定抽 1 个场景，生成 1 / 2 / 3 分钟三档精听；支持盲听、逐句、整段连播，可收藏和加入今日计划。', right: '<span class="chip">连续 ' + (rd.streak || 0) + ' 天</span>' }) +
-      torGuide('每日电台', '每天来听 1–3 分钟：先盲听整段，再逐句听，最后开原文对照；听完点「完成收听」记连续天数。', ['先选 1 / 2 / 3 分钟档位', '点整段连播盲听，再逐句听', '点「听完了」记录连续天数，可加入今日计划'], '回精听电台列表', 'radio') +
       '<section class="soft tor-card"><div class="between"><div><div class="eyebrow">' + torEsc(dateStr) + ' · ' + torEsc(plan.scene) + '</div><h2 style="margin-top:2px"><span class="korean">' + torEsc(plan.title) + '</span></h2></div>' +
       '<button type="button" class="icon-btn" data-action="tor-radio-fav" data-scene="' + torEsc(plan.sceneId) + '" aria-pressed="' + (faved ? 'true' : 'false') + '">' + (faved ? '★' : '☆') + '</button></div>' +
-      '<div class="scenechips" style="margin-top:var(--sp-2)">' + levels.map(function (lv) {
+      '<div class="tor-three-grid" style="margin-top:var(--sp-2)">' + levels.map(function (lv) {
         return '<button type="button" class="chip' + (level === lv[0] ? ' on' : '') + '" data-action="tor-radio-level" data-level="' + lv[0] + '">' + lv[1] + ' · ' + Math.min(lv[2], radioLines(plan.sceneId).length) + ' 句</button>'
       }).join('') + '</div>' +
       '<div class="row wrap" style="margin-top:var(--sp-3)">' +
@@ -7086,8 +7096,9 @@ function normalize(s) {
         '<button type="button" class="btn ghost small" data-action="tor-radio-add"' + (added ? ' disabled' : '') + '>' + (added ? '已加入今日计划' : '加入今日计划') + '</button>' +
       '</div></section>' +
       '<div class="tor-radiolines" style="margin-top:var(--sp-3)">' + linesHtml + '</div>' +
-      '<section class="soft" style="margin-top:var(--sp-3)"><div class="between"><h3 style="margin:0">往期 7 天</h3><span class="tiny muted">点日期切回往期</span></div>' +
-      '<div class="scenechips" style="margin-top:var(--sp-2)">' + (offset ? '<button type="button" class="chip" data-action="tor-radio-offset" data-offset="0">回今日</button>' : '') + past + '</div></section>' +
+      '<section class="soft" style="margin-top:var(--sp-3)"><div class="between"><h3 style="margin:0">往期 7 天</h3><span class="small muted">点日期切回往期</span></div>' +
+      '<div class="tor-tabs tor-tabs-wrap" style="margin-top:var(--sp-2)">' + (offset ? '<button type="button" class="chip" data-action="tor-radio-offset" data-offset="0">回今日</button>' : '') + past + '</div></section>' +
+      '<details class="soft tor-guide-fold" style="margin-top:var(--sp-3)"><summary>每日电台方法：先盲听整段，再逐句听，最后开原文对照</summary><p class="small muted" style="margin:var(--sp-2) 0 0">每天来听 1–3 分钟，听完点「听完了」记录连续天数，可加入今日计划。</p></details>' +
       '<div class="footer-note">每日电台在本机按日期从 15 个场景中稳定抽取并截取句子，不联网、不生成新音频；音频全部来自随包离线对话音轨。</div></div>'
   }
 
@@ -7631,10 +7642,12 @@ function normalize(s) {
         title: '从零开始', desc: '先看懂字、拼出音、打出来。', items: [
           { nav: 'start', ic: 'intro', t: '3 分钟上手', d: '目标 · 三件事 · 从哪开始' },
           { nav: 'letters', ic: 'letters', t: '40 音字母表', d: '元音 / 辅音 / 收音 + 口型例词', prog: lm.seen + ' / ' + lm.total + ' 已看', pct: lm.total ? lm.seen / lm.total * 100 : 0 },
+          { nav: 'village', ic: 'letters', t: '40 音新手村', d: '12 课主线 · 6 类听辨 · 4 组易混', prog: '分 12 小步走', pct: null },
           { nav: 'spell', ic: 'spell', t: '拼块与盲拼', d: '三选择拼块 · 软键盘 · 盲拼', prog: '已跑 ' + (state.spell.runs || []).length + ' 轮', pct: null },
           { nav: 'phonology', ic: 'phonology', t: '音变规则', d: '7 规则 · 例词 · 听辨对立', prog: '已测 ' + ((state.phonology.runs || []).length + (state.phonology.listenRuns || []).length) + ' 轮', pct: null },
           { nav: 'numbers', ic: 'numbers', t: '数字 / 时间', d: '两套数词 · 量词 · 报时间价格' },
-          { nav: 'typing', ic: 'spell', t: '韩语打字', d: '2-set 键盘 · 拼出单词 · 正确率', prog: '已通过 ' + typingPassed + ' 词', pct: Math.min(100, typingPassed / 20 * 100) }
+          { nav: 'typing', ic: 'spell', t: '韩语打字', d: '2-set 键盘 · 拼出单词 · 正确率', prog: '已通过 ' + typingPassed + ' 词', pct: Math.min(100, typingPassed / 20 * 100) },
+          { nav: 'typeclub', ic: 'spell', t: '打字闯关', d: '5 关 + 60 秒街机', prog: '键位 → 段落', pct: null }
         ]
       },
       {
@@ -7650,18 +7663,24 @@ function normalize(s) {
           { nav: 'cards', ic: 'cards', t: '间隔复习卡', d: '到期复习 + 今日新卡 · FSRS', prog: learned + ' / ' + totalCardN + ' 已学', pct: totalCardN ? learned / totalCardN * 100 : 0 },
           { nav: 'journal', ic: 'review', t: '今日手账', d: '3 个词 · 今日一句 · 自动保存', prog: journalN + ' 天有笔记', pct: Math.min(100, journalN / 30 * 100) },
           { nav: 'practice', ic: 'review', t: '练习中心', d: '错题重做 · 5/10/20 分钟短组', prog: (state.mistakes || []).length + ' 道待重做', pct: null },
-          { nav: 'post30', ic: 'final', t: '30 天后延展', d: '31–60 天 · 4 周路线自动打勾', prog: '已勾 ' + Object.keys(state.extension.manual || {}).length + ' 项', pct: null },
+          { nav: 'post30', ic: 'final', t: '30 天后延展', d: '31–90 天 · 60 天轻剧情线', prog: '已勾 ' + Object.keys(state.extension.manual || {}).length + ' 项', pct: null },
           { nav: 'final', ic: 'final', t: '结营综合测试', d: '六项综合 + 100 词口述', prog: state.final && state.final.last ? '最近 ' + state.final.last.score + ' 分' : '还没测', pct: null }
         ]
       },
       {
-        title: '把韩语用起来', desc: '听、说、读、写、拆，全部围绕真实场景。', items: [
+        title: '把韩语用起来', desc: '听、说、读、写、拆、查，全部围绕真实场景。', items: [
           { nav: 'phrases', ic: 'phrases', t: '场景句', d: '场景分类 · 跟读 · 整组连播', prog: speakHeard + ' / ' + phraseTotal + ' 已听', pct: phraseTotal ? speakHeard / phraseTotal * 100 : 0 },
           { nav: 'dialogue', ic: 'dialogue', t: '分支对话', d: dlgKeys.length + ' 场景 · 回应录音自评', prog: dlgDone + ' / ' + dlgKeys.length + ' 走完', pct: dlgKeys.length ? dlgDone / dlgKeys.length * 100 : 0 },
-          { nav: 'radio', ic: 'listen', t: '精听电台', d: dlgKeys.length + ' 段对话 · 盲听 / 逐句 / 连听', prog: radioHeard + ' / ' + radioTotal + ' 句已听', pct: radioTotal ? radioHeard / radioTotal * 100 : 0 },
+          { nav: 'radio', ic: 'listen', t: '精听电台', d: '15 场景 · 盲听 / 逐句 / 连听', prog: radioHeard + ' / ' + radioTotal + ' 句已听', pct: radioTotal ? radioHeard / radioTotal * 100 : 0 },
+          { nav: 'radio/daily', ic: 'listen', t: '每日电台', d: '1–3 分钟三档 · 往期 7 天' },
+          { nav: 'skits', ic: 'dialogue', t: '短剧台词卡', d: '4 段 90 秒 · 跟读录音' },
+          { nav: 'studio', ic: 'speak', t: '输出练习室', d: '7 类输出 · 本地校验与自评' },
+          { nav: 'grammarlab', ic: 'grammar', t: '语法练习室', d: '6 章 · 易错点 · 错题/收藏' },
           { nav: 'decode', ic: 'phrases', t: '逐层拆读', d: '整句 → 词 → 音节 → 字母', prog: '支持来源上下句', pct: null },
           { nav: 'writing', ic: 'grammar', t: '写作练习', d: '48 句型 · 草稿按句型保存', prog: '已写 ' + writingN + ' 次 · ' + grammarSlots + '/' + grammarTotal + ' 槽', pct: grammarTotal ? grammarSlots / grammarTotal * 100 : 0 },
-          { nav: 'reading', ic: 'library', t: '微阅读', d: '8 篇 6 句 · 隐中文 / 理解题', prog: readN + ' / ' + stories.length + ' 篇读完', pct: stories.length ? readN / stories.length * 100 : 0 }
+          { nav: 'reading', ic: 'library', t: '阅读拓展', d: '基础 8 + 分级 12 + 我的文章', prog: readN + ' / ' + stories.length + ' 基础篇读完', pct: stories.length ? readN / stories.length * 100 : 0 },
+          { nav: 'wordpacks', ic: 'vocab', t: '主题词包', d: '12 词包 · 36 活用表达 · 生词本拼写' },
+          { nav: 'dictionary', ic: 'review', t: '韩语词典', d: '本机词条 · 首字母 · 拆读收藏' }
         ]
       },
       {
@@ -7669,6 +7688,7 @@ function normalize(s) {
           { nav: 'review', ic: 'review', t: '学习回顾', d: '逐卡答案 · 最近 30 天 · 错题筛选' },
           { nav: 'wordbook', ic: 'vocab', t: '生词本', d: '乱序三档 · 模糊再练 · 转自定义卡片', prog: (state.wordbook || []).length + ' 词已收', pct: null },
           { nav: 'speak', ic: 'speak', t: '跟读录音', d: '原声 / 我的 · AB 对比 · 自评' },
+          { nav: 'challenge', ic: 'final', t: '二周目挑战', d: '贴纸墙 · 毕业卡 · 三种严模式' },
           { nav: 'search', ic: 'review', t: '搜索本机', d: '字母 · 场景 · 句型 · 词汇' },
           { nav: 'library', ic: 'library', t: '学习素材', d: '来源链接 · 卡片草稿', prog: (state.library.refs || []).length + ' 条素材', pct: null },
           { nav: 'stats', ic: 'stats', t: '进度与徽章', d: '图鉴 · 贴纸收藏 · 周报 · 备份', prog: '本机数据', pct: null }
@@ -7731,7 +7751,7 @@ function normalize(s) {
   function statsMasteryHtml(vm) {
     var lm = vm.lm, masteryChips = vm.masteryChips, firstUnseen = vm.firstUnseen
     return '<section class="zone stats-zone">' +
-      '<div class="zone-head"><span class="zone-no">01</span><h2>学习进度</h2><span class="zone-sub">40 音掌握与描红</span></div>' +
+      '<div class="zone-head"><span class="zone-no">01</span><h2>学习进度</h2><span class="zone-sub">40 音掌握与新增模块</span></div>' +
       '<section class="soft">' +
       '<div class="between"><h2>40 音掌握</h2><span class="chip">' +
       lm.seen +
@@ -7751,51 +7771,55 @@ function normalize(s) {
       ' 个' +
       (lm.avgTrace ? ' · 均分 ' + lm.avgTrace + '%' : '') +
       '</b></div>' +
-      (masteryChips ? '<div class="chip-row" style="margin-top:var(--sp-2)"><span class="tiny muted">描红偏弱</span>' + masteryChips + '</div>' : '') +
+      (masteryChips ? '<div class="chip-row" style="margin-top:var(--sp-2)"><span class="small muted">描红偏弱</span>' + masteryChips + '</div>' : '') +
       '<div class="pager-foot" style="margin-top:var(--sp-3)">' +
       (firstUnseen
             ? '<button type="button" class="btn small" data-action="letter" data-letter="' + esc(firstUnseen.id) + '">从没看的 ' + esc(firstUnseen.id) + ' 开始</button>'
-            : '<span class="tiny muted">40 音都看过了，回到字母表挑一个复习。</span>') +
+            : '<span class="small muted">40 音都看过了，回到字母表挑一个复习。</span>') +
       '<button type="button" class="btn ghost small" data-nav="letters">字母表</button>' +
       '</div>' +
-      '<p class="tiny muted" style="margin-top:var(--sp-2)">「看过」是打开过字母详情；描红分按覆盖率与越界率算，<65% 的字母会出现在上面，方便回去再描一遍。</p>' +
-      '</section>'
+      '<p class="small muted" style="margin-top:var(--sp-2)">「看过」是打开过字母详情；描红分按覆盖率与越界率算，<65% 的字母会出现在上面，方便回去再描一遍。</p>' +
+      '</section>' +
+      torProgressHtml() +
       '</section>'
   }
 
   function statsCollectionHtml(vm) {
     var badgeGot = vm.badgeGot, badges = vm.badges, badgeRows = vm.badgeRows, heardMapForCollect = vm.heardMapForCollect, collectRows = vm.collectRows, storyGotN = vm.storyGotN, storyStickerRows = vm.storyStickerRows
+    var sceneGot = C.phrases.scenes.filter(function (sc) { return sc.items.some(function (it, j) { return !!heardMapForCollect[sc.id + '-' + pad(j + 1)] }) }).length
     return '<section class="zone stats-zone">' +
       '<div class="zone-head"><span class="zone-no">02</span><h2>收藏与成就</h2><span class="zone-sub">30 天图鉴 · 场景收藏册 · 故事贴纸馆</span></div>' +
-      '<section class="soft">' +
+      '<details class="soft stats-collect">' +
+      '<summary class="stats-collect-sum"><span><b>已点亮 ' + (badgeGot + sceneGot + storyGotN) + ' 项</b><span class="small muted"> · 图鉴 ' + badgeGot + '/' + badges.length + ' · 场景 ' + sceneGot + '/' + C.phrases.scenes.length + ' · 贴纸 ' + storyGotN + '/' + ((C.reading && C.reading.stories) || []).length + '</span></span><span class="small muted">展开查看</span></summary>' +
+      '<div class="stats-collect-body">' +
       '<div class="between"><h2>30 天图鉴</h2><span class="chip">' +
       badgeGot +
       ' / ' +
       badges.length +
       ' 枚</span></div>' +
-      '<p class="tiny muted" style="margin:4px 0 8px">按本机学习记录自动点亮；灰色是还没达成的下一枚。</p>' +
+      '<p class="small muted" style="margin:4px 0 8px">按本机学习记录自动点亮；灰色是还没达成的下一枚。</p>' +
       '<div class="badge-grid">' +
       badgeRows +
       '</div>' +
-      '<div class="between stats-subhead" style="margin-top:var(--sp-4)"><h3>场景收藏册</h3><span class="tiny muted">' +
-      C.phrases.scenes.filter(function (sc) { return sc.items.some(function (it, j) { return !!heardMapForCollect[sc.id + '-' + pad(j + 1)] }) }).length +
+      '<div class="between stats-subhead" style="margin-top:var(--sp-4)"><h3>场景收藏册</h3><span class="small muted">' +
+      sceneGot +
       ' / ' +
       C.phrases.scenes.length +
       '</span></div>' +
-      '<p class="tiny muted" style="margin:4px 0 8px">在「场景句」点 ♪ 或「连播」听过一句，就收录对应场景；整组听完盖「全收」。点卡片直接去练。</p>' +
+      '<p class="small muted" style="margin:4px 0 8px">在「场景句」点 ♪ 或「连播」听过一句，就收录对应场景；整组听完盖「全收」。点卡片直接去练。</p>' +
       '<div class="collect-grid">' +
       collectRows +
       '</div>' +
-      '<div class="between stats-subhead" style="margin-top:var(--sp-4)"><h3>故事贴纸馆</h3><span class="tiny muted">' +
+      '<div class="between stats-subhead" style="margin-top:var(--sp-4)"><h3>故事贴纸馆</h3><span class="small muted">' +
       storyGotN +
       ' / ' +
       ((C.reading && C.reading.stories) || []).length +
       '</span></div>' +
-      '<p class="tiny muted" style="margin:4px 0 8px">读完一篇微阅读，就收录对应主题贴纸；点贴纸直接回到那篇故事。</p>' +
+      '<p class="small muted" style="margin:4px 0 8px">读完一篇微阅读，就收录对应主题贴纸；点贴纸直接回到那篇故事。</p>' +
       '<div class="collect-grid story-sticker-grid">' +
       storyStickerRows +
       '</div>' +
-      '</section>'
+      '</div></details>'
       '</section>'
   }
 
@@ -8062,7 +8086,7 @@ function normalize(s) {
     var wbSpellBest = state.wordpacks.stats.wbSpellBest
     var ngPass = (state.ngplus.runs || []).filter(function (r) { return r && r.pass }).length
     var radioStreak = state.radioDaily.streak || 0
-    return '<details class="soft tor-progress" style="margin:0;padding:2px 10px"><summary style="cursor:pointer;list-style:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;line-height:1.4;color:var(--muted)">▸ 0.35.0 补齐进度 · 连续 ' + d.streak + ' 天 · 近 7 天 ' + d.last7 + ' 次 · 电台 ' + radioStreak + ' 天</summary>' +
+    return '<details class="soft tor-progress" style="margin-top:var(--sp-4)"><summary class="tor-progress-sum"><span><b>新增模块进度与仪表盘</b><span class="small muted"> · 连续 ' + d.streak + ' 天 · 近 7 天 ' + d.last7 + ' 次 · 电台 ' + radioStreak + ' 天</span></span><span class="small muted">展开</span></summary>' +
       '<div class="statgrid" style="margin-top:var(--sp-3)">' +
         '<div class="stat"><div class="n">' + d.streak + '</div><div class="k">连续学习天数</div></div>' +
         '<div class="stat"><div class="n">' + (d.dictAcc == null ? '—' : d.dictAcc + '%') + '</div><div class="k">听写正确率</div></div>' +
@@ -8222,7 +8246,7 @@ var learned = learnCount()
 
     
     var vm = {learned: learned, due: due, dueToday: dueToday, reviews: reviews, streak: streak, started: started, fixedAudio: fixedAudio, audioBytes: audioBytes, audioSizeTxt: audioSizeTxt, tts: tts, asrEngine: asrEngine, asrReady: asrReady, asrText: asrText, pctRaw: pctRaw, pct: pct, clipRows: clipRows, rate: rate, pre: pre, rateAvg: rateAvg, grammarDone: grammarDone, phraseCount: phraseCount, cpRows: cpRows, cpChart: cpChart, cpRecord: cpRecord, heatBase: heatBase, heatItems: heatItems, weekReviews: weekReviews, weekNewTotal: weekNewTotal, allLetterCards: allLetterCards, lm: lm, firstUnseen: firstUnseen, weakTrace: weakTrace, masteryChips: masteryChips, letterLearned: letterLearned, weakLetterCards: weakLetterCards, weakLetterText: weakLetterText, weeklyForecast: weeklyForecast, weeklyMax: weeklyMax, weeklyForecastRows: weeklyForecastRows, heardCount: heardCount, dlgKeys: dlgKeys, dlgDone: dlgDone, quizKinds: quizKinds, badges: badges, badgeGot: badgeGot, badgeRows: badgeRows, heardMapForCollect: heardMapForCollect, collectRows: collectRows, storyStickerRows: storyStickerRows, storyGotN: storyGotN}
-    return [statsOverviewHtml, torProgressHtml, statsMasteryHtml, statsCollectionHtml, statsCheckpointWeeklyHtml, statsSettingsHtml, statsMetricsFoldHtml, statsRecordingsHtml, statsBackupHtml, statsLanFoldHtml, statsFooterHtml].map(function (fn) { return fn(vm) }).join('')
+    return [statsOverviewHtml, statsMasteryHtml, statsCollectionHtml, statsCheckpointWeeklyHtml, statsSettingsHtml, statsMetricsFoldHtml, statsRecordingsHtml, statsBackupHtml, statsLanFoldHtml, statsFooterHtml].map(function (fn) { return fn(vm) }).join('')
   }
 
   /* ---------- 外部动作 ---------- */
@@ -8304,7 +8328,7 @@ var learned = learnCount()
           format: 'hangul30.h30',
           version: 2,
           schemaVersion: 2,
-          app: '0.35.0',
+          app: '0.36.0',
           exportedAt: new Date().toISOString(),
           checksum: bundleChecksum(state, recordings),
           progress: state,
@@ -9408,13 +9432,14 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
     if (!d) {
       return '<div class="page">' +
         pageHead({ back: '今日', eyebrow: 'Dialogue · Branching', title: '分支对话', desc: 'A 说一句，你从三个回应里选最合适的一句；选错会提示，不扣分但会记录。' }) +
-        torGuide('分支对话与每日来电', '先看场景预习卡，再开始对话；每天还可以接听一次 3 分钟复习来电。', ['点场景进入，先看预习卡', '每轮听 A 后选回应，选对再跟读录音', '每天点顶部「每日 3 分钟复习来电」'], '去精听电台', 'radio') +
         '<button type="button" class="quick tor-daily-entry" data-nav="dialogue/call"><span class="radio-copy"><span class="t">每日 3 分钟复习来电</span><span class="d">按日期抽 3 个学过的句型 · 先说后听示范 · 每天 3 分钟</span></span><span class="chip">接听 →</span></button>' +
-        '<div class="quickgrid">' + Object.keys(DIALOGUES).map(function (k) {
+        '<div class="quickgrid tor-two tor-dialogue-list">' + Object.keys(DIALOGUES).map(function (k, ki) {
           var x = DIALOGUES[k]; var best = state.dialogue.best[k]
           var rate = dialogueSceneRate(k)
-          return '<button type="button" class="quick" data-nav="dialogue/' + k + '"><div class="t">' + esc(x.title) + '</div><div class="d">' + (x.difficulty ? esc(x.difficulty) + ' · ' : '') + x.steps.length + ' 轮 · ' + (best ? '最佳 ' + best + '/' + x.steps.length : '未完成') + (rate ? ' · 自评 ' + rate.avg.toFixed(1) + ' 分（' + esc(rate.label) + '）' : ' · 未自评') + '</div></button>'
+          var diff = x.difficulty || (ki < 9 ? '入门' : '初级')
+          return '<button type="button" class="quick" data-nav="dialogue/' + k + '"><div class="t">' + esc(x.title) + '</div><div class="d">' + esc(diff) + ' · ' + x.steps.length + ' 轮 · ' + (best ? '最佳 ' + best + '/' + x.steps.length : '未完成') + (rate ? ' · 自评 ' + rate.avg.toFixed(1) + ' 分' : ' · 未自评') + '</div></button>'
         }).join('') + '</div>' +
+        '<details class="soft tor-guide-fold" style="margin-top:var(--sp-3)"><summary>分支对话方法：先看场景预习卡，再开始对话；每天可接听一次 3 分钟复习来电</summary><p class="small muted" style="margin:var(--sp-2) 0 0">点场景进入，先看预习卡；每轮听 A 后选回应，选对再跟读录音并 1–5 自评。</p></details>' +
         '<div class="footer-note">对话文本按 ' + Object.keys(DIALOGUES).length + ' 个场景编写，覆盖酒店、医院、银行、求助、咖啡、打车、机场、购物、退换；每个场景 5 轮，A 台词与选项均有离线音轨。自评 1–5 分：1 很卡 / 2 断续 / 3 能跟上 / 4 基本顺 / 5 很自然。</div>' +
         '</div>'
     }
@@ -9710,17 +9735,16 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
   function torDecodeTopHtml() {
     var hist = torDecodeHistory()
     var draft = TOR_UI.decodeDraft || ''
-    return '<section class="soft tor-card" style="margin-bottom:var(--sp-3)">' +
-      '<div class="between"><div><div class="eyebrow">自由拆句</div><h2 style="margin-top:2px">粘贴或输入韩语句子</h2></div><span class="chip">中文仅短语/句型库匹配</span></div>' +
+    return '<details class="soft tor-card tor-guide-fold tor-decode-free" style="margin-bottom:var(--sp-3)"><summary>自由拆句 · 粘贴或输入任意韩语句子</summary>' +
       '<p class="small muted" style="margin:8px 0 0">粘贴任何韩语句子逐层拆读；输入中文时只在场景句与 48 句型库里找对应韩语，不做机器翻译。</p>' +
       '<label class="sr-only" for="torDecodeInput">要拆读的句子</label>' +
       '<textarea id="torDecodeInput" class="drill-input tor-textarea" rows="2" placeholder="例：오늘은 친구와 커피를 마셨어요.">' + torEsc(draft) + '</textarea>' +
       '<div class="row wrap" style="margin-top:var(--sp-2)"><button type="button" class="btn primary small" data-action="tor-decode-go">拆读这句</button>' +
       (hist.length ? '<button type="button" class="btn ghost small" data-action="tor-decode-history-clear">清空历史</button>' : '') + '</div>' +
-      (hist.length ? '<div class="scenechips" style="margin-top:var(--sp-2)">' + hist.slice(0, 8).map(function (h, hi) {
+      (hist.length ? '<div class="tor-tabs tor-tabs-wrap" style="margin-top:var(--sp-2)">' + hist.slice(0, 8).map(function (h, hi) {
         return '<button type="button" class="chip korean" data-action="tor-decode-history" data-kr="' + torEsc(h.kr) + '" data-zh="' + torEsc(h.zh || '') + '">' + torEsc(h.kr.length > 18 ? h.kr.slice(0, 17) + '…' : h.kr) + '</button>'
       }).join('') + '</div>' : '') +
-    '</section>'
+    '</details>'
   }
   function torDecodeQuizData(cur, tokens, sylls) {
     var item = cur.item
@@ -9848,10 +9872,9 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
         right: ''
       }) +
       torDecodeTopHtml() +
-      torGuide('逐层拆读', '一句韩语拆四层：整句 → 词 → 音节 → 字母；可以粘贴自己的句子，拆完还有 2–3 道巩固题。', ['在顶部自由拆句框粘贴韩语，或从下方场景句进入', '点整句朗读，点词查义，收藏生词', '拆完做下面的巩固小测'], '去词典查词', 'dictionary') +
-      '<div class="scenechips">' + sceneChips + '</div>' +
-      (isCustom ? '' : '<p class="tiny muted" style="margin:8px 0 4px">左右滑动选场景 · 共 ' + scenes.length + ' 个</p>' +
-      '<div class="scenechips decode-sentences">' + sentenceChips + '</div>') +
+      '<div class="scenechips is-scrollable">' + sceneChips + '</div>' +
+      (isCustom ? '' : '<p class="small muted" style="margin:4px 0 4px">左右滑动选场景 · 共 ' + scenes.length + ' 个</p>' +
+      '<div class="tor-tabs tor-tabs-wrap decode-sentences">' + sentenceChips + '</div>') +
       customLead +
       (isCustom ? '' : '<div class="between" style="margin-top:var(--sp-3)">' +
         '<span class="chip">第 ' + (cur.idx + 1) + ' / ' + scene.items.length + ' 句</span>' +
@@ -9866,7 +9889,6 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
           '<span class="small muted">' + esc(item.zh) + '</span>' +
         '</div>' +
       '</section>' +
-      torDecodeQuizHtml(cur, tokens, sylls) +
       '<section class="soft decode-layer" data-layer="2">' +
         '<div class="eyebrow">② 拆词 · 点词查义</div>' +
         '<ul class="decode-wordlist">' + wordList + '</ul>' +
@@ -9875,7 +9897,7 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
       '<section class="soft decode-layer" data-layer="3">' +
         '<div class="eyebrow">③ 拆音节 · 初 / 中 / 终</div>' +
         '<div class="decode-sylls">' + syllHtml + '</div>' +
-        '<p class="tiny muted" style="margin-top:var(--sp-2)">每个韩文音节 = 初声辅音 + 中声元音 +（可选）收音辅音。收音只有 7 个代表音，写法与读音不同时上面会标出代表音。</p>' +
+        '<p class="small muted" style="margin-top:var(--sp-2)">每个韩文音节 = 初声辅音 + 中声元音 +（可选）收音辅音。收音只有 7 个代表音，写法与读音不同时上面会标出代表音。</p>' +
       '</section>' +
       '<section class="soft decode-layer" data-layer="4">' +
         '<div class="eyebrow">④ 带走</div>' +
@@ -9883,8 +9905,10 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
         '<div class="row wrap" style="margin-top:var(--sp-3)">' +
           '<button class="btn primary small" data-action="decode-play">▶ 再听一遍</button>' +
           '<button class="btn ghost small" data-nav="speak">去跟读</button>' +
+          '<button class="btn ghost small" data-nav="dictionary">去词典查词</button>' +
         '</div>' +
       '</section>' +
+      torDecodeQuizHtml(cur, tokens, sylls) +
       '<div class="footer-note">拆读只在本机完成：词义来自内置词表、对话、阅读与例句，不做逐词机翻；查不到的词会提示按音节读。也可从场景句、句型例句、对话和手账句一键进入拆读。</div>' +
       '</div>'
   }
@@ -10653,13 +10677,13 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
       }).join('') + '</div></section>'
     return '<div class="page">' +
       pageHead({ back: '今日', eyebrow: 'Village · 40 音新手村', title: '40 音新手村', desc: '12 课主线：每课 3–7 个字母 + 拼读提示 + 听辨；通关后再做 4 组易混对和 6 类听辨专项。', right: '<span class="chip">' + doneCount + ' / ' + lessons.length + ' 课</span>' }) +
-      torGuide('40 音新手村', '把 40 音拆成 12 小步，每次只碰几个字母；先听、再跟读、最后做本课听辨。', ['先点本课字母听音，对着口型跟读 3 次', '做本课 3 道听辨，全部答对自动通关', '通关后播「易混对辨听」和 6 类听辨专项巩固'], '去字母表看口型', 'letters') +
-      '<div class="scenechips tor-lsn-chips">' + lessons.map(function (l) {
+      '<div class="tor-tabs tor-tabs-wrap" style="margin-top:var(--sp-2)">' + lessons.map(function (l) {
         var rec = state.village.lessons[l.id]
         var done = rec && rec.correct && Object.keys(rec.correct).length >= l.quiz.length
         return '<button type="button" class="chip' + (l.id === active.id ? ' on' : '') + '" data-action="tor-village-open" data-lesson="' + torEsc(l.id) + '">第 ' + l.day + ' 课 ' + torEsc(l.title) + (done ? ' ✓' : '') + '</button>'
       }).join('') + '</div>' +
-      lessonHtml + confusionHtml + listenHtml +
+      '<div style="margin-top:var(--sp-3)">' + lessonHtml + '</div>' + confusionHtml + listenHtml +
+      '<details class="soft tor-guide-fold" style="margin-top:var(--sp-3)"><summary>新手村方法：先听本课字母跟读，再做本课 3 道听辨，全部答对自动通关</summary><p class="small muted" style="margin:var(--sp-2) 0 0">把 40 音拆成 12 小步，每次只碰几个字母；通关后播「易混对辨听」和 6 类听辨专项巩固。想去字母表看口型可点 <button type="button" class="btn ghost small" data-nav="letters">字母表</button></p></details>' +
       '<div class="footer-note">12 课覆盖 40 音与基础拼读；课程文字与题目为项目自写原创，音频使用随包离线音轨；不复制 torikorean 的题目与文案。</div></div>'
   }
 
@@ -10797,8 +10821,8 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
     var ch = chapters.filter(function (c) { return c.id === chapter })[0] || chapters[0] || { ids: [], pitfalls: [], title: '', subtitle: '' }
     var chPatterns = patterns.filter(function (p) { return (ch.ids || []).indexOf(p.id) >= 0 })
     var tips = gp.tips || {}
-    var activePid = TOR_UI.glabPattern && chPatterns.some(function (p) { return p.id === TOR_UI.glabPattern }) ? TOR_UI.glabPattern : (chPatterns[0] && chPatterns[0].id)
-    var activeP = chPatterns.filter(function (p) { return p.id === activePid })[0] || chPatterns[0]
+    var activePid = TOR_UI.glabPattern && chPatterns.some(function (p) { return p.id === TOR_UI.glabPattern }) ? TOR_UI.glabPattern : ''
+    var activeP = chPatterns.filter(function (p) { return p.id === activePid })[0] || null
     var favCount = Object.keys(state.grammarLab.fav || {}).filter(function (k) { return state.grammarLab.fav[k] }).length
     var patternCards = chPatterns.map(function (p) {
       var fav = !!(state.grammarLab.fav && state.grammarLab.fav[p.id])
@@ -10824,19 +10848,18 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
     var last = state.grammarLab.last
     return '<div class="page">' +
       pageHead({ back: '今日', eyebrow: 'Grammar Lab · 章节化', title: '语法练习室', desc: '48 个句型按 6 章重排，每章配易错点；随机练、章节考点练、错题重练和收藏句型都在这里。', right: '<span class="chip">' + (last ? '最近 ' + last.accuracy + '%' : '未测') + '</span>' }) +
-      torGuide('语法练习室', '先用章节卡把句型串起来，再刷随机/考点/错题；每题都有解析，答错自动收进错题本。', ['点一个章节，看本章 8 个句型和易错点', '点一个句型看公式、例句与易错点，星标收藏', '点随机 10 题 / 本章考点 / 错题重练开始做题'], '看 48 句型原页', 'grammar') +
       '<section class="soft"><div class="between"><div><div class="eyebrow">练习室</div><h2 style="margin-top:2px">语法练习</h2></div><span class="chip">错题 ' + wrongCount + ' · 收藏 ' + favCount + '</span></div>' +
         '<p class="small muted" style="margin:8px 0 0">随机 10 题 · 本章考点 ' + labCount + ' 题 · 错题重练 ' + wrongCount + ' 题；题型含语法填空、句型选择和排序。</p>' +
         '<div class="row wrap" style="margin-top:var(--sp-3)"><button class="btn primary small" data-action="tor-glab-start" data-mode="random">随机 10 题</button>' +
         '<button class="btn ghost small" data-action="tor-glab-start" data-mode="exam">本章考点 ' + labCount + ' 题</button>' +
         '<button class="btn ghost small" data-action="tor-glab-start" data-mode="wrong"' + (wrongCount ? '' : ' disabled') + '>错题重练 ' + wrongCount + '</button>' +
         '<button class="btn ghost small" data-action="tor-glab-favs">★ 收藏句型</button></div></section>' +
-      '<div class="scenechips tor-lsn-chips" style="margin-top:var(--sp-3)">' + chapters.map(function (c) {
+      '<div class="tor-tabs tor-tabs-wrap" style="margin-top:var(--sp-3)">' + chapters.map(function (c) {
         return '<button type="button" class="chip' + (c.id === chapter ? ' on' : '') + '" data-action="tor-glab-chapter" data-ch="' + torEsc(c.id) + '">' + torEsc(c.title) + '</button>'
       }).join('') + '</div>' +
       '<section class="soft tor-card" style="margin-top:var(--sp-3)"><div class="eyebrow">' + torEsc(ch.title) + '</div><h2 style="margin-top:2px">' + torEsc(ch.subtitle) + '</h2>' +
-        '<div class="practice-box" style="margin-top:var(--sp-3)"><b>本章易错点</b><ul class="small tor-ul">' + pitfalls + '</ul></div>' +
-        '<h3 style="margin-top:var(--sp-4)">本章 8 个句型</h3><div class="tor-gpattern-list">' + patternCards + '</div></section>' +
+        '<details class="tor-pitfall-fold" style="margin-top:var(--sp-2)"><summary>本章易错点</summary><ul class="small tor-ul">' + pitfalls + '</ul></details>' +
+        '<h3 style="margin-top:var(--sp-3)">本章 8 个句型 <span class="small muted">· 点句型展开详情</span></h3><div class="tor-gpattern-list">' + patternCards + '</div></section>' +
       detail +
       (function () {
         if (!favCount) return ''
@@ -10845,7 +10868,8 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
           return '<div class="tor-gpattern"><button type="button" class="tor-gmain" data-nav="grammar/' + torEsc(p.id) + '"><b class="korean">' + torEsc(p.pattern) + '</b><span>' + torEsc(p.zh) + '</span></button><button type="button" class="icon-btn" data-action="tor-glab-fav" data-pid="' + torEsc(p.id) + '">★</button></div>'
         }).join('') + '</div></details>'
       })() +
-      '<div class="footer-note">句型仍沿用原有 48 条；练习室题目为 0.35.0 自写原创，答案为本地比对，不搬运 torikorean 或教材题库。</div></div>'
+      '<details class="soft tor-guide-fold" style="margin-top:var(--sp-3)"><summary>语法练习室方法：先用章节卡把句型串起来，再刷题</summary><p class="small muted" style="margin:var(--sp-2) 0 0">点一个章节看本章句型和易错点；点句型看公式、例句与易错点，星标收藏；每题都有解析，答错自动收进错题本。</p></details>' +
+      '<div class="footer-note">句型仍沿用原有 48 条；练习室题目为自写原创，答案为本地比对，不搬运 torikorean 或教材题库。</div></div>'
   }
 
   /* ---------- 综合练习室：输出 6 类 + 仪表盘 ---------- */
@@ -10863,17 +10887,16 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
     var st = torData().studio || {}
     var tab = TOR_UI.studioMode || 'translate'
     var dash = torDashboard()
-    var tabsHtml = '<div class="scenechips tor-lsn-chips">' + torStudioTabs().map(function (t) {
+    var tabsHtml = '<div class="tor-tabs tor-tabs-wrap">' + torStudioTabs().map(function (t) {
       var on = (tab === 'typing' && (t.id === 'typing' || t.id === 'typing')) || (tab === 'skits' && t.id === 'skits') || tab === t.id
       return '<button type="button" class="chip' + (on ? ' on' : '') + '" data-action="tor-studio-tab" data-tab="' + t.id + '">' + torEsc(t.title) + '</button>'
     }).join('') + '</div>'
-    var dashHtml = '<section class="soft tor-dash"><div class="statgrid">' +
-      '<div class="stat"><div class="n">' + dash.streak + '</div><div class="k">连续学习天数</div></div>' +
-      '<div class="stat"><div class="n">' + dash.last7 + '</div><div class="k">近 7 天练习量</div></div>' +
-      '<div class="stat"><div class="n">' + (dash.dictAcc == null ? '—' : dash.dictAcc + '%') + '</div><div class="k">听写正确率</div></div>' +
-      '<div class="stat"><div class="n">' + (dash.typeBest ? dash.typeBest : '—') + '</div><div class="k">最佳打字速度(字/分)</div></div>' +
-      '<div class="stat"><div class="n">' + dash.writing + '</div><div class="k">写作累计字数</div></div>' +
-    '</div></section>'
+    var dashHtml = '<div class="tor-dashline" aria-label="输出练习仪表盘">' +
+      '<span><b>' + dash.streak + '</b> 天连续</span>' +
+      '<span>近 7 天 <b>' + dash.last7 + '</b> 次</span>' +
+      '<span>听写 <b>' + (dash.dictAcc == null ? '—' : dash.dictAcc + '%') + '</b></span>' +
+      '<span>打字 <b>' + (dash.typeBest ? dash.typeBest : '—') + '</b> 字/分</span>' +
+      '<span>写作 <b>' + dash.writing + '</b> 字</span></div>'
     var body = ''
     if (tab === 'translate') {
       var list = torArr(st.translate)
@@ -10996,9 +11019,9 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
         }).join('') + '</div></section>'
     }
     return '<div class="page">' +
-      pageHead({ back: '今日', eyebrow: 'Studio · 输出练习室', title: '输出练习室', desc: '翻译、仿写、话题写作、看中文说、听后复述、打字和短剧——6 类输出题型，本地校验与自评，不伪装 AI 评分。', right: '<span class="chip">' + dash.streak + ' 天连续</span>' }) +
-      torGuide('输出练习室', '先看顶部数据选一个弱项，每次只做一个题型；本地检查只核对关键词与字数，语法请对照参考自评。', ['翻译句子：写完点本地检查，再对照参考答案', '看中文说 / 听后复述：录音后回放并 1–5 自评', '话题写作：写 3–5 句保存，统计字数与句数'], '去打字闯关', 'typeclub') +
-      dashHtml + tabsHtml + '<div style="margin-top:var(--sp-3)">' + body + '</div>' +
+      pageHead({ back: '今日', eyebrow: 'Studio · 输出练习室', title: '输出练习室', desc: '翻译、仿写、话题写作、看中文说、听后复述、打字闯关、短剧台词——7 个输出入口，本地校验与自评，不伪装 AI 评分。', right: '<span class="chip">' + dash.streak + ' 天连续</span>' }) +
+      tabsHtml + '<div style="margin-top:var(--sp-2)">' + dashHtml + '</div>' + '<div style="margin-top:var(--sp-3)">' + body + '</div>' +
+      '<details class="soft tor-guide-fold" style="margin-top:var(--sp-3)"><summary>输出练习方法：先看数据选弱项，每次只做一个题型</summary><p class="small muted" style="margin:var(--sp-2) 0 0">本地检查只核对关键词与字数，语法请对照参考自评；看中文说 / 听后复述录音后回放并 1–5 自评；话题写作写 3–5 句保存，统计字数与句数。</p></details>' +
       '<div class="footer-note">所有输出练习只在本机保存，不联网、不上传录音；翻译/写作检查是本地关键词与字数提示，不是 AI 批改。</div></div>'
   }
 
@@ -11063,6 +11086,14 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
     var idx = Math.floor((code - 0xAC00) / 588)
     return ['ㄱ', 'ㄲ', 'ㄴ', 'ㄷ', 'ㄸ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅃ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅉ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'][idx] || '#'
   }
+  function torDictHasFilter() {
+    var q = String(TOR_UI.dictQuery || '').trim()
+    return !!(q || TOR_UI.dictInitial || (TOR_UI.dictTheme && TOR_UI.dictTheme !== 'all'))
+  }
+  function torDictSearch(q) {
+    TOR_UI.dictQuery = q
+    TOR_UI.dictLimit = 20
+  }
   function torDictRowsHtml() {
     var q = String(TOR_UI.dictQuery || '').trim().toLowerCase()
     var entries = torDictEntries().filter(function (e) {
@@ -11076,8 +11107,18 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
       if (!q) return true
       return (e.kr + ' ' + e.zh).toLowerCase().indexOf(q) >= 0
     })
+    if (!torDictHasFilter()) {
+      var tips = ['안녕하세요', '감사합니다', '커피', '화장실', '얼마예요', '맛있어요', '지하철', '도와주세요']
+      return '<div class="soft tor-dict-empty"><b>输入关键词查词，或点一个常用词</b>' +
+        '<p class="small muted" style="margin:6px 0 0">支持韩语或中文；也可以点上方首字母或来源筛选。共 ' + torDictEntries().length + ' 个本机词条。</p>' +
+        '<div class="tor-tabs tor-tabs-wrap" style="margin-top:var(--sp-2)">' + tips.map(function (w) {
+          return '<button type="button" class="chip korean" data-action="tor-dict-suggest" data-q="' + torEsc(w) + '">' + torEsc(w) + '</button>'
+        }).join('') + '</div></div>'
+    }
     if (!entries.length) return '<p class="muted small" style="margin-top:var(--sp-3)">没有匹配的词；换个关键词或清空筛选。</p>'
-    var rows = entries.slice(0, 80).map(function (e) {
+    var limit = Math.max(20, Number(TOR_UI.dictLimit) || 20)
+    var shown = entries.slice(0, limit)
+    var rows = shown.map(function (e) {
       var fav = !!(state.dict.fav && state.dict.fav[e.kr])
       var open = TOR_UI.dictOpen === (e.kr + '|' + e.zh)
       var hasAudio = !!(C.audioMap && C.audioMap[e.kr])
@@ -11088,13 +11129,18 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
           wordbookStar(e.kr, e.zh, '') + '</span></div>' +
         (open ? '<div class="tor-dict-detail"><div class="small">释义：' + torEsc(e.zh) + '</div>' +
           (e.example_kr ? '<div class="small" style="margin-top:4px"><span class="korean">' + torEsc(e.example_kr) + '</span> · ' + torEsc(e.example_zh || '') + '</div>' : '') +
-          (e.note ? '<div class="tiny muted" style="margin-top:4px">' + torEsc(e.note) + '</div>' : '') +
+          (e.note ? '<div class="small muted" style="margin-top:4px">' + torEsc(e.note) + '</div>' : '') +
           '<div class="row wrap" style="margin-top:var(--sp-2)"><button type="button" class="btn ghost small" data-nav="' + torEsc(decodeHref(e.kr, e.zh, '词典')) + '">拆读</button>' +
           (e.example_kr && C.audioMap && C.audioMap[e.example_kr] ? '<button type="button" class="icon-btn" data-say="' + torEsc(e.example_kr) + '">♪</button>' : '') +
-          '<span class="tiny muted">首字母 ' + torEsc(torInitialOf(e.kr)) + '</span></div></div>' : '') +
+          '<span class="small muted">首字母 ' + torEsc(torInitialOf(e.kr)) + '</span></div></div>' : '') +
       '</div>'
     }).join('')
-    return '<div class="tor-dict-list">' + rows + '</div>' + (entries.length > 80 ? '<p class="tiny muted">共 ' + entries.length + ' 条，先显示前 80 条；输入关键词缩小范围。</p>' : '')
+    var more = entries.length > limit
+      ? '<div class="tor-dict-foot"><span class="small muted">已显示 ' + shown.length + ' / ' + entries.length + ' 条</span><button type="button" class="btn ghost small" data-action="tor-dict-more">显示更多（再 ' + Math.min(20, entries.length - limit) + ' 条）</button></div>'
+      : '<p class="small muted" style="margin-top:var(--sp-2)">共 ' + entries.length + ' 条，已全部显示。</p>'
+    return '<div class="between tor-dict-count"><span class="small muted">匹配 ' + entries.length + ' 条 · 显示 ' + shown.length + ' 条</span>' +
+      '<button type="button" class="btn ghost small" data-action="tor-dict-clear">清除筛选</button></div>' +
+      '<div class="tor-dict-list">' + rows + '</div>' + more
   }
   function dictionaryView() {
     var entries = torDictEntries()
@@ -11103,20 +11149,19 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
     var themes = [['all', '全部'], ['vocab', '词汇'], ['expr', '活用表达'], ['passive', '只读词'], ['custom', '自定义']]
     return '<div class="page">' +
       pageHead({ back: '今日', eyebrow: 'Dictionary · 本机词典', title: '韩语词典', desc: '搜索 ' + entries.length + ' 个本机词条：发音、释义、例句、拆读、收藏与生词本；按首字母或来源筛选。', right: '<span class="chip">' + entries.length + ' 词条</span>' }) +
-      torGuide('韩语词典', '输入韩语或中文即可查词；点开词条看例句和拆读，点 ☆ 收藏，☆ 旁边的图标收进生词本。', ['输入韩语或中文关键词', '可点首字母或来源筛选', '点词条展开例句与拆读入口'], '去主题词包', 'wordpacks') +
       '<div class="row wrap tor-dict-search"><label class="sr-only" for="dictInput">搜索词典</label>' +
         '<input id="dictInput" class="drill-input search-input" type="search" autocomplete="off" value="' + torEsc(TOR_UI.dictQuery) + '" placeholder="搜 안녕 / 咖啡 / 釜山">' +
-        '<button type="button" class="btn primary small" data-action="tor-dict-commit">记入最近搜索</button></div>' +
-      (recent.length ? '<div class="scenechips" style="margin-top:var(--sp-2)">' + recent.map(function (x) {
+        '<button type="button" class="btn primary small" data-action="tor-dict-commit">搜索</button></div>' +
+      (recent.length ? '<div class="tor-tabs tor-tabs-wrap" style="margin-top:var(--sp-2)">' + recent.slice(0, 6).map(function (x) {
         return '<button type="button" class="chip" data-action="tor-dict-recent" data-q="' + torEsc(x) + '">最近 · ' + torEsc(x) + '</button>'
       }).join('') + '</div>' : '') +
-      '<div class="scenechips" style="margin-top:var(--sp-2)">' + themes.map(function (t) {
+      '<div class="tor-tabs tor-tabs-wrap" style="margin-top:var(--sp-2)">' + themes.map(function (t) {
         return '<button type="button" class="chip' + (TOR_UI.dictTheme === t[0] || (!TOR_UI.dictTheme && t[0] === 'all') ? ' on' : '') + '" data-action="tor-dict-theme" data-theme="' + t[0] + '">' + t[1] + '</button>'
       }).join('') + '</div>' +
-      '<div class="scenechips" style="margin-top:var(--sp-2)">' + initials.map(function (c) {
+      '<div class="tor-tabs tor-tabs-wrap tor-initials" style="margin-top:var(--sp-2)">' + initials.map(function (c) {
         return '<button type="button" class="chip' + (TOR_UI.dictInitial === c ? ' on' : '') + '" data-action="tor-dict-initial" data-val="' + c + '">' + c + '</button>'
       }).join('') + '</div>' +
-      '<div id="dictResults" role="status" aria-live="polite">' + torDictRowsHtml() + '</div>' +
+      '<div id="dictResults" role="status" aria-live="polite" style="margin-top:var(--sp-3)">' + torDictRowsHtml() + '</div>' +
       '<div class="footer-note">词典词条来自本机词汇、只读词、活用表达与自定义词卡，不联网查词、不做机器翻译；点「拆读」可看音节与字母层。</div></div>'
   }
 
@@ -11232,13 +11277,14 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
       }
       return '<div class="page">' +
         pageHead({ back: '词包', eyebrow: 'Wordpack · ' + torEsc(pack.title), title: torEsc(pack.title), desc: torEsc(pack.desc) + ' · ' + words.length + ' 词，可学 / 闪卡 / 拼写 / 复习。' + (savedSpell ? ' 拼写最佳 ' + savedSpell.best + '%' : '') + (savedQuiz ? ' · 复习最佳 ' + savedQuiz.best + '%' : '') }) +
-        '<div class="scenechips tor-lsn-chips">' + tabs.map(function (t) {
+        '<div class="tor-tabs tor-tabs-wrap">' + tabs.map(function (t) {
           return '<button type="button" class="chip' + (mode === t[0] ? ' on' : '') + '" data-action="tor-pack-mode" data-mode="' + t[0] + '">' + t[1] + '</button>'
         }).join('') + '<button type="button" class="chip" data-nav="dictionary">查词典</button></div>' +
         '<div style="margin-top:var(--sp-3)">' + body + '</div>' +
         '<div class="footer-note">词包从本机 260 个主动词按主题自动归组（最多 18 词），不搬运 torikorean 词表；学习进度与拼写成绩只存本机。</div></div>'
     }
     // 词包首页
+    var packTab = TOR_UI.packTab || 'packs'
     var totalViewed = 0
     packs.forEach(function (p) { totalViewed += Object.keys(state.wordpacks.viewed[p.id] || {}).length })
     var wbSpellHtml = ''
@@ -11261,39 +11307,53 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
     var expr = torExprFlat()
     var catTabs = [['idioms', '惯用语'], ['slang', '网络流行语'], ['loanwords', '外来词']]
     var cat = TOR_UI.exprCat || 'idioms'
-    var exprHtml = '<section class="soft tor-card" style="margin-top:var(--sp-4)"><div class="between"><div><div class="eyebrow">活用表达</div><h2 style="margin-top:2px">' + torEsc((catTabs.filter(function (c) { return c[0] === cat })[0] || ['', ''])[1]) + ' · ' + expr.filter(function (e) { return e.cat === cat }).length + ' 条</h2></div><button class="btn ghost small" data-nav="dictionary">去词典 →</button></div>' +
-      '<div class="scenechips" style="margin-top:var(--sp-2)">' + catTabs.map(function (c) {
+    var exprHtml = '<section class="soft tor-card"><div class="between"><div><div class="eyebrow">活用表达</div><h2 style="margin-top:2px">' + torEsc((catTabs.filter(function (c) { return c[0] === cat })[0] || ['', ''])[1]) + ' · ' + expr.filter(function (e) { return e.cat === cat }).length + ' 条</h2></div><button class="btn ghost small" data-nav="dictionary">去词典 →</button></div>' +
+      '<div class="tor-tabs tor-tabs-wrap" style="margin-top:var(--sp-2)">' + catTabs.map(function (c) {
         return '<button type="button" class="chip' + (cat === c[0] ? ' on' : '') + '" data-action="tor-expr-cat" data-cat="' + c[0] + '">' + c[1] + '</button>'
       }).join('') + '</div>' +
       '<div class="tor-expr-list">' + expr.filter(function (e) { return e.cat === cat }).map(function (e) {
         return '<div class="tor-expr-row"><div><b class="korean">' + torEsc(e.kr) + '</b><span class="small"> · ' + torEsc(e.zh) + '</span>' +
-          '<div class="small korean" style="margin-top:2px">' + torEsc(e.example_kr) + '</div><div class="tiny muted">' + torEsc(e.example_zh) + ' · ' + torEsc(e.note || '') + '</div></div>' +
+          '<div class="small korean" style="margin-top:2px">' + torEsc(e.example_kr) + '</div><div class="small muted">' + torEsc(e.example_zh) + ' · ' + torEsc(e.note || '') + '</div></div>' +
           '<span class="row tight">' + (C.audioMap && C.audioMap[e.kr] ? '<button class="icon-btn" data-say="' + torEsc(e.kr) + '" aria-label="播放表达">♪</button>' : '') +
           (C.audioMap && C.audioMap[e.example_kr] ? '<button class="icon-btn" data-say="' + torEsc(e.example_kr) + '" aria-label="播放例句">▸♪</button>' : '') +
           wordbookStar(e.kr, e.zh, '') + '</span></div>'
       }).join('') + '</div></section>'
-    return '<div class="page">' +
-      pageHead({ back: '今日', eyebrow: 'Wordpacks · 主题词包', title: '主题词包', desc: '12 个生活主题词包 + 36 条活用表达 + 词典 + 生词本拼写测试；每个词包可学、闪卡、拼写、复习。', right: '<span class="chip">已标记 ' + totalViewed + ' 词</span>' }) +
-      torGuide('主题词包', '按生活主题挑一包，先学一遍，再闪卡和拼写；最后用复习选择题检查。', ['点一个主题词包进入', '按 学习 → 闪卡 → 拼写 → 复习 顺序走', '去词典查任意词，或在下方做生词本拼写'], '去词典', 'dictionary') +
-      '<div class="quickgrid tor-two">' + packs.map(function (p) {
+    var spellHtml = wbSpellHtml || '<section class="soft tor-card"><div class="between"><div><div class="eyebrow">生词本</div><h2 style="margin-top:2px">拼写测试</h2></div><span class="chip">' + (state.wordbook || []).length + ' 词</span></div>' +
+      '<p class="small muted" style="margin:8px 0 0">从生词本抽最多 10 个词，看中文写韩语；最好成绩：' + (state.wordpacks.stats.wbSpellBest != null ? state.wordpacks.stats.wbSpellBest + '%' : '—') + '。</p>' +
+      '<div class="row wrap" style="margin-top:var(--sp-2)"><button class="btn primary small" data-action="tor-wb-spell-start"' + ((state.wordbook || []).length ? '' : ' disabled') + '>开始生词本拼写</button><button class="btn ghost small" data-nav="wordbook">回生词本</button></div></section>'
+    var photoHtml = '<section class="soft tor-card"><div class="between"><div><div class="eyebrow">拍照做词卡</div><h2 style="margin-top:2px">选图 + 手动填词</h2></div><span class="chip">不接图像识别</span></div>' +
+      '<p class="small muted" style="margin:8px 0 0">选一张照片做视觉记忆，韩语和中文由你自己填；图片只在本次显示，词卡文字会保存到自定义卡片。</p>' +
+      '<input id="torPhotoInput" type="file" accept="image/*" class="tor-file">' +
+      (TOR_UI.photoData ? '<img src="' + TOR_UI.photoData + '" alt="已选照片预览" class="tor-photo-preview">' : '') +
+      '<div class="row wrap" style="margin-top:var(--sp-2)"><input id="torPhotoKr" class="drill-input tor-input" type="text" value="' + torEsc(TOR_UI.photoKr) + '" placeholder="韩语词，如 커피">' +
+      '<input id="torPhotoZh" class="drill-input tor-input" type="text" value="' + torEsc(TOR_UI.photoZh) + '" placeholder="中文释义，如 咖啡"></div>' +
+      '<button class="btn primary small" data-action="tor-photo-save" style="margin-top:var(--sp-2)">保存成自定义词卡</button>' +
+    '</section>'
+    var packTabs = [
+      ['packs', '主题词包 ' + packs.length], ['expr', '活用表达 ' + expr.length],
+      ['spell', '生词本拼写'], ['photo', '拍照词卡']
+    ]
+    var packBody = ''
+    if (packTab === 'expr') packBody = exprHtml
+    else if (packTab === 'spell') packBody = spellHtml
+    else if (packTab === 'photo') packBody = photoHtml
+    else {
+      packBody = '<div class="quickgrid tor-two">' + packs.map(function (p) {
         var ws = torPackWords(p)
         var vn = Object.keys(state.wordpacks.viewed[p.id] || {}).length
         var sp = state.wordpacks.spell[p.id], qz = state.wordpacks.quiz[p.id]
-        return '<button type="button" class="quick" data-nav="wordpacks/' + torEsc(p.id) + '"><div class="t korean">' + torEsc(p.title) + '</div><div class="d">' + torEsc(p.desc) + ' · ' + ws.length + ' 词 · 已标记 ' + vn + (sp ? ' · 拼写 ' + sp.best + '%' : '') + (qz ? ' · 复习 ' + qz.best + '%' : '') + '</div></button>'
+        return '<button type="button" class="quick tor-pack-card" data-nav="wordpacks/' + torEsc(p.id) + '"><div class="t korean">' + torEsc(p.title) + '</div>' +
+          '<div class="d tor-pack-desc">' + torEsc(p.desc) + '</div>' +
+          '<div class="tor-pack-meta"><span>' + ws.length + ' 词 · 已标记 ' + vn + (sp ? ' · 拼写 ' + sp.best + '%' : '') + (qz ? ' · 复习 ' + qz.best + '%' : '') + '</span><span>进入 →</span></div></button>'
       }).join('') + '</div>' +
-      exprHtml +
-      '<section class="soft tor-card" style="margin-top:var(--sp-4)"><div class="between"><div><div class="eyebrow">生词本</div><h2 style="margin-top:2px">拼写测试</h2></div><span class="chip">' + (state.wordbook || []).length + ' 词</span></div>' +
-        (TOR_UI.wbSpell ? wbSpellHtml : '<p class="small muted" style="margin:8px 0 0">从生词本抽最多 10 个词，看中文写韩语；最好成绩：' + (state.wordpacks.stats.wbSpellBest != null ? state.wordpacks.stats.wbSpellBest + '%' : '—') + '。</p>' +
-          '<div class="row wrap" style="margin-top:var(--sp-2)"><button class="btn primary small" data-action="tor-wb-spell-start"' + ((state.wordbook || []).length ? '' : ' disabled') + '>开始生词本拼写</button><button class="btn ghost small" data-nav="wordbook">回生词本</button></div>') +
-      '</section>' +
-      '<section class="soft tor-card" style="margin-top:var(--sp-4)"><div class="between"><div><div class="eyebrow">拍照做词卡</div><h2 style="margin-top:2px">选图 + 手动填词</h2></div><span class="chip">不接图像识别</span></div>' +
-        '<p class="small muted" style="margin:8px 0 0">选一张照片做视觉记忆，韩语和中文由你自己填；图片只在本次显示，词卡文字会保存到自定义卡片。</p>' +
-        '<input id="torPhotoInput" type="file" accept="image/*" class="tor-file">' +
-        (TOR_UI.photoData ? '<img src="' + TOR_UI.photoData + '" alt="已选照片预览" class="tor-photo-preview">' : '') +
-        '<div class="row wrap" style="margin-top:var(--sp-2)"><input id="torPhotoKr" class="drill-input tor-input" type="text" value="' + torEsc(TOR_UI.photoKr) + '" placeholder="韩语词，如 커피">' +
-        '<input id="torPhotoZh" class="drill-input tor-input" type="text" value="' + torEsc(TOR_UI.photoZh) + '" placeholder="中文释义，如 咖啡"></div>' +
-        '<button class="btn primary small" data-action="tor-photo-save" style="margin-top:var(--sp-2)">保存成自定义词卡</button>' +
-      '</section>' +
+      '<p class="small muted" style="margin-top:var(--sp-2)">按生活主题挑一包，进入后按 学习 → 闪卡 → 拼写 → 复习 顺序走。</p>'
+    }
+    return '<div class="page">' +
+      pageHead({ back: '今日', eyebrow: 'Wordpacks · 主题词包', title: '主题词包', desc: '12 个生活主题词包 + 36 条活用表达 + 词典 + 生词本拼写测试；每个词包可学、闪卡、拼写、复习。', right: '<span class="chip">已标记 ' + totalViewed + ' 词</span>' }) +
+      '<div class="tor-tabs tor-tabs-wrap">' + packTabs.map(function (t) {
+        return '<button type="button" class="chip' + (packTab === t[0] ? ' on' : '') + '" data-action="tor-pack-tab" data-tab="' + t[0] + '">' + t[1] + '</button>'
+      }).join('') + '</div>' +
+      '<div style="margin-top:var(--sp-3)">' + packBody + '</div>' +
       '<div class="footer-note">主题词包由本机词汇按主题自动归组；活用表达 36 条为自写原创，配离线合成音与例句；拍照做词卡不联网、不识别图片。</div></div>'
   }
 
@@ -11330,8 +11390,8 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
         return '<div class="reading-line"><span class="reading-n">' + torEsc(l.who || (i % 2 ? 'B' : 'A')) + '</span>' +
           '<div class="reading-copy"><div class="korean reading-kr">' + torEsc(l.kr) + '</div><div class="small muted">' + torEsc(l.zh) + '</div>' +
           (showNote && l.note ? '<div class="tiny muted" style="margin-top:2px">💡 ' + torEsc(l.note) + '</div>' : '') + '</div>' +
-          '<span class="row tight">' + (C.audioMap && C.audioMap[l.kr] ? '<button class="icon-btn" data-say="' + torEsc(l.kr) + '" aria-label="播放第 ' + (i + 1) + ' 句">♪</button>' : '') +
-          '<button type="button" class="chip" data-nav="' + torEsc(decodeHref(l.kr, l.zh, s.title)) + '">拆读</button></span></div>'
+          '<div class="reading-actions">' + (C.audioMap && C.audioMap[l.kr] ? '<button class="icon-btn" data-say="' + torEsc(l.kr) + '" aria-label="播放第 ' + (i + 1) + ' 句">♪</button>' : '') +
+          '<button type="button" class="chip" data-nav="' + torEsc(decodeHref(l.kr, l.zh, s.title)) + '">拆读</button></div></div>'
       }).join('') + '</section>' +
       torGuide('90 秒短剧怎么练', '每段 6 句，完整念一遍约 90 秒；先听、再跟读、再看提示。', ['点「整段连播」听节奏', '逐句点 ♪ 模仿语调', '打开跟读录音读一遍并回放对比'], '去听后复述', 'studio') +
       '<div class="footer-note">台词与中文为自写原创；录音只保存在本机，不上传。整段连播使用随包离线音轨（' + all.length + ' 句）。</div></div>'
@@ -11681,19 +11741,19 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
     ]
     return '<div class="page">' +
       pageHead({ back: '今日', eyebrow: 'Challenge · 二周目与毕业', title: '二周目挑战', desc: '30 天贴纸墙、毕业卡，以及全对 / 限时 / 无提示三种二周目挑战。', right: '<span class="chip">已打卡 ' + stickerN + ' / 30</span>' }) +
-      torGuide('二周目挑战', '完成 30 天主路线后，用三种更严格的模式重刷语法与阅读题；不用重新学。', ['看看 30 天贴纸墙与毕业卡', '选一种二周目模式开始 10 题挑战', '通过后记录会保留在下方历史'], '看 30 天后延展', 'post30') +
       '<section class="soft tor-card"><div class="between"><div><div class="eyebrow">30 天贴纸墙</div><h2 style="margin-top:2px">' + (grad ? '🎓 已获得毕业卡' : '每天学完点亮一枚贴纸') + '</h2></div><span class="chip">' + stickerN + ' / 30 天</span></div>' +
         '<div class="tor-stickergrid">' + cells + '</div>' +
         (grad ? '<div class="tor-gradcard"><b>30 天韩语入门 · 毕业卡</b><span>已连续打卡 ' + stickerN + ' 天 · 完成 ' + day + ' 天主线</span></div>' : '') +
       '</section>' +
       '<section class="soft tor-card" style="margin-top:var(--sp-3)"><div class="between"><div><div class="eyebrow">二周目</div><h2 style="margin-top:2px">3 种更严模式</h2></div><span class="chip">' + totalRuns + ' 次记录</span></div>' +
-        '<div class="quickgrid tor-two" style="margin-top:var(--sp-2)">' + modes.map(function (m) {
+        '<div class="tor-mode-list" style="margin-top:var(--sp-2)">' + modes.map(function (m) {
           var last = (state.ngplus.runs || []).filter(function (r) { return r.mode === m[0] }).slice(-1)[0]
-          return '<button type="button" class="quick" data-action="tor-chal-start" data-mode="' + m[0] + '"><div class="t">' + m[1] + (last && last.pass ? ' ✓' : '') + '</div><div class="d">' + m[2] + (last ? ' · 最近 ' + last.score + '/' + last.total + (last.pass ? ' 通过' : ' 未过') : '') + '</div></button>'
+          return '<button type="button" class="quick" data-action="tor-chal-start" data-mode="' + m[0] + '"><div class="t">' + m[1] + (last && last.pass ? ' ✓' : '') + '<span class="chip">开始 →</span></div><div class="d">' + m[2] + (last ? ' · 最近 ' + last.score + '/' + last.total + (last.pass ? ' 通过' : ' 未过') : '') + '</div></button>'
         }).join('') + '</div></section>' +
       ((state.ngplus.runs || []).length ? '<section class="soft" style="margin-top:var(--sp-3)"><h3 style="margin:0">挑战记录</h3><div class="tor-sentfavs" style="margin-top:var(--sp-2)">' + (state.ngplus.runs || []).slice(-8).reverse().map(function (r) {
-        return '<div class="tor-sentfav"><div><b>' + torEsc(r.mode) + '</b> <span class="small muted">' + r.score + '/' + r.total + ' · ' + (r.pass ? '通过' : '未过') + '</span></div><span class="tiny muted">' + torEsc(String(r.at || '').slice(5, 16).replace('T', ' ')) + '</span></div>'
+        return '<div class="tor-sentfav"><div><b>' + torEsc(r.mode) + '</b> <span class="small muted">' + r.score + '/' + r.total + ' · ' + (r.pass ? '通过' : '未过') + '</span></div><span class="small muted">' + torEsc(String(r.at || '').slice(5, 16).replace('T', ' ')) + '</span></div>'
       }).join('') + '</div></section>' : '') +
+      '<details class="soft tor-guide-fold" style="margin-top:var(--sp-3)"><summary>二周目方法：用三种更严格模式重刷语法与阅读题，不用重新学</summary><p class="small muted" style="margin:var(--sp-2) 0 0">完成 30 天主路线后开启；选一种模式开始 10 题挑战，通过后记录会保留在挑战记录里。想看延展路线可点 <button type="button" class="btn ghost small" data-nav="post30">30 天后延展</button></p></details>' +
       '<div class="footer-note">贴纸墙按本机有练习记录的天数点亮（最多 30 枚）；二周目题目来自自写语法练习库。</div></div>'
   }
 
@@ -11851,6 +11911,25 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
     }
   }
 
+  function enhanceScrollRails(root) {
+    if (!root) return
+    Array.prototype.forEach.call(root.querySelectorAll('.scenechips'), function (el) {
+      var scrollable = el.scrollWidth > el.clientWidth + 4
+      el.classList.toggle('is-scrollable', scrollable)
+      if (scrollable) {
+        el.setAttribute('title', '左右滑动查看更多')
+        if (!el._railWheel) {
+          el._railWheel = true
+          el.addEventListener('wheel', function (ev) {
+            if (Math.abs(ev.deltaY) > Math.abs(ev.deltaX) && el.scrollWidth > el.clientWidth + 4) {
+              el.scrollLeft += ev.deltaY
+              ev.preventDefault()
+            }
+          }, { passive: false })
+        }
+      }
+    })
+  }
   function render(forceTop) {
     var expectedHash = currentRouteHash()
     if (location.hash !== expectedHash) {
@@ -11889,6 +11968,7 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
     c.main.className = 'shell'
     c.main.setAttribute('data-route', r.name)
     c.main.innerHTML = view.replace(/♪/g, icon('play', 'icon-inline'))
+    enhanceScrollRails(c.main)
     hkbSyncUi()
     syncBackButtonFromHead(r, c)
     if (swap) {
@@ -12782,7 +12862,7 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
     if (action === 'tor-glab-start') { torGlibStart(t.dataset.mode || 'random'); return true }
     if (action === 'tor-glab-close') { TOR_UI.glabRun = null; render(); return true }
     if (action === 'tor-glab-chapter') { TOR_UI.glabChapter = t.dataset.ch || ''; TOR_UI.glabPattern = ''; render(); return true }
-    if (action === 'tor-glab-pattern') { TOR_UI.glabPattern = t.dataset.pattern || ''; render(); return true }
+    if (action === 'tor-glab-pattern') { var gpId = t.dataset.pattern || ''; TOR_UI.glabPattern = TOR_UI.glabPattern === gpId ? '' : gpId; render(); return true }
     if (action === 'tor-glab-fav') {
       var pid = t.dataset.pid || ''
       if (pid) {
@@ -13088,6 +13168,7 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
     if (action === 'tor-dict-commit') {
       var qVal = torVal('dictInput')
       TOR_UI.dictQuery = qVal
+      TOR_UI.dictLimit = 20
       if (qVal.trim()) {
         var recs = [qVal.trim()].concat((state.dict.recent || []).filter(function (x) { return x !== qVal.trim() })).slice(0, 12)
         state.dict.recent = recs
@@ -13095,10 +13176,17 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
       }
       render(); return true
     }
-    if (action === 'tor-dict-recent') { TOR_UI.dictQuery = t.dataset.q || ''; render(); return true }
-    if (action === 'tor-dict-theme') { TOR_UI.dictTheme = t.dataset.theme || 'all'; render(); return true }
+    if (action === 'tor-dict-suggest') { torDictSearch(t.dataset.q || ''); render(); return true }
+    if (action === 'tor-dict-more') { TOR_UI.dictLimit = Math.max(20, Number(TOR_UI.dictLimit) || 20) + 20; render(); return true }
+    if (action === 'tor-dict-clear') {
+      TOR_UI.dictQuery = ''; TOR_UI.dictInitial = ''; TOR_UI.dictTheme = 'all'; TOR_UI.dictOpen = ''; TOR_UI.dictLimit = 20
+      render(); return true
+    }
+    if (action === 'tor-dict-recent') { torDictSearch(t.dataset.q || ''); render(); return true }
+    if (action === 'tor-dict-theme') { TOR_UI.dictTheme = t.dataset.theme || 'all'; TOR_UI.dictLimit = 20; render(); return true }
     if (action === 'tor-dict-initial') {
       TOR_UI.dictInitial = TOR_UI.dictInitial === (t.dataset.val || '') ? '' : (t.dataset.val || '')
+      TOR_UI.dictLimit = 20
       render(); return true
     }
     if (action === 'tor-dict-open') {
@@ -13117,6 +13205,8 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
     }
     // 分级阅读 / 我的文章
     if (action === 'tor-read-tab') { TOR_UI.readTab = t.dataset.tab || 'graded'; TOR_UI.readWordsFor = ''; TOR_UI.readWord = null; render(); return true }
+    if (action === 'tor-read-level') { TOR_UI.readLevel = t.dataset.level || 'all'; render(); return true }
+    if (action === 'tor-pack-tab') { TOR_UI.packTab = t.dataset.tab || 'packs'; render(); return true }
     if (action === 'tor-rp-playall') {
       var aid = t.dataset.aid || ''
       var art = torReadingPlusArticles().filter(function (a) { return a.id === aid })[0]
@@ -13706,6 +13796,7 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
     if (tid === 'torPhotoZh') { TOR_UI.photoZh = e.target.value || ''; return }
     if (tid === 'dictInput') {
       TOR_UI.dictQuery = e.target.value || ''
+      TOR_UI.dictLimit = 20
       var dbox = document.getElementById('dictResults')
       if (dbox) dbox.innerHTML = torDictRowsHtml()
       return
