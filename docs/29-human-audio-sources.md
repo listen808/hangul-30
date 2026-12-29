@@ -1,5 +1,7 @@
 # 真人韩语音源调研（40 音）· 2026-12-07
 
+> **2026-12-29 开源发布修订**：项目转为 MIT 开源后，从 torikorean 下载音频的导入脚本已从仓库移除；本地 `audio/letters-human/*.mp3`（以及本文件记录的来源）**不得随开源发行物分发**。正式 40 音真人录音必须使用 `tools/record-letters.html` 自录（`scripts/import-letter-audio.mjs`）或取得版权方书面授权。历史版本中「个人非商用」的音频仅保留在作者本地环境。详见 [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md)。
+
 ## 2026-12-28 更新：40 音已补全（个人非商用，0.23.16）
 
 - 来源：torikorean（兔莉韩语）公开静态音档 `https://torikorean.com/audio/phonetics/`，共 40 条：

@@ -615,7 +615,9 @@ const pairsOut = (phonology?.minimal_pairs ?? []).map((p) => {
 })
 
 // 0.24.0：展示句离线音频全覆盖（句型例句 / 语体三档 / 对话 A 与选项 / 微阅读）
-const strictAudio = fs.existsSync(path.join(ROOT, 'audio')) && !process.argv.includes('--allow-missing-audio') && process.env.H30_ALLOW_MISSING_AUDIO !== '1'
+// 0.38.0：开源仓库默认允许缺少本地音频（MP3 不入库，新 clone 可先构建）；
+// 正式打包时由 release.ps1 传入 --strict-audio，确保发布包不缺音频。
+const strictAudio = process.argv.includes('--strict-audio') || process.env.H30_STRICT_AUDIO === '1'
 const displayAudio = { grammarExamples: 0, register: 0, dialogue: 0, reading: 0, tori: 0, total: 0, missing: 0 }
 function mapDisplayAudio(text, rel, bucket) {
   displayAudio.total++

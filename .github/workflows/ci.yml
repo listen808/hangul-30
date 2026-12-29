@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: 校验内容数据
+        run: npm run check
+      - name: SRS 调度测试
+        run: npm run test:srs
+      - name: 检查前端语法
+        run: node --check app/web/app.js
+      - name: 构建单文件 Web 内核（无本地音频应可完成）
+        run: npm run build:web

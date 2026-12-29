@@ -600,6 +600,13 @@
 - 验收：`npm run check` / `npm run test:srs` / `npm run build:web` 通过；`normalize`/`mergeProgress` 200 组随机等价 0 差异，方法课四 tab 与原版渲染逐字节一致；`npm run verify:interaction` 双视口 **127/127** 通过、0 pageerror；具名函数 CC>100 归零、>200 行归零（最高 CC 82、最长 190 行）。
 - 版本与产物：0.31.0 / versionCode 61；Web 内核 2,510,056 bytes / `61b390f8…`；四包 30373949 / 155953949 / 17450226 / 17706791；详见 `docs/05-platforms.md` 五十六与 `docs/40-interaction-complexity-0.31.0.md`。
 
+## 0.38.0 开源发布准备与完整品牌资产执行状态（2026-12-29）
+
+- 状态：完成（开源许可与社区文件、CI、中英文 README 与截图、品牌资产 v2.1、安装器/网页图标、本地四包重打）
+- 合规边界：MIT 代码许可；`audio/letters-human/` 40 条 torikorean 字母音与 Edge TTS 占位音仅本地使用，不公开分发；`content/raw/ko_50k.txt` 与音频 manifest 不再跟踪；`scripts/audit-audio-license.py` 用于发行前阻塞检查。
+- 验证：`npm run check` / `npm run test:srs` / `node --check app/web/app.js` / `npm run build:web` / `npm run verify:interaction` **153/153** 通过；干净导出树（0 个 MP3）`npm ci` + `build.mjs` + `build-web.mjs` + `test:srs` 通过；品牌手册 9 页重截。
+- 版本与本地四包（不公开上传）：0.38.0 / versionCode 69；Web 内核 2,853,141 bytes / `3fc662d3…`；四包 37,111,105 / 162,690,801 / 22,111,926 / 21,683,512；详见 `docs/05-platforms.md` 六十一与 `docs/49-open-source-release-and-brand-kit.md`。
+
 ## 0.37.1 品牌图标居中修订执行状态（2026-12-29，个人非商用）
 
 - 状态：完成（统一以 128×128 画板中心对齐，修正横向左偏 8px 与 SVG 图标偏移）

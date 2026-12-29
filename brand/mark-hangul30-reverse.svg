@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="한글 30 브랜드 마크 반전">
+  <title>한글 30 ㅎ 标记 — 深底反白版</title>
+  <g fill="#fffdf7">
+    <rect x="60" y="25" width="8" height="13" rx="1.5"/>
+    <rect x="38" y="38" width="52" height="9" rx="2"/>
+    <path fill-rule="evenodd" d="M64 56C77.8 56 89 64.1 89 74C89 83.9 77.8 92 64 92C50.2 92 39 83.9 39 74C39 64.1 50.2 56 64 56ZM64 65.5C58.1 65.5 53.5 69.3 53.5 74C53.5 78.7 58.1 82.5 64 82.5C69.9 82.5 74.5 78.7 74.5 74C74.5 69.3 69.9 65.5 64 65.5Z"/>
+  </g>
+  <rect x="42.5" y="103" width="43" height="5" rx="2.5" fill="#d95c45"/>
+</svg>

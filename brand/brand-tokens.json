@@ -1,0 +1,85 @@
+{
+  "$schema": "https://design-tokens.github.io/community-group/format/",
+  "name": "Hangul 30",
+  "names": {
+    "ko": "한글 30",
+    "en": "Hangul 30",
+    "zh": "한글 30 韩文练习册",
+    "slug": "hangul-30"
+  },
+  "positioning": {
+    "zh": "30 天离线韩文练习册",
+    "en": "A 30-day offline Korean workbook",
+    "promise": "30 天能读、能开口，不承诺流利",
+    "promiseEn": "Read and speak in 30 days — not fluency."
+  },
+  "taglines": {
+    "zh": "一天一页，30 天开口。",
+    "ko": "하루 한 장, 30일의 한글.",
+    "en": "One page a day. Speak in 30."
+  },
+  "colors": {
+    "paper": { "value": "#F4EFE5", "role": "页面底色 / 暖纸 70%" },
+    "paper-high": { "value": "#FFFDF7", "role": "卡片纸面 / 印章内反白" },
+    "ink": { "value": "#211F1A", "role": "正文与字标 / 墨 25%" },
+    "muted": { "value": "#6B6356", "role": "辅助文字" },
+    "accent": { "value": "#B23A2A", "role": "朱批强调 / 朱 5%" },
+    "accent-reverse": { "value": "#D95C45", "role": "深底反白时替代朱红，保证可辨" },
+    "green": { "value": "#2F6853", "role": "正确 / 掌握" },
+    "gold-strong": { "value": "#966827", "role": "连续学习 / 强调文字" },
+    "blue": { "value": "#334C80", "role": "信息 / 语法" },
+    "danger": { "value": "#9E3B2B", "role": "错误 / 危险操作" },
+    "line": { "value": "rgba(33, 31, 26, 0.12)", "role": "分隔线" },
+    "paper-line": { "value": "rgba(33, 31, 26, 0.08)", "role": "纸面细描边" }
+  },
+  "typography": {
+    "koreanDisplay": {
+      "family": "Hangul Serif",
+      "source": "Noto Serif KR 子集（600 / 700），OFL 1.1",
+      "fallback": "\"Noto Serif KR\", \"Source Han Serif K\", serif"
+    },
+    "ui": {
+      "family": "system-ui",
+      "fallback": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif"
+    }
+  },
+  "motifs": {
+    "seal": "朱红 30 日印，微旋 -2°，内纸色细线",
+    "stroke": "朱批短线：宽 50 / 高 5 / 圆角 2.5（横版锁定比例）",
+    "mark": "ㅎ 标记，128×128 画板：ㅎ 墨迹左右留白 38/38，上 25 / 下 20",
+    "grid": "30 格稿纸母题：5×6，前 29 格墨线，最后一格朱红；仅作记忆，不做进度"
+  },
+  "assets": {
+    "svg": {
+      "appIcon": "brand/app-icon.svg",
+      "lockup": "brand/logo-lockup.svg",
+      "lockupInk": "brand/logo-lockup-ink.svg",
+      "lockupReverse": "brand/logo-lockup-reverse.svg",
+      "stacked": "brand/logo-stacked.svg",
+      "stackedInk": "brand/logo-stacked-ink.svg",
+      "stackedReverse": "brand/logo-stacked-reverse.svg",
+      "mark": "brand/mark-hangul30.svg",
+      "markReverse": "brand/mark-hangul30-reverse.svg",
+      "seal": "brand/seal-30.svg",
+      "dayGrid": "brand/day-grid-30.svg"
+    },
+    "exports": {
+      "appIcon1024": "brand/exports/app-icon-1024.png",
+      "appIcon512": "brand/exports/app-icon-512.png",
+      "appIconIco": "brand/exports/app-icon.ico",
+      "appleTouchIcon": "brand/exports/apple-touch-icon.png",
+      "faviconIco": "brand/exports/favicon.ico",
+      "githubAvatar": "brand/exports/github-avatar.png",
+      "githubSocialPreview": "brand/exports/github-social-preview.png",
+      "readmeHero": "brand/exports/readme-hero.png",
+      "lockupPng": "brand/exports/logo-lockup.png",
+      "lockupReversePng": "brand/exports/logo-lockup-reverse.png",
+      "lockupInkPng": "brand/exports/logo-lockup-ink.png",
+      "markPng": "brand/exports/brand-mark-1024.png"
+    }
+  },
+  "license": {
+    "brandAssets": "MIT（与原项目代码、文档、内容一致；第三方字体与商标见 THIRD_PARTY_NOTICES.md / TRADEMARK.md）",
+    "trademark": "“한글 30 / Hangul 30” 名称与标识用于指明项目来源；详见 TRADEMARK.md"
+  }
+}

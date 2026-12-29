@@ -1,0 +1,53 @@
+name: 问题反馈 / Bug report
+description: 报告功能异常、内容错误或交互问题
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！请勿在公开 Issue 中粘贴个人录音、进度备份或任何敏感信息；安全问题请走 SECURITY.md 的私下渠道。
+  - type: textarea
+    id: what
+    attributes:
+      label: 发生了什么
+      description: 简要描述现象与实际结果
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 打开 ...
+        2. 点击 ...
+        3. 看到 ...
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: 使用平台
+      options:
+        - Windows（安装包 / 便携版）
+        - Android（轻量版 APK）
+        - Android（含 Vosk 完整版 APK）
+        - 浏览器直接打开 app/web/index.html
+        - 其他 / 不确定
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 版本号
+      description: 见页面底部/设置页，例如 0.38.0
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望结果
+  - type: textarea
+    id: extra
+    attributes:
+      label: 补充信息
+      description: 截图、控制台报错、视口宽度、系统版本等（请先移除个人信息）

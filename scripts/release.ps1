@@ -24,6 +24,8 @@ if ($iss -notmatch [regex]::Escape($Version)) { Fail "installer/hangul30.iss 里
 Write-Host "版本 $Version 三处一致"
 
 Step '构建 Web 内核'
+node scripts/build.mjs --strict-audio
+if ($LASTEXITCODE -ne 0) { Fail 'build.mjs 严格音频构建失败' }
 node scripts/build-web.mjs
 if ($LASTEXITCODE -ne 0) { Fail 'build-web 失败' }
 $webHash = (Get-FileHash app\web\index.html -Algorithm SHA256).Hash.ToLower()
@@ -70,6 +72,11 @@ if (-not $SkipWindows) {
   if (-not (Test-Path dist\windows)) { New-Item -ItemType Directory dist\windows | Out-Null }
   Copy-Item app\web\index.html dist\windows\index.html -Force
   Copy-Item app\web\favicon.svg dist\windows\favicon.svg -Force
+  Copy-Item brand\exports\app-icon.ico dist\windows\app.ico -Force
+  Copy-Item app\web\favicon.ico dist\windows\favicon.ico -Force
+  Copy-Item app\web\favicon-32.png dist\windows\favicon-32.png -Force
+  Copy-Item app\web\apple-touch-icon.png dist\windows\apple-touch-icon.png -Force
+  Copy-Item app\web\icon-192.png dist\windows\icon-192.png -Force
   if (Test-Path dist\windows\audio) { Remove-Item dist\windows\audio -Recurse -Force }
   Copy-Item app\web\audio dist\windows\audio -Recurse -Force
 

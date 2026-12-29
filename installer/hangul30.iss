@@ -1,5 +1,5 @@
 #define MyAppName "한글 30"
-#define MyAppVersion "0.37.1"
+#define MyAppVersion "0.38.0"
 #define MyAppPublisher "Hangul 30"
 #define MyAppExeName "Hangul30.bat"
 
@@ -13,7 +13,9 @@ DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 OutputDir=..\dist
-OutputBaseFilename=Hangul30-0.37.1-windows-setup
+OutputBaseFilename=Hangul30-0.38.0-windows-setup
+SetupIconFile=..\brand\exports\app-icon.ico
+UninstallDisplayIcon={app}\app.ico
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
@@ -28,8 +30,8 @@ Name: "desktopicon"; Description: "创建桌面快捷方式"; GroupDescription: 
 Source: "..\dist\windows\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs; Excludes: "profile\*"
 
 [Icons]
-Name: "{autoprograms}\{#MyAppName}"; Filename: "{code:EdgePath}"; Parameters: "--app=""{code:AppUrl}"" --user-data-dir=""{localappdata}\Hangul30\profile"" --window-size=1100,760"; WorkingDir: "{app}"
-Name: "{autodesktop}\{#MyAppName}"; Filename: "{code:EdgePath}"; Parameters: "--app=""{code:AppUrl}"" --user-data-dir=""{localappdata}\Hangul30\profile"" --window-size=1100,760"; WorkingDir: "{app}"; Tasks: desktopicon
+Name: "{autoprograms}\{#MyAppName}"; Filename: "{code:EdgePath}"; Parameters: "--app=""{code:AppUrl}"" --user-data-dir=""{localappdata}\Hangul30\profile"" --window-size=1100,760"; WorkingDir: "{app}"; IconFilename: "{app}\app.ico"
+Name: "{autodesktop}\{#MyAppName}"; Filename: "{code:EdgePath}"; Parameters: "--app=""{code:AppUrl}"" --user-data-dir=""{localappdata}\Hangul30\profile"" --window-size=1100,760"; WorkingDir: "{app}"; IconFilename: "{app}\app.ico"; Tasks: desktopicon
 
 [Run]
 Filename: "{code:EdgePath}"; Parameters: "--app=""{code:AppUrl}"" --user-data-dir=""{localappdata}\Hangul30\profile"" --window-size=1100,760"; WorkingDir: "{app}"; Flags: nowait postinstall skipifsilent; Check: EdgeExists

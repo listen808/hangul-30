@@ -88,3 +88,12 @@
 - 品牌规范：`docs/brand-guidelines.md` v2.0；实现约束：`DESIGN.md`。
 - 可复用资产：`brand/*.svg`；Android 资源：`android/app/src/main/res/`。
 - 后续若新增韩文品牌文案或字标字符，需重新执行 `python scripts/make-brand-svg.py` 与 `python scripts/make-icons.py`；新增韩文学习内容则同步更新 `NotoSerifKR-h30.woff2` 子集。
+
+---
+
+## 七、0.38.0 品牌资产 v2.1 增补（2026-12-29）
+
+- **SVG 套件（13 个）**：横版 `logo-lockup` / `-ink` / `-reverse`、上下组合 `logo-stacked` / `-ink` / `-reverse`、`mark-hangul30` / `-reverse`、`seal-30`、`app-icon`、`day-grid-30` 等；深底朱红短线用 `#D95C45`。
+- **导出资产（`brand/exports/`，26 个）**：应用图标 16–1024 PNG、圆形 256/512、`app-icon.ico`、`favicon.ico`、`favicon-16/32/48.png`、`apple-touch-icon.png`（180）、`github-avatar.png`（1024）、`github-social-preview.png`（1280×640）、`readme-hero.png`（1600×600）、`logo-lockup.png` / `-ink` / `-reverse`（1600 宽透明）、`brand-mark-1024/512/256.png`。
+- **规范与索引**：`docs/brand-guidelines.md` 升至 v2.1；`docs/brand-board.html` 升至 v2.1（新增上下组合、深底反白规范、GitHub 头像与社交预览展示）；新增 `brand/README.md`、`brand/brand-tokens.json`、`TRADEMARK.md`。
+- **应用与发布**：`app/web/` 新增 `favicon.ico` / `favicon-32.png` / `apple-touch-icon.png` / `icon-192.png` 并在模板引用；`installer/hangul30.iss` 统一使用 `app.ico`；`scripts/release.ps1` 复制 `app.ico` 与图标位图到 Windows 载荷；`brand/exports/app-icon.ico` 由 `python scripts/export-brand-assets.py` 生成。

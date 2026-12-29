@@ -87,3 +87,12 @@
 - 390 / 320 / 1024 三档 21 路由无横向溢出、无 runtime error、对比度 0 命中、触控目标无命中（skip link 除外）。
 - 宽屏左侧导航可见、底部导航隐藏；短页面不被播放条遮挡。
 - `prefers-reduced-motion` 下无进度条位移动画。
+
+## 0.38.0 开源发布与品牌资产 v2.1（2026-12-29）
+
+- **品牌单一事实源**：`brand/brand-tokens.json`（色板、主张、字体、母题、资产路径）；视觉规范 `docs/brand-guidelines.md` v2.1 与 `brand/README.md`；品牌手册 `docs/brand-board.html`。
+- **色板增补**：深底反白短横用 `accent-reverse: #D95C45`；其余沿用 `bg #F4EFE5`、`paper #FFFDF7`、`ink #211F1A`、`accent #B23A2A`。
+- **标识变体**：横版与上下组合各有全彩 / 单色 / 深底反白三版；独立物料四周留白 ≥ 印章宽度一半；深底使用 `logo-*-reverse.svg`，不改印章形状。
+- **应用与渠道图标**：`app/web/` 放 `favicon.ico`、`favicon-32.png`、`apple-touch-icon.png`（180）、`icon-192.png`；Windows 安装器、卸载项与快捷方式统一用 `brand/exports/app-icon.ico`（复制为 `app.ico`）；GitHub 头像用 `github-avatar.png`（满版纸底），社交预览用 `github-social-preview.png`（1280×640），README 头图用 `readme-hero.png`（1600×600）。
+- **重新生成顺序**：`python scripts/make-brand-svg.py` → `python scripts/export-brand-assets.py`；Android 资源另跑 `python scripts/make-icons.py`；改动后重截 `docs/brand-board*.png` 与 `docs/screenshots/`。
+- **开源边界**：MIT 代码许可；本地受限音频（torikorean 字母音、Edge TTS 占位音）不入库、不随 Release 分发；公开构建不要求音频存在，发行前用 `python scripts/audit-audio-license.py` 检查。
