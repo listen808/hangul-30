@@ -774,3 +774,13 @@ M6 若换 SQLite，可改为 zip：`progress.json` + `recordings/` + `manifest.j
 - **代码复杂度安全收口**：保持单 IIFE、不改存储 schema / 导入导出 / `data-action` / `h30HandleBack` 契约。主 click 回调 913 行 CC 517 → 105 行 CC 55（拆 16 个动作子处理器，覆盖 188→189 action 零遗漏）；`normalize` 246/CC 225 → 5/CC 3（8 个业务域子构建器）；`render` 181/CC 152 → 57/CC 41（`ROUTE_VIEW_MAP` 31 路映射 + 钩子子函数）；`methodView` 389/CC 78 → 34/CC 13（4 个 tab 子函数）；`statsView` 277/CC 138 → 141/CC 82（10 个展示子函数）；`keydown` 140/CC 119 → 62/CC 53；`mergeProgress` 103/CC 118 → 10/CC 1（6 个域子函数）；清理 4 个零引用死函数（`speakTTS`、`clipList`、`syncHistState`、`lanCodeBox`）。具名函数 CC>100 从 6 个降为 0，>200 行函数清零（最长 `todayView` 190 行）。
 - **验收**：`npm run check`、`test:srs`、`build:web` 全通过；`normalize` 与 `mergeProgress` 各 200 组随机等价测试逐字节 0 差异；方法课四 tab 正文与 0.30.0 原版文本长度完全一致（2485/1304/933/866）；`scripts/verify-interaction.cjs` 扩展第 13–18 节离开守卫与层级断言，桌面 1280×800 与手机 390×844 共 **127/127 通过**，0 pageerror / 非资源 console error。
 - **版本与四包**：0.31.0 / versionCode 61；Web 内核 2,510,056 bytes / SHA256 `61b390f814728d6f450c701a8aa2f419e789cfc9d65421d2e0f979dd64316cbd`；轻量 APK 30373949 / `6dd8972f…`；完整 APK 155953949 / `3901e4de…`；便携 ZIP 17450226 / `31d64c47…`；安装包 17706791 / `63f75668…`；两版 APK 签名通过、内置 index 同 SHA；`dist/SHA256SUMS-0.31.0.txt`。详见 `docs/40-interaction-complexity-0.31.0.md`。
+
+---
+
+## 五十七、0.35.0 对照兔莉韩语缺口补齐（2026-12-29，个人非商用）
+
+- **依据**：`docs/44-torikorean-gap-review-0.34.0.md` 第五节路线；只借鉴模块划分与练习流程，内容全部原创。
+- **内容**：新增 `content/tori.yaml`（12 课新手村、4 组易混、6 双收音、6 章语法/36 题/21 易错点、12 主题词包、36 活用表达、12 篇分级阅读、5 类输出题库、4 段短剧）；`content/dialogue.yaml` 追加 6 场景共 15 场景并带难度/角色/预习；`scripts/build.mjs` 与 `scripts/make-audio.py` 增加 tori 校验、映射与音频任务（新增 149 条，展示句缺失 0）。
+- **前端**：新增 11 个路由（village / grammarlab / studio / wordpacks / dictionary / skits / typeclub / challenge / radio/daily / dialogue/call 与阅读分级视图），增强今日 6 步、31–90 天、拆读自由输入与小测、对话预习、进度页折叠仪表盘；`styles.css` 追加 `.tor-*` 组件样式。
+- **验收**：`npm run check` / `test:srs` / `build:web` 通过；`verify:interaction` **153/153** 通过；新增模块 Playwright 冒烟 0 pageerror。
+- **版本与四包**：0.35.0 / versionCode 65；Web 内核 2,838,823 bytes / `9a53c2ca1593f146ecc9731c9d0cc5021b922fab7bc2b10c05794061352057d0`；轻量 APK 36,776,417 / `f8c3c64d…`；完整 APK 162,356,109 / `a6cecc40…`；便携 ZIP 22,023,874 / `5545af05…`；安装包 21,628,810 / `d1744214…`；`dist/SHA256SUMS-0.35.0.txt`。详见 `docs/45-torikorean-gap-implementation-0.35.0.md`。

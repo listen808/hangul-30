@@ -599,3 +599,11 @@
 - 改动：唯一两阶段离开守卫 `guardSessionLeave` 统一三条离开通道，补齐 SRS 会话快照暂存、drill 确认与清理、对话浏览器 Back 确认清理；新手引导返回层级与 replace 完成跳转；进度页学习设置与 19 行明细分离、3 个默认折叠区与快捷定位；click/normalize/render/methodView/statsView/keydown/mergeProgress 七处大函数安全拆分与 4 个死函数清理。
 - 验收：`npm run check` / `npm run test:srs` / `npm run build:web` 通过；`normalize`/`mergeProgress` 200 组随机等价 0 差异，方法课四 tab 与原版渲染逐字节一致；`npm run verify:interaction` 双视口 **127/127** 通过、0 pageerror；具名函数 CC>100 归零、>200 行归零（最高 CC 82、最长 190 行）。
 - 版本与产物：0.31.0 / versionCode 61；Web 内核 2,510,056 bytes / `61b390f8…`；四包 30373949 / 155953949 / 17450226 / 17706791；详见 `docs/05-platforms.md` 五十六与 `docs/40-interaction-complexity-0.31.0.md`。
+
+## 0.35.0 对照兔莉韩语缺口补齐执行状态（2026-12-29，个人非商用）
+
+- 依据：`docs/44-torikorean-gap-review-0.34.0.md` 第五节路线；P0/P1/P2 全部按顺序落地，内容原创，不搬运兔莉文案/图像/音频/题库。
+- 内容与音频：新增 `content/tori.yaml`；对话扩至 15 场景；`scripts/build.mjs` 增加 tori 校验/映射/报告；`scripts/make-audio.py` 补全 tori 音频，离线音频 1707 个 / 25.1 MB，展示句缺失 0。
+- 前端：新增新手村、语法练习室、输出练习室、主题词包/词典、分级阅读 12 篇 + 我的文章、每日电台、短剧、打字闯关、二周目挑战、每日复习来电；增强今日 6 步、31–90 天、拆读、对话预习、进度页折叠仪表盘；新增 `.tor-*` 样式。
+- 验收：`node --check app\web\app.js`、`npm run check`、`npm run test:srs`、`npm run build:web` 通过；`npm run verify:interaction` **153/153** 通过；新增模块 Playwright 冒烟 0 pageerror。
+- 版本与产物：0.35.0 / versionCode 65；Web 内核 2,838,823 bytes / `9a53c2ca…`；四包 36,776,417 / 162,356,109 / 22,023,874 / 21,628,810；详见 `docs/05-platforms.md` 五十七与 `docs/45-torikorean-gap-implementation-0.35.0.md`。

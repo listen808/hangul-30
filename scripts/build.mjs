@@ -63,6 +63,7 @@ const dialogueFile = readYaml('dialogue.yaml')
 const readingFile = readYaml('reading.yaml')
 const extensionFile = readYaml('extension.yaml')
 const methodFile = readYaml('method.yaml') // 方法课：朴老师教学法产品化练习
+const toriFile = readYaml('tori.yaml') // 0.35.0：对照兔莉补齐的原创内容（新手村/语法室/词包/分级阅读/输出练习/短剧）
 
 // ---------- 字母 ----------
 const letters = hangul?.letters ?? []
@@ -461,6 +462,67 @@ for (const w of extWeeks) {
   for (const t of w.tasks ?? []) if (!t.label || !t.nav) err(`延展 W${w.id ?? '?'}: 任务缺少 label/nav`)
 }
 
+// ---------- 0.35.0 tori 内容（原创补齐） ----------
+const toriOut = toriFile && typeof toriFile === 'object' ? toriFile : {}
+const toriVillage = toriOut.village ?? {}
+const toriVillageLessons = toriVillage.lessons ?? []
+const toriConfusion = toriVillage.confusion ?? []
+const toriDoubleFinal = toriVillage.doubleFinal ?? []
+if (toriDoubleFinal.length < 4) err(`双收音听辨 ${toriDoubleFinal.length} 条，至少 4 条`)
+for (const it of toriDoubleFinal) if (!it.kr || !it.zh || !it.pronounced || !Array.isArray(it.options)) err('双收音听辨条目缺少字段')
+const toriGrammar = toriOut.grammarPlus ?? {}
+const toriGrammarChapters = toriGrammar.chapters ?? []
+const toriGrammarLab = toriGrammar.lab ?? []
+const toriPacks = toriOut.vocabPacks ?? []
+const toriExpr = toriOut.expressions ?? { idioms: [], slang: [], loanwords: [] }
+const toriReading = toriOut.readingPlus?.articles ?? []
+const toriStudio = toriOut.studio ?? {}
+const toriSkits = toriOut.skits?.scenes ?? []
+if (toriVillageLessons.length !== 12) err(`新手村课数 ${toriVillageLessons.length}，应为 12`)
+for (const l of toriVillageLessons) {
+  if (!l.id || !l.title || !Array.isArray(l.letters) || !Array.isArray(l.quiz) || l.quiz.length < 2) err(`新手村 ${l.id ?? '?'} 结构不完整`)
+  for (const q of l.quiz ?? []) if (!q.say || !q.answer || !Array.isArray(q.options) || q.options.length < 3) err(`新手村 ${l.id} 题目缺少 say/answer/options`)
+}
+for (const g of toriConfusion) {
+  if (!g.id || !g.title || !Array.isArray(g.items) || g.items.length < 3) err(`易混对辨听 ${g.id ?? '?'} 结构不完整`)
+  for (const it of g.items ?? []) if (!it.kr || !it.zh) err(`易混对 ${g.id} 词条缺少 kr/zh`)
+}
+if (toriGrammarChapters.length !== 6) err(`语法章节 ${toriGrammarChapters.length}，应为 6`)
+for (const c of toriGrammarChapters) {
+  if (!c.id || !c.title || !Array.isArray(c.ids) || c.ids.length !== 8) err(`语法章节 ${c.id ?? '?'} 应有 8 个句型`)
+  for (const id of c.ids ?? []) if (!patterns.some((p) => p.id === id)) err(`语法章节 ${c.id} 引用了不存在的句型 ${id}`)
+  if (!Array.isArray(c.pitfalls) || c.pitfalls.length < 2) err(`语法章节 ${c.id} 缺少易错点卡`)
+}
+if (toriGrammarLab.length < 24) err(`语法练习室题量 ${toriGrammarLab.length}，至少 24`)
+for (const q of toriGrammarLab) {
+  if (!q.id || !q.chapter || !q.type || !q.prompt || !q.answer) err(`语法练习 ${q.id ?? '?'} 缺少字段`)
+  if (q.type !== 'order' && (!Array.isArray(q.options) || q.options.length < 2)) err(`语法练习 ${q.id} 缺少选项`)
+  if (q.type === 'order' && (!Array.isArray(q.tokens) || q.tokens.length < 2)) err(`语法排序 ${q.id} 缺少 tokens`)
+}
+if (toriPacks.length < 12) err(`主题词包 ${toriPacks.length}，至少 12`)
+if ((toriExpr.idioms ?? []).length < 12 || (toriExpr.slang ?? []).length < 10 || (toriExpr.loanwords ?? []).length < 12) err('活用表达每类至少 10–12 条')
+for (const key of ['idioms', 'slang', 'loanwords']) for (const e of toriExpr[key] ?? []) {
+  if (!e.id || !e.kr || !e.zh || !e.example_kr || !e.example_zh) err(`活用表达 ${e.id ?? '?'} 缺少字段`)
+}
+const toriLevels = new Set(['入门', '初级', '进阶', '中高级', '高级', '精通'])
+if (toriReading.length < 12) err(`分级阅读新增 ${toriReading.length} 篇，至少 12`)
+for (const a of toriReading) {
+  if (!a.id || !a.title || !a.titleZh || !toriLevels.has(a.level)) err(`分级阅读 ${a.id ?? '?'} 标题或难度不合法`)
+  if (!Array.isArray(a.sentences) || a.sentences.length < 4 || a.sentences.length > 6) err(`分级阅读 ${a.id} 应为 4–6 句`)
+  for (const line of a.sentences ?? []) if (!line.kr || !line.zh || /[a-zA-Z]/.test(line.kr ?? '')) err(`分级阅读 ${a.id} 句子不合法：${line.kr ?? '?'}`)
+  if (!Array.isArray(a.quiz) || a.quiz.length < 2) err(`分级阅读 ${a.id} 至少 2 道理解题`)
+}
+for (const key of ['translate', 'imitate', 'topics', 'oral', 'retell']) {
+  if (!Array.isArray(toriStudio[key]) || toriStudio[key].length < 4) err(`输出练习 ${key} 内容不足`)
+}
+for (const it of toriStudio.translate ?? []) if (!it.zh || !it.answer || !Array.isArray(it.keywords)) err(`翻译题 ${it.id ?? '?'} 缺少字段`)
+for (const it of toriStudio.retell ?? []) if (!Array.isArray(it.lines) || it.lines.length < 2 || !Array.isArray(it.points)) err(`听后复述 ${it.id ?? '?'} 缺少 lines/points`)
+if (toriSkits.length < 4) err(`短剧台词卡 ${toriSkits.length}，至少 4 段`)
+for (const s of toriSkits) {
+  if (!s.id || !s.title || !Array.isArray(s.lines) || s.lines.length < 5) err(`短剧 ${s.id ?? '?'} 应为 5 段以上台词`)
+  for (const ln of s.lines ?? []) if (!ln.kr || !ln.zh || /[a-zA-Z]/.test(ln.kr ?? '')) err(`短剧 ${s.id} 台词不合法：${ln.kr ?? '?'}`)
+}
+
 // ---------- 音频 ----------
 let missingAudio = 0
 let fixedCardAudio = 0
@@ -554,7 +616,7 @@ const pairsOut = (phonology?.minimal_pairs ?? []).map((p) => {
 
 // 0.24.0：展示句离线音频全覆盖（句型例句 / 语体三档 / 对话 A 与选项 / 微阅读）
 const strictAudio = fs.existsSync(path.join(ROOT, 'audio')) && !process.argv.includes('--allow-missing-audio') && process.env.H30_ALLOW_MISSING_AUDIO !== '1'
-const displayAudio = { grammarExamples: 0, register: 0, dialogue: 0, reading: 0, total: 0, missing: 0 }
+const displayAudio = { grammarExamples: 0, register: 0, dialogue: 0, reading: 0, tori: 0, total: 0, missing: 0 }
 function mapDisplayAudio(text, rel, bucket) {
   displayAudio.total++
   if (fs.existsSync(path.join(ROOT, rel))) {
@@ -588,6 +650,39 @@ for (const id of dialogueIds) {
 for (const s of stories) {
   ;(s.sentences ?? []).forEach((line, i) => {
     mapDisplayAudio(line.kr, `audio/reading/${s.id}-${String(i + 1).padStart(2, '0')}.mp3`, 'reading')
+  })
+}
+// 0.35.0：分级阅读 / 活用表达 / 易混对 / 输出练习 / 短剧台词 离线音频
+for (const a of toriReading) {
+  ;(a.sentences ?? []).forEach((line, i) => {
+    mapDisplayAudio(line.kr, `audio/reading/${a.id}-${String(i + 1).padStart(2, '0')}.mp3`, 'reading')
+  })
+}
+for (const key of ['idioms', 'slang', 'loanwords']) {
+  for (const e of toriExpr[key] ?? []) {
+    mapDisplayAudio(e.kr, `audio/tori/exp-${e.id}.mp3`, 'tori')
+    mapDisplayAudio(e.example_kr, `audio/tori/exp-${e.id}-ex.mp3`, 'tori')
+  }
+}
+for (const g of toriConfusion) {
+  ;(g.items ?? []).forEach((it, i) => {
+    mapDisplayAudio(it.kr, `audio/tori/conf-${g.id}-${i + 1}.mp3`, 'tori')
+  })
+}
+for (const it of toriDoubleFinal) {
+  mapDisplayAudio(it.kr, `audio/tori/double-${it.kr}.mp3`, 'tori')
+}
+for (const it of toriStudio.oral ?? []) {
+  mapDisplayAudio(it.kr, `audio/tori/studio-oral-${it.id}.mp3`, 'tori')
+}
+for (const it of toriStudio.retell ?? []) {
+  ;(it.lines ?? []).forEach((line, i) => {
+    mapDisplayAudio(line, `audio/tori/studio-retell-${it.id}-${i + 1}.mp3`, 'tori')
+  })
+}
+for (const s of toriSkits) {
+  ;(s.lines ?? []).forEach((ln, i) => {
+    mapDisplayAudio(ln.kr, `audio/tori/skits-${s.id}-${i + 1}.mp3`, 'tori')
   })
 }
 for (const d of planDays ?? []) {
@@ -671,6 +766,7 @@ const bundle = {
   reading: { stories },
   extension: { weeks: extWeeks },
   method: methodData ?? null,
+  tori: toriOut,
   cards,
   audioMap,
   audioBMap,
@@ -701,6 +797,7 @@ const bundle = {
     registerAudio: displayAudio.register,
     dialogueAudio: displayAudio.dialogue,
     readingAudio: displayAudio.reading,
+    toriAudio: displayAudio.tori,
     displayAudio: displayAudio.total,
     audioFiles: audioFileSet.size,
     audioBytes,
@@ -713,6 +810,7 @@ const report = [
   `句型 ${bundle.stats.patterns}/48  主动词 ${bundle.stats.words}/260  只读词 ${bundle.stats.passive}/200  句 ${bundle.stats.phrases}/230  场景 ${scenes.length}/20`,
   `计划 ${bundle.stats.planDays}/30  卡片 ${bundle.stats.cards}/387  音频 ${bundle.stats.audio} 条（卡 ${bundle.stats.cardAudio} + 句 ${bundle.stats.phraseAudio} + 收音 ${bundle.stats.finalAudio} + 收音词 ${bundle.stats.finalWordAudio} + 对立 ${bundle.stats.pairAudio} + 例词 ${bundle.stats.exampleAudio} + 字母B音 ${bundle.stats.letterAudioB} + 句B音 ${bundle.stats.phraseAudioB} + 句型例句 ${bundle.stats.grammarExamplesAudio} + 语体 ${bundle.stats.registerAudio} + 对话 ${bundle.stats.dialogueAudio} + 阅读 ${bundle.stats.readingAudio}；展示句缺失 ${displayAudio.missing}）`,
   `对话 ${dialogueIds.length} 场景 × ${dialogueIds.length ? dialogues[dialogueIds[0]].steps.length : 0} 轮  微阅读 ${stories.length} 篇/${stories.reduce((n, s) => n + (s.sentences?.length ?? 0), 0)} 句  延展 ${extWeeks.length} 周`,
+  `0.35.0 补齐内容：新手村 ${toriVillageLessons.length} 课 + 易混对 ${toriConfusion.length} 组 + 语法章节 ${toriGrammarChapters.length} 章/练习 ${toriGrammarLab.length} 题 + 主题词包 ${toriPacks.length} 个 + 活用表达 ${(toriExpr.idioms ?? []).length + (toriExpr.slang ?? []).length + (toriExpr.loanwords ?? []).length} 条 + 分级阅读 ${toriReading.length} 篇/${toriReading.reduce((n, a) => n + (a.sentences?.length ?? 0), 0)} 句 + 短剧 ${toriSkits.length} 段（tori 音频 ${displayAudio.tori} 条）`,
   `离线音频文件 ${bundle.stats.audioFiles} 个 / ${(bundle.stats.audioBytes / 1048576).toFixed(1)} MB（随包内置）`,
   `方法课 ${methodData ? '10 个模块' : '缺失'}：发音三队 7 代表音 · 三关 15 题 · 包装纸 8 动词 × 5 词尾 · 助词 6 题 · 易混音 7 组 · 句型包 4 个`
 ]

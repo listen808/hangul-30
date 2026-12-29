@@ -96,6 +96,31 @@ for s in (bundle.get("reading") or {}).get("stories", []):
     for i, line in enumerate(s.get("sentences", []), 1):
         jobs.append((f"audio/reading/{s['id']}-{i:02d}.mp3", line["kr"], f"reading-{s['id']}-{i:02d}", VOICE))
 
+# 0.35.0 tori：分级阅读 / 活用表达 / 易混对 / 输出练习 / 短剧台词
+tori = bundle.get("tori") or {}
+for a in ((tori.get("readingPlus") or {}).get("articles") or []):
+    for i, line in enumerate(a.get("sentences", []), 1):
+        jobs.append((f"audio/reading/{a['id']}-{i:02d}.mp3", line["kr"], f"reading-{a['id']}-{i:02d}", VOICE))
+expr = tori.get("expressions") or {}
+for key in ("idioms", "slang", "loanwords"):
+    for e in expr.get(key, []):
+        jobs.append((f"audio/tori/exp-{e['id']}.mp3", e["kr"], f"tori-exp-{e['id']}", VOICE))
+        jobs.append((f"audio/tori/exp-{e['id']}-ex.mp3", e["example_kr"], f"tori-exp-{e['id']}-ex", VOICE))
+for g in ((tori.get("village") or {}).get("confusion") or []):
+    for i, it in enumerate(g.get("items", []), 1):
+        jobs.append((f"audio/tori/conf-{g['id']}-{i}.mp3", it["kr"], f"tori-conf-{g['id']}-{i}", VOICE))
+for it in ((tori.get("village") or {}).get("doubleFinal") or []):
+    jobs.append((f"audio/tori/double-{it['kr']}.mp3", it["kr"], f"tori-double-{it['kr']}", VOICE))
+studio = tori.get("studio") or {}
+for it in studio.get("oral", []):
+    jobs.append((f"audio/tori/studio-oral-{it['id']}.mp3", it["kr"], f"tori-oral-{it['id']}", VOICE))
+for it in studio.get("retell", []):
+    for i, line in enumerate(it.get("lines", []), 1):
+        jobs.append((f"audio/tori/studio-retell-{it['id']}-{i}.mp3", line, f"tori-retell-{it['id']}-{i}", VOICE))
+for s in ((tori.get("skits") or {}).get("scenes") or []):
+    for i, ln in enumerate(s.get("lines", []), 1):
+        jobs.append((f"audio/tori/skits-{s['id']}-{i}.mp3", ln["kr"], f"tori-skits-{s['id']}-{i}", VOICE))
+
 sem = asyncio.Semaphore(CONCURRENCY)
 done = 0
 failed = []

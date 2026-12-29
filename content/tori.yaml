@@ -1,0 +1,1543 @@
+# 0.35.0 兔莉差距补齐：原创练习内容（个人非商用；不搬运 torikorean 文案/题库）
+# 只放新增内容；原有 40 音 / 48 句型 / 260 词 / 9 对话 / 8 微阅读保持不动。
+
+village:
+  lessons:
+    - id: v01
+      day: 1
+      title: 镜子前第一句话
+      focus: ㅏ ㅓ ㅗ ㅜ ㅡ ㅣ + ㅇ
+      tip: 先对着镜子把嘴型做出来：ㅏ 张嘴，ㅓ 收一点，ㅗ 圆唇，ㅜ 更小更圆，ㅡ 咧嘴平分，ㅣ 拉开。
+      letters: [ㅏ, ㅓ, ㅗ, ㅜ, ㅡ, ㅣ, ㅇ]
+      drill: 每个元音对着镜子读 5 次；ㅇ 不发音，只占位，看到 ㅇ + 元音就直接读元音。
+      quiz:
+        - say: ㅏ
+          answer: ㅏ
+          options: [ㅏ, ㅓ, ㅗ, ㅡ]
+          zh: 嘴自然张大，像发「啊」
+        - say: ㅓ
+          answer: ㅓ
+          options: [ㅓ, ㅗ, ㅜ, ㅣ]
+          zh: 嘴比 ㅏ 收一点，舌根后缩
+        - say: ㅡ
+          answer: ㅡ
+          options: [ㅡ, ㅜ, ㅗ, ㅏ]
+          zh: 嘴角向两边拉平，像发「呃」
+    - id: v02
+      day: 2
+      title: 松音五兄弟
+      focus: ㄱ ㄴ ㄷ ㄹ ㅁ ㅂ ㅅ ㅈ ㅎ
+      tip: 松音不送气也不憋气，轻轻读；词首会略送气，先别用力。
+      letters: [ㄱ, ㄴ, ㄷ, ㄹ, ㅁ, ㅂ, ㅅ, ㅈ, ㅎ]
+      drill: 把 ㄱ-ㅏ、ㄴ-ㅏ、ㄷ-ㅏ 连起来读「가 나 다」，每个音听一遍再跟读。
+      quiz:
+        - say: ㄱ
+          answer: ㄱ
+          options: [ㄱ, ㄷ, ㅂ, ㅈ]
+          zh: 舌根抬起，轻读
+        - say: ㅅ
+          answer: ㅅ
+          options: [ㅅ, ㅈ, ㅊ, ㄷ]
+          zh: 舌尖靠近上齿，气流轻出
+        - say: ㅎ
+          answer: ㅎ
+          options: [ㅎ, ㄱ, ㄴ, ㅁ]
+          zh: 喉咙呼气，像哈气
+    - id: v03
+      day: 3
+      title: 紧音要有劲
+      focus: ㄲ ㄸ ㅃ ㅆ ㅉ
+      tip: 紧音的关键是「憋住再放」，不是喊大声；喉咙先收紧一下。
+      letters: [ㄲ, ㄸ, ㅃ, ㅆ, ㅉ]
+      drill: 对比 ㄱ/ㄲ、ㄷ/ㄸ、ㅂ/ㅃ 各读 5 组，手放喉咙感受紧一下。
+      quiz:
+        - say: ㄲ
+          answer: ㄲ
+          options: [ㄲ, ㄱ, ㅋ, ㄴ]
+          zh: 舌根憋住气再冲破
+        - say: ㅃ
+          answer: ㅃ
+          options: [ㅃ, ㅂ, ㅍ, ㅁ]
+          zh: 双唇憋住气再放
+        - say: ㅆ
+          answer: ㅆ
+          options: [ㅆ, ㅅ, ㅈ, ㅉ]
+          zh: 像用力发「思」，不送气
+    - id: v04
+      day: 4
+      title: 送气三兄弟
+      focus: ㅋ ㅌ ㅍ ㅊ
+      tip: 送气音就是纸片测试：对着纸片读，纸片明显被吹动就对了。
+      letters: [ㅋ, ㅌ, ㅍ, ㅊ]
+      drill: 在嘴前放一张纸巾，读 ㅋ ㅌ ㅍ ㅊ 各 5 次，看到纸片动起来。
+      quiz:
+        - say: ㅋ
+          answer: ㅋ
+          options: [ㅋ, ㄱ, ㄲ, ㄴ]
+          zh: 舌根位置，气流冲出
+        - say: ㅌ
+          answer: ㅌ
+          options: [ㅌ, ㄷ, ㄸ, ㅅ]
+          zh: 舌尖位置，气流冲出
+        - say: ㅍ
+          answer: ㅍ
+          options: [ㅍ, ㅂ, ㅃ, ㅁ]
+          zh: 双唇放开时气冲出来
+    - id: v05
+      day: 5
+      title: 鼻音与流音
+      focus: ㄴ ㅁ ㅇ ㄹ
+      tip: ㄴ/ㅁ/ㅇ 都是鼻音，气从鼻子走；ㄹ 是舌尖轻弹，不是中文的 l 也不是 r。
+      letters: [ㄴ, ㅁ, ㅇ, ㄹ]
+      drill: 先发「嗯」找鼻腔共鸣，再读 나、마、아、라；ㄹ 轻轻弹一下舌尖。
+      quiz:
+        - say: ㄴ
+          answer: ㄴ
+          options: [ㄴ, ㅁ, ㅇ, ㄹ]
+          zh: 舌尖抵上齿龈，气走鼻子
+        - say: ㅁ
+          answer: ㅁ
+          options: [ㅁ, ㄴ, ㅇ, ㅂ]
+          zh: 双唇闭住，气走鼻子
+        - say: ㄹ
+          answer: ㄹ
+          options: [ㄹ, ㄴ, ㄷ, ㅌ]
+          zh: 舌尖轻弹一下
+    - id: v06
+      day: 6
+      title: 双元音拐个弯
+      focus: ㅑ ㅕ ㅛ ㅠ ㅒ ㅖ
+      tip: 带 ㅣ 滑音的元音先读前面的音，再快速滑到 ㅣ；别拆成两个音节。
+      letters: [ㅑ, ㅕ, ㅛ, ㅠ, ㅒ, ㅖ]
+      drill: 从 ㅏ→ㅑ、ㅓ→ㅕ、ㅗ→ㅛ、ㅜ→ㅠ 成对读，感受嘴角滑动。
+      quiz:
+        - say: ㅑ
+          answer: ㅑ
+          options: [ㅑ, ㅏ, ㅕ, ㅛ]
+          zh: ㅏ 加一个 i 滑音
+        - say: ㅛ
+          answer: ㅛ
+          options: [ㅛ, ㅗ, ㅠ, ㅑ]
+          zh: ㅗ 加一个 i 滑音
+        - say: ㅠ
+          answer: ㅠ
+          options: [ㅠ, ㅜ, ㅛ, ㅕ]
+          zh: ㅜ 加一个 i 滑音
+    - id: v07
+      day: 7
+      title: 复合元音与常见音
+      focus: ㅘ ㅙ ㅚ ㅝ ㅞ ㅟ ㅢ
+      tip: 复合元音是两个元音快速连读；ㅙ/ㅞ/ㅚ 在现代口语里越来越接近，先记写法再听辨。
+      letters: [ㅘ, ㅙ, ㅚ, ㅝ, ㅞ, ㅟ, ㅢ]
+      drill: 读 와/왜/외/워/웨/위/의 各 3 遍；先慢后快，不要停顿。
+      quiz:
+        - say: ㅘ
+          answer: ㅘ
+          options: [ㅘ, ㅙ, ㅚ, ㅝ]
+          zh: ㅗ + ㅏ 快速连读
+        - say: ㅝ
+          answer: ㅝ
+          options: [ㅝ, ㅞ, ㅙ, ㅘ]
+          zh: ㅜ + ㅓ 快速连读
+        - say: ㅢ
+          answer: ㅢ
+          options: [ㅢ, ㅣ, ㅔ, ㅚ]
+          zh: ㅡ + ㅣ 快速连读
+    - id: v08
+      day: 8
+      title: 拼出第一个音节
+      focus: 辅音 + 元音 = 音节
+      tip: 韩文不是拼读字母名，而是把初声辅音和元音直接拼在一起：ㄱ + ㅏ = 가。
+      letters: [ㄱ, ㄴ, ㄷ, ㅁ, ㅂ, ㅅ]
+      drill: 拿上面任一辅音配 ㅏ/ㅓ/ㅗ/ㅜ 读「가 거 고 구」「나 너 노 누」，每个读 3 次。
+      quiz:
+        - say: 가방
+          answer: 가방
+          options: [가방, 나방, 다방, 사방]
+          zh: 包
+        - say: 사과
+          answer: 사과
+          options: [사과, 사자, 가구, 나무]
+          zh: 苹果
+        - say: 커피
+          answer: 커피
+          options: [커피, 코피, 카피, 케피]
+          zh: 咖啡
+    - id: v09
+      day: 9
+      title: 收音只发七种
+      focus: ㄱ ㄴ ㄷ ㄹ ㅁ ㅂ ㅇ
+      tip: 收音写在音节下面；不管写什么，实际只发七种代表音：k n t l m p ng。
+      letters: [ㄱ, ㄴ, ㄷ, ㄹ, ㅁ, ㅂ, ㅇ]
+      drill: 读 국、눈、옷、물、밤、밥、방，感受尾巴停在哪儿，不要多加「으」。
+      quiz:
+        - say: 국
+          answer: k
+          options: [k, n, t, l]
+          zh: 汤 · 收音 ㄱ → k
+        - say: 물
+          answer: l
+          options: [l, m, p, ng]
+          zh: 水 · 收音 ㄹ → l
+        - say: 밥
+          answer: p
+          options: [p, t, k, m]
+          zh: 饭 · 收音 ㅂ → p
+    - id: v10
+      day: 10
+      title: 连音顺口滑过去
+      focus: 连音与送气化
+      tip: 前一个字的收音碰到后面的 ㅇ，就把收音搬过去读；碰到 ㄱ/ㄷ/ㅂ/ㅈ 有时会送气。
+      letters: [ㄱ, ㄴ, ㄷ, ㄹ, ㅁ, ㅂ, ㅅ]
+      drill: 读「한국어 → 한구거」「좋아요 → 조아요」「고맙습니다 → 고맙씀니다」，先慢后快。
+      quiz:
+        - say: 한국어
+          answer: 한국어
+          options: [한국어, 한구거, 한구어, 한곡어]
+          zh: 韩语 · 实际近「한구거」
+        - say: 좋아요
+          answer: 좋아요
+          options: [좋아요, 조와요, 조아요, 좋와요]
+          zh: 好 · ㅎ 弱化，实际近「조아요」
+        - say: 감사합니다
+          answer: 감사합니다
+          options: [감사합니다, 감사함니다, 감사합니당, 감사합니다]
+          zh: 谢谢 · ㅂ+ㄴ 鼻音化成 ㅁ
+    - id: v11
+      day: 11
+      title: 街边招牌认读
+      focus: 生活高频词与音变
+      tip: 先把招牌当一个整体认，再拆音节；读错不丢人，敢读才会越来越快。
+      letters: [ㅅ, ㅈ, ㅊ, ㅋ, ㅌ, ㅍ]
+      drill: 读 커피、치킨、피자、약국、편의점，每词听一遍再跟读三遍。
+      quiz:
+        - say: 커피
+          answer: 커피
+          options: [커피, 코피, 카피, 커비]
+          zh: 咖啡
+        - say: 치킨
+          answer: 치킨
+          options: [치킨, 치긴, 지킨, 치킴]
+          zh: 炸鸡
+        - say: 편의점
+          answer: 편의점
+          options: [편의점, 펴늬점, 편이점, 면의점]
+          zh: 便利店
+    - id: v12
+      day: 12
+      title: 街头毕业：说出第一句
+      focus: 问候与感谢
+      tip: 把 안녕하세요 / 감사합니다 / 죄송합니다 当成三个整句先说出来，不用逐字翻译。
+      letters: [ㅇ, ㄴ, ㄱ, ㅅ, ㅎ]
+      drill: 对镜子说三句：안녕하세요（您好）、감사합니다（谢谢）、죄송합니다（对不起），各 3 遍。
+      quiz:
+        - say: 안녕하세요
+          answer: 안녕하세요
+          options: [안녕하세요, 안녕히 가세요, 감사합니다, 죄송합니다]
+          zh: 您好（见面问候）
+        - say: 감사합니다
+          answer: 감사합니다
+          options: [감사합니다, 죄송합니다, 안녕하세요, 괜찮아요]
+          zh: 谢谢
+        - say: 죄송합니다
+          answer: 죄송합니다
+          options: [죄송합니다, 감사합니다, 안녕하세요, 좋아요]
+          zh: 对不起
+  doubleFinal:
+    - kr: 닭
+      zh: 鸡
+      pronounced: 닥
+      options: [닥, 달, 담, 단]
+    - kr: 값
+      zh: 价格
+      pronounced: 갑
+      options: [갑, 감, 간, 갈]
+    - kr: 앉다
+      zh: 坐
+      pronounced: 안따
+      options: [안따, 앉다, 안타, 안다]
+    - kr: 많다
+      zh: 多
+      pronounced: 만타
+      options: [만타, 만다, 망다, 만따]
+    - kr: 읽다
+      zh: 读
+      pronounced: 익따
+      options: [익따, 일다, 잉따, 익다]
+    - kr: 젊다
+      zh: 年轻
+      pronounced: 점따
+      options: [점따, 절다, 점다, 저마]
+  confusion:
+    - id: c1
+      title: ㅓ / ㅗ 辨听
+      tip: ㅓ 嘴角放松不圆，ㅗ 双唇明显收圆。
+      items:
+        - kr: 어디
+          zh: 哪里
+        - kr: 오디
+          zh: 桑葚
+        - kr: 언어
+          zh: 语言
+        - kr: 오노
+          zh: 误以为
+    - id: c2
+      title: ㅡ / ㅜ 辨听
+      tip: ㅡ 嘴角向两边拉平，ㅜ 双唇收圆并向前。
+      items:
+        - kr: 그림
+          zh: 画
+        - kr: 구름
+          zh: 云
+        - kr: 그릇
+          zh: 碗
+        - kr: 구릇
+          zh: 干扰项
+    - id: c3
+      title: ㅐ / ㅔ 辨听
+      tip: 现代口语里越来越接近；先靠写法与常见词记，不必强求夸张区分。
+      items:
+        - kr: 개
+          zh: 狗
+        - kr: 게
+          zh: 螃蟹
+        - kr: 새
+          zh: 鸟
+        - kr: 세
+          zh: 三
+    - id: c4
+      title: ㅚ / ㅙ / ㅞ 辨听
+      tip: 三个都带圆唇起头，ㅚ 更接近「外」，ㅙ/ㅞ 口语常合并。
+      items:
+        - kr: 외
+          zh: 外
+        - kr: 왜
+          zh: 为什么
+        - kr: 웨
+          zh: 威（音）
+        - kr: 회
+          zh: 生鱼片
+
+grammarPlus:
+  chapters:
+    - id: ch-1
+      title: 第一章 · 开口第一句
+      subtitle: 判断、存在、指物、询问与最基础的三个助词
+      ids: [g-01, g-02, g-03, g-04, g-05, g-06, g-07, g-08]
+      pitfalls:
+        - 은/는 是主题，이/가 是主语；第一次引入新信息多用 이/가，接着聊它用 은/는。
+        - 이에요/예요 看前面有没有收音：有收音用 이에요，没有用 예요。
+        - 指物 이/그/저 后面接名词；单独用「这个」时要说 이것/그것/저것。
+    - id: ch-2
+      title: 第二章 · 宾语、地点与现在时
+      subtitle: 把「做什么、去哪里、现在怎样」搭成一句话
+      ids: [g-09, g-10, g-11, g-12, g-13, g-14, g-15, g-16]
+      pitfalls:
+        - 을/를 看前面有没有收音，不是按中文「把」来选。
+        - 에 가요 是去某地，에서 해요 是在某地做；地点后助词别混。
+        - 现在时 아요/어요/여요 要看词干最后一个元音，ㅏ/ㅗ 用 아요，其余用 어요。
+    - id: ch-3
+      title: 第三章 · 否定、能力、请求与连接
+      subtitle: 不、能、不能、请，以及然后/因为/但是/如果
+      ids: [g-17, g-18, g-19, g-20, g-21, g-22, g-23, g-24]
+      pitfalls:
+        - 안 放动词前，못 放动词前表示客观不能；长形否定 -지 않다 更书面。
+        - -고 只是并列/顺序，不强调原因；-아서/어서 才带原因或先后。
+        - 如果是假设 -으면/면，看词干有无收音；ㄹ 收音按无收音处理。
+    - id: ch-4
+      title: 第四章 · 时间、意愿与请求
+      subtitle: 之前、想、请帮我、要不要、可以吗、必须、不是、和
+      ids: [g-25, g-26, g-27, g-28, g-29, g-30, g-31, g-32]
+      pitfalls:
+        - -기 전에 前面用动词原形词干，后面接时间顺序动作。
+        - -고 싶어요 主语是「我」时最自然；说别人想某事用 -고 싶어해요。
+        - -아도 되다 是许可，-(으)면 안 되다 是禁止；别只记中文语序。
+    - id: ch-5
+      title: 第五章 · 助词、敬语与修饰
+      subtitle: 也/的/用/给/敬语/比/的/只
+      ids: [g-33, g-34, g-35, g-36, g-37, g-38, g-39, g-40]
+      pitfalls:
+        - 의 在口语里常读「에」，写作 의，别因为听到 에 就写错。
+        - 敬语 -(으)시- 和语尾 해요 常同时出现：가시어요 → 가세요 是缩略形。
+        - 名词修饰 -는/은/을 要看动词时态和有无收音，不是所有「的」都一样。
+    - id: ch-6
+      title: 第六章 · 目的、意图与口语收尾
+      subtitle: 去做、尝试、打算、从到、像、承诺、要吗、感叹
+      ids: [g-41, g-42, g-43, g-44, g-45, g-46, g-47, g-48]
+      pitfalls:
+        - -(으)러 가요 前面必须是移动动词，像 공부하러 가요，不是 공부러 가요。
+        - -아/어 보다 是尝试做；-고 보다 是做完才，两者别混。
+        - -(으)ㄹ게요 带承诺/告知语气，-(으)ㄹ래요 是询问意愿，语气更轻。
+  tips:
+    g-01: 名词有收音用 이에요，无收音用 예요；口语里 예요 更常见。
+    g-02: 있어요 是「有/在」，없어요 是「没有/不在」；主语用 이/가 更自然。
+    g-04: 问「是什么」用 뭐예요?；问「是谁」用 누구예요?。
+    g-06: 어디에 있어요? 问位置；어디에 가요? 问去哪儿，动词不同。
+    g-07: 은/는 读「는」还是「은」看收音；它把话题提出来，不是每句都要。
+    g-09: 을/를 看宾语词尾有无收音；口语里可省略，但练习阶段先写出来。
+    g-12: 아요/어요 是礼貌体现在时；格式体是 습니다/ㅂ니다，场景不同。
+    g-13: 过去时 았어요/었어요/했어요，하다 变 했어요。
+    g-16: -(으)세요 看词干有无收音；ㄹ 收音会脱落，如 사세요。
+    g-17: 안 放在动词/形容词前，하다 类放 안 在 하다 前：안 공부해요。
+    g-19: -(으)ㄹ 수 있어요 是能力/可能；할 수 있어요。
+    g-21: -고 连接前后动作，前后主语可以不同但常相同；时态放在最后。
+    g-22: -아서/어서 前面不能接时态词尾；与 -고 的「然后」不同。
+    g-24: -으면/면 假设；词干有收音用 으면，无收音或用 ㄹ 收音用 면。
+    g-27: -아/어 주세요 是请对方为你做；给东西用 주세요 就够。
+    g-29: -아/어도 돼요? 是「可以吗」；回答用 네, 돼요 / 아니요, 안 돼요。
+    g-30: -아/어야 돼요 是「必须」；否定是 -지 않아도 돼요「不必」。
+    g-37: 敬语 -(으)시-：가다 → 가세요，보다 → 보세요，먹다 → 드세요 是特殊敬语。
+    g-44: 부터 是起点，까지 是终点；时间/地点都能用。
+    g-46: -(으)ㄹ게요 多用于答应对方或当场决定；不是单纯未来时。
+  lab:
+    - id: q01
+      chapter: ch-1
+      patternId: g-01
+      type: fill
+      prompt: 我是学生。 → 저는 학생____.
+      options: [이에요, 예요, 에요, 이예요]
+      answer: 이에요
+      explain: 학생 有收音 ㄱ，所以用 이에요。
+    - id: q02
+      chapter: ch-1
+      patternId: g-02
+      type: fill
+      prompt: 附近有便利店吗？ → 근처에 편의점____ 있어요?
+      options: [이, 가, 을, 를]
+      answer: 이
+      explain: 편의점 有收音，存在句主语用 이。
+    - id: q03
+      chapter: ch-1
+      patternId: g-04
+      type: choice
+      prompt: 这个用韩语怎么说？ → 이게 뭐예요?
+      options: [이게 뭐예요?, 이게 누구예요?, 이게 어디예요?, 이게 몇 시예요?]
+      answer: 이게 뭐예요?
+      explain: 问「是什么」用 뭐예요?。
+    - id: q04
+      chapter: ch-1
+      patternId: g-08
+      type: fill
+      prompt: 天气很好。 → 날씨____ 좋아요.
+      options: [가, 는, 를, 에]
+      answer: 가
+      explain: 描述新信息的主语用 가（날씨 有收音）。
+    - id: q05
+      chapter: ch-2
+      patternId: g-09
+      type: fill
+      prompt: 我吃苹果。 → 저는 사과____ 먹어요.
+      options: [를, 을, 에, 가]
+      answer: 를
+      explain: 사과 无收音，宾语用 를。
+    - id: q06
+      chapter: ch-2
+      patternId: g-11
+      type: choice
+      prompt: 「在食堂吃饭」正确的是？
+      options: [식당에서 밥을 먹어요., 식당에 밥을 먹어요., 식당으로 밥을 먹어요., 식당까지 밥을 먹어요.]
+      answer: 식당에서 밥을 먹어요.
+      explain: 在某地做动作用 에서。
+    - id: q07
+      chapter: ch-2
+      patternId: g-12
+      type: fill
+      prompt: 我去学校。 → 저는 학교에 ____.
+      options: [가요, 가아요, 갈게요, 가서]
+      answer: 가요
+      explain: 现在时礼貌体：가다 → 가요。
+    - id: q08
+      chapter: ch-2
+      patternId: g-13
+      type: fill
+      prompt: 昨天见了朋友。 → 어제 친구를 ____.
+      options: [만났어요, 만나요, 만날게요, 만나서]
+      answer: 만났어요
+      explain: 过去时 만나다 → 만났어요。
+    - id: q09
+      chapter: ch-2
+      patternId: g-16
+      type: choice
+      prompt: 请坐。 → 앉으세요. 为什么用 으세요？
+      options: [词干有收音 ㄵ，接 으세요, 词干无收音，接 으세요, 对长辈用 아요, 因为是否定句]
+      answer: 词干有收音 ㄵ，接 으세요
+      explain: 앉다 词干 앉 有收音，所以 -(으)세요 用 으세요。
+    - id: q10
+      chapter: ch-3
+      patternId: g-17
+      type: fill
+      prompt: 我不喝咖啡。 → 저는 커피를 ____ 마셔요.
+      options: [안, 못, 아직, 좀]
+      answer: 안
+      explain: 单纯否定用 안；못 是客观不能。
+    - id: q11
+      chapter: ch-3
+      patternId: g-19
+      type: fill
+      prompt: 我会说一点韩语。 → 한국어를 조금 ____ 수 있어요.
+      options: [할, 하, 해, 합니다]
+      answer: 할
+      explain: -(으)ㄹ 수 있어요：하다 词干无收音，接 ㄹ。
+    - id: q12
+      chapter: ch-3
+      patternId: g-21
+      type: choice
+      prompt: 「吃完再去」最自然的连接是？
+      options: [먹고 가요., 먹어서 가요., 먹으면 가요., 먹지만 가요.]
+      answer: 먹고 가요.
+      explain: 先后顺序用 -고。
+    - id: q13
+      chapter: ch-3
+      patternId: g-22
+      type: fill
+      prompt: 因为下雨，所以不去。 → 비가 와____ 안 가요.
+      options: [서, 고, 지만, 면]
+      answer: 서
+      explain: 原因用 -아서/어서；오다 → 와서。
+    - id: q14
+      chapter: ch-3
+      patternId: g-24
+      type: fill
+      prompt: 如果下雨就不去。 → 비가 오____ 안 가요.
+      options: [면, 서, 고, 지만]
+      answer: 면
+      explain: 假设用 -(으)면；오다 无收音接 면。
+    - id: q15
+      chapter: ch-4
+      patternId: g-25
+      type: choice
+      prompt: 「吃饭之前洗手」正确的是？
+      options: [밥을 먹기 전에 손을 씻어요., 밥을 먹은 전에 손을 씻어요., 밥을 먹고 전에 손을 씻어요., 밥을 먹는 전에 손을 씻어요.]
+      answer: 밥을 먹기 전에 손을 씻어요.
+      explain: 「之前」固定用 -기 전에。
+    - id: q16
+      chapter: ch-4
+      patternId: g-26
+      type: fill
+      prompt: 我想去韩国。 → 한국에 ____ 싶어요.
+      options: [가고, 가서, 가면, 가도]
+      answer: 가고
+      explain: 想做了用 -고 싶어요。
+    - id: q17
+      chapter: ch-4
+      patternId: g-29
+      type: fill
+      prompt: 这里可以拍照吗？ → 여기서 사진을 찍____ 돼요?
+      options: [어도, 으면, 지만, 고]
+      answer: 어도
+      explain: 许可用 -아/어도 되다；찍다 → 찍어도。
+    - id: q18
+      chapter: ch-4
+      patternId: g-31
+      type: fill
+      prompt: 这不是我的书。 → 이건 제 책____ 아니에요.
+      options: [이, 가, 이에요, 에]
+      answer: 이
+      explain: 「不是」是 이/가 아니에요。
+    - id: q19
+      chapter: ch-5
+      patternId: g-33
+      type: fill
+      prompt: 我也去。 → 저____ 가요.
+      options: [도, 는, 가, 를]
+      answer: 도
+      explain: 「也」用助词 도，替代主题/主格助词。
+    - id: q20
+      chapter: ch-5
+      patternId: g-35
+      type: choice
+      prompt: 「坐地铁去」正确的是？
+      options: [지하철로 가요., 지하철에 가요., 지하철을 가요., 지하철에서 가요.]
+      answer: 지하철로 가요.
+      explain: 手段/方式用 -(으)로；지하철 有收音 ㄹ，用 로。
+    - id: q21
+      chapter: ch-5
+      patternId: g-36
+      type: fill
+      prompt: 请给朋友。 → 친구____ 주세요.
+      options: [에게, 에, 에서, 로]
+      answer: 에게
+      explain: 给某人用 에게（人或动物）；给场所/机构用 에。
+    - id: q22
+      chapter: ch-5
+      patternId: g-38
+      type: fill
+      prompt: 今天比昨天冷。 → 오늘은 어제____ 추워요.
+      options: [보다, 처럼, 만, 까지]
+      answer: 보다
+      explain: 比较用 보다：A이/가 B보다 + 形容词。
+    - id: q23
+      chapter: ch-6
+      patternId: g-41
+      type: choice
+      prompt: 「去书店买书」正确的是？
+      options: [책을 사러 서점에 가요., 책을 사고 서점에 가요., 책을 사면 서점에 가요., 책을 사도 서점에 가요.]
+      answer: 책을 사러 서점에 가요.
+      explain: -(으)러 가요 表示移动目的，前面接动词。
+    - id: q24
+      chapter: ch-6
+      patternId: g-46
+      type: fill
+      prompt: 我来帮您。 → 제가 도와____.
+      options: [드릴게요, 드려요, 드릴래요, 드리면]
+      answer: 드릴게요
+      explain: -(으)ㄹ게요 表示当场承诺或告知对方。
+    - id: q25
+      chapter: ch-6
+      patternId: g-47
+      type: choice
+      prompt: 和朋友说话时提议「要不要一起去看电影？」更自然的一句是？
+      options: [같이 영화 보러 갈래요?, 같이 영화 보러 가세요?, 같이 영화 보러 갑니다., 같이 영화 보러 가라.]
+      answer: 같이 영화 보러 갈래요?
+      explain: -(으)ㄹ래요? 是轻松地征求对方意愿。
+    - id: q26
+      chapter: ch-2
+      patternId: g-10
+      type: fill
+      prompt: 七点见。 → 일곱 시____ 만나요.
+      options: [에, 에서, 로, 까지]
+      answer: 에
+      explain: 时间点后用 에。
+    - id: q27
+      chapter: ch-3
+      patternId: g-23
+      type: fill
+      prompt: 虽然有点贵，还是买了。 → 조금 비싸____ 샀어요.
+      options: [지만, 고, 서, 면]
+      answer: 지만
+      explain: 转折用 -지만；비싸다 → 비싸지만。
+    - id: q28
+      chapter: ch-4
+      patternId: g-28
+      type: choice
+      prompt: 提议「要不要一起去？」正确的是？
+      options: [같이 갈까요?, 같이 갔어요?, 같이 가세요?, 같이 가라.]
+      answer: 같이 갈까요?
+      explain: -(으)ㄹ까요? 用于提议或询问对方意见。
+    - id: q29
+      chapter: ch-5
+      patternId: g-39
+      type: fill
+      prompt: 我喜欢的人。 → 제가 좋아하____ 사람이에요.
+      options: [는, 은, 을, 에]
+      answer: 는
+      explain: 动词现在时修饰名词用 -는。
+    - id: q30
+      chapter: ch-6
+      patternId: g-44
+      type: fill
+      prompt: 从周一到周五。 → 월요일____ 금요일까지 일해요.
+      options: [부터, 에, 보다, 처럼]
+      answer: 부터
+      explain: 起点用 부터，终点用 까지。
+    - id: o01
+      chapter: ch-1
+      patternId: g-01
+      type: order
+      prompt: 我是中国人。（请按顺序点词）
+      tokens: [저는, 중국, 사람이에요]
+      answer: 저는 중국 사람이에요.
+      explain: 저는 + 名词 + 이에요。
+    - id: o02
+      chapter: ch-2
+      patternId: g-11
+      type: order
+      prompt: 我在咖啡馆喝咖啡。
+      tokens: [카페에서, 커피를, 마셔요]
+      answer: 카페에서 커피를 마셔요.
+      explain: 地点+에서 + 宾语+를 + 动词。
+    - id: o03
+      chapter: ch-3
+      patternId: g-19
+      type: order
+      prompt: 我会说韩语。
+      tokens: [한국어를, 할, 수, 있어요]
+      answer: 한국어를 할 수 있어요.
+      explain: -(으)ㄹ 수 있어요 是「会/能」。
+    - id: o04
+      chapter: ch-4
+      patternId: g-26
+      type: order
+      prompt: 我想去首尔。
+      tokens: [서울에, 가고, 싶어요]
+      answer: 서울에 가고 싶어요.
+      explain: 想去某地：地点에 + 가고 싶어요。
+    - id: o05
+      chapter: ch-5
+      patternId: g-33
+      type: order
+      prompt: 我也喜欢韩国菜。
+      tokens: [저도, 한국 음식을, 좋아해요]
+      answer: 저도 한국 음식을 좋아해요.
+      explain: 도 表示「也」，宾语用 을。
+    - id: o06
+      chapter: ch-6
+      patternId: g-29
+      type: order
+      prompt: 这里可以坐下吗？
+      tokens: [여기, 앉아도, 돼요]
+      answer: 여기 앉아도 돼요?
+      explain: -아/어도 돼요? 询问许可。
+
+vocabPacks:
+  - id: pack-cafe
+    title: 咖啡馆
+    desc: 点单、口味、甜点与结账
+    keys: [咖啡, 茶, 牛奶, 水, 果汁, 蛋糕, 面包, 糖, 冰, 热, 喝, 点]
+  - id: pack-airport
+    title: 机场
+    desc: 值机、登机口、行李与延误
+    keys: [机场, 飞机, 票, 护照, 行李, 登机, 出发, 到达, 延误, 窗口, 座位, 旅行]
+  - id: pack-transit
+    title: 交通
+    desc: 地铁、公交、出租车、车站与方向
+    keys: [地铁, 公交, 出租车, 车站, 路, 左, 右, 直, 下车, 换乘, 时间, 远, 近]
+  - id: pack-campus
+    title: 校园
+    desc: 学校、教室、老师、同学与学习
+    keys: [学校, 教室, 老师, 学生, 同学, 学习, 书, 作业, 考试, 韩语, 问, 知道]
+  - id: pack-canteen
+    title: 食堂
+    desc: 食堂、饭菜、味道与点餐
+    keys: [饭, 食堂, 吃, 菜单, 菜, 汤, 辣, 好吃, 味道, 碗, 筷子, 点]
+  - id: pack-store
+    title: 便利店
+    desc: 便利店、购物、付款与找零
+    keys: [便利店, 超市, 买, 钱, 付, 卡, 便宜, 贵, 多少, 袋子, 收据, 东西]
+  - id: pack-shopping
+    title: 购物
+    desc: 商场、衣服、尺码、颜色与退换
+    keys: [商店, 百货, 衣服, 鞋, 颜色, 大小, 试, 换, 退, 买, 漂亮, 更]
+  - id: pack-hospital
+    title: 医院
+    desc: 症状、挂号、药与安慰
+    keys: [医院, 医生, 药, 感冒, 发烧, 疼, 头, 肚子, 休息, 健康, 身体, 担心]
+  - id: pack-bank
+    title: 银行
+    desc: 换钱、账户、汇款与手续费
+    keys: [银行, 钱, 换, 汇率, 账户, 汇, 手, 卡, 密码, 多少, 韩元, 人民]
+  - id: pack-stay
+    title: 住宿
+    desc: 酒店、房间、钥匙与入住退房
+    keys: [酒店, 房间, 住, 钥匙, 入住, 退房, 预约, 毛巾, 床, 房, 晚上, 早]
+  - id: pack-fun
+    title: 娱乐
+    desc: 电影、音乐、旅行、拍照与兴趣
+    keys: [电影, 音乐, 唱歌, 旅行, 照片, 拍, 玩, 喜欢, 兴趣, 运动, 公园, 周末]
+  - id: pack-daily
+    title: 日常表达
+    desc: 问候、感谢、道歉、请求与回应
+    keys: [您好, 谢谢, 对不起, 请, 不, 是, 好, 没关系, 再见, 稍微, 真的, 一起]
+
+expressions:
+  idioms:
+    - id: ex-i01
+      kr: 눈치가 빠르다
+      zh: 有眼力见、会看眼色
+      example_kr: 친구는 눈치가 빨라서 분위기를 잘 맞춰요.
+      example_zh: 朋友很有眼力见，很会配合气氛。
+      note: 字面是「眼力快」，形容会察言观色。
+    - id: ex-i02
+      kr: 손이 크다
+      zh: 出手大方
+      example_kr: 사장님은 손이 커서 양을 많이 주세요.
+      example_zh: 老板很大方，给的量很多。
+      note: 字面「手大」，指花钱或给东西大方。
+    - id: ex-i03
+      kr: 발이 넓다
+      zh: 交际广、朋友多
+      example_kr: 민수 씨는 발이 넓어서 어디든 아는 사람이 있어요.
+      example_zh: 民秀交际很广，去哪儿都有认识的人。
+      note: 字面「脚宽」，形容人脉广。
+    - id: ex-i04
+      kr: 꿀꺽하다
+      zh: 一口吞下、很快接受
+      example_kr: 아이가 약을 꿀꺽했어요.
+      example_zh: 孩子一口把药吞了下去。
+      note: 拟声词，也可比喻很容易就接受一件事。
+    - id: ex-i05
+      kr: 수단과 방법을 가리지 않다
+      zh: 不择手段
+      example_kr: 그는 수단과 방법을 가리지 않고 일을 끝냈어요.
+      example_zh: 他不择手段地把事情做完了。
+      note: 书面感较强，日常少用。
+    - id: ex-i06
+      kr: 발을 구르다
+      zh: 急得跺脚
+      example_kr: 버스를 놓쳐서 발을 굴렀어요.
+      example_zh: 没赶上车，急得直跺脚。
+      note: 形容着急或生气时的动作。
+    - id: ex-i07
+      kr: 가슴이 두근거리다
+      zh: 心跳加速、紧张激动
+      example_kr: 시험 결과를 보기 전에 가슴이 두근거려요.
+      example_zh: 看考试结果前心里怦怦跳。
+      note: 也可形容心动或紧张。
+    - id: ex-i08
+      kr: 말이 통하다
+      zh: 说得通、有共同语言
+      example_kr: 우리는 말이 잘 통해요.
+      example_zh: 我们很聊得来。
+      note: 字面「话能通」，指彼此理解。
+    - id: ex-i09
+      kr: 시간이 걸리다
+      zh: 花时间
+      example_kr: 여기까지 가는 데 시간이 걸려요.
+      example_zh: 去这里要花时间。
+      note: 常用「시간이 걸려요」。
+    - id: ex-i10
+      kr: 마음에 들다
+      zh: 中意、合心意
+      example_kr: 이 가방이 마음에 들어요.
+      example_zh: 这个包我很喜欢。
+      note: 主语是物品，用 이/가。
+    - id: ex-i11
+      kr: 마음을 먹다
+      zh: 下定决心
+      example_kr: 오늘부터 운동을 하기로 마음을 먹었어요.
+      example_zh: 我下定决心从今天开始运动。
+      note: 常说 마음을 먹다 / 마음먹다。
+    - id: ex-i12
+      kr: 입이 빠르다
+      zh: 嘴快、藏不住话
+      example_kr: 그는 입이 빨라서 비밀을 잘 못 지켜요.
+      example_zh: 他嘴快，不太能守住秘密。
+      note: 与「嘴甜」不同。
+  slang:
+    - id: ex-s01
+      kr: 대박
+      zh: 哇、太厉害了、大卖
+      example_kr: 이 김치찌개 진짜 대박이에요!
+      example_zh: 这个泡菜汤真绝了！
+      note: 既可感叹也可指大成功。
+    - id: ex-s02
+      kr: 헐
+      zh: 啊？不会吧
+      example_kr: 헐, 벌써 끝났어요?
+      example_zh: 啊？已经结束了？
+      note: 表示惊讶，不礼貌场合少用。
+    - id: ex-s03
+      kr: 짱
+      zh: 最棒、超赞
+      example_kr: 이 카페 분위기 짱이에요.
+      example_zh: 这家咖啡店氛围超棒。
+      note: 很口语，朋友之间用。
+    - id: ex-s04
+      kr: 완전
+      zh: 完全、超级
+      example_kr: 오늘 완전 피곤해요.
+      example_zh: 今天超级累。
+      note: 口语里常当程度副词。
+    - id: ex-s05
+      kr: 진짜요?
+      zh: 真的吗？
+      example_kr: 진짜요? 저도 몰랐어요.
+      example_zh: 真的吗？我也不知道。
+      note: 确认对方消息时的常用反应。
+    - id: ex-s06
+      kr: 괜찮아요
+      zh: 没关系、还好
+      example_kr: 늦어서 미안해요. 괜찮아요.
+      example_zh: 抱歉迟到了。没关系。
+      note: 也可回答「不用了」。
+    - id: ex-s07
+      kr: 잠깐만요
+      zh: 等一下
+      example_kr: 잠깐만요, 이것 좀 봐 주세요.
+      example_zh: 等一下，请看看这个。
+      note: 比 잠시만요 更随意。
+    - id: ex-s08
+      kr: 어떻게 해요?
+      zh: 怎么办？
+      example_kr: 길을 잃었어요. 어떻게 해요?
+      example_zh: 我迷路了，怎么办？
+      note: 求助时常用。
+    - id: ex-s09
+      kr: 왜 이래요?
+      zh: 干嘛这样？
+      example_kr: 왜 이래요? 화났어요?
+      example_zh: 干嘛这样？生气了吗？
+      note: 带一点质问，熟人之间用。
+    - id: ex-s10
+      kr: 정말요?
+      zh: 真的吗？
+      example_kr: 정말요? 축하해요!
+      example_zh: 真的吗？恭喜！
+      note: 比 진짜요? 稍正式。
+    - id: ex-s11
+      kr: 그럴게요
+      zh: 那就那样吧、我会照做
+      example_kr: 알겠어요. 그럴게요.
+      example_zh: 知道了，我照做。
+      note: 答应对方要求时用。
+    - id: ex-s12
+      kr: 별말씀을요
+      zh: 哪儿的话、不客气
+      example_kr: 도와줘서 고마워요. 별말씀을요.
+      example_zh: 谢谢帮忙。哪儿的话。
+      note: 客气地回应感谢。
+  loanwords:
+    - id: ex-l01
+      kr: 커피
+      zh: 咖啡（coffee）
+      example_kr: 아침에 커피 한 잔 마셔요.
+      example_zh: 早上喝一杯咖啡。
+      note: 外来语，写法已完全韩语化。
+    - id: ex-l02
+      kr: 버스
+      zh: 公交车（bus）
+      example_kr: 버스를 타고 회사에 가요.
+      example_zh: 坐公交车去公司。
+      note: 不写英文，直接写 버스。
+    - id: ex-l03
+      kr: 택시
+      zh: 出租车（taxi）
+      example_kr: 택시를 불러 주세요.
+      example_zh: 请帮我叫出租车。
+      note: 常用「택시를 타다」。
+    - id: ex-l04
+      kr: 호텔
+      zh: 酒店（hotel）
+      example_kr: 호텔에 짐을 맡겼어요.
+      example_zh: 把行李寄存在酒店了。
+      note: 口语里也常说 호텔。
+    - id: ex-l05
+      kr: 아르바이트
+      zh: 兼职（Arbeit）
+      example_kr: 주말에 카페에서 아르바이트해요.
+      example_zh: 周末在咖啡店兼职。
+      note: 来自德语，口语常缩写 알바。
+    - id: ex-l06
+      kr: 핸드폰
+      zh: 手机（handphone）
+      example_kr: 핸드폰을 집에 두고 왔어요.
+      example_zh: 手机忘在家里了。
+      note: 也常直接说 휴대폰。
+    - id: ex-l07
+      kr: 컴퓨터
+      zh: 电脑（computer）
+      example_kr: 컴퓨터로 숙제를 해요.
+      example_zh: 用电脑做作业。
+      note: 发音接近「컴퓨터」，不是逐字母读。
+    - id: ex-l08
+      kr: 카메라
+      zh: 相机（camera）
+      example_kr: 카메라를 가져왔어요.
+      example_zh: 带了相机来。
+      note: 拍照常说「사진을 찍다」。
+    - id: ex-l09
+      kr: 메뉴
+      zh: 菜单（menu）
+      example_kr: 메뉴 좀 보여 주세요.
+      example_zh: 请给我看一下菜单。
+      note: 餐厅、软件界面都能用。
+    - id: ex-l10
+      kr: 주스
+      zh: 果汁（juice）
+      example_kr: 오렌지 주스 한 잔 주세요.
+      example_zh: 请给我一杯橙汁。
+      note: 也常直接说 과일 주스。
+    - id: ex-l11
+      kr: 티켓
+      zh: 票（ticket）
+      example_kr: 영화 티켓 두 장 주세요.
+      example_zh: 请给我两张电影票。
+      note: 车票也常说 표。
+    - id: ex-l12
+      kr: 파티
+      zh: 派对（party）
+      example_kr: 주말에 친구 집에서 파티를 해요.
+      example_zh: 周末在朋友家开派对。
+      note: 注意韩语里没有 r 音，读「파티」。
+
+readingPlus:
+  articles:
+    - id: rp-01
+      level: 入门
+      topic: 生活
+      title: 안녕, 나는 민수야
+      titleZh: 你好，我是民秀
+      sentences:
+        - kr: 안녕하세요. 저는 민수예요.
+          zh: 你好。我是民秀。
+        - kr: 저는 학생이에요.
+          zh: 我是学生。
+        - kr: 매일 아침에 학교에 가요.
+          zh: 每天早上我去学校。
+        - kr: 오늘은 날씨가 좋아요.
+          zh: 今天天气很好。
+        - kr: 그래서 공원에서 걸어요.
+          zh: 所以在公园里散步。
+      quiz:
+        - q: 민수는 무엇을 해요?
+          options: [학생이에요, 의사예요, 회사원이에요]
+          answer: 학생이에요
+          explain: 第二句说「저는 학생이에요」。
+        - q: 오늘 날씨는 어때요?
+          options: [좋아요, 나빠요, 추워요]
+          answer: 좋아요
+          explain: 第四句说天气很好。
+    - id: rp-02
+      level: 入门
+      topic: 生活
+      title: 오늘 아침
+      titleZh: 今天早上
+      sentences:
+        - kr: 아침에 일곱 시에 일어나요.
+          zh: 早上七点起床。
+        - kr: 물을 한 잔 마셔요.
+          zh: 喝一杯水。
+        - kr: 그리고 빵을 먹어요.
+          zh: 然后吃面包。
+        - kr: 커피는 안 마셔요.
+          zh: 不喝咖啡。
+        - kr: 여덟 시에 집을 나가요.
+          zh: 八点出门。
+      quiz:
+        - q: 아침에 몇 시에 일어나요?
+          options: [일곱 시, 여덟 시, 아홉 시]
+          answer: 일곱 시
+          explain: 第一句说七点起床。
+        - q: 아침에 커피를 마셔요?
+          options: [아니요, 안 마셔요, 네, 마셔요, 가끔 마셔요]
+          answer: 아니요, 안 마셔요
+          explain: 第四句说「커피는 안 마셔요」。
+    - id: rp-03
+      level: 初级
+      topic: 文化
+      title: 학교 앞 카페
+      titleZh: 学校前的咖啡店
+      sentences:
+        - kr: 우리 학교 앞에 작은 카페가 있어요.
+          zh: 我们学校前面有一家小咖啡店。
+        - kr: 아침에는 학생들이 많아요.
+          zh: 早上学生很多。
+        - kr: 커피가 싸고 맛있어요.
+          zh: 咖啡便宜又好喝。
+        - kr: 저는 주말에 친구와 그곳에서 공부해요.
+          zh: 周末我和朋友在那里学习。
+        - kr: 사장님은 항상 친절하세요.
+          zh: 老板总是很亲切。
+      quiz:
+        - q: 카페는 어디에 있어요?
+          options: [학교 앞, 집 앞, 공원 안]
+          answer: 학교 앞
+          explain: 第一句说学校前面。
+        - q: 주말에 누구와 공부해요?
+          options: [혼자, 친구와, 가족과]
+          answer: 친구와
+          explain: 第四句说和朋友。
+    - id: rp-04
+      level: 初级
+      topic: 生活
+      title: 주말에 뭐 해요?
+      titleZh: 周末做什么？
+      sentences:
+        - kr: 주말에는 보통 늦게 일어나요.
+          zh: 周末通常起得晚。
+        - kr: 오전에는 방을 청소해요.
+          zh: 上午打扫房间。
+        - kr: 오후에는 친구를 만나서 영화를 봐요.
+          zh: 下午见朋友、看电影。
+        - kr: 저녁에는 집에서 요리해요.
+          zh: 晚上在家做饭。
+        - kr: 일요일 저녁에는 다음 주를 준비해요.
+          zh: 周日晚上为下周做准备。
+      quiz:
+        - q: 오전에 무엇을 해요?
+          options: [영화를 봐요, 방을 청소해요, 요리해요]
+          answer: 방을 청소해요
+          explain: 第二句说上午打扫房间。
+        - q: 저녁에는 어디에서 요리해요?
+          options: [집에서, 식당에서, 친구 집에서]
+          answer: 집에서
+          explain: 第四句说在家做饭。
+    - id: rp-05
+      level: 进阶
+      topic: 旅行
+      title: 서울 지하철 타기
+      titleZh: 坐首尔地铁
+      sentences:
+        - kr: 서울에서는 지하철이 아주 편해요.
+          zh: 在首尔地铁很方便。
+        - kr: 카드를 사면 여러 번 탈 수 있어요.
+          zh: 买卡的话可以坐很多次。
+        - kr: 갈아타는 곳에서는 화살표를 따라가세요.
+          zh: 换乘处请跟着箭头走。
+        - kr: 사람이 많을 때는 빨리 내려야 해요.
+          zh: 人多的时候要快点下车。
+        - kr: 모르는 곳이 있으면 역무원에게 물어보세요.
+          zh: 有不知道的地方就问站务员吧。
+      quiz:
+        - q: 카드를 사면 무엇을 할 수 있어요?
+          options: [여러 번 탈 수 있어요, 공짜로 먹을 수 있어요, 호텔에 들어갈 수 있어요]
+          answer: 여러 번 탈 수 있어요
+          explain: 第二句说明可以多次乘坐。
+        - q: 길을 물을 때 누구에게 물어요?
+          options: [역무원, 버스기사, 친구]
+          answer: 역무원
+          explain: 最后一句说问站务员。
+    - id: rp-06
+      level: 进阶
+      topic: 生活
+      title: 비 오는 날
+      titleZh: 下雨天
+      sentences:
+        - kr: 오늘은 아침부터 비가 와요.
+          zh: 今天从早上开始下雨。
+        - kr: 우산을 가져왔지만 바람이 세요.
+          zh: 带了伞，但风很大。
+        - kr: 길이 미끄러워서 천천히 걸어요.
+          zh: 路滑，所以慢慢走。
+        - kr: 덕분에 약속에 조금 늦었어요.
+          zh: 因此约会稍微迟到了。
+        - kr: 다음에는 조금 일찍 나오려고요.
+          zh: 下次打算早点出门。
+      quiz:
+        - q: 왜 천천히 걸어요?
+          options: [길이 미끄러워서, 배가 아파서, 시간이 많아서]
+          answer: 길이 미끄러워서
+          explain: 第三句说因为路滑。
+        - q: 다음에 어떻게 하려고요?
+          options: [조금 일찍 나오려고요, 우산을 안 가져오려고요, 집에 있으려고요]
+          answer: 조금 일찍 나오려고요
+          explain: 最后一句说打算早点出门。
+    - id: rp-07
+      level: 中高级
+      topic: 文化
+      title: 한국의 김치
+      titleZh: 韩国的泡菜
+      sentences:
+        - kr: 김치는 한국에서 가장 자주 먹는 음식 중 하나예요.
+          zh: 泡菜是在韩国最常吃的食物之一。
+        - kr: 집집마다 담그는 방법이 조금씩 달라요.
+          zh: 每家腌制的方法都略有不同。
+        - kr: 겨울이 오기 전에 김장을 많이 해요.
+          zh: 冬天来之前会大量腌越冬泡菜。
+        - kr: 요즘에는 가족이 함께 모여 김장을 하는 집이 줄어들었어요.
+          zh: 最近家人聚在一起腌泡菜的家庭变少了。
+        - kr: 그래도 김치는 여전히 식탁에 자주 올라와요.
+          zh: 即便如此，泡菜仍然常出现在餐桌上。
+      quiz:
+        - q: 김장을 주로 언제 해요?
+          options: [겨울이 오기 전, 여름 방학 때, 봄이 시작할 때]
+          answer: 겨울이 오기 전
+          explain: 第三句说冬天来之前。
+        - q: 요즘 달라진 점은 무엇이에요?
+          options: [가족이 함께 김장하는 집이 줄었어요, 김치를 전혀 안 먹어요, 김치가 비싸지 않았어요]
+          answer: 가족이 함께 김장하는 집이 줄었어요
+          explain: 第四句说明一起腌泡菜的家庭减少了。
+    - id: rp-08
+      level: 中高级
+      topic: 生活
+      title: 편의점 야식 문화
+      titleZh: 便利店夜宵文化
+      sentences:
+        - kr: 한국의 편의점은 밤늦게까지 열려 있는 곳이 많아요.
+          zh: 韩国很多便利店开到很晚。
+        - kr: 학생이나 회사원이 간단한 야식을 사 먹기 편해요.
+          zh: 学生或上班族买简单夜宵吃很方便。
+        - kr: 삼각김밥이나 컵라면을 데워 먹는 사람도 많아요.
+          zh: 也有很多人买了三角饭团或杯面加热吃。
+        - kr: 그러나 야식을 매일 먹으면 건강에 좋지 않아요.
+          zh: 但是每天吃夜宵对健康不好。
+        - kr: 그래서 저는 일주일에 한 번만 먹으려고 해요.
+          zh: 所以我打算一周只吃一次。
+      quiz:
+        - q: 편의점에서 왜 야식을 사 먹기 편해요?
+          options: [늦게까지 열려 있어서, 항상 공짜여서, 집에서 멀어서]
+          answer: 늦게까지 열려 있어서
+          explain: 第一、二句说明营业到很晚所以方便。
+        - q: 글쓴이는 야식을 얼마나 자주 먹으려고 해요?
+          options: [일주일에 한 번, 매일, 한 달에 한 번]
+          answer: 일주일에 한 번
+          explain: 最后一句说一周一次。
+    - id: rp-09
+      level: 高级
+      topic: 旅行
+      title: 북촌 한옥마을
+      titleZh: 北村韩屋村
+      sentences:
+        - kr: 북촌 한옥마을은 서울의 오래된 주택가에 자리하고 있어요.
+          zh: 北村韩屋村位于首尔的老住宅区。
+        - kr: 좁은 골목을 따라 걷다 보면 기와지붕이 이어져요.
+          zh: 沿着窄巷走下去，会看到连绵的瓦屋顶。
+        - kr: 여전히 사람들이 살고 있는 곳이 많아서 조용히 다녀와야 해요.
+          zh: 很多地方仍有人居住，所以要保持安静。
+        - kr: 아침 일찍 가면 관광객이 적어서 한적하게 둘러볼 수 있어요.
+          zh: 早点去游客少，可以悠闲地逛。
+        - kr: 사진을 찍을 때는 주민의 생활을 방해하지 않도록 조심해야 해요.
+          zh: 拍照时要注意不要打扰居民生活。
+      quiz:
+        - q: 북촌 한옥마을에서 조심해야 하는 이유는 무엇이에요?
+          options: [주민이 살고 있어서, 입장료가 비싸서, 길이 너무 넓어서]
+          answer: 주민이 살고 있어서
+          explain: 第三、五句说明有居民居住，要安静、不打扰。
+        - q: 한적하게 둘러보려면 언제 가는 것이 좋아요?
+          options: [아침 일찍, 점심때, 밤늦게]
+          answer: 아침 일찍
+          explain: 第四句说早点去游客少。
+    - id: rp-10
+      level: 高级
+      topic: 文化
+      title: K-팝과 한국어
+      titleZh: K-pop 与韩语
+      sentences:
+        - kr: 많은 외국인이 케이팝을 계기로 한국어를 배우기 시작해요.
+          zh: 很多外国人以 K-pop 为契机开始学韩语。
+        - kr: 노래를 따라 부르면서 자연스럽게 표현을 익히기도 해요.
+          zh: 也会边跟唱边自然熟悉表达。
+        - kr: 하지만 노래 가사에는 줄임말이나 방언이 자주 나와요.
+          zh: 但歌词里常出现缩写或方言。
+        - kr: 그래서 교재와 함께 들으면 더 효과적이에요.
+          zh: 所以配合教材一起听更有效。
+        - kr: 무엇보다 좋아하는 노래로 매일 조금씩 듣는 것이 중요해요.
+          zh: 最重要的是每天用喜欢的歌听一点。
+      quiz:
+        - q: 노래 가사만으로 공부할 때 어려운 점은 무엇이에요?
+          options: [줄임말과 방언이 자주 나와서, 노래가 너무 길어서, 발음이 없어서]
+          answer: 줄임말과 방언이 자주 나와서
+          explain: 第三句说明歌词里有缩写和方言。
+        - q: 글쓴이가 강조하는 공부 방법은 무엇이에요?
+          options: [좋아하는 노래로 매일 조금씩 듣기, 하루 종일 노래만 부르기, 가사만 외우기]
+          answer: 좋아하는 노래로 매일 조금씩 듣기
+          explain: 最后一句强调每天听一点。
+    - id: rp-11
+      level: 精通
+      topic: 文化
+      title: 존댓말의 온도
+      titleZh: 敬语里的温度
+      sentences:
+        - kr: 한국어의 높임말은 단순히 문법을 바꾸는 것 이상의 의미를 지녀요.
+          zh: 韩语的敬语不仅是改变语法，还承载着更多意义。
+        - kr: 상대와의 관계와 상황에 따라 어미를 고르는 일이 대화의 첫인상을 좌우해요.
+          zh: 根据与对方的关系和场合选择语尾，会影响对话的第一印象。
+        - kr: 친해지면 반말을 쓸 수 있지만, 언제 허락할지는 상대가 정하는 경우가 많아요.
+          zh: 关系亲近后可以用半语，但何时允许往往由对方决定。
+        - kr: 그래서 높임말을 잘 쓰는 것은 단순한 예절이 아니라 관계를 배려하는 방식이에요.
+          zh: 所以用好象敬语不只是礼貌，更是体谅关系的方式。
+        - kr: 실수로 반말을 썼더라도 바로 사과하면 관계가 크게 나빠지지 않아요.
+          zh: 即使不小心用了半语，马上道歉关系也不会严重变差。
+      quiz:
+        - q: 글에서 높임말을 무엇이라고 설명해요?
+          options: [관계를 배려하는 방식, 단순한 외국어 문법, 나이를 숨기는 도구]
+          answer: 관계를 배려하는 방식
+          explain: 第四句说敬语是体谅关系的方式。
+        - q: 반말을 실수로 쓴 경우 글쓴이는 어떻게 하라고 해요?
+          options: [바로 사과하면 돼요, 계속 반말을 써요, 대화를 끝내요]
+          answer: 바로 사과하면 돼요
+          explain: 最后一句说马上道歉就好。
+    - id: rp-12
+      level: 精通
+      topic: 文化
+      title: 빨리빨리 문화
+      titleZh: 快点快点文化
+      sentences:
+        - kr: 한국 사회에는 무언가를 빠르게 처리하는 문화가 오랫동안 자리 잡아 왔어요.
+          zh: 韩国社会长期以来都有快速处理事情的文化。
+        - kr: 음식을 빨리 배달하거나 교통카드로 순식간에 결제하는 일상이 그 예예요.
+          zh: 快速送餐或用交通卡瞬间结账的日常就是例子。
+        - kr: 이러한 속도감은 때로 효율을 높이지만, 사람을 지치게 만들기도 해요.
+          zh: 这种速度感有时提高效率，也会让人疲惫。
+        - kr: 그래서 최근에는 일부러 천천히 쉬는 시간을 만들려는 사람이 늘고 있어요.
+          zh: 所以最近有意安排慢下来休息时间的人在增加。
+        - kr: 빠름이 항상 답은 아니라는 인식이 점차 퍼지고 있는 셈이에요.
+          zh: 可以说「快不总是答案」的认识正在逐渐传播。
+      quiz:
+        - q: 빨리빨리 문화의 장점으로 언급된 것은 무엇이에요?
+          options: [효율을 높일 수 있어요, 항상 건강에 좋아요, 사람이 안 지쳐요]
+          answer: 효율을 높일 수 있어요
+          explain: 第三句说有时提高效率。
+        - q: 최근 사람들은 무엇을 하려고 해요?
+          options: [천천히 쉬는 시간을 만들려고 해요, 더 빠르게만 일하려고 해요, 길을 더 넓히려고 해요]
+          answer: 천천히 쉬는 시간을 만들려고 해요
+          explain: 第四句说有意安排慢下来的休息时间。
+
+studio:
+  translate:
+    - id: tr-01
+      zh: 您好，我是学生。
+      answer: 안녕하세요, 저는 학생이에요.
+      keywords: [안녕하세요, 저는, 학생]
+      tip: 학생 有收音，用 이에요。
+    - id: tr-02
+      zh: 今天天气很好。
+      answer: 오늘은 날씨가 좋아요.
+      keywords: [오늘, 날씨, 좋아요]
+      tip: 描述天气用 날씨가 좋아요。
+    - id: tr-03
+      zh: 我想喝咖啡。
+      answer: 커피를 마시고 싶어요.
+      keywords: [커피, 마시고, 싶어요]
+      tip: 想做某事：动词词干 + 고 싶어요。
+    - id: tr-04
+      zh: 请给我菜单。
+      answer: 메뉴 좀 주세요.
+      keywords: [메뉴, 주세요]
+      tip: 点单时 좀 주세요 很自然。
+    - id: tr-05
+      zh: 这个多少钱？
+      answer: 이거 얼마예요?
+      keywords: [이거, 얼마예요]
+      tip: 口语常用 이거 代替 이것。
+    - id: tr-06
+      zh: 我明天去首尔。
+      answer: 저는 내일 서울에 가요.
+      keywords: [내일, 서울, 가요]
+      tip: 时间在地点前更自然。
+    - id: tr-07
+      zh: 因为下雨，所以没去。
+      answer: 비가 와서 안 갔어요.
+      keywords: [비가, 와서, 안, 갔어요]
+      tip: 原因用 -아서/어서。
+    - id: tr-08
+      zh: 这里可以拍照吗？
+      answer: 여기서 사진 찍어도 돼요?
+      keywords: [여기서, 사진, 돼요]
+      tip: -아/어도 돼요? 询问许可。
+    - id: tr-09
+      zh: 请慢一点说。
+      answer: 조금 천천히 말해 주세요.
+      keywords: [천천히, 말해, 주세요]
+      tip: 조금 让语气更柔和。
+    - id: tr-10
+      zh: 我学韩语三个月了。
+      answer: 한국어를 배운 지 석 달 됐어요.
+      keywords: [한국어, 배운, 됐어요]
+      tip: 这是进阶表达，先保证关键词在。
+  imitate:
+    - id: im-01
+      patternId: g-12
+      prompt: 用礼貌体现时「我每天喝咖啡」照写一句。
+      hint: 主语 + 宾语 + 时间 + 동사아요/어요
+      sample: 저는 매일 커피를 마셔요.
+    - id: im-02
+      patternId: g-22
+      prompt: 用「因为…所以…」说一句你为什么学韩语。
+      hint: -아서/어서 前不加时态。
+      sample: 한국어가 재미있어서 매일 공부해요.
+    - id: im-03
+      patternId: g-26
+      prompt: 用「想…」说你周末想做什么。
+      hint: 动词词干 + 고 싶어요
+      sample: 주말에 친구를 만나고 싶어요.
+    - id: im-04
+      patternId: g-29
+      prompt: 用「可以…吗？」问一个许可。
+      hint: -아/어도 돼요?
+      sample: 여기서 앉아도 돼요?
+    - id: im-05
+      patternId: g-41
+      prompt: 用「去做…」说你为什么去便利店。
+      hint: 动词 + (으)러 가요
+      sample: 우유를 사러 편의점에 가요.
+    - id: im-06
+      patternId: g-47
+      prompt: 用「要不要…？」向朋友提议周末活动。
+      hint: -(으)ㄹ래요?
+      sample: 주말에 같이 영화 볼래요?
+  topics:
+    - id: tp-01
+      title: 我的一天
+      prompts: [几点起床, 上午做什么, 晚上做什么]
+      sample: 저는 아침 일곱 시에 일어나요. 오전에는 학교에 가고 오후에는 친구를 만나요. 저녁에는 집에서 숙제를 해요.
+      minChars: 30
+    - id: tp-02
+      title: 我的房间
+      prompts: [房间里有什么, 最喜欢哪个角落, 为什么]
+      sample: 제 방에는 책상과 침대가 있어요. 저는 창가 자리를 좋아해요. 거기서 책을 읽으면 마음이 편해요.
+      minChars: 30
+    - id: tp-03
+      title: 一次旅行
+      prompts: [去了哪里, 和谁一起, 做了什么, 心情]
+      sample: 작년에 부산에 여행을 갔어요. 친구와 함께 바다를 보고 맛있는 음식을 먹었어요. 정말 즐거웠어요.
+      minChars: 35
+    - id: tp-04
+      title: 我喜欢的食物
+      prompts: [什么食物, 味道如何, 什么时候吃, 和谁吃]
+      sample: 저는 김치찌개를 좋아해요. 조금 매워요. 가족과 함께 주말에 자주 먹어요.
+      minChars: 30
+    - id: tp-05
+      title: 学习韩语的理由
+      prompts: [为什么学, 最难的地方, 最近进步]
+      sample: 한국 드라마를 좋아해서 한국어를 배워요. 발음이 어렵지만 매일 조금씩 연습해요. 요즘은 인사말을 자신 있게 말할 수 있어요.
+      minChars: 40
+  oral:
+    - id: or-01
+      zh: 您好，很高兴见到你。
+      kr: 안녕하세요, 만나서 반가워요.
+      tip: 见面第一句，语速放慢。
+    - id: or-02
+      zh: 请给我一杯冰美式。
+      kr: 아이스 아메리카노 한 잔 주세요.
+      tip: 注意 잔 是杯子的量词。
+    - id: or-03
+      zh: 洗手间在哪里？
+      kr: 화장실이 어디에 있어요?
+      tip: 화장실이 有责任收音，别漏 이。
+    - id: or-04
+      zh: 这个多少钱？
+      kr: 이거 얼마예요?
+      tip: 이거 口语缩写，读得轻快一点。
+    - id: or-05
+      zh: 我听不太懂，请再说一遍。
+      kr: 잘 못 알아들었어요. 다시 한번 말해 주세요.
+      tip: 다시 한번 是「再一次」。
+    - id: or-06
+      zh: 我想去首尔站。
+      kr: 서울역에 가고 싶어요.
+      tip: 서울역 连读成「서우력」。
+    - id: or-07
+      zh: 今天有点累，想早点休息。
+      kr: 오늘은 좀 피곤해서 일찍 쉬고 싶어요.
+      tip: 피곤해서 表示「因为累」。
+    - id: or-08
+      zh: 谢谢你今天帮我。
+      kr: 오늘 도와줘서 고마워요.
+      tip: 도와줘서 是「因为帮我」。
+  retell:
+    - id: rt-01
+      title: 便利店买水
+      lines: [어서 오세요. 뭐 찾으세요?, 물 두 개 주세요., 네, 여기 있어요. 삼천 원입니다.]
+      zh: 欢迎光临，找什么？请给我两瓶水。好的，给您，三千韩元。
+      points: [买了什么, 买了多少, 多少钱]
+    - id: rt-02
+      title: 问路
+      lines: [저기요, 지하철역이 어디에 있어요?, 여기서 쭉 가면 오른쪽에 있어요., 감사합니다.]
+      zh: 打扰一下，地铁站在哪里？从这里一直走，在右边。谢谢。
+      points: [问的地方, 方向, 位置]
+    - id: rt-03
+      title: 咖啡店点单
+      lines: [주문하시겠어요?, 아메리카노 한 잔 주세요., 따뜻한 거예요, 아이스예요?]
+      zh: 要点单吗？请给我一杯美式。要热的还是冰的？
+      points: [点了什么, 数量, 被问到什么]
+    - id: rt-04
+      title: 预约医院
+      lines: [어디가 불편하세요?, 어제부터 목이 아파요., 네, 오늘 오후에 오세요.]
+      zh: 哪里不舒服？从昨天开始嗓子疼。好的，今天下午来吧。
+      points: [症状, 从什么时候开始, 预约时间]
+    - id: rt-05
+      title: 周末计划
+      lines: [주말에 뭐 해요?, 친구와 영화를 볼 거예요., 좋겠어요. 무슨 영화예요?]
+      zh: 周末做什么？要和朋友们看电影。真好。什么电影？
+      points: [周末做什么, 和谁, 对方反应]
+    - id: rt-06
+      title: 图书馆借书
+      lines: [이 책을 빌릴 수 있어요?, 네, 학생증을 보여 주세요., 언제까지 반납해요?]
+      zh: 这本书可以借吗？可以，请出示学生证。什么时候还？
+      points: [想做什么, 需要什么, 还问什么]
+
+skits:
+  scenes:
+    - id: sk-01
+      title: 迟到五分钟
+      zh: 迟到五分钟
+      lines:
+        - who: A
+          kr: 미안해요, 조금 늦었어요.
+          zh: 对不起，稍微迟到了。
+          note: 조금 放中间，语气更自然。
+        - who: B
+          kr: 괜찮아요. 나도 방금 왔어요.
+          zh: 没关系，我也刚来。
+          note: 방금 是「刚刚」。
+        - who: A
+          kr: 오늘 날씨가 정말 좋네요.
+          zh: 今天天气真好啊。
+          note: -네요 是发现式的感叹。
+        - who: B
+          kr: 그래서 공원에 걸으러 갈까요?
+          zh: 所以要不要去公园散步？
+          note: -(으)ㄹ까요? 用来提议。
+        - who: A
+          kr: 좋아요. 커피 먼저 마셔요.
+          zh: 好啊。先喝咖啡吧。
+          note: 먼저 表示「先」。
+        - who: B
+          kr: 네, 그런데 비가 올 것 같아요.
+          zh: 好，不过好像要下雨。
+          note: -(으)ㄹ 것 같아요 表示推测。
+    - id: sk-02
+      title: 便利店偶遇
+      zh: 便利店偶遇
+      lines:
+        - who: A
+          kr: 어? 민수 씨, 여기서 뭐 해요?
+          zh: 咦？民秀，你在这儿干嘛？
+          note: 어? 表示意外发现。
+        - who: B
+          kr: 삼각김밥을 사러 왔어요.
+          zh: 我来买三角饭团。
+          note: -(으)러 왔어요 表示来的目的。
+        - who: A
+          kr: 저도 배고파요. 같이 먹을래요?
+          zh: 我也饿了。一起吃吗？
+          note: -(으)ㄹ래요? 轻松提议。
+        - who: B
+          kr: 좋아요. 음료수도 살까요?
+          zh: 好啊。也买饮料吗？
+          note: 음료수 是饮料。
+        - who: A
+          kr: 네, 저는 우유를 마실게요.
+          zh: 好，我喝牛奶。
+          note: -(으)ㄹ게요 表示当场决定。
+        - who: B
+          kr: 그럼 창가 자리에서 먹어요.
+          zh: 那在窗边座位吃吧。
+          note: 에서 表示在某个地点。
+    - id: sk-03
+      title: 地铁问路
+      zh: 地铁问路
+      lines:
+        - who: A
+          kr: 실례지만, 시청역에 어떻게 가요?
+          zh: 打扰一下，市厅站怎么去？
+          note: 실례지만 是客气开场。
+        - who: B
+          kr: 이쪽으로 가서 두 번 갈아타세요.
+          zh: 往这边走，换乘两次。
+          note: 두 번 是两次。
+        - who: A
+          kr: 얼마나 걸려요?
+          zh: 要花多久？
+          note: 얼마나 걸려요? 问时间常用。
+        - who: B
+          kr: 십오 분쯤 걸려요.
+          zh: 大概十五分钟。
+          note: 쯤 表示「大约」。
+        - who: A
+          kr: 정말 고맙습니다.
+          zh: 非常感谢。
+          note: 对陌生人用 감사합니다 更稳。
+        - who: B
+          kr: 천천히 가세요.
+          zh: 慢走。
+          note: 道别时的常用客套。
+    - id: sk-04
+      title: 咖啡店改单
+      zh: 咖啡店改单
+      lines:
+        - who: A
+          kr: 저기요, 주문을 바꿀 수 있어요?
+          zh: 打扰一下，可以改单吗？
+          note: -(으)ㄹ 수 있어요? 问能否。
+        - who: B
+          kr: 네, 무엇으로 바꿔 드릴까요?
+          zh: 可以，要帮您换成什么？
+          note: 바꿔 드릴까요? 店员的礼貌说法。
+        - who: A
+          kr: 아이스 라테로 바꿔 주세요.
+          zh: 请换成冰拿铁。
+          note: -(으)로 表示换成什么。
+        - who: B
+          kr: 네, 잠시만 기다려 주세요.
+          zh: 好的，请稍等一下。
+          note: 잠시만 比 잠깐만 更客气。
+        - who: A
+          kr: 감사합니다. 여기서 기다릴게요.
+          zh: 谢谢，我在这儿等。
+          note: -(으)ㄹ게요 表示我会…
+        - who: B
+          kr: 네, 곧 준비해 드릴게요.
+          zh: 好，马上给您准备。
+          note: 곧 是「马上」。
