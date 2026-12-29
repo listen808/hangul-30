@@ -4311,7 +4311,9 @@ main[data-route="intro"], main[data-route="spell"], main[data-route="phonology"]
 main[data-route="phrases"], main[data-route="typing"], main[data-route="reading"], main[data-route="radio"],
 main[data-route="dialogue"], main[data-route="practice"], main[data-route="wordbook"], main[data-route="post30"],
 main[data-route="review"], main[data-route="numbers"], main[data-route="final"],
-main[data-route="decode"] { --page-max: 860px; }
+main[data-route="decode"], main[data-route="placement"], main[data-route="grammarcat"],
+main[data-route="vocabcat"], main[data-route="writinglab"], main[data-route="exam"],
+main[data-route="culture"], main[data-route="textbooks"] { --page-max: 860px; }
 main[data-route="cards/new"], main[data-route="library/new"], main[data-route="writing"], main[data-route="search"],
 main[data-route="start"] { --page-max: 780px; }
 .page {
@@ -5115,61 +5117,463 @@ main small, .collect-no, .method-tab span, .tok-tag, .letterstrip .letter-chip .
 .journal-page .play { min-width: 40px; min-height: 40px; }
 .letterstrip .letter-chip .r { line-height: 1.25; }
 
-/* ---------- 0.40.0 全阶段课程 / 写作实验室 / 模拟考 / 文化 ---------- */
-.course-today { margin: 0 0 16px; padding: 16px; }
-.course-today h2, .course-card h2 { font-family: var(--font-serif, inherit); }
-.course-intro, .course-level, .course-goals, .course-vocab, .course-dialogue, .course-reading, .course-culture, .course-writing, .course-quiz, .grammar-row, .wlab-task, .exam-set-card, .exam-result, .exam-q, .culture-item, .book-card, .irregular-box, .placement-q, .placement-top {
-  background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin: 12px 0;
+/* ==========================================================================
+   0.40.0 全阶段课程 / 写作实验室 / 模拟考 / 文化（0.41.0 统一后）
+   统一约定：外层面板一律使用 .soft（16px 圆角 / 纸面 / 细线），
+   章节一律使用 .zone + zoneHead；内部小卡 12px 圆角，控件 10px 圆角，
+   徽章 6px 圆角；颜色只使用 :root 设计变量。
+   ========================================================================== */
+
+.course-today { margin: 0 0 16px; padding: 18px 16px; }
+.course-today-head { align-items: flex-start; gap: 12px; }
+.course-today-copy { min-width: 0; }
+.course-today-copy h2 { margin: 4px 0 2px; font-size: 18px; font-weight: 500; line-height: var(--lh-tight); }
+.course-today-copy p { margin: 0; }
+.course-today-head > .btn { flex: none; }
+.course-today-goal { margin-top: 12px; }
+.course-today-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
 }
+.course-today-actions .btn { min-width: 0; padding-left: 8px; padding-right: 8px; }
+.course-today-actions .btn.ghost { font-size: 12px; }
+.course-today-actions .course-today-main { grid-column: 1 / -1; width: 100%; padding-left: 12px; padding-right: 12px; white-space: normal; }
+.course-today-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+.course-today-links .btn { width: 100%; min-width: 0; }
+.course-today-note { margin: 10px 0 0; }
+
 .course-level.is-current { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-wash); }
-.course-unit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; margin-top: 10px; }
-.course-unit { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper-2, #f7f1e5); color: var(--ink); }
-.course-unit:hover { border-color: var(--ink); }
-.course-unit.is-done { border-color: var(--green, #2f6853); background: #f1f7f3; }
-.cu-order { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--ink); color: var(--ink-press, #fff); background-color: var(--paper-3); color: var(--ink); font-size: 12px; }
+.course-intro-note { margin: 10px 0 0; }
+.course-level-head { align-items: flex-start; gap: 12px; }
+.course-level-copy { min-width: 0; }
+.course-level-title { margin: 4px 0 2px; font-size: 18px; font-weight: 500; }
+.course-level-desc,
+.course-level-books { margin: 0; }
+.course-level-books { margin-top: 2px; }
+.course-level-head > .chip { flex: none; white-space: nowrap; }
+
+.course-unit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; margin-top: 12px; }
+.course-unit {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 56px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-tile);
+  background: var(--paper-2);
+  color: var(--ink);
+  text-align: left;
+  transition: background-color var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out);
+}
+.course-unit:hover { border-color: var(--line-strong); background: var(--paper-hi); }
+.course-unit.is-done { border-color: var(--ok-line-strong); background: var(--ok-bg); }
+.cu-order {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--paper-3);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 500;
+}
 .cu-copy { flex: 1; display: flex; flex-direction: column; min-width: 0; gap: 1px; }
-.cu-copy b { font-size: 14px; }
-.cu-state { flex: none; color: var(--accent); font-weight: 700; }
-.course-word-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; margin-top: 8px; }
-.course-word { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper-hi, #fffaf0); }
-.course-line { display: flex; gap: 10px; padding: 7px 0; border-bottom: 1px dashed var(--line); }
-.course-line:last-child { border-bottom: 0; }
+.cu-copy b { font-size: 14px; font-weight: 600; }
+.cu-state { flex: none; color: var(--accent); font-weight: 600; }
+
+.course-unit-meta { gap: 6px; margin-bottom: 4px; }
+.course-panel-head { align-items: baseline; }
+.course-word-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; margin-top: 0; }
+.course-word {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-tile);
+  background: var(--paper-hi);
+}
+.course-word-copy { min-width: 0; }
+.course-word-actions { flex: none; gap: 6px; }
+.course-line { display: flex; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.course-line:last-child { border-bottom: 0; padding-bottom: 0; }
 .course-line .who { flex: none; min-width: 36px; font-size: 12px; color: var(--muted); padding-top: 3px; }
-.course-q { padding: 10px 0; border-bottom: 1px dashed var(--line); }
-.course-q:last-of-type { border-bottom: 0; }
+.course-line-copy { min-width: 0; flex: 1; }
+
+.course-grammar-panel .course-grammar { padding: 14px 0; border-bottom: 1px solid var(--line); }
+.course-grammar-panel .course-grammar:first-of-type { padding-top: 4px; }
+.course-grammar-panel .course-grammar:last-child { border-bottom: 0; padding-bottom: 0; }
+.course-grammar-head { align-items: baseline; gap: 8px; }
+.course-grammar-head h3 { font-size: 15px; font-weight: 600; }
+.course-grammar-note { margin-top: 4px; }
+.course-grammar-example { margin-top: 8px; }
+.course-grammar-tip { margin: 6px 0 0; }
+
 .q-title { font-weight: 600; margin: 6px 0; line-height: 1.55; }
-.quiz-opt { border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 10px; padding: 8px 12px; font-size: 13px; text-align: left; }
-.quiz-opt:hover { border-color: var(--ink); }
-.quiz-opt.is-right { border-color: var(--green, #2f6853); background: #edf6f1; font-weight: 700; }
-.quiz-opt.is-wrong { border-color: var(--accent); background: var(--accent-wash); text-decoration: line-through; }
-.ok-text { color: var(--green, #2f6853); }
-.err-text { color: var(--accent); }
+.course-q { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.course-q:last-of-type { border-bottom: 0; padding-bottom: 4px; }
+.course-q-options,
+.placement-q-options,
+.exam-q-options { gap: 8px; margin-top: 8px; }
+.quiz-opt {
+  min-height: var(--touch);
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: var(--radius-control);
+  padding: 8px 12px;
+  font-size: 13px;
+  text-align: left;
+  white-space: normal;
+  transition: background-color var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out);
+}
+.quiz-opt:hover { border-color: var(--line-strong); background: var(--paper-2); }
+.quiz-opt.is-right { border-color: var(--ok-line-strong); background: var(--ok-bg); color: var(--green); font-weight: 600; }
+.quiz-opt.is-wrong { border-color: var(--bad-line-strong); background: var(--bad-bg); color: var(--bad-ink); text-decoration: line-through; }
+.quiz-opt:disabled { cursor: default; }
+.course-q-feedback,
+.placement-q-feedback,
+.exam-q-feedback { margin-top: 8px; }
+.ok-text { color: var(--green); }
+.err-text { color: var(--bad-ink); }
+
 .goal-list { margin: 8px 0 0; padding-left: 20px; }
 .goal-list li { margin: 4px 0; }
 .example-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px; }
-.linklike { border: 0; background: transparent; color: var(--accent); text-decoration: underline; padding: 0; font: inherit; }
-.grammar-lib { display: flex; flex-direction: column; }
-.irregular-item { padding: 8px 0; border-bottom: 1px dashed var(--line); }
-.irregular-item:last-child { border-bottom: 0; }
-.vocab-lib-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; margin-top: 8px; }
-.vocab-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper-hi, #fffaf0); }
-.wlab-prompt { background: var(--paper-2, #f7f1e5); border-left: 3px solid var(--accent); padding: 10px 12px; border-radius: 0 10px 10px 0; font-size: 14px; margin: 10px 0; }
-.wlab-input { width: 100%; min-height: 180px; resize: vertical; margin-top: 4px; }
-.wlab-bar { margin-top: 8px; }
-.wlab-sample { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--accent-wash); }
-.wlab-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
-.exam-bar { position: sticky; top: 56px; z-index: 5; margin: 10px 0; }
-.exam-script { background: var(--paper-2, #f7f1e5); padding: 8px 10px; border-radius: 10px; margin: 6px 0; }
-.exam-analysis { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
-.exam-section > h2 { margin: 18px 0 6px; font-family: var(--font-serif, inherit); }
-.placement-result { margin-top: 12px; padding: 12px; border-radius: 12px; background: var(--accent-wash); }
-.placement-q .chip:first-child { font-weight: 700; }
-.hanja-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; }
-.hanja-card { display: flex; gap: 12px; align-items: center; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
-.hanja-char { font-family: var(--font-serif, inherit); font-size: 30px; line-height: 1; color: var(--accent); flex: none; width: 38px; text-align: center; }
-.culture-item p, .book-card p { line-height: 1.7; }
+.linklike {
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  padding: 0;
+  font: inherit;
+}
+.linklike:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.section-actions { margin-top: 12px; gap: 8px; }
+.section-actions .btn { flex: none; }
+
+/* 语法库：一组连续行，不再每条一张卡 */
+.grammarcat-filter,
+.vocabcat-filter,
+.wlab-levels,
+.culture-tabs { margin-bottom: 0; }
+.filter-summary { margin: 8px 0 0; }
+.grammar-lib { display: block; }
+.grammar-row { padding: 14px 0; border-bottom: 1px solid var(--line); }
+.grammar-row:first-child { padding-top: 0; }
+.grammar-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.grammar-row-head { align-items: baseline; gap: 8px; }
+.grammar-row-head h3 { font-size: 15px; font-weight: 600; }
+.grammar-row-example { margin-top: 6px; }
+.grammar-row-tip { margin: 4px 0 0; }
+.grammar-row-source { margin-top: 6px; }
+.irregular-box { margin: 0; }
+.irregular-item { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.irregular-item:first-child { padding-top: 0; }
+.irregular-item:last-child { border-bottom: 0; padding-bottom: 0; }
+.irregular-item > summary { cursor: pointer; }
+.irregular-examples { margin-top: 8px; }
+.irregular-chip {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-chip);
+  background: var(--paper-2);
+  font-size: 12px;
+}
+
+/* 分级词库 */
+.vocab-toolbar { margin-top: 8px; }
+.vocab-lib-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; margin-top: 0; }
+.vocab-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-tile);
+  background: var(--paper-hi);
+}
+.vocab-row-copy { min-width: 0; }
+.vocab-row-actions { flex: none; gap: 6px; }
+
+/* 分级测试 */
+.placement-top-row { align-items: center; }
+.placement-result { margin-top: 12px; padding: 14px; border-radius: var(--radius-tile); background: var(--accent-wash); }
+.placement-result h2 { margin: 0 0 4px; font-size: 18px; font-weight: 500; }
+.placement-result p { margin: 0 0 10px; }
+.placement-result-actions { gap: 8px; }
+.placement-hint { margin: 10px 0 0; }
+.placement-list { display: grid; gap: 12px; }
+.placement-q { margin: 0; }
+.placement-q-head { align-items: center; gap: 10px; }
+
+/* 写作实验室 */
+.wlab-head { align-items: flex-start; gap: 12px; }
+.wlab-head h2 { margin: 4px 0 0; font-size: 18px; font-weight: 500; }
+.wlab-prompt {
+  white-space: pre-wrap;
+  background: var(--paper-2);
+  border-left: 3px solid var(--accent);
+  padding: 12px 14px;
+  border-radius: 0 var(--radius-tile) var(--radius-tile) 0;
+  font-size: 14px;
+  line-height: 1.65;
+  margin: 0 0 12px;
+}
+.wlab-guide { margin: 0 0 12px; border: 1px solid var(--line); border-radius: var(--radius-tile); background: var(--paper-hi); overflow: hidden; }
+.wlab-guide > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: var(--touch);
+  padding: 10px 12px;
+  list-style: none;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.wlab-guide > summary::-webkit-details-marker { display: none; }
+.wlab-guide > summary::after { content: "＋"; flex: none; color: var(--muted); font-size: 15px; line-height: 1; }
+.wlab-guide[open] > summary { border-bottom: 1px solid var(--line); }
+.wlab-guide[open] > summary::after { content: "－"; }
+.wlab-guide-body { margin: 12px; }
+.wlab-guide-body > :first-child { margin-top: 0; }
+.wlab-guide-body > :last-child { margin-bottom: 0; }
+.field-label { display: block; margin: 0 0 6px; }
+.wlab-input {
+  width: 100%;
+  min-height: 180px;
+  resize: vertical;
+  margin-top: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-tile);
+  background: var(--paper-hi);
+  line-height: 1.7;
+}
+.wlab-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-wash); }
+.wlab-bar { margin-top: 8px; flex-wrap: wrap; row-gap: 8px; align-items: center; }
+.wlab-bar > .btn { flex: none; }
+.wlab-saved { margin-top: 6px; }
+.wlab-sample { margin-top: 12px; padding: 12px 14px; border-radius: var(--radius-tile); background: var(--accent-wash); }
+.wlab-sample p { margin: 6px 0 0; white-space: pre-wrap; }
+.wlab-checks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.wlab-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--touch);
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-chip);
+  background: var(--paper);
+  font-size: 12px;
+  cursor: pointer;
+}
+.wlab-check input { width: 16px; height: 16px; flex: none; accent-color: var(--accent); }
+.wlab-list { display: grid; gap: 8px; margin-top: 0; }
+
+/* 模拟考 */
+.exam-list { display: grid; gap: 12px; }
+.exam-set-card { margin: 0; }
+.exam-card-head { align-items: flex-start; gap: 12px; }
+.exam-card-head h2 { margin: 4px 0 0; font-size: 18px; font-weight: 500; }
+.exam-card-desc { margin: 10px 0; }
+.exam-meta { gap: 6px; }
+.exam-recent .report-row:first-child { padding-top: 0; }
+.exam-recent .report-row:last-child { padding-bottom: 0; }
+.exam-bar { position: sticky; top: 56px; z-index: 5; margin: 0 0 12px; padding: 12px 14px; }
+.exam-bar-row { flex-wrap: wrap; row-gap: 8px; }
+.exam-bar-actions { gap: 6px; }
+.exam-timer-note { margin-top: 6px; }
+.exam-result { margin: 0; }
+.exam-result > h2 { font-size: 18px; }
+.exam-level { margin: 8px 0 4px; }
+.exam-analysis { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.exam-writing { margin: 0; }
+.exam-writing-actions { gap: 8px; }
+.exam-q-list { display: grid; gap: 12px; }
+.exam-q { margin: 0; }
+.exam-q-head { align-items: center; margin-bottom: 2px; }
+.exam-script {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  background: var(--paper-2);
+  padding: 10px 12px;
+  border-radius: var(--radius-tile);
+  margin: 8px 0;
+}
+
+/* 文化与汉字词 */
+.culture-panel { margin: 0; }
+.hanja-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+.hanja-card {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-tile);
+  background: var(--paper-2);
+}
+.hanja-char { font-family: var(--font-kr); font-size: 30px; line-height: 1; color: var(--accent); flex: none; width: 38px; text-align: center; }
+.hanja-copy { min-width: 0; }
+.hanja-examples { margin-top: 4px; line-height: 1.9; }
+.culture-list { margin: 0; }
+.culture-item { padding: 0 0 16px; margin-bottom: 16px; border-bottom: 1px solid var(--line); }
+.culture-item:last-child { border-bottom: 0; margin-bottom: 0; padding-bottom: 0; }
+.culture-level { display: block; margin-bottom: 4px; }
+.culture-item h2 { margin: 0 0 6px; font-size: 18px; font-weight: 500; }
+.culture-item p { margin: 0; line-height: 1.7; }
+
+/* 教材对标 */
+.book-list { margin: 0; }
+.book-card { padding: 0 0 16px; margin-bottom: 16px; border-bottom: 1px solid var(--line); }
+.book-card:last-child { border-bottom: 0; margin-bottom: 0; padding-bottom: 0; }
+.book-head { align-items: flex-start; gap: 12px; }
+.book-copy { min-width: 0; }
+.book-head h2 { margin: 0; font-size: 18px; font-weight: 500; }
+.book-head > .chip { flex: none; white-space: nowrap; }
+.book-line { margin: 8px 0 0; line-height: 1.65; }
+.level-targets .setting:first-child { padding-top: 0; }
+.level-targets .setting:last-of-type { border-bottom: 0; }
+.level-target-note { margin: 12px 0 0; }
+
 @media (max-width: 560px) {
   .topbar .brand .sub { display: none; }
   .exam-bar { top: 50px; }
-  .course-word-grid, .vocab-lib-grid { grid-template-columns: 1fr; }
+  .course-word-grid,
+  .vocab-lib-grid { grid-template-columns: 1fr; }
 }
+
+/* ==========================================================================
+   0.41.0 全站一致性收口
+   设计令牌 → 圆角/触控/字阶/面板四件事全站只保留一套取值。
+   ========================================================================== */
+:root {
+  --radius-panel: 16px;
+  --radius-tile: 12px;
+  --radius-control: 10px;
+  --radius-chip: 8px;
+  --radius-badge: 6px;
+  --accent-soft: var(--accent-wash);
+}
+
+/* 外层面板：16px 圆角，纸面细线，同一档阴影 */
+.card,
+.soft,
+details.soft,
+.more-tools,
+.phrase-list,
+.speak-list,
+.lib-card,
+.statrow,
+.empty,
+.empty-state {
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-paper-sm);
+}
+
+/* 内部小卡：12px 圆角 */
+.quick,
+.search-quick,
+.reminder-note,
+.backup-note,
+.tor-gradcard,
+.method-fold {
+  border-radius: var(--radius-tile);
+}
+
+/* 可交互控件：统一 44px 触控下限、统一直线圆角、统一不换行 */
+.btn,
+.btn.small,
+.icon-btn,
+button.chip,
+.search-recent-chip,
+.search-recent-clear,
+.picker-btn {
+  min-height: var(--touch);
+  white-space: nowrap;
+}
+.stats-quick .btn,
+.cp-actions .cp-record,
+.tor-tabs .chip,
+.tor-three-grid .chip,
+.tor-dict-empty .chip,
+.reading-actions .chip {
+  min-height: var(--touch);
+}
+.btn,
+.btn.small,
+.icon-btn,
+.picker-btn {
+  border-radius: var(--radius-control);
+}
+button.chip,
+.search-recent-chip,
+.search-recent-clear {
+  border-radius: var(--radius-chip);
+}
+span.chip {
+  border-radius: var(--radius-badge);
+}
+.between > .chip,
+.between > .btn,
+.zone-head > .chip {
+  flex: none;
+}
+.tor-three-grid .chip { white-space: normal; }
+
+/* 表单控件统一 */
+.field input,
+.field select,
+.field textarea,
+.tor-textarea,
+.tor-input {
+  border-radius: var(--radius-tile);
+}
+
+/* 轻量折叠区与软面板留白对齐 */
+.tor-guide-fold,
+.tor-decode-free,
+.tor-today6,
+.tor-progress,
+.stats-collect {
+  padding: 14px 16px;
+}
+
+/* 辅助字阶收敛为两档：12px 说明 / 11px 微注 */
+.small { font-size: var(--fs-caption); line-height: 1.6; }
+.tiny { font-size: var(--fs-micro); line-height: 1.55; }
+
+/* 密集区里的可点小控件也遵守 44px 触控下限，避免局部回退 */
+.example-link,
+.method-page .play,
+.journal-page .play,
+.ext-check,
+.team-check,
+.tor-dict-empty .tor-tabs .chip,
+.tor-wordchips .chip,
+.dict-hints .chip,
+.drill-bank .chip {
+  min-height: var(--touch);
+}
+.ext-check { flex: 0 0 44px; width: 44px; }
+.jdots { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.jdots .jdot { min-height: var(--touch); }\n
