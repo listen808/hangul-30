@@ -3384,7 +3384,7 @@ function normalize(s) {
         (todayDone ? '<button type="button" class="review-cta" data-nav="review"><span>今天学了什么？</span><b>看今日回顾 →</b></button>' : '') +
       '</section>' +
       '</div>' +
-      '<div class="between plan-head"><h2>今日三段计划</h2><span class="small muted">' + planCount + '/3 已勾</span></div>' +
+      '<div class="between plan-head zone-head"><h2>今日三段计划</h2><span class="small muted">' + planCount + '/3 已勾</span></div>' +
       '<div class="blocks" data-return="today">' +
         planRows.map(function (row, i) {
           return '<div class="block plan-row' + (planDone[i] ? ' is-done' : '') + '">' +
@@ -3415,8 +3415,9 @@ function normalize(s) {
           '</div>' +
         '</section>'
       })() +
-      '<section class="weekstrip"><div class="between"><h2>30 天卡片覆盖</h2><span class="small muted">已学 ' + learned + ' 张</span></div>' +
+      '<section class="weekstrip"><div class="between zone-head"><h2>30 天卡片覆盖</h2><span class="small muted">已学 ' + learned + ' 张</span></div>' +
         '<div class="dots">' + dots + '</div><div class="small muted" style="margin-top:var(--sp-2)">点 = 当天课程卡至少评过一次</div></section>' +
+      '<div class="between zone-head quick-head"><h2>常用入口</h2><span class="small muted">按今日进度推荐</span></div>' +
       '<div class="quickgrid main-quick" data-return="today">' +
         '<button class="quick wide" data-nav="cards"><div class="t">' + icon('cards') + '<span>间隔复习卡</span></div><div class="d">到期复习 + 今日新卡</div></button>' +
         (todayPattern ? '<button class="quick" data-nav="writing/' + esc(todayPattern.id) + '"><div class="t">' + icon('grammar') + '<span>今日写作 · D' + todayPattern.day + '</span></div><div class="d">' + esc(todayPattern.pattern) + ' · 选词写一句</div></button>' : '') +
@@ -5273,7 +5274,7 @@ function normalize(s) {
         right: '<span class="chip">' + refs.length + ' 条</span>'
       }) +
       (invalidLib ? '<p class="tiny muted" style="margin:0 0 12px">没有找到这条素材，已显示列表。</p>' : '') +
-      '<button class="btn primary" style="width:100%" data-action="lib-new">＋ 新增一条素材</button>' +
+      '<button class="btn primary lib-new" data-action="lib-new">＋ 新增一条素材</button>' +
       (refs.length ? '<div class="lib-list">' + rows + '</div>' : '<div class="soft empty" style="margin-top:var(--sp-4)"><div class="empty-icon">' + icon('library') + '</div><h2 style="margin-top:var(--sp-2)">还没有素材</h2><p class="muted small" style="margin:8px 0 0">第一次可以记下今天看的一集：标题、链接、3 条收获。</p></div>') +
       (drafts.length ? '<section class="soft" style="margin-top:var(--sp-4)"><div class="between"><h2>卡片草稿</h2><span class="tiny muted">' + drafts.length + ' 条 · 不自动进入复习</span></div>' + draftRows + '</section>' : '') +
       '<div class="footer-note">素材只在本机，随 .h30 一起备份；卡片草稿只是文本，点「转为卡片」后才会进入复习。</div>' +
@@ -5384,8 +5385,8 @@ function normalize(s) {
         desc: '按场景听、跟读、分角色练。A/B 按句子顺序交替，点 ♪ 可逐句播放；连播时会跟着当前句高亮。',
         right: '<span class="row"><button class="btn small ghost" data-nav="decode">逐层拆读</button><button class="btn small ghost" data-action="toggle-zh">' + (showZh ? '隐藏中文' : '显示中文') + '</button></span>'
       }) +
-      '<div class="scenechips">' + chips + '</div>' +
-      '<p class="tiny muted" style="margin:8px 0 0">左右滑动看全部 ' + C.phrases.scenes.length + ' 个场景</p>' +
+      '<div class="scene-tools"><div class="scenechips">' + chips + '</div>' +
+      '<p class="tiny muted scene-hint">左右滑动看全部 ' + C.phrases.scenes.length + ' 个场景</p></div>' +
       (sceneInvalid ? '<p class="tiny muted" style="margin:8px 0 0">没有这个场景，已显示第一个场景。</p>' : '') +
       '<div class="between scene-lead" data-swap style="margin-top:var(--sp-4)"><span class="chip">' + esc(scene.zh) + ' · ' + scene.items.length + ' 句</span>' +
         '<button class="btn small" data-action="play-scene" data-scene="' + esc(scene.id) + '">▶ 连播</button></div>' +
@@ -5531,8 +5532,8 @@ function normalize(s) {
         title: '跟读与录音',
         desc: '先听原声，再录一遍，AB 对比。自评只做记录，不计入复习进度。'
       }) +
-      '<div class="scenechips">' + chips + '</div>' +
-      '<p class="tiny muted" style="margin:8px 0 0">左右滑动看全部 ' + scenes.length + ' 个场景</p>' +
+      '<div class="scene-tools"><div class="scenechips">' + chips + '</div>' +
+      '<p class="tiny muted scene-hint">左右滑动看全部 ' + scenes.length + ' 个场景</p></div>' +
       '<section class="soft speakcard" data-swap style="margin-top:var(--sp-4)">' +
         '<div class="between"><span class="chip">' + esc(scene.zh) + ' · ' + (idx + 1) + '/' + scene.items.length + ' · D' + scene.day + '</span>' +
           '<span class="tiny">' + (recReady ? '● 已录' : hasRating ? '○ 本次未录' : '○ 未录') + '</span></div>' +
@@ -5581,7 +5582,8 @@ function normalize(s) {
         '<button class="btn ghost small" data-action="speak-step" data-step="-1"' + (idx <= 0 ? ' disabled' : '') + '>← 上一句</button>' +
         '<button class="btn ghost small" data-action="speak-step" data-step="1"' + (idx >= scene.items.length - 1 ? ' disabled' : '') + '>下一句 →</button>' +
       '</div>' +
-      '<div class="speak-list scroll-thin" data-swap style="margin-top:var(--sp-4)">' + list + '</div>' +
+      '<div class="between zone-head speak-list-head"><h2>本场景句子</h2><span class="small muted">' + scene.items.length + ' 句 · 点任意句切换</span></div>' +
+      '<div class="speak-list scroll-thin" data-swap>' + list + '</div>' +
       '<div class="footer-note">录音保存在本机 IndexedDB，展示最近 30 条；普通进度 JSON 不含录音，导出 .h30 才会把录音一起打包。在「进度 → 录音库」可回放或删除。</div>' +
       '</div>'
   }
@@ -6267,9 +6269,11 @@ function normalize(s) {
     }).join('')
     return '<div class="page writing-page">' +
       pageHead({ back: '今日', eyebrow: 'Writing · 句型造句', title: '写作练习', desc: '选一个替换词，套进公式写完整句；草稿自动保存；本地只检查是否用上替换词，不是语法评分。', right: '<span class="chip">' + patterns.length + ' 句型</span>' }) +
-      '<div class="row wrap" style="margin-bottom:var(--sp-2)">' + filterBar + '</div>' +
-      '<div class="scenechips" id="writingPatternStrip" aria-label="句型列表">' + patChips + '</div>' +
-      '<section class="soft" style="margin-top:var(--sp-3)">' +
+      '<div class="writing-picker">' +
+        '<div class="row wrap writing-filter">' + filterBar + '</div>' +
+        '<div class="scenechips" id="writingPatternStrip" aria-label="句型列表">' + patChips + '</div>' +
+      '</div>' +
+      '<section class="soft writing-editor" style="margin-top:var(--sp-3)">' +
         '<div class="between"><div><div class="eyebrow">D' + p.day + ' · ' + esc(p.zh) + '</div><h2 class="korean" style="margin-top:2px">' + esc(p.pattern) + '</h2></div><span class="chip">' + esc(p.function || '') + '</span></div>' +
         '<div class="formula">' + esc(p.formula) + '</div>' +
         '<h3 style="margin-top:var(--sp-4)">选一个替换词</h3>' +
@@ -6282,8 +6286,8 @@ function normalize(s) {
           (last ? '<span class="tiny muted">上次：' + (last.ok ? '已包含替换词' : '还没出现替换词') + '</span>' : '') + '</div>' +
         (last ? '<div class="practice-box writing-result" style="margin-top:var(--sp-3)"><b>' + (last.ok ? '检查：句子里已包含所选替换词' : '检查：句子里还没出现所选替换词') + '</b><p class="small">你写：<span class="korean">' + esc(last.text) + '</span></p><p class="tiny muted">这只是「文本里是否出现替换词」的本地检查，不代表语法正确；请对照下面 5 个参考句再读一遍、改一改。</p></div>' : '') +
       '</section>' +
-      '<section class="soft" style="margin-top:var(--sp-3)"><div class="between"><h2>参考句</h2><span class="tiny muted">点 ♪ 听，点拆读看词</span></div><ul class="examples grammar-examples">' + refs + '</ul></section>' +
-      (history ? '<section class="soft" style="margin-top:var(--sp-3)"><div class="between"><h2>最近写的</h2><span class="tiny muted">' + (state.writing.runs || []).filter(function (r) { return r.pattern === p.id }).length + ' 条</span></div>' + history + '</section>' : '') +
+      '<section class="soft writing-refs" style="margin-top:var(--sp-3)"><div class="between"><h2>参考句</h2><span class="tiny muted">点 ♪ 听，点拆读看词</span></div><ul class="examples grammar-examples">' + refs + '</ul></section>' +
+      (history ? '<section class="soft writing-history" style="margin-top:var(--sp-3)"><div class="between"><h2>最近写的</h2><span class="tiny muted">' + (state.writing.runs || []).filter(function (r) { return r.pattern === p.id }).length + ' 条</span></div>' + history + '</section>' : '') +
       '<div class="footer-note">写作草稿和记录只保存在本机；切句型不丢草稿。一次只显示本周句型，可切到已学或全部。</div>' +
       '</div>'
   }
@@ -7238,7 +7242,7 @@ function normalize(s) {
         '<div class="soft stat"><div class="n">' + radioHeard + '/' + radioTotal + '</div><div class="k">电台已听句</div></div>' +
       '</div>' +
       stages.map(function (st, si) {
-        return '<section class="map-stage"><div class="between"><h2><span class="map-step">' + (si + 1) + '</span>' + esc(st.title) + '</h2><span class="tiny muted">' + st.items.length + ' 个入口</span></div>' +
+        return '<section class="map-stage zone"><div class="between zone-head"><h2><span class="map-step">' + (si + 1) + '</span>' + esc(st.title) + '</h2><span class="tiny muted">' + st.items.length + ' 个入口</span></div>' +
           '<p class="small muted map-stage-desc">' + esc(st.desc) + '</p>' +
           '<div class="quickgrid map-grid">' + st.items.map(mapCard).join('') + '</div></section>'
       }).join('') +
@@ -7248,7 +7252,7 @@ function normalize(s) {
 
       function statsOverviewHtml(vm) {
     var learned = vm.learned, pct = vm.pct, reviews = vm.reviews, streak = vm.streak
-    return '<div class="page">' +
+    return '<div class="page stats-page">' +
       pageHead({
         eyebrow: 'Progress · 本机',
         title: '进度与数据',
@@ -7275,7 +7279,9 @@ function normalize(s) {
 
   function statsMasteryHtml(vm) {
     var lm = vm.lm, masteryChips = vm.masteryChips, firstUnseen = vm.firstUnseen
-    return '<section class="soft" style="margin-top:var(--sp-4)">' +
+    return '<section class="zone stats-zone">' +
+      '<div class="zone-head"><span class="zone-no">01</span><h2>学习进度</h2><span class="zone-sub">40 音掌握与描红</span></div>' +
+      '<section class="soft">' +
       '<div class="between"><h2>40 音掌握</h2><span class="chip">' +
       lm.seen +
       ' / ' +
@@ -7303,11 +7309,14 @@ function normalize(s) {
       '</div>' +
       '<p class="tiny muted" style="margin-top:var(--sp-2)">「看过」是打开过字母详情；描红分按覆盖率与越界率算，<65% 的字母会出现在上面，方便回去再描一遍。</p>' +
       '</section>'
+      '</section>'
   }
 
   function statsCollectionHtml(vm) {
     var badgeGot = vm.badgeGot, badges = vm.badges, badgeRows = vm.badgeRows, heardMapForCollect = vm.heardMapForCollect, collectRows = vm.collectRows, storyGotN = vm.storyGotN, storyStickerRows = vm.storyStickerRows
-    return '<section class="soft" style="margin-top:var(--sp-4)">' +
+    return '<section class="zone stats-zone">' +
+      '<div class="zone-head"><span class="zone-no">02</span><h2>收藏与成就</h2><span class="zone-sub">30 天图鉴 · 场景收藏册 · 故事贴纸馆</span></div>' +
+      '<section class="soft">' +
       '<div class="between"><h2>30 天图鉴</h2><span class="chip">' +
       badgeGot +
       ' / ' +
@@ -7317,7 +7326,7 @@ function normalize(s) {
       '<div class="badge-grid">' +
       badgeRows +
       '</div>' +
-      '<div class="between" style="margin-top:var(--sp-4)"><h3>场景收藏册</h3><span class="tiny muted">' +
+      '<div class="between stats-subhead" style="margin-top:var(--sp-4)"><h3>场景收藏册</h3><span class="tiny muted">' +
       C.phrases.scenes.filter(function (sc) { return sc.items.some(function (it, j) { return !!heardMapForCollect[sc.id + '-' + pad(j + 1)] }) }).length +
       ' / ' +
       C.phrases.scenes.length +
@@ -7326,7 +7335,7 @@ function normalize(s) {
       '<div class="collect-grid">' +
       collectRows +
       '</div>' +
-      '<div class="between" style="margin-top:var(--sp-4)"><h3>故事贴纸馆</h3><span class="tiny muted">' +
+      '<div class="between stats-subhead" style="margin-top:var(--sp-4)"><h3>故事贴纸馆</h3><span class="tiny muted">' +
       storyGotN +
       ' / ' +
       ((C.reading && C.reading.stories) || []).length +
@@ -7336,11 +7345,14 @@ function normalize(s) {
       storyStickerRows +
       '</div>' +
       '</section>'
+      '</section>'
   }
 
   function statsCheckpointWeeklyHtml(vm) {
     var cpChart = vm.cpChart, heatItems = vm.heatItems, weekReviews = vm.weekReviews, weekNewTotal = vm.weekNewTotal, letterLearned = vm.letterLearned, allLetterCards = vm.allLetterCards, weakLetterText = vm.weakLetterText, weeklyForecast = vm.weeklyForecast, weeklyForecastRows = vm.weeklyForecastRows
-    return '<section class="soft" style="margin-top:var(--sp-4)">' +
+    return '<section class="zone stats-zone">' +
+      '<div class="zone-head"><span class="zone-no">03</span><h2>检查与周报</h2><span class="zone-sub">检查点 · 最近 7 天学情</span></div>' +
+      '<section class="soft">' +
       '<h2>检查点</h2>' +
       '<div class="cp-grid">' +
       cpChart +
@@ -7372,11 +7384,14 @@ function normalize(s) {
       '</div>' +
       '<p class="tiny muted">热力图显示最近 7 天评分次数（含新学）；「保」是补签日。已学字母只统计 40 音卡片（至少评分过一次）。</p>' +
       '</section>'
+      '</section>'
   }
 
   function statsSettingsHtml(vm) {
     var started = vm.started, tts = vm.tts, fixedAudio = vm.fixedAudio, audioBytes = vm.audioBytes, asrEngine = vm.asrEngine, asrText = vm.asrText, asrReady = vm.asrReady
-    return '<section class="soft" id="statsSettingsSec" style="margin-top:var(--sp-4)">' +
+    return '<section class="zone stats-zone">' +
+      '<div class="zone-head"><span class="zone-no">04</span><h2>设置与数据</h2><span class="zone-sub">学习节奏 · 成绩明细 · 备份与恢复</span></div>' +
+      '<section class="soft" id="statsSettingsSec">' +
       '<div class="between"><h2>学习设置</h2><span class="tiny muted">常改项</span></div>' +
       '<div class="setting"><span class="setting-label">课程新卡每日上限<span class="setting-note">D6 至少 20 · 受周预算限制</span></span>' +
       picker('newLimit', '课程新卡每日上限', [6, 8, 10, 12, 14, 16, 18].map(function (n) {
@@ -7562,6 +7577,7 @@ function normalize(s) {
       '<p class="muted small" style="margin:4px 0 12px">两台设备连同一个 Wi-Fi，不经过服务器。发起方生成邀请码；接收方粘贴后生成应答码；发起方回填应答码，连上后自动传进度和录音。</p>' +
       lanPanel() +
       '</details>'
+      '</section>'
   }
 
   function statsFooterHtml(vm) {
@@ -7801,7 +7817,7 @@ var learned = learnCount()
           format: 'hangul30.h30',
           version: 2,
           schemaVersion: 2,
-          app: '0.31.0',
+          app: '0.32.0',
           exportedAt: new Date().toISOString(),
           checksum: bundleChecksum(state, recordings),
           progress: state,
@@ -8770,17 +8786,22 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
         return '<button class="numcell" data-say="' + esc(x.kr) + '" aria-label="播放 ' + esc(x.kr) + '"><b>' + esc(x.kr) + '</b><span>' + esc(label ? label(x) : (x.zh || (x.n != null ? x.n : ''))) + '</span></button>'
       }).join('') + '</div>'
     }
-    return '<div class="page">' +
+    return '<div class="page numbers-page">' +
       pageHead({ back: '今日', eyebrow: 'Numbers · Time · Counters', title: '数字与时间', desc: '固有数词 1–10、汉字数词 1–10、整十、大数、量词、时间词和 10 个例句。数字格点一下就会发音。' }) +
-      '<section class="soft"><h2>固有数词 <span class="tiny muted">1–10 · 量词/年龄/小时</span></h2>' + grid(n.native, function (x) { return String(x.n) }) + '</section>' +
-      '<section class="soft" style="margin-top:var(--sp-3)"><h2>汉字数词 <span class="tiny muted">1–10 · 钱/日期/分钟</span></h2>' + grid(n.sino, function (x) { return String(x.n) }) + '</section>' +
-      '<section class="soft" style="margin-top:var(--sp-3)"><h2>整十</h2>' + grid(n.tens, function (x) { return String(x.n) }) + '</section>' +
-      '<section class="soft" style="margin-top:var(--sp-3)"><h2>大数</h2>' + grid(n.big, function (x) { return String(x.n) }) + '</section>' +
-      '<section class="soft" style="margin-top:var(--sp-3)"><h2>量词</h2>' + grid(n.counters, function (x) { return x.zh + ' · ' + x.system }) + '</section>' +
-      '<section class="soft" style="margin-top:var(--sp-3)"><h2>时间词</h2>' + grid(n.time_words, function (x) { return x.zh }) + '</section>' +
-      '<section class="soft" style="margin-top:var(--sp-3)"><h2>例句</h2>' + (n.samples || []).map(function (x) {
-        return '<div class="numline"><button class="listenbtn" data-say="' + esc(x.kr) + '" aria-label="播放例句 ' + esc(x.kr) + '">♪</button><div><b class="korean">' + esc(x.kr) + '</b><div class="tiny muted">' + esc(x.zh) + '</div></div></div>'
-      }).join('') + '</section>' +
+      '<section class="zone"><div class="zone-head"><span class="zone-no">01</span><h2>数词</h2><span class="zone-sub">两套 1–10 · 整十 · 大数 · 点格发音</span></div><div class="zone-grid">' +
+        '<section class="soft"><div class="between"><h2>固有数词</h2><span class="tiny muted">1–10 · 量词/年龄/小时</span></div>' + grid(n.native, function (x) { return String(x.n) }) + '</section>' +
+        '<section class="soft"><div class="between"><h2>汉字数词</h2><span class="tiny muted">1–10 · 钱/日期/分钟</span></div>' + grid(n.sino, function (x) { return String(x.n) }) + '</section>' +
+        '<section class="soft"><div class="between"><h2>整十</h2><span class="tiny muted">10–90</span></div>' + grid(n.tens, function (x) { return String(x.n) }) + '</section>' +
+        '<section class="soft"><div class="between"><h2>大数</h2><span class="tiny muted">百 · 千 · 万</span></div>' + grid(n.big, function (x) { return String(x.n) }) + '</section>' +
+      '</div></section>' +
+      '<section class="zone"><div class="zone-head"><span class="zone-no">02</span><h2>量词与时间</h2><span class="zone-sub">点格发音 · 常配合数词使用</span></div><div class="zone-grid">' +
+        '<section class="soft"><div class="between"><h2>量词</h2><span class="tiny muted">' + (n.counters || []).length + ' 个</span></div>' + grid(n.counters, function (x) { return x.zh + ' · ' + x.system }) + '</section>' +
+        '<section class="soft"><div class="between"><h2>时间词</h2><span class="tiny muted">' + (n.time_words || []).length + ' 个</span></div>' + grid(n.time_words, function (x) { return x.zh }) + '</section>' +
+      '</div></section>' +
+      '<section class="zone"><div class="zone-head"><span class="zone-no">03</span><h2>例句</h2><span class="zone-sub">10 句 · 点 ♪ 听读</span></div>' +
+        '<section class="soft">' + (n.samples || []).map(function (x) {
+          return '<div class="numline"><button class="listenbtn" data-say="' + esc(x.kr) + '" aria-label="播放例句 ' + esc(x.kr) + '">♪</button><div><b class="korean">' + esc(x.kr) + '</b><div class="tiny muted">' + esc(x.zh) + '</div></div></div>'
+        }).join('') + '</section></section>' +
       '<div class="method-inline"><span class="small muted">星期跟读、-고 싶어 10 句和 네 六种语境，收在方法课「表达」里。</span><button type="button" class="btn ghost small" data-nav="method/speak">去方法课 · 表达 →</button></div>' +
       '<div class="footer-note">数字没有单独做测验；先在 D7 前把两套 1–10 和 12 个量词读顺，再在句型里替换价格/时间。</div>' +
       '</div>'
@@ -9847,6 +9868,7 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
     var c = ensureChrome()
     syncTopbar(r)
     c.main.className = 'shell'
+    c.main.setAttribute('data-route', r.name)
     c.main.innerHTML = view.replace(/♪/g, icon('play', 'icon-inline'))
     hkbSyncUi()
     syncBackButtonFromHead(r, c)

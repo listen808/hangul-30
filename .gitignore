@@ -22,3 +22,6 @@ audio/generated/
 
 # Android 离线识别模型按 README 下载，不把 83 MB 二进制塞进仓库
 android/vosk/*.zip
+
+# 本地视觉自查截图（oil-ui 改版前后对照，不入库）
+ui-shots/
