@@ -58,6 +58,7 @@
 - **自适应前景** `ic_launcher_foreground.png`：透明底，仅 ㅎ + 朱红短线（86% 画布、透明圈孔）；`values/ic_launcher_background.xml` 改为 `#F4EFE5`。
 - **11 张启动图**：竖屏 5 张（320×480 → 1280×1920）垂直居中排列「ㅎ → 字标 → 承诺句 → 30 格」；横屏 5 张（480×320 → 1920×1280）+ `drawable/splash.png` 采用「左侧标记 + 右侧字标/承诺句/30 格」；纸底 `#F4EFE5`，无英文副标。
 - `scripts/release.ps1` 的 Windows 载荷同步复制 `favicon.svg`（与内联 favicon 双保险）。
+- **0.37.1 修订**：图标统一以 128×128 设计画板居中（`draw_mark` 原按 67/66.5 求墨迹中心导致横向左偏 3 格；`app-icon.svg` 原 `translate(76 74)` 不居中），修正记录见 `docs/48-icon-centering-0.37.1.md`。
 
 ## 四、验证
 

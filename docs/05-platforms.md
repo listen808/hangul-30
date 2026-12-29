@@ -803,3 +803,14 @@ M6 若换 SQLite，可改为 zip：`progress.json` + `recordings/` + `manifest.j
 - **应用落地**：`app/web/app.js` 与 `styles.css` 页眉改为「한글 + 22px 朱红 30 日印 + 14×2 朱批短线」，≤370px 降为 19px/20px/12×2，带返回键左侧留白 64px；启动骨架同步；新增 `app/web/favicon.svg` 并由 `scripts/build-web.mjs` 内联为 data URI；`scripts/make-icons.py` 重写，重生成传统/圆形/自适应图标与 11 张竖横屏启动图，背景色 `#F4EFE5`；`scripts/release.ps1` Windows 载荷复制 favicon。
 - **验收**：品牌手册 shoot 1440×900 / 全页 / 390×844 无控制台错误、无溢出、无坏图；应用 1280 / 390 / 320 宽无溢出、favicon 0 失败请求、`document.fonts.check('16px "Hangul Serif"')` 为真；`node --check` / `npm run check` / `npm run build:web` / `npm run test:srs` / `npm run verify:interaction` **153/153** 通过；四包 `pwsh -File scripts/release.ps1 -Version 0.37.0` 生成，APK 签名与内置 index 一致。
 - **版本与四包**：0.37.0 / versionCode 67；Web 内核 2,853,746 bytes / `9cab7c59f57ea7f7ccd09ffecbbdd2d371caf7ce9054f244bf432580a5acd904`；轻量 APK 37,059,952 / `318549cc…`；完整 APK 162,639,648 / `16268209…`；便携 ZIP 22,028,098 / `2690eb8b…`；安装包 21,631,623 / `6d47d62a…`；`dist/SHA256SUMS-0.37.0.txt`。详见 `docs/47-brand-identity-0.37.0.md`。
+
+---
+
+## 六十、0.37.1 品牌图标居中修订（2026-12-29，个人非商用）
+
+- **问题**：用户反馈品牌图标内容不居中。实测 512 应用图标墨迹四边留白左 175 / 右 191（中心左移 8px），自适应前景 432 左 132 / 右 149（左移 8.5px）；`brand/app-icon.svg` 的 `translate(76 74)` 也把标记放低 4.2px；`favicon.svg` 的 `translate(9.5 9.25)` 轻微偏左下。
+- **根因**：`scripts/make-icons.py` 的 `draw_mark()` 用墨迹包围盒中心 `(67, 66.5)` 反推左上角，但标记水平实际范围是 38..90（中心 64），导致所有 Android 图标与启动图横向左偏 3 格；同时把 128 画板原有的上 25 / 下 20 下划线视觉留白抹平。
+- **修复**：统一改为以 128×128 设计画板中心对齐（`x0 = cx − 64k、y0 = cy − 64k`）；画板内左右 38/38 对称、上 25 / 下 20 作为朱红短线作下划线的视觉补偿。`brand/app-icon.svg` 改 `translate(76.8 76.8) scale(2.8)`，`app/web/favicon.svg` 改 `translate(9.6 9.6) scale(.35)`；`docs/brand-guidelines.md`、`DESIGN.md` 补充「禁止按墨迹包围盒二次求中心」的规则。
+- **重生成与实测**：`python scripts/make-icons.py` 重生成 5 档传统/圆形/自适应图标与 11 张竖横屏启动图并重建背景色；512 应用图标/圆形图标四边留白 183/183、上 147 / 下 133（中心下沉 7px）；432 自适应前景 141/140、上 103 / 88；各密度图标左右差 ≤1px（抗锯齿）。`npm run build:web` 重建 2,839,477 bytes / `8c9a1c0408278546f640508de10ea3e7b284b78115f411f351dbfbaabefb80ce`，favicon data URI 已含新变换。
+- **验收**：`node --check` / `npm run check` / `npm run test:srs` / `npm run build:web` / `npm run verify:interaction` **153/153** 通过；品牌手册 `oil-ui` shoot 1440×900 / 全页 / 390×844 无控制台错误、横向溢出或坏图，应用章节图标与手机启动示意居中正常；四包 `pwsh -File scripts/release.ps1 -Version 0.37.1` 生成，APK 签名与内置 index、`assets/public/favicon.svg` 及 `res/mipmap-xxxhdpi-v4/ic_launcher_foreground.png` 一致。
+- **版本与四包**：0.37.1 / versionCode 68；轻量 APK 37,055,616 / `0994ec84865f35c76d1e78c4fffb56b34967595f520180d0729cf56fde8fd325`；完整 APK 162,635,312 / `bd61c4fa57fa40f2f66d4c8b7a4d5268c0cc54dfa307f29c5533c544f15be4ae`；便携 ZIP 22,027,324 / `23d2f82329725795ccc5f7cd3cdaaa47622361a326535e2257f792588235e499`；安装包 21,631,309 / `4b1a41e407a67bf0592c6daba8f3249b737c3f3204b0d9c8034d693a8d9fbfa7`；`dist/SHA256SUMS-0.37.1.txt`。详见 `docs/48-icon-centering-0.37.1.md`。

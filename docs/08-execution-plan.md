@@ -600,6 +600,13 @@
 - 验收：`npm run check` / `npm run test:srs` / `npm run build:web` 通过；`normalize`/`mergeProgress` 200 组随机等价 0 差异，方法课四 tab 与原版渲染逐字节一致；`npm run verify:interaction` 双视口 **127/127** 通过、0 pageerror；具名函数 CC>100 归零、>200 行归零（最高 CC 82、最长 190 行）。
 - 版本与产物：0.31.0 / versionCode 61；Web 内核 2,510,056 bytes / `61b390f8…`；四包 30373949 / 155953949 / 17450226 / 17706791；详见 `docs/05-platforms.md` 五十六与 `docs/40-interaction-complexity-0.31.0.md`。
 
+## 0.37.1 品牌图标居中修订执行状态（2026-12-29，个人非商用）
+
+- 状态：完成（统一以 128×128 画板中心对齐，修正横向左偏 8px 与 SVG 图标偏移）
+- 修改：`scripts/make-icons.py` `draw_mark()` 改为 `x0 = cx − 64k、y0 = cy − 64k`；`brand/app-icon.svg` `translate(76.8 76.8) scale(2.8)`；`app/web/favicon.svg` `translate(9.6 9.6) scale(.35)`；重生成 15 个图标 PNG 与 11 张启动图，重建 Web 内核与四包；品牌指南/DESIGN 补充画板居中规则。
+- 验证：512 图标留白 183/183、上 147 / 下 133；432 自适应前景 141/140；品牌手册重截无错误/溢出/坏图；`node --check` / `npm run check` / `npm run test:srs` / `npm run build:web` / `npm run verify:interaction` 153/153 通过；APK 签名、内置 index 与图标/ favicon 资源一致。
+- 版本与产物：0.37.1 / versionCode 68；Web 内核 2,839,477 bytes / `8c9a1c0408278546f640508de10ea3e7b284b78115f411f351dbfbaabefb80ce`；四包 37,055,616 / 162,635,312 / 22,027,324 / 21,631,309；详见 `docs/05-platforms.md` 六十与 `docs/48-icon-centering-0.37.1.md`。
+
 ## 0.37.0 品牌识别系统 v2.0 执行状态（2026-12-29，个人非商用）
 
 - 状态：完成（品牌研究、标识/印章/标记/30 格资产、品牌手册、规范 v2.0、应用页眉/favicon/启动骨架、Android 图标与启动图、四包与文档）

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="한글 30 앱 아이콘">
   <rect width="512" height="512" rx="112" fill="#f4efe5"/>
   <rect x="16" y="16" width="480" height="480" rx="98" fill="none" stroke="#211f1a" stroke-opacity=".08" stroke-width="3"/>
-  <g transform="translate(76 74) scale(2.8)">
+  <g transform="translate(76.8 76.8) scale(2.8)">
     <g fill="#211f1a">
       <rect x="60" y="25" width="8" height="13" rx="1.5"/>
       <rect x="38" y="38" width="52" height="9" rx="2"/>

@@ -21,6 +21,7 @@
 - 标识 / 印章 / 标记 / 30 格：`brand/*.svg`；`logo-lockup*.svg`、`seal-30.svg` 为文字转路径的自包含 SVG，由 `scripts/make-brand-svg.py` 生成。
 - 应用页眉：`app/web/app.js` 品牌头模板 + `app/web/styles.css` `.brand`；结构为 `.brand > .mark > .word + .stamp + .brand-stroke`。favicon 源文件为 `app/web/favicon.svg`，构建时内联为 data URI 进 `index.html`。
 - Android 图标与启动图：由 `scripts/make-icons.py` 生成到 `android/app/src/main/res/`；启动背景色 `values/ic_launcher_background.xml` 固定 `#F4EFE5`，不手改 PNG。
+- 图标居中：ㅎ 标记以 128×128 设计画板对齐（左右 38/38、上 25 / 下 20，朱红短线作下划线视觉补偿）；`draw_mark()` 用 `x0 = cx − 64k、y0 = cy − 64k`，`brand/app-icon.svg` 用 `translate(76.8 76.8) scale(2.8)`，favicon 用 `translate(9.6 9.6) scale(.35)`；禁止按墨迹包围盒二次求中心。
 
 ## 布局
 

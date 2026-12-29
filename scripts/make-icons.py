@@ -63,10 +63,15 @@ def rounded(draw: ImageDraw.ImageDraw, box, radius, **kw):
 
 
 def draw_mark(img: Image.Image, cx: float, cy: float, box: float, hole=PAPER):
-    """在 128 网格的 ㅎ 标记内按视觉墨迹中心 (cx, cy) 绘制，box 为 128 网格边长。"""
+    """把 128×128 设计画板中心放在 (cx, cy)，box 为画板边长。
+
+    画板内 ㅎ 左右各留 38 格（38..90 对称）；上留白 25、下留白 20，
+    朱红短线作为下划线略靠下，画板中心即视觉重心。禁止按墨迹包围盒
+    重新求中心，否则横向会左偏 3 格、纵向会丢掉 2.5 格下划线补偿。
+    """
     k = box / 128.0
-    x0 = cx - 67.0 * k
-    y0 = cy - 66.5 * k
+    x0 = cx - 64.0 * k
+    y0 = cy - 64.0 * k
     d = ImageDraw.Draw(img)
 
     def rr(x, y, w, h, r, fill):
