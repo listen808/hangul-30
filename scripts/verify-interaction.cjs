@@ -290,6 +290,34 @@ async function visible(page, sel) {
       check((await currentHash(page)) === '#/search' && (await page.inputValue('#searchInput')) === '물', S('搜索词汇拆读返回搜索词仍在'), await currentHash(page))
     }
 
+    // 8.1 搜索空状态：最近搜索（回车/点结果记录、点击回填、清空）+ 常用入口
+    await page.fill('#searchInput', '')
+    await page.waitForTimeout(150)
+    const searchHome = await page.evaluate(() => ({
+      quick: document.querySelectorAll('#searchResults .search-quick').length,
+      recents: Array.from(document.querySelectorAll('#searchResults .search-recent-chip')).map(b => b.textContent.trim()),
+      homeTip: !!document.querySelector('#searchResults .search-empty-tip')
+    }))
+    check(searchHome.quick === 6 && searchHome.recents[0] === '물' && searchHome.recents.indexOf('안녕') >= 0 && searchHome.homeTip, S('搜索空状态显示最近搜索与 6 个常用入口'), searchHome)
+    await page.locator('#searchResults .search-recent-chip').first().click()
+    await page.waitForTimeout(150)
+    const recentRecall = await page.evaluate(() => ({ val: document.getElementById('searchInput').value, rows: document.querySelectorAll('#searchResults .search-row').length }))
+    check(recentRecall.val === '물' && recentRecall.rows > 0, S('点最近搜索词回填并出结果'), recentRecall)
+    await page.fill('#searchInput', '감사')
+    await page.press('#searchInput', 'Enter')
+    await page.waitForTimeout(120)
+    await page.fill('#searchInput', '')
+    await page.waitForTimeout(150)
+    const recentAfterEnter = await page.locator('#searchResults .search-recent-chip').allInnerTexts()
+    check(recentAfterEnter[0] === '감사', S('搜索框回车后记入最近搜索'), recentAfterEnter)
+    await page.click('[data-action="search-clear-recent"]')
+    await page.waitForTimeout(120)
+    const afterClear = await page.evaluate(() => ({ chips: document.querySelectorAll('.search-recent-chip').length, quick: document.querySelectorAll('.search-quick').length }))
+    check(afterClear.chips === 0 && afterClear.quick === 6, S('清空最近搜索后仅保留常用入口'), afterClear)
+    await page.locator('#searchResults .search-quick[data-nav="grammar"]').click()
+    await page.waitForTimeout(220)
+    check((await currentHash(page)) === '#/grammar', S('搜索空状态常用入口可进入 48 句型'), await currentHash(page))
+
     // 9. 表单保存/返回后浏览器 Back 不回到脏表单；未保存确认弹窗不穿透
     await goHash(page, '#/today')
     await page.evaluate(() => { location.hash = '#/cards/new' })
@@ -584,13 +612,43 @@ async function visible(page, sel) {
         foldsClosed: foldIds.every(id => { const el = document.getElementById(id); return el && !el.open }),
         settingsOk: !!setSec && setSec.innerText.indexOf('课程新卡每日上限') >= 0 && setSec.innerText.indexOf('到期复习') < 0,
         metricRows: document.querySelectorAll('#statsMetricsFold .setting').length,
+        cpFlex: Array.from(document.querySelectorAll('.cp-grid .cp-tile')).every(el => getComputedStyle(el).display === 'flex'),
+        cpGridButtons: document.querySelectorAll('.cp-grid .cp-record').length,
         screens: document.documentElement.scrollHeight / window.innerHeight
       }
     })
-    check(statsInfo.foldExists && statsInfo.foldsClosed && statsInfo.settingsOk && statsInfo.metricRows === 19 && statsInfo.screens < 6.5, S031('stats 页设置卡纯净 + 3 折叠默认收起 + 明细 19 行完整 + 页高减负'), statsInfo)
+    check(statsInfo.foldExists && statsInfo.foldsClosed && statsInfo.settingsOk && statsInfo.metricRows === 19 && statsInfo.cpFlex && statsInfo.cpGridButtons === 0 && statsInfo.screens < 6.5, S031('stats 页设置卡纯净 + 3 折叠默认收起 + 明细 19 行完整 + 检查点四格等高对齐 + 页高减负'), statsInfo)
     await page.click('[data-action="stats-jump"][data-target="statsMetricsFold"]')
     await page.waitForTimeout(250)
     check(await page.evaluate(() => document.getElementById('statsMetricsFold').open), S031('stats 快捷定位点击后自动展开成绩明细折叠区'))
+
+    // 17.1 检查点今日记录按钮移到四格外的独立操作行，四格等高；点击可写入并收起
+    const cpDay = new Date(Date.now() - 20 * 86400000)
+    const cpPad = n => (n < 10 ? '0' : '') + n
+    const cpSeed = JSON.stringify({
+      onboardedAt: '2026-01-01T00:00:00.000Z',
+      startDate: cpDay.getFullYear() + '-' + cpPad(cpDay.getMonth() + 1) + '-' + cpPad(cpDay.getDate()),
+      check: { last: { day: 21, accuracy: 85, at: new Date().toISOString() } }
+    })
+    const cpPage = await context.newPage()
+    await cpPage.addInitScript(s => { try { localStorage.setItem('hangul30.state.v1', s) } catch (e) {} }, cpSeed)
+    await cpPage.goto(URL_BASE + '#/stats')
+    await cpPage.waitForSelector('main.shell')
+    await cpPage.waitForTimeout(280)
+    const cpBefore = await cpPage.evaluate(() => ({
+      actions: !!document.querySelector('.cp-actions .cp-record'),
+      gridBtn: document.querySelectorAll('.cp-grid .cp-record').length,
+      heights: Array.from(document.querySelectorAll('.cp-grid .cp-tile')).map(x => Math.round(x.getBoundingClientRect().height))
+    }))
+    check(cpBefore.actions && cpBefore.gridBtn === 0 && new Set(cpBefore.heights).size === 1, S('检查点今日记录按钮在四格之外且四格等高'), cpBefore)
+    await cpPage.click('.cp-actions .cp-record')
+    await cpPage.waitForTimeout(280)
+    const cpAfter = await cpPage.evaluate(() => {
+      const st = JSON.parse(localStorage.getItem('hangul30.state.v1') || '{}')
+      return { saved: !!(st.checkpoints && st.checkpoints[21]), actions: !!document.querySelector('.cp-actions'), text: document.querySelector('.cp-grid').innerText }
+    })
+    check(cpAfter.saved && !cpAfter.actions && cpAfter.text.indexOf('85%') >= 0, S('点击记录 D21 后写入检查点并收起操作行'), cpAfter)
+    await cpPage.close()
 
     // 18. 方法课四个 tab 渲染完整无异常
     const methodTabLens = []

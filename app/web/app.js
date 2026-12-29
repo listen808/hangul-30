@@ -6554,6 +6554,54 @@ function normalize(s) {
     });
     return out
   }
+  var RECENT_SEARCH_KEY = 'hangul30.search-recent.v1'
+  function recentSearches() {
+    var arr = []
+    try { arr = JSON.parse(localStorage.getItem(RECENT_SEARCH_KEY) || '[]') } catch (e) {}
+    if (!Array.isArray(arr)) arr = []
+    var out = []
+    arr.forEach(function (x) {
+      var v = String(x == null ? '' : x).replace(/\s+/g, ' ').trim()
+      if (v && v.length <= 60 && out.indexOf(v) < 0) out.push(v)
+    })
+    return out.slice(0, 6)
+  }
+  function rememberSearch(q) {
+    var v = String(q || '').replace(/\s+/g, ' ').trim().slice(0, 60)
+    if (!v) return
+    var arr = recentSearches().filter(function (x) { return x.toLowerCase() !== v.toLowerCase() })
+    arr.unshift(v)
+    try { localStorage.setItem(RECENT_SEARCH_KEY, JSON.stringify(arr.slice(0, 6))) } catch (e) {}
+  }
+  function clearRecentSearches() {
+    try { localStorage.removeItem(RECENT_SEARCH_KEY) } catch (e) {}
+  }
+  function searchHomeHtml() {
+    var recent = recentSearches()
+    var recentHtml = recent.length
+      ? '<section class="zone search-recent"><div class="zone-head"><h2>最近搜索</h2><button type="button" class="btn ghost small search-recent-clear" data-action="search-clear-recent">清空</button></div><div class="search-recent-chips">' +
+        recent.map(function (x) {
+          return '<button type="button" class="chip search-recent-chip" data-action="search-recent" data-q="' + esc(x) + '">' + esc(x) + '</button>'
+        }).join('') + '</div></section>'
+      : ''
+    var quickItems = [
+      { nav: 'letters', t: '字母表 · 40 音', d: '看形状、听 A/B、描红' },
+      { nav: 'phrases', t: '场景句 · ' + C.phrases.scenes.length + ' 场景', d: C.stats.phrases + ' 句，可跟读连播' },
+      { nav: 'grammar', t: PATTERN_COUNT + ' 句型', d: '替换词 + 三档语体，能听能拆读' },
+      { nav: 'journal', t: '今日手账', d: '3 个词 · 今日一句 · 写一句' },
+      { nav: 'reading', t: '微阅读', d: ((C.reading && C.reading.stories) || []).length + ' 篇 A1–A2 短故事' },
+      { nav: 'map', t: '学习地图', d: '不知道学什么，就从这里选下一步' }
+    ]
+    return '<div class="search-home">' +
+      '<p class="tiny muted search-empty-tip">输入关键词开始；中文和韩语都能搜。按回车或点开结果后，会记进「最近搜索」。</p>' +
+      recentHtml +
+      '<section class="zone search-quick-zone"><div class="zone-head"><h2>常用入口</h2><span class="zone-sub">或直接从这些页面开始</span></div>' +
+      '<div class="search-quick-grid">' +
+      quickItems.map(function (it) {
+        return '<button type="button" class="search-quick" data-nav="' + esc(it.nav) + '"><span class="sq-t">' + esc(it.t) + '</span><span class="sq-d">' + esc(it.d) + '</span><span class="sq-arrow" aria-hidden="true">→</span></button>'
+      }).join('') +
+      '</div></section></div>'
+  }
   function searchRows(q) {
     var query = String(q || '').trim().toLowerCase()
     if (!query) return ''
@@ -6576,7 +6624,7 @@ function normalize(s) {
       pageHead({ back: '今日', eyebrow: 'Search · 本机', title: '搜索', desc: '搜字母、场景句、句型、词汇和学习素材；只查这台设备里的内容。' }) +
       '<label class="sr-only" for="searchInput">搜索本机内容</label>' +
       '<input id="searchInput" class="drill-input search-input" type="search" autocomplete="off" value="' + esc(q) + '" placeholder="输入 ㄱ、안녕、或者「是……」">' +
-      '<div id="searchResults" class="search-results" role="status" aria-live="polite">' + (q.trim() ? searchRows(q) : '<p class="tiny muted">输入关键词开始；中文和韩语都能搜。</p>') + '</div>' +
+      '<div id="searchResults" class="search-results" role="status" aria-live="polite">' + (q.trim() ? searchRows(q) : searchHomeHtml()) + '</div>' +
       '</div>'
   }
 
@@ -7349,7 +7397,7 @@ function normalize(s) {
   }
 
   function statsCheckpointWeeklyHtml(vm) {
-    var cpChart = vm.cpChart, heatItems = vm.heatItems, weekReviews = vm.weekReviews, weekNewTotal = vm.weekNewTotal, letterLearned = vm.letterLearned, allLetterCards = vm.allLetterCards, weakLetterText = vm.weakLetterText, weeklyForecast = vm.weeklyForecast, weeklyForecastRows = vm.weeklyForecastRows
+    var cpChart = vm.cpChart, cpRecord = vm.cpRecord, heatItems = vm.heatItems, weekReviews = vm.weekReviews, weekNewTotal = vm.weekNewTotal, letterLearned = vm.letterLearned, allLetterCards = vm.allLetterCards, weakLetterText = vm.weakLetterText, weeklyForecast = vm.weeklyForecast, weeklyForecastRows = vm.weeklyForecastRows
     return '<section class="zone stats-zone">' +
       '<div class="zone-head"><span class="zone-no">03</span><h2>检查与周报</h2><span class="zone-sub">检查点 · 最近 7 天学情</span></div>' +
       '<section class="soft">' +
@@ -7357,6 +7405,7 @@ function normalize(s) {
       '<div class="cp-grid">' +
       cpChart +
       '</div>' +
+      (cpRecord || '') +
       '<p class="tiny muted" style="margin-top:var(--sp-2)">拼读正确率来自 20 词自测；自评来自四维跟读。检查点当天完成拼读测试会自动记录，也可以手动记录最近一次测试。</p>' +
       '</section>' +
       '<section class="soft weekly-report" style="margin-top:var(--sp-4)">' +
@@ -7629,13 +7678,15 @@ var learned = learnCount()
     var grammarDone = Object.keys(state.grammar.practiced || {}).length
     var phraseCount = C.phrases.scenes.reduce(function (n, s) { return n + s.items.length }, 0)
     var cpRows = checkpointRows()
+    var cpToday = dayIndex()
+    var cpRecord = CP_DAYS.indexOf(cpToday) >= 0 && !(state.checkpoints && state.checkpoints[cpToday])
+      ? '<div class="cp-actions"><span class="cp-action-note">今天 D' + cpToday + ' 检查点还没有记录</span><button type="button" class="btn small ghost cp-record" data-action="checkpoint" data-day="' + cpToday + '">记录 D' + cpToday + '</button></div>'
+      : ''
     var cpChart = cpRows.map(function (x) {
       var cp = x.cp
       var val = cp && cp.read ? cp.read.accuracy : null
       var rateTxt = cp && cp.rated ? '自评 ' + cp.rateAvg : ''
-      var action = !cp && dayIndex() === x.day
-        ? '<button class="btn small ghost cp-record" data-action="checkpoint" data-day="' + x.day + '">记录</button>'
-        : cp ? '<span class="cp-state">已记录</span>' : ''
+      var action = cp ? '<span class="cp-state">已记录</span>' : ''
       var hasVal = val != null
       var valText = hasVal ? val + '%' : cp ? '—' : '待测'
       return '<div class="cp-tile' + (hasVal ? ' has' : '') + '">' +
@@ -7734,7 +7785,7 @@ var learned = learnCount()
     var storyGotN = ((C.reading && C.reading.stories) || []).filter(function (st) { return !!state.reading.read[st.id] }).length
 
     
-    var vm = {learned: learned, due: due, dueToday: dueToday, reviews: reviews, streak: streak, started: started, fixedAudio: fixedAudio, audioBytes: audioBytes, audioSizeTxt: audioSizeTxt, tts: tts, asrEngine: asrEngine, asrReady: asrReady, asrText: asrText, pctRaw: pctRaw, pct: pct, clipRows: clipRows, rate: rate, pre: pre, rateAvg: rateAvg, grammarDone: grammarDone, phraseCount: phraseCount, cpRows: cpRows, cpChart: cpChart, heatBase: heatBase, heatItems: heatItems, weekReviews: weekReviews, weekNewTotal: weekNewTotal, allLetterCards: allLetterCards, lm: lm, firstUnseen: firstUnseen, weakTrace: weakTrace, masteryChips: masteryChips, letterLearned: letterLearned, weakLetterCards: weakLetterCards, weakLetterText: weakLetterText, weeklyForecast: weeklyForecast, weeklyMax: weeklyMax, weeklyForecastRows: weeklyForecastRows, heardCount: heardCount, dlgKeys: dlgKeys, dlgDone: dlgDone, quizKinds: quizKinds, badges: badges, badgeGot: badgeGot, badgeRows: badgeRows, heardMapForCollect: heardMapForCollect, collectRows: collectRows, storyStickerRows: storyStickerRows, storyGotN: storyGotN}
+    var vm = {learned: learned, due: due, dueToday: dueToday, reviews: reviews, streak: streak, started: started, fixedAudio: fixedAudio, audioBytes: audioBytes, audioSizeTxt: audioSizeTxt, tts: tts, asrEngine: asrEngine, asrReady: asrReady, asrText: asrText, pctRaw: pctRaw, pct: pct, clipRows: clipRows, rate: rate, pre: pre, rateAvg: rateAvg, grammarDone: grammarDone, phraseCount: phraseCount, cpRows: cpRows, cpChart: cpChart, cpRecord: cpRecord, heatBase: heatBase, heatItems: heatItems, weekReviews: weekReviews, weekNewTotal: weekNewTotal, allLetterCards: allLetterCards, lm: lm, firstUnseen: firstUnseen, weakTrace: weakTrace, masteryChips: masteryChips, letterLearned: letterLearned, weakLetterCards: weakLetterCards, weakLetterText: weakLetterText, weeklyForecast: weeklyForecast, weeklyMax: weeklyMax, weeklyForecastRows: weeklyForecastRows, heardCount: heardCount, dlgKeys: dlgKeys, dlgDone: dlgDone, quizKinds: quizKinds, badges: badges, badgeGot: badgeGot, badgeRows: badgeRows, heardMapForCollect: heardMapForCollect, collectRows: collectRows, storyStickerRows: storyStickerRows, storyGotN: storyGotN}
     return [statsOverviewHtml, statsMasteryHtml, statsCollectionHtml, statsCheckpointWeeklyHtml, statsSettingsHtml, statsMetricsFoldHtml, statsRecordingsHtml, statsBackupHtml, statsLanFoldHtml, statsFooterHtml].map(function (fn) { return fn(vm) }).join('')
   }
 
@@ -7817,7 +7868,7 @@ var learned = learnCount()
           format: 'hangul30.h30',
           version: 2,
           schemaVersion: 2,
-          app: '0.32.0',
+          app: '0.33.0',
           exportedAt: new Date().toISOString(),
           checksum: bundleChecksum(state, recordings),
           progress: state,
@@ -9976,7 +10027,22 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
   /* 覆盖动作（保持原顺序）：search-open, onboard-goal, onboard-next, onboard-back, onboard-finish, onboard-skip, app-back, trace-clear, trace-guide, start, plan-toggle, method-gate-open */
   async function handleClickActionsOnboard(t, action, e) {
     if (action === 'search-open') {
+      rememberSearch(searchQuery)
       if (t.dataset.name) navUser(t.dataset.name, t.dataset.param || null, 'search')
+      return true
+    }
+    if (action === 'search-recent') {
+      searchQuery = t.dataset.q || ''
+      var sri = document.getElementById('searchInput')
+      var srb = document.getElementById('searchResults')
+      if (sri) { sri.value = searchQuery; try { sri.focus() } catch (e2) {} }
+      if (srb) srb.innerHTML = searchRows(searchQuery)
+      return true
+    }
+    if (action === 'search-clear-recent') {
+      clearRecentSearches()
+      var srb2 = document.getElementById('searchResults')
+      if (srb2) srb2.innerHTML = searchHomeHtml()
       return true
     }
     if (action === 'onboard-goal') {
@@ -10821,6 +10887,7 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
     if (!t) return
 
     if (t.dataset.nav) {
+      if (t.closest('#searchResults')) rememberSearch(searchQuery)
       if (t.dataset.readDecode) {
         var rdec = String(t.dataset.readDecode).split('|')
         if (rdec[0]) readingMark(rdec[0], rdec[1], 'decoded')
@@ -10915,7 +10982,7 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
     if (tid === 'searchInput') {
       searchQuery = e.target.value
       var box = document.getElementById('searchResults')
-      if (box) box.innerHTML = searchRows(searchQuery)
+      if (box) box.innerHTML = searchQuery.trim() ? searchRows(searchQuery) : searchHomeHtml()
       return
     }
     if (tid === 'writingInput') {
@@ -11112,6 +11179,18 @@ document.addEventListener('keydown', function (e) {
       return
     }
     if (e.isComposing || e.keyCode === 229) return
+
+    if (e.key === 'Enter' && e.target && e.target.id === 'searchInput') {
+      e.preventDefault()
+      var sq = String(e.target.value || '').trim()
+      if (sq) {
+        searchQuery = sq
+        rememberSearch(sq)
+        var sEnterBox = document.getElementById('searchResults')
+        if (sEnterBox) sEnterBox.innerHTML = searchRows(sq)
+      }
+      return
+    }
 
     // 自绘下拉键盘：按钮上方向键展开，面板内上下循环移动。
     if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && e.target && e.target.classList && e.target.classList.contains('picker-btn')) {
