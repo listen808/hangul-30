@@ -5576,4 +5576,143 @@ span.chip {
 }
 .ext-check { flex: 0 0 44px; width: 44px; }
 .jdots { grid-template-columns: repeat(7, minmax(0, 1fr)); }
-.jdots .jdot { min-height: var(--touch); }\n
+.jdots .jdot { min-height: var(--touch); }
+
+/* ==========================================================================
+   0.42.0 视觉对齐与切页稳定
+   三件事：同一版心宽度 / 顶栏位置不随返回键变化 / 纵向节奏只有四档。
+   间距档：页眉下 24、分区间 32、同层内容间 16、分区标题下 12。
+   ========================================================================== */
+:root {
+  --stack-gap: 24px;
+  --block-gap: 16px;
+  --zone-gap: 32px;
+  --head-gap: 12px;
+  --topbar-pad-x: 20px;
+}
+@media (max-width: 370px) { :root { --topbar-pad-x: 12px; } }
+@media (min-width: 980px) { :root { --topbar-pad-x: 24px; } }
+
+/* 1. 版心：所有路由共用同一列宽，切页时左右边界不动 */
+.page { max-width: 900px !important; }
+
+/* 2. 顶栏：左侧永远预留返回键的 44px 槽位，品牌与进度条位置固定 */
+.topbar-inner,
+.topbar.has-back .topbar-inner {
+  padding-left: 64px !important;
+}
+@media (max-width: 979px) {
+  .topbar-inner { width: 100% !important; max-width: none !important; }
+}
+.topbar .brand { margin-left: 0 !important; }
+
+/* 3. 切页只做透明度过渡，不再横向位移，避免每页切换都“跳一下” */
+@keyframes h30-page-enter {
+  from { opacity: .72; }
+  to { opacity: 1; }
+}
+@keyframes h30-swap-enter {
+  from { opacity: .72; }
+  to { opacity: 1; }
+}
+.shell.page-in,
+.shell.page-back,
+.shell.page-tab,
+.shell.page-first {
+  animation-name: h30-page-enter !important;
+  animation-duration: var(--dur-2) !important;
+  transform: none !important;
+}
+[data-swap].swap-next,
+[data-swap].swap-prev,
+[data-swap].swap-in {
+  animation-name: h30-swap-enter !important;
+  animation-duration: var(--dur-2) !important;
+  transform: none !important;
+}
+
+/* 4. 页眉：所有页面共用同一条底线、同一段下间距 */
+.page-head {
+  margin: 0 0 var(--stack-gap);
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.page-head .lede { margin-top: 8px; }
+.today-head {
+  margin: 0 0 var(--stack-gap);
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.hero { padding-bottom: 0; }
+.hero .statgrid { margin-top: 0; padding-top: 0; border-top: 0; }
+.today-top { margin-bottom: var(--stack-gap); }
+@media (min-width: 1280px) {
+  .today-top .today-head { margin-bottom: 0; padding-bottom: 0; border-bottom: 0; }
+}
+
+/* 5. 纵向节奏：直接子块只有 16 / 24 / 32 三档；分区标题到正文 12 */
+.page > .soft,
+.page > section.soft,
+.page > details.soft,
+.page > .card,
+.page > .letter-groups,
+.page > .role-line,
+.page > .segmented,
+.page > .scene-tools,
+.page > .scenechips,
+.page > .stats-quick,
+.page > .statrow,
+.page > .statgrid,
+.page > .actions,
+.page > .search-input,
+.page > .search-results,
+.page > .tor-tabs-wrap,
+.page > .tor-tabs,
+.page > .method-tabs,
+.page > .method-inline,
+.page > .writing-picker,
+.page > .review-daybar,
+.page > .onboard-progress,
+.page > .row.wrap,
+.page > .small.muted,
+.page > .tiny.muted,
+.page > .takeaway-card,
+.page > .quick,
+.page > .quickgrid,
+.page > .blocks,
+.page > .between.vocab-toolbar,
+.page > .btn.primary.lib-new,
+.page > .quick.tor-daily-entry,
+.page > .phrase-list,
+.page > .speak-list,
+.page > .btnrow,
+.page > .more-tools,
+.page > .between,
+.page > div:not([class]) {
+  margin-top: var(--block-gap) !important;
+}
+.page > .tiny.muted,
+.page > .small.muted,
+.page > .between:not(.zone-head) { margin-bottom: 0 !important; }
+.page > .zone { margin-top: var(--zone-gap) !important; }
+.page > .zone + .zone { margin-top: var(--zone-gap) !important; }
+.page > .zone + .soft,
+.page > .zone + .card { margin-top: var(--block-gap) !important; }
+.page > .zone-head,
+.page > .plan-head.zone-head { margin-top: var(--zone-gap) !important; }
+.page > .zone-head + * { margin-top: 0 !important; }
+.page > .page-head + .zone,
+.page > .today-top + .zone { margin-top: 0 !important; }
+.page > .footer-note { margin-top: var(--zone-gap) !important; }
+/* 页眉后的第一个内容块不自己带上边距：页眉下间距统一为 24px（inline-flex 也不叠加） */
+.page > .page-head + * { margin-top: 0 !important; }
+.page > .page-head + .btn.primary.lib-new { margin-top: 0 !important; }
+/* 搜索页：绝对定位的读屏标题夹在页眉与输入框之间，输入框自己归零，结果列表固定 16px */
+.page > .sr-only { margin: 0 !important; }
+.page > .sr-only + .search-input { margin-top: 0 !important; }
+.page > .search-input { display: block; width: 100%; margin-bottom: 0 !important; }
+.page > .search-results { display: flow-root; }
+/* 拆读图层未激活时只降透明度，不再下移 10px，避免相邻面板视觉间隙忽大忽小 */
+.decode-layer { transform: none !important; }
+/* 常用入口的宽卡箭头需要以卡片自身为定位基准，不能逃到页面右侧 */
+.quick { position: relative; }
