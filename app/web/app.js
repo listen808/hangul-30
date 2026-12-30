@@ -3241,6 +3241,7 @@ function normalize(s) {
       tabbar: app.querySelector('.tabbar'),
       live: app.querySelector('#routeLive')
     }
+    initTypographyObserver()
     var boot = document.getElementById('bootShell')
     if (boot) { boot.classList.add('boot-out'); setTimeout(function () { if (boot.parentNode) boot.parentNode.removeChild(boot) }, 260) }
     return chrome
@@ -12606,6 +12607,192 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
       }
     })
   }
+  /* ---------- 0.43.0 语义换行：按词语与特殊组合包裹不可断行单元 ----------
+     浏览器默认会给中文逐字断行、给韩语逐音节断行，容易出现「间隔复 / 习」「일어나 / 요.」
+     这类把完整词语拆开、末行只剩一个孤字的情况。这里在渲染后用 Intl.Segmenter
+     把中文词、韩语词（韩语助词已随词根成块）、数字+量词、英文缩写分别包成行内
+     不可断单元 <x-w>，词与词之间仍保留正常折行机会；配合 CSS 的 text-wrap:
+     balance / pretty，每行长度会自动均衡，且不改变 textContent 与交互事件。 */
+  var _semZh = null, _semKo = null, _semObs = null
+  var SEM_PREFIX = '第每各共全不可再并或及和与从到为按对向于以把被让给用在有无非很最更还也都就只才已未先均仅刚将正总常'
+  var SEM_SUFFIX = '的了着过吗呢吧啊呀地得们化性者员家学点处式型感度率量法力心体位级版期次层面边里中上下内外前后'
+  var SEM_PUNCT = /^[.,!?;:…~〜)\]】」』》”’]+$/
+  var SEM_CJK = /[\u3000-\u303F\u3400-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF\u1100-\u11FF\u3130-\u318F\uFF00-\uFFEF]/
+  var SEM_ATOM = /^(?:(?:https?:\/\/|www\.)[^\s，。；、）)】」』》]+|(?:EPS-TOPIK|TOPIK|HSK|JLPT)\s+(?:I{1,3}|IV|\d+(?:\s*级)?)|第\s*\d+(?:[.,:：\-–—~\/]\d+)*(?:\s*(?:个月|分钟|小时|秒钟|秒|分|个|张|句|条|级|单元|天|周|月|年|次|音|词|篇|套|题|页|位|名|岁|人|种|类|组|项|门|届|期|成|遍|轮|关|章|节|课|步|倍|层|部|册|本|件|台|款|%|％|개|명|분|시간|일|월|년|회|번|권|장|쪽|층|원|점))?|\d+(?:[.,:：\-–—~\/]\d+)*(?:\s*(?:个月|分钟|小时|秒钟|秒|分|个|张|句|条|级|单元|天|周|月|年|次|音|词|篇|套|题|页|位|名|岁|人|种|类|组|项|门|届|期|成|遍|轮|关|章|节|课|步|倍|层|部|册|本|件|台|款|%|％|개|명|분|시간|일|월|년|회|번|권|장|쪽|층|원|점))?|[A-Za-z]\s*[–—~-]\s*[A-Za-z](?![A-Za-z])|[A-Za-z0-9_]+(?:[.\-_/+][A-Za-z0-9_]+)*(?:[%％])?)/
+  function semSegmenter(lang) {
+    if (!window.Intl || !Intl.Segmenter) return null
+    try {
+      if (lang === 'ko') return _semKo || (_semKo = new Intl.Segmenter('ko', { granularity: 'word' }))
+      return _semZh || (_semZh = new Intl.Segmenter('zh-Hans', { granularity: 'word' }))
+    } catch (e) { return null }
+  }
+  function semPush(out, s, wrap) {
+    if (!s) return
+    if (wrap) {
+      // 超长词（例如没有空格的整句）不强行 nowrap，交给 overflow-wrap 兜底，避免横向溢出
+      if (s.length > 12 && /[\uAC00-\uD7AF\u1100-\u11FF\u3130-\u318F]/.test(s)) wrap = false
+      if (s.length > 24) wrap = false
+    }
+    var last = out[out.length - 1]
+    if (!wrap && last && !last.wrap) { last.s += s; return }
+    out.push({ s: s, wrap: !!wrap })
+  }
+  function semSegmentRun(run, isKo, out) {
+    var seg = semSegmenter(isKo ? 'ko' : 'zh')
+    if (!seg) { semPush(out, run, false); return }
+    var raw = Array.from(seg.segment(run))
+    var arr = raw.map(function (x) { return { s: x.segment, w: !!x.isWordLike, start: x.index, end: x.index + x.segment.length } })
+    if (!isKo) {
+      // 中文按词切分后，把虚词/单字与相邻词合并：避免「全 / 阶段」「知识 / 点」这种把词拆碎
+      var changed = true, guard = 0
+      while (changed && guard++ < 64) {
+        changed = false
+        for (var i = 0; i < arr.length - 1; i++) {
+          var a = arr[i], b = arr[i + 1]
+          if (!a.w || !b.w || a.end !== b.start) continue
+          var merge = false
+          var isPre = function (s) {
+            if (!s || s.length > 2) return false
+            for (var q = 0; q < s.length; q++) if (SEM_PREFIX.indexOf(s.charAt(q)) < 0) return false
+            return true
+          }
+          var aPre = isPre(a.s)
+          var bPre = isPre(b.s)
+          var bSuf = b.s.length === 1 && SEM_SUFFIX.indexOf(b.s) >= 0
+          if (aPre && a.s.length + b.s.length <= 4) merge = true
+          else if (bSuf && a.s.length + b.s.length <= 5) merge = true
+          else if (a.s.length === 1 && !aPre && a.s.length + b.s.length <= 4) merge = true
+          // 单字虚词（为/在/从/和…）向后跟中心词合并，不能粘到前一个词尾
+          else if (b.s.length === 1 && !bPre && a.s.length <= 3) merge = true
+          if (merge) {
+            arr.splice(i, 2, { s: a.s + b.s, w: true, start: a.start, end: b.end })
+            changed = true
+            break
+          }
+        }
+      }
+    }
+    for (var k = 0; k < arr.length; k++) {
+      var it = arr[k]
+      if (!it.w) {
+        var last = out[out.length - 1]
+        // 韩语词尾标点跟着前一个词，不把「.」「!」甩到下一行开头
+        if (isKo && last && last.wrap && SEM_PUNCT.test(it.s)) { last.s += it.s; continue }
+        semPush(out, it.s, false)
+      } else semPush(out, it.s, true)
+    }
+  }
+  function semTokens(text) {
+    var out = [], i = 0
+    while (i < text.length) {
+      var rest = text.slice(i)
+      var m = SEM_ATOM.exec(rest)
+      if (m && m[0]) { semPush(out, m[0], true); i += m[0].length; continue }
+      var ch = text.charAt(i)
+      if (SEM_CJK.test(ch)) {
+        var j = i + 1
+        while (j < text.length && SEM_CJK.test(text.charAt(j))) j++
+        var run = text.slice(i, j)
+        var isKo = /[\uAC00-\uD7AF\u1100-\u11FF\u3130-\u318F]/.test(run)
+        semSegmentRun(run, isKo, out)
+        i = j
+        continue
+      }
+      var last = out[out.length - 1]
+      // 英文句点/问号等闭合标点跟随前一个语义组，避免标点被单独推到下一行
+      if (/^[.,!?;:…)\]】」』》”’]$/.test(ch) && last && last.wrap) { last.s += ch; i++; continue }
+      if (last && !last.wrap) last.s += ch
+      else out.push({ s: ch, wrap: false })
+      i++
+    }
+    // 极端兜底：任何切分都不允许增删原字符
+    var joined = out.map(function (x) { return x.s }).join('')
+    return joined === text ? out : [{ s: text, wrap: false }]
+  }
+  function semEnhanceNode(node) {
+    if (!node || node.nodeType !== 3) return
+    var text = node.nodeValue
+    if (!text || text.length < 2) return
+    if (!/[\u3400-\u9FFF\uAC00-\uD7AF\u1100-\u11FF\u3130-\u318F]/.test(text)) return
+    if (text.indexOf('\n') >= 0) return
+    var parent = node.parentNode
+    if (!parent || parent.nodeType !== 1) return
+    if (parent.closest && parent.closest('x-w,script,style,noscript,textarea,input,select,option,code,pre,svg,math,[contenteditable="true"],[contenteditable=""],.sr-only,[data-no-semantic]')) return
+    try {
+      var cs = window.getComputedStyle(parent)
+      if (cs && (cs.whiteSpace === 'nowrap' || cs.whiteSpace === 'pre')) return
+      // flex / grid 容器里的直接文本会各自成为 flex/grid item，包成多个 <x-w> 会被拆成多列多行；
+      // 这类容器本身已有自己的排布规则，不再插入语义分组。
+      if (cs && /(flex|grid)/.test(cs.display || '')) return
+    } catch (e0) {}
+    var parts = semTokens(text)
+    var any = false
+    for (var i = 0; i < parts.length; i++) if (parts[i].wrap) { any = true; break }
+    if (!any) return
+    var frag = document.createDocumentFragment()
+    for (var k = 0; k < parts.length; k++) {
+      if (parts[k].wrap) {
+        var w = document.createElement('x-w')
+        w.textContent = parts[k].s
+        frag.appendChild(w)
+      } else frag.appendChild(document.createTextNode(parts[k].s))
+    }
+    parent.replaceChild(frag, node)
+  }
+  function semObserve() {
+    if (!_semObs || !chrome || !chrome.main) return
+    _semObs.observe(chrome.main, { childList: true, subtree: true, characterData: true })
+    _semObs.takeRecords()
+  }
+  function enhanceTypography(root) {
+    if (!root) return
+    if (_semObs) _semObs.disconnect()
+    try {
+      if (root.nodeType === 3) semEnhanceNode(root)
+      else if (root.nodeType === 1 && !(root.closest && root.closest('x-w'))) {
+        var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null)
+        var list = [], n
+        while ((n = walker.nextNode())) list.push(n)
+        for (var i = 0; i < list.length; i++) semEnhanceNode(list[i])
+      }
+    } finally {
+      semObserve()
+    }
+  }
+  function initTypographyObserver() {
+    if (!window.MutationObserver || !chrome || !chrome.main) return
+    if (_semObs) _semObs.disconnect()
+    _semObs = new MutationObserver(function (muts) {
+      if (!chrome || !chrome.main) return
+      var targets = []
+      for (var i = 0; i < muts.length; i++) {
+        var mu = muts[i]
+        if (mu.type === 'characterData') {
+          var t = mu.target
+          if (t && t.parentNode && !(t.parentNode.closest && t.parentNode.closest('x-w'))) targets.push(t)
+        } else {
+          for (var j = 0; j < mu.addedNodes.length; j++) {
+            var a = mu.addedNodes[j]
+            if (a.nodeType === 1 && a.tagName === 'X-W') continue
+            if (a.parentNode && a.parentNode.closest && a.parentNode.closest('x-w')) continue
+            targets.push(a)
+          }
+        }
+      }
+      if (!targets.length) return
+      if (_semObs) _semObs.disconnect()
+      try {
+        for (var k = 0; k < targets.length; k++) {
+          if (!targets[k].isConnected) continue
+          if (targets[k].nodeType === 3) semEnhanceNode(targets[k])
+          else enhanceTypography(targets[k])
+        }
+      } finally {
+        semObserve()
+      }
+    })
+    semObserve()
+  }
   function render(forceTop) {
     var expectedHash = currentRouteHash()
     if (location.hash !== expectedHash) {
@@ -12644,6 +12831,7 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
     c.main.className = 'shell'
     c.main.setAttribute('data-route', r.name)
     c.main.innerHTML = view.replace(/♪/g, icon('play', 'icon-inline'))
+    enhanceTypography(c.main)
     enhanceScrollRails(c.main)
     hkbSyncUi()
     syncBackButtonFromHead(r, c)

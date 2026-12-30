@@ -5716,3 +5716,118 @@ span.chip {
 .decode-layer { transform: none !important; }
 /* 常用入口的宽卡箭头需要以卡片自身为定位基准，不能逃到页面右侧 */
 .quick { position: relative; }
+
+/* ==========================================================================
+   0.43.0 语义换行与均衡排版
+   1. 语义完整：JS 把中文词、韩语词（含助词/词尾）、数字+量词、英文缩写包成
+      行内不可断单元 <x-w>，只在语义组之间换行，不再拆词或拆音节。
+   2. 均衡每行：标题与短文案 text-wrap: balance；正文 text-wrap: pretty，
+      在可用断点里挑选上下行长度更均衡的排法，避免末行孤字。
+   3. 自适应：不写死宽度和手动换行，任意视口宽度都按语义组重新折行。
+   ========================================================================== */
+x-w {
+  display: inline;
+  white-space: nowrap;
+}
+
+body {
+  word-break: normal;
+  line-break: strict;
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+}
+
+/* 混合中文/韩文标题不再整段 keep-all（会无法折行），改由 <x-w> 保证词组完整 */
+.page-head h1,
+.today-head h1,
+.hero h1,
+.hero .lede,
+.hero .goal,
+.block .v {
+  word-break: normal;
+  overflow-wrap: break-word;
+  line-break: strict;
+}
+
+/* 标题与短文案：均衡每行长度 */
+.page-head h1,
+.today-head h1,
+.hero h1,
+.zone-head h2,
+.zone-head .sub,
+.soft > h2,
+.soft > h3,
+.card h2,
+.card h3,
+.block h2,
+.hero .lede,
+.hero .goal,
+.page-head .lede,
+.block .v,
+.empty p,
+.empty h2,
+.quick .t,
+.quick .d,
+.plan-copy .v,
+.question,
+.prompt,
+.phrase .zh,
+.phrase .kr,
+.takeaway-zh,
+.takeaway-kr {
+  text-wrap: balance;
+  line-break: strict;
+}
+
+/* 正文与说明：优先避免末行孤字，长文本自动退化为 pretty */
+p,
+li,
+dd,
+dt,
+figcaption,
+.small,
+.tiny,
+.footer-note,
+.note,
+.desc,
+.book-desc,
+.reading-zh,
+.grammar-note,
+.method-desc,
+.phrase .zh,
+.example-zh,
+.culture-text {
+  text-wrap: pretty;
+  line-break: strict;
+  overflow-wrap: break-word;
+}
+
+/* 纯韩语块仍保留 keep-all 作为兜底（超长无空格词才允许 break-word） */
+.korean,
+.numcell b,
+.oral-word,
+.pattern-cell .p,
+.answer-kr,
+.phrase .kr,
+.flash .prompt,
+.check-word,
+.takeaway-kr,
+.reading-kr,
+.pack-kr,
+.register-kr {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+x-w {
+  /* 语义单元内即使浏览器支持 keep-all，也不允许在词内再断 */
+  word-break: keep-all;
+  overflow-wrap: normal;
+}
+
+/* 320px 级超窄屏：两列入口卡略收紧留白与图标间距，给标题留出完整一行，
+   避免「拼块与盲 / 拼」这种被挤出来的末行孤字。 */
+@media (max-width: 340px) {
+  .quickgrid { gap: 8px; }
+  .quick { padding: 12px; }
+  .quick .t { gap: 6px; }
+}
