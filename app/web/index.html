@@ -10952,6 +10952,15 @@ function normalize(s) {
       if (!(await ask('退出这段对话？进度不会保存。'))) return false
     }
 
+    var placeSc = cur.name === 'placement' ? placementScore() : null
+    var cleanPlacement = !!(cur.name === 'placement' && toR.name !== 'placement' && LAB_UI.placementAns && Object.keys(LAB_UI.placementAns).length && placeSc.answered < placeSc.total)
+    if (cleanPlacement && !(await ask('退出这次分级测试？已答的题不会保存。'))) return false
+
+    var sameExamRun = cur.name === 'exam' && toR.name === 'exam' && (toR.param || null) === (cur.param || null)
+    var leaveExamRun = !!(cur.name === 'exam' && cur.param && !sameExamRun)
+    var examAnswered = Object.keys(LAB_UI.examAns || {}).length
+    if (leaveExamRun && LAB_UI.examStart && !LAB_UI.examDone && examAnswered && !(await ask('退出这次模拟考？已答的题不会保存，计时将停止。'))) return false
+
     // ---- 第二阶段：离开已获允许，统一清理状态（SRS 轮次自动暂存快照，不弹窗） ----
     if (cur.name === 'cards' && session && !stayOnSub('cards')) {
       if (session.queue && session.idx >= session.queue.length) {
@@ -10969,6 +10978,11 @@ function normalize(s) {
     if (cleanPhono) phonoQuiz = null
     if (cleanDrill) drillRun = null
     if (cleanDialogue) { dialogueRun = null; persistDialogueRun() }
+    if (cur.name === 'placement' && toR.name !== 'placement') LAB_UI.placementAns = {}
+    if (leaveExamRun) {
+      stopExamTimer()
+      LAB_UI.examSet = ''; LAB_UI.examAns = {}; LAB_UI.examDone = false; LAB_UI.examStart = 0; LAB_UI.examResult = null
+    }
     resetRecording()
     return true
   }
