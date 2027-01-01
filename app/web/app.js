@@ -309,7 +309,7 @@
       planSteps: { days: {} },
       ngplus: { mode: '', runs: [] },
       course: { level: 'L1', unit: '', done: {}, quiz: {}, lastUnit: '' },
-      writingLab: { drafts: {}, results: {}, selected: 'w-01' },
+      writingLab: { drafts: {}, results: {}, checks: {}, selected: 'w-01' },
       exam: { runs: [], best: {} },
       placement: { last: null, history: [] }
     }
@@ -637,6 +637,7 @@ function normalizePartStudio(s, d) {
       writingLab: {
         drafts: obj(obj(s.writingLab).drafts),
         results: obj(obj(s.writingLab).results),
+        checks: obj(obj(s.writingLab).checks),
         selected: typeof obj(s.writingLab).selected === 'string' && obj(s.writingLab).selected ? obj(s.writingLab).selected : 'w-01'
       },
       exam: {
@@ -2480,8 +2481,9 @@ function normalize(s) {
     if (!fromR || !toR || fromR.name !== toR.name) return false
     var n = toR.name
     if (n === 'phrases' || n === 'method' || n === 'phonology' || n === 'writing' || n === 'review' || n === 'decode') return true
+    if (n === 'grammarcat' || n === 'vocabcat' || n === 'culture') return true
     if (n === 'grammar') return fromR.param !== 'quiz' && toR.param !== 'quiz'
-    if (n === 'letters' || n === 'reading' || n === 'wordpacks' || n === 'skits') return fromR.param !== null && toR.param !== null
+    if (n === 'letters' || n === 'reading' || n === 'wordpacks' || n === 'skits' || n === 'writinglab' || n === 'course') return fromR.param !== null && toR.param !== null
     if (n === 'journal') return true
     return false
   }
@@ -3307,7 +3309,8 @@ function normalize(s) {
     '分支对话': 'dialogue', '结营测试': 'final', '字母表': 'letters', '打字': 'typing', '打字练习': 'typing',
     '音变规则': 'phonology', '场景句': 'phrases', '搜索结果': 'search', '3 分钟上手': 'start',
     '48 句型': 'grammar', '词包': 'wordpacks', '短剧台词': 'skits', '语法练习室': 'grammarlab',
-    '全阶段课程': 'course', 'TOPIK 模拟考': 'exam'
+    '全阶段课程': 'course', 'TOPIK 模拟考': 'exam', '分级测试': 'placement', '语法库': 'grammarcat',
+    '分级词库': 'vocabcat', '写作实验室': 'writinglab', '文化与汉字词': 'culture', '教材对标': 'textbooks'
   }
   function pageHead(o) {
     o = o || {}
@@ -3478,11 +3481,11 @@ function normalize(s) {
     var todayStory = todayStories.length ? todayStories[(day - 1) % todayStories.length] : null
     var moreGroups = [
       {
-        title: '全阶段课程（0.40 新增）', items: [
+        title: '全阶段课程', items: [
           { nav: 'course', ic: 'library', t: '分级课程', d: COURSE_LEVELS.length + ' 级 · ' + COURSE_UNITS.length + ' 单元 · 教材主线' },
           { nav: 'placement', ic: 'check', t: '分级测试', d: '12 题定位起点 · 预测等级' },
-          { nav: 'grammarcat', ic: 'grammar', t: '语法库', d: '48 句型 + ' + GRAMMAR_ALL.length + ' 语法 · 分类速查' },
-          { nav: 'vocabcat', ic: 'vocab', t: '分级词库', d: VOCAB_LEVEL_ALL.length + ' 词 · 等级/词性/汉字词' },
+          { nav: 'grammarcat', ic: 'grammar', t: '语法库', d: GRAMMAR_ALL.length + ' 个语法点 · 句型 + 课程语法 · 分类速查' },
+          { nav: 'vocabcat', ic: 'vocab', t: '分级词库', d: VOCAB_LEVEL_ALL.length + ' 词 · 等级筛选 · 一键生词本' },
           { nav: 'writinglab', ic: 'spell', t: '写作实验室', d: WRITING_TASKS.length + ' 任务 · 字数统计 · TOPIK 51–54' },
           { nav: 'exam', ic: 'final', t: 'TOPIK 模拟考', d: EXAM_SETS.length + ' 套原创卷 · 计时 · 等级预测' },
           { nav: 'culture', ic: 'intro', t: '文化与汉字词', d: (EXTRAS.culture || []).length + ' 文化 + ' + (EXTRAS.hanja || []).length + ' 汉字词' },
@@ -3544,7 +3547,7 @@ function normalize(s) {
           { nav: 'quiz/listen', ic: 'listen', t: '场景听力', d: C.stats.phrases + ' 句 · 听音选义 20 题' },
           { nav: 'quiz/pairs', ic: 'pairs', t: '最小对立', d: '15 组 · 听音选词' },
           { nav: 'final', ic: 'final', t: day >= 28 ? 'D30 结营' : '结营综合测试', d: '六项综合 + 100 词口述' },
-          { nav: 'search', ic: 'review', t: '搜索本机', d: '字母 · 场景 · 句型 · 词汇' },
+          { nav: 'search', ic: 'review', t: '搜索本机', d: '课程 · 语法 · 写作 · 模考 · 词汇' },
           { nav: 'library', ic: 'library', t: '学习素材', d: '来源链接 · 卡片草稿' },
           { nav: 'start', ic: 'intro', t: '3 分钟上手', d: '目标 · 三件事 · 开始' }
         ]
@@ -6349,6 +6352,7 @@ function normalize(s) {
   function flushDrafts() {
     flushJournalDraft()
     flushWritingDraft()
+    flushWritingLabDraft()
   }
   var wbQuiz = null
 
@@ -6991,18 +6995,46 @@ function normalize(s) {
       });
     });
     ((C.grammar && C.grammar.patterns) || []).forEach(function (p) {
-      out.push({ kind: 'grammar', name: 'grammar', param: p.id, title: p.pattern, sub: 'D' + p.day + ' · ' + p.zh + ' · ' + (p.formula || ''), say: '' });
+      out.push({ kind: 'grammar', name: 'grammar', param: p.id, title: p.pattern, sub: 'D' + p.day + ' · ' + p.zh + ' · ' + (p.formula || ''), say: p.examples && p.examples[0] ? (p.examples[0].kr || p.examples[0]) : '' });
       (p.examples || []).slice(0, 2).forEach(function (ex) {
         out.push({ kind: 'grammar', name: 'grammar', param: p.id, title: ex.kr, sub: p.zh + ' · ' + ex.zh, say: ex.kr });
       });
     });
-    ((C.vocab && C.vocab.words) || []).forEach(function (w) {
-      out.push({ kind: 'vocab', name: '', param: '', title: w.kr, sub: w.zh, say: w.kr });
+    VOCAB_LEVEL_ALL.forEach(function (w) {
+      out.push({ kind: 'vocab', name: '', param: '', title: w.kr, sub: w.zh + (w.level ? ' · ' + w.level : ''), zh: w.zh, say: w.kr });
     });
+    COURSE_UNITS.forEach(function (u) {
+      out.push({ kind: 'course', name: 'course', param: u.id, title: u.title, sub: u.level + ' · ' + u.titleKr + ' · 第 ' + u.order + ' 单元 · 语法 ' + u.grammar.length + ' · 词汇 ' + u.vocab.length, say: '' });
+    });
+    GRAMMAR_ALL.forEach(function (g) {
+      if (g.source === '核心句型' || String(g.id).indexOf('pat-') === 0) return;
+      out.push({ kind: 'grammarpoint', name: 'grammarcat', param: 'g:' + g.id, title: g.point, sub: g.zh + (g.formula ? ' · ' + g.formula : '') + ' · ' + g.level + ' · ' + (g.source || ''), say: g.exampleKr || '' });
+    });
+    WRITING_TASKS.forEach(function (t) {
+      out.push({ kind: 'writing', name: 'writinglab', param: t.id, title: t.title, sub: t.level + ' · ' + t.type + ' · ' + t.prompt, say: '' });
+    });
+    EXAM_SETS.forEach(function (s) {
+      out.push({ kind: 'exam', name: 'exam', param: s.id, title: s.title, sub: s.levelRange + ' · ' + s.durationMin + ' 分钟 · ' + s.desc, say: '' });
+    });
+    (EXTRAS.culture || []).forEach(function (c) {
+      out.push({ kind: 'culture', name: 'culture', param: '', title: c.title, sub: (c.kr || '') + ' · ' + (c.level || '') + ' · ' + (c.text || ''), say: '' });
+    });
+    (EXTRAS.hanja || []).forEach(function (h) {
+      out.push({ kind: 'hanja', name: 'culture', param: 'hanja', title: h.char + ' ' + h.reading, sub: h.meaning + ' · ' + (h.examples || []).join(' / '), say: (h.examples && h.examples[0]) || '' });
+    });
+    (CURRICULUM.textbooks || []).forEach(function (b) {
+      out.push({ kind: 'textbook', name: 'textbooks', param: '', title: b.name, sub: [b.author, b.feature, b.fit, b.map].filter(Boolean).join(' · '), say: '' });
+    });
+    out.push({ kind: 'placement', name: 'placement', param: '', title: '分级测试', sub: '12 题 · L1–L6 · 定位建议起点', say: '' });
     (state.library.refs || []).forEach(function (r) {
       out.push({ kind: 'library', name: 'library', param: r.id, title: r.title || r.url, sub: (r.creator || '') + ' · ' + (r.tag || ''), say: '' });
     });
     return out
+  }
+  var SEARCH_KIND_LABELS = {
+    letter: '字母', phrase: '场景', grammar: '句型', library: '素材', course: '课程',
+    grammarpoint: '语法', writing: '写作', exam: '模考', culture: '文化', hanja: '汉字词',
+    textbook: '教材', placement: '测试'
   }
   function recentSearches() {
     return normalizeSearchRecent(state.searchRecent)
@@ -7027,6 +7059,8 @@ function normalize(s) {
         }).join('') + '</div></section>'
       : ''
     var quickItems = [
+      { nav: 'course', t: '全阶段课程 · ' + COURSE_LEVELS.length + ' 级', d: COURSE_UNITS.length + ' 单元，教材主线长期学习' },
+      { nav: 'exam', t: 'TOPIK 模拟考 · ' + EXAM_SETS.length + ' 套', d: '限时计时、自动判分与等级预测' },
       { nav: 'letters', t: '字母表 · 40 音', d: '看形状、听 A/B、描红' },
       { nav: 'phrases', t: '场景句 · ' + C.phrases.scenes.length + ' 场景', d: C.stats.phrases + ' 句，可跟读连播' },
       { nav: 'grammar', t: PATTERN_COUNT + ' 句型', d: '替换词 + 三档语体，能听能拆读' },
@@ -7053,17 +7087,17 @@ function normalize(s) {
     if (!hits.length) return '<p class="muted small" style="margin-top:var(--sp-4)">没有找到「' + esc(q) + '」。试试字母、韩语词或中文意思。</p>'
     return '<div class="search-list">' + hits.map(function (x) {
       var main = x.kind === 'vocab'
-        ? '<button class="search-row" data-nav="' + esc(decodeHref(x.title, x.sub, '词汇')) + '" data-return="search"><span class="search-kind">词汇</span><b class="korean">' + esc(x.title) + '</b><small>' + esc(x.sub) + '</small></button>'
+        ? '<button class="search-row" data-nav="' + esc(decodeHref(x.title, x.zh || x.sub, '词汇')) + '" data-return="search"><span class="search-kind">词汇</span><b class="korean">' + esc(x.title) + '</b><small>' + esc(x.sub) + '</small></button>'
         : x.name
-        ? '<button class="search-row" data-action="search-open" data-name="' + esc(x.name) + '" data-param="' + esc(x.param) + '"><span class="search-kind">' + esc({ letter: '字母', phrase: '场景', grammar: '句型', library: '素材' }[x.kind] || '内容') + '</span><b class="' + (/[ㄱ-ㅎㅏ-ㅣ가-힣]/.test(x.title) ? 'korean' : '') + '">' + esc(x.title) + '</b><small>' + esc(x.sub) + '</small></button>'
+        ? '<button class="search-row" data-action="search-open" data-name="' + esc(x.name) + '" data-param="' + esc(x.param || '') + '"><span class="search-kind">' + esc(SEARCH_KIND_LABELS[x.kind] || '内容') + '</span><b class="' + (/[ㄱ-ㅎㅏ-ㅣ가-힣]/.test(x.title) ? 'korean' : '') + '">' + esc(x.title) + '</b><small>' + esc(x.sub) + '</small></button>'
         : '<div class="search-row is-static"><span class="search-kind">词汇</span><b class="korean">' + esc(x.title) + '</b><small>' + esc(x.sub) + '</small></div>'
-      return main + (x.say ? '<button class="icon-btn search-say" data-say="' + esc(x.say) + '" aria-label="播放">♪</button>' : '') + (x.kind === 'vocab' ? wordbookStar(x.title, x.sub, 'search-say') : '')
+      return main + (x.say ? '<button class="icon-btn search-say" data-say="' + esc(x.say) + '" aria-label="播放">♪</button>' : '') + (x.kind === 'vocab' ? wordbookStar(x.title, x.zh || x.sub, 'search-say') : '')
     }).join('') + '</div>'
   }
   function searchView() {
     var q = searchQuery
     return '<div class="page">' +
-      pageHead({ back: '今日', eyebrow: 'Search · 本机', title: '搜索', desc: '搜字母、场景句、句型、词汇和学习素材；只查这台设备里的内容。' }) +
+      pageHead({ back: '今日', eyebrow: 'Search · 本机', title: '搜索', desc: '搜字母、场景句、句型、课程、语法、词汇、写作、模考、文化与教材；只查这台设备里的内容。' }) +
       '<label class="sr-only" for="searchInput">搜索本机内容</label>' +
       '<input id="searchInput" class="drill-input search-input" type="search" autocomplete="off" value="' + esc(q) + '" placeholder="输入 ㄱ、안녕、或者「是……」">' +
       '<div id="searchResults" class="search-results" role="status" aria-live="polite">' + (q.trim() ? searchRows(q) : searchHomeHtml()) + '</div>' +
@@ -7759,7 +7793,25 @@ function normalize(s) {
     var journalN = Object.keys(state.journal.notes || {}).length
     var grammarSlots = Object.keys(state.grammar.practiced || {}).length
     var grammarTotal = (C.grammar && C.grammar.patterns ? C.grammar.patterns.length * 3 : 48 * 3)
+    var mapDoneUnits = COURSE_UNITS.filter(function (u) { return courseUnitDone(u.id) }).length
+    var mapWlDone = WRITING_TASKS.filter(function (t) {
+      return (state.writingLab.drafts && String(state.writingLab.drafts[t.id] || '').trim()) || (state.writingLab.results && state.writingLab.results[t.id])
+    }).length
+    var mapExamN = (state.exam && state.exam.runs) ? state.exam.runs.length : 0
+    var mapPlace = state.placement && state.placement.last
     var stages = [
+      {
+        title: '全阶段课程 · 6 级主线', desc: '从 L1 到 L6，教材主线与专项训练。', items: [
+          { nav: 'course', ic: 'library', t: '全阶段课程', d: COURSE_LEVELS.length + ' 级 · ' + COURSE_UNITS.length + ' 单元 · 教材主线', prog: '已完成 ' + mapDoneUnits + ' / ' + COURSE_UNITS.length + ' 单元', pct: COURSE_UNITS.length ? mapDoneUnits / COURSE_UNITS.length * 100 : 0 },
+          { nav: 'placement', ic: 'check', t: '分级测试', d: '12 题 · L1–L6 · 定位起点', prog: mapPlace ? '上次 ' + mapPlace.correct + '/' + mapPlace.total + ' · ' + (mapPlace.label || mapPlace.level) : '还没测', pct: null },
+          { nav: 'grammarcat', ic: 'grammar', t: '语法库', d: GRAMMAR_ALL.length + ' 个语法点 · 按等级筛选 · 不规则变活' },
+          { nav: 'vocabcat', ic: 'vocab', t: '分级词库', d: VOCAB_LEVEL_ALL.length + ' 词 · 发音 · 一键加入生词本', prog: '生词本 ' + (state.wordbook || []).length + ' 词', pct: null },
+          { nav: 'writinglab', ic: 'spell', t: '写作实验室', d: WRITING_TASKS.length + ' 个任务 · TOPIK 51–54 · 草稿自动保存', prog: '已写 ' + mapWlDone + ' / ' + WRITING_TASKS.length + ' 个任务', pct: WRITING_TASKS.length ? mapWlDone / WRITING_TASKS.length * 100 : 0 },
+          { nav: 'exam', ic: 'final', t: 'TOPIK 模拟考', d: EXAM_SETS.length + ' 套原创卷 · 限时计时 · 自动判分', prog: mapExamN ? '已考 ' + mapExamN + ' 次' : '还没考', pct: null },
+          { nav: 'culture', ic: 'intro', t: '文化与汉字词', d: ((EXTRAS.culture || []).length) + ' 篇文化 · ' + ((EXTRAS.hanja || []).length) + ' 个汉字词根' },
+          { nav: 'textbooks', ic: 'library', t: '教材对标', d: (CURRICULUM.textbooks || []).length + ' 套主流教材结构参考' }
+        ]
+      },
       {
         title: '从零开始', desc: '先看懂字、拼出音、打出来。', items: [
           { nav: 'start', ic: 'intro', t: '3 分钟上手', d: '目标 · 三件事 · 从哪开始' },
@@ -7811,7 +7863,7 @@ function normalize(s) {
           { nav: 'wordbook', ic: 'vocab', t: '生词本', d: '乱序三档 · 模糊再练 · 转自定义卡片', prog: (state.wordbook || []).length + ' 词已收', pct: null },
           { nav: 'speak', ic: 'speak', t: '跟读录音', d: '原声 / 我的 · AB 对比 · 自评' },
           { nav: 'challenge', ic: 'final', t: '二周目挑战', d: '贴纸墙 · 毕业卡 · 三种严模式' },
-          { nav: 'search', ic: 'review', t: '搜索本机', d: '字母 · 场景 · 句型 · 词汇' },
+          { nav: 'search', ic: 'review', t: '搜索本机', d: '课程 · 语法 · 写作 · 模考 · 词汇' },
           { nav: 'library', ic: 'library', t: '学习素材', d: '来源链接 · 卡片草稿', prog: (state.library.refs || []).length + ' 条素材', pct: null },
           { nav: 'stats', ic: 'stats', t: '进度与徽章', d: '图鉴 · 贴纸收藏 · 周报 · 备份', prog: '本机数据', pct: null }
         ]
@@ -7902,7 +7954,34 @@ function normalize(s) {
       '</div>' +
       '<p class="small muted" style="margin-top:var(--sp-2)">「看过」是打开过字母详情；描红分按覆盖率与越界率算，<65% 的字母会出现在上面，方便回去再描一遍。</p>' +
       '</section>' +
+      fullStageProgressHtml() +
       torProgressHtml() +
+      '</section>'
+  }
+
+  function fullStageProgressHtml() {
+    var doneUnits = COURSE_UNITS.filter(function (u) { return courseUnitDone(u.id) }).length
+    var curLv = courseLevelById(state.course && state.course.level)
+    var wl = state.writingLab || {}
+    var tasksWithWork = WRITING_TASKS.filter(function (t) {
+      return (wl.drafts && String(wl.drafts[t.id] || '').trim()) || (wl.results && wl.results[t.id])
+    }).length
+    var tasksPassed = WRITING_TASKS.filter(function (t) { return wl.results && wl.results[t.id] && wl.results[t.id].inRange }).length
+    var examRuns = (state.exam && state.exam.runs) || []
+    var bestObj = (state.exam && state.exam.best) || {}
+    var bestSummary = Object.keys(bestObj).map(function (k) {
+      var b = bestObj[k]
+      return b ? b.score + '/' + b.total : ''
+    }).filter(Boolean).join(' · ')
+    var placement = state.placement && state.placement.last
+    return '<section class="soft fullstage-progress" style="margin-top:var(--sp-4)">' +
+      '<div class="between"><h2>全阶段课程与专项</h2><span class="chip">' + doneUnits + ' / ' + COURSE_UNITS.length + ' 单元</span></div>' +
+      '<div class="report-row"><span>当前主线</span><b>' + esc(curLv.title) + (curLv.topik ? ' · ' + esc(curLv.topik) : '') + '</b></div>' +
+      '<div class="report-row"><span>课程单元完成</span><b>' + doneUnits + ' / ' + COURSE_UNITS.length + ' 单元</b></div>' +
+      '<div class="report-row"><span>分级测试</span><b>' + (placement ? '最近 ' + placement.correct + '/' + placement.total + ' · ' + esc(placement.label || placement.level || '已测') : '还没测') + '</b></div>' +
+      '<div class="report-row"><span>写作实验室</span><b>' + tasksWithWork + ' / ' + WRITING_TASKS.length + ' 个任务已写 · 达标 ' + tasksPassed + '</b></div>' +
+      '<div class="report-row"><span>TOPIK 模拟考</span><b>' + (examRuns.length ? '已考 ' + examRuns.length + ' 次 · 最佳 ' + esc(bestSummary || '—') : '还没考') + '</b></div>' +
+      '<div class="row wrap" style="margin-top:var(--sp-3)"><button type="button" class="btn ghost small" data-nav="course">继续全阶段课程</button><button type="button" class="btn ghost small" data-nav="placement">分级测试</button><button type="button" class="btn ghost small" data-nav="writinglab">写作实验室</button><button type="button" class="btn ghost small" data-nav="exam">TOPIK 模拟考</button></div>' +
       '</section>'
   }
 
@@ -8051,7 +8130,7 @@ function normalize(s) {
 
   function statsMetricsFoldHtml(vm) {
     var due = vm.due, dueToday = vm.dueToday, rateAvg = vm.rateAvg, rate = vm.rate, grammarDone = vm.grammarDone
-    return '<details class="soft fold-panel" id="statsMetricsFold" style="margin-top:var(--sp-4)"><summary>各项测验成绩与数据明细 · 19 项</summary>' +
+    return '<details class="soft fold-panel" id="statsMetricsFold" style="margin-top:var(--sp-4)"><summary>各项测验成绩与数据明细 · 23 项</summary>' +
       '<div class="setting"><span>到期复习</span><span class="muted small">' +
       due +
       ' 张 · 今日可排 ' +
@@ -8109,6 +8188,21 @@ function normalize(s) {
       '<div class="setting"><span>1 分钟自介</span><span class="muted small">' +
       (state.intro.attempts.length ? '已录 ' + state.intro.attempts.length + ' 次 · 最近 ' + Number(state.intro.attempts[state.intro.attempts.length - 1].duration || 0).toFixed(1) + ' 秒' : '还没录') +
       '</span></div>' +
+      '<div class="setting"><span>全阶段课程</span><span class="muted small">' +
+      COURSE_UNITS.filter(function (u) { return courseUnitDone(u.id) }).length +
+      ' / ' + COURSE_UNITS.length + ' 单元 · 当前 ' + esc(courseLevelById(state.course && state.course.level).title) +
+      '</span></div>' +
+      '<div class="setting"><span>分级测试</span><span class="muted small">' +
+      (state.placement && state.placement.last ? '最近 ' + state.placement.last.correct + '/' + state.placement.last.total + ' · ' + esc(state.placement.last.label || state.placement.last.level || '已测') + ' · 历史 ' + ((state.placement.history || []).length) + ' 次' : '还没测') +
+      '</span></div>' +
+      '<div class="setting"><span>写作实验室</span><span class="muted small">' +
+      WRITING_TASKS.filter(function (t) { return (state.writingLab.drafts && String(state.writingLab.drafts[t.id] || '').trim()) || (state.writingLab.results && state.writingLab.results[t.id]) }).length +
+      ' / ' + WRITING_TASKS.length + ' 个任务已写 · 达标 ' +
+      WRITING_TASKS.filter(function (t) { return state.writingLab.results && state.writingLab.results[t.id] && state.writingLab.results[t.id].inRange }).length +
+      '</span></div>' +
+      '<div class="setting"><span>TOPIK 模拟考</span><span class="muted small">' +
+      ((state.exam && state.exam.runs && state.exam.runs.length) ? '已考 ' + state.exam.runs.length + ' 次 · 最佳 ' + esc(Object.keys(state.exam.best || {}).map(function (k) { var b = state.exam.best[k]; return b ? b.score + '/' + b.total : '' }).filter(Boolean).join(' · ') || '—') : '还没考') +
+      '</span></div>' +
       '<div class="setting"><span>学习素材</span><span class="muted small">' +
       state.library.refs.length +
       ' 条 · ' +
@@ -8162,7 +8256,7 @@ function normalize(s) {
       '<button class="btn ghost" data-action="export">仅导出 JSON</button>' +
       '<button class="btn ghost" data-action="import">覆盖导入</button>' +
       '<button class="btn ghost" data-action="import-merge">合并导入</button>' +
-      '<button class="btn ghost" data-action="reset" style="color:var(--accent)">重新开始 30 天</button>' +
+      '<button class="btn ghost" data-action="reset" style="color:var(--accent)">重置全部学习进度</button>' +
       '</div>' +
       '<input data-native-hidden type="file" id="importFile" accept="*/*" style="display:none">' +
       (pre ? '<p class="tiny muted" style="margin-top:var(--sp-3)">导入前自动备份（仅进度，不含录音）：' + esc(String(pre.at).slice(0, 19).replace('T', ' ')) + ' · <button class="btn ghost small" data-action="restore-preimport">恢复导入前进度</button></p>' : '') +
@@ -8662,6 +8756,90 @@ out.spell.runs = (out.spell.runs || []).concat(inSpell.runs || []).filter(functi
 if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(out.spell.last.at || ''))) out.spell.last = inSpell.last
   }
 
+  function mergeCourseAndLabs(out, incoming) {
+    var inc = incoming || {}
+    var oc = out.course = out.course || { level: 'L1', unit: '', done: {}, quiz: {}, lastUnit: '' }
+    var ic = inc.course || {}
+    var courseOrder = ['L1', 'L2', 'L3', 'L4', 'L5', 'L6']
+    var done = Object.assign({}, ic.done || {}, oc.done || {})
+    Object.keys(done).forEach(function (k) { done[k] = !!done[k] })
+    oc.done = done
+    var quiz = {}
+    Object.keys(ic.quiz || {}).forEach(function (uid) { quiz[uid] = Object.assign({}, ic.quiz[uid] || {}) })
+    Object.keys(oc.quiz || {}).forEach(function (uid) { quiz[uid] = Object.assign({}, quiz[uid] || {}, oc.quiz[uid] || {}) })
+    oc.quiz = quiz
+    if (!oc.unit && ic.unit) oc.unit = ic.unit
+    if (!oc.lastUnit && ic.lastUnit) oc.lastUnit = ic.lastUnit
+    var lvIdx = Math.max(courseOrder.indexOf(oc.level), courseOrder.indexOf(ic.level))
+    if (lvIdx >= 0) oc.level = courseOrder[lvIdx]
+
+    var ow = out.writingLab = out.writingLab || { drafts: {}, results: {}, checks: {}, selected: 'w-01' }
+    var iw = inc.writingLab || {}
+    var drafts = Object.assign({}, iw.drafts || {})
+    Object.keys(ow.drafts || {}).forEach(function (k) {
+      if (String(ow.drafts[k] || '').trim() !== '') drafts[k] = ow.drafts[k]
+      else if (!(k in drafts)) drafts[k] = ow.drafts[k]
+    })
+    ow.drafts = drafts
+    var results = Object.assign({}, iw.results || {})
+    Object.keys(ow.results || {}).forEach(function (k) {
+      var cur = ow.results[k], old = results[k]
+      if (!old || !cur || String(cur.at || '') >= String(old.at || '')) results[k] = cur
+    })
+    ow.results = results
+    var checks = {}
+    Object.keys(iw.checks || {}).forEach(function (k) { checks[k] = Object.assign({}, iw.checks[k] || {}) })
+    Object.keys(ow.checks || {}).forEach(function (k) { checks[k] = Object.assign({}, checks[k] || {}, ow.checks[k] || {}) })
+    ow.checks = checks
+    if (!ow.selected && iw.selected) ow.selected = iw.selected
+
+    var oe = out.exam = out.exam || { runs: [], best: {} }
+    var ie = inc.exam || {}
+    var seenRuns = {}
+    oe.runs = (oe.runs || []).concat(ie.runs || []).filter(function (r) {
+      if (!r || typeof r !== 'object') return false
+      var key = [r.at || '', r.setId || '', r.score || 0, r.total || 0].join('|')
+      if (seenRuns[key]) return false
+      seenRuns[key] = 1
+      return true
+    }).slice(-20)
+    var best = Object.assign({}, ie.best || {})
+    Object.keys(oe.best || {}).forEach(function (k) {
+      var cur = oe.best[k], old = best[k]
+      if (!old) { best[k] = cur; return }
+      if (!cur) return
+      var cs = Number(cur.score) || 0, os = Number(old.score) || 0
+      if (cs > os || (cs === os && String(cur.at || '') >= String(old.at || ''))) best[k] = cur
+    })
+    oe.best = best
+
+    var op = out.placement = out.placement || { last: null, history: [] }
+    var ip = inc.placement || {}
+    var seenPlace = {}
+    var placeHist = (op.history || []).concat(ip.history || []).filter(function (h) {
+      if (!h || typeof h !== 'object') return false
+      var key = [h.at || '', h.correct || 0, h.total || 0, h.level || ''].join('|')
+      if (seenPlace[key]) return false
+      seenPlace[key] = 1
+      return true
+    }).sort(function (a, b) { return String(a.at || '').localeCompare(String(b.at || '')) }).slice(-10)
+    var placeLast = [op.last, ip.last].filter(function (x) { return x && typeof x === 'object' }).sort(function (a, b) { return String(a.at || '').localeCompare(String(b.at || '')) }).pop() || null
+    if (placeLast) {
+      var lkey = [placeLast.at || '', placeLast.correct || 0, placeLast.total || 0, placeLast.level || ''].join('|')
+      if (!placeHist.some(function (h) { return [h.at || '', h.correct || 0, h.total || 0, h.level || ''].join('|') === lkey })) placeHist = placeHist.concat([placeLast]).slice(-10)
+    }
+    op.history = placeHist
+    op.last = placeLast
+
+    var wb = (out.wordbook || []).concat(inc.wordbook || []).filter(function (w) { return w && typeof w === 'object' && w.kr })
+    var seenWb = {}
+    out.wordbook = wb.filter(function (w) {
+      if (seenWb[w.kr]) return false
+      seenWb[w.kr] = 1
+      return true
+    })
+  }
+
   function mergeProgress(base, incoming) {
     var out = JSON.parse(JSON.stringify(base))
     mergeSeenAndLogs(out, incoming)
@@ -8670,6 +8848,7 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
     mergeCheckpointsAndQuizzes(out, incoming)
     mergeSpeakAndDialogue(out, incoming)
     mergeFinalCheckSpell(out, incoming)
+    mergeCourseAndLabs(out, incoming)
     out.searchRecent = normalizeSearchRecent((incoming.searchRecent || []).concat(out.searchRecent || []))
     return normalize(out)
   }
@@ -11950,10 +12129,15 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
     var u = courseUnitById(unitId)
     if (!u) return '<div class="page">' + pageHead({ back: '全阶段课程', backTarget: 'course', title: '没有这个单元', desc: '链接中的课程单元不存在。' }) + '<button class="btn primary" data-nav="course">回课程列表</button></div>'
     var lv = courseLevelById(u.level)
-    var picks = LAB_UI.unitPick[u.id] || {}
+    if (!state.course.quiz || typeof state.course.quiz !== 'object') state.course.quiz = {}
+    var picks = state.course.quiz[u.id] || {}
     var answered = u.quiz.filter(function (_, i) { return picks[i] !== undefined }).length
     var correct = u.quiz.filter(function (qz, i) { return picks[i] === qz.answer }).length
-    if (state.course.unit !== u.id) { state.course.unit = u.id; state.course.lastUnit = u.id }
+    if (state.course.unit !== u.id || state.course.lastUnit !== u.id) {
+      state.course.unit = u.id
+      state.course.lastUnit = u.id
+      save()
+    }
     var done = courseUnitDone(u.id)
     var next = nextCourseUnit(u.level)
     return '<div class="page course-unit-page">' +
@@ -12000,7 +12184,7 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
               }).join('') + '</div>' +
               (pick !== undefined ? '<div class="small course-q-feedback ' + (pick === qz.answer ? 'ok-text' : 'err-text') + '">' + (pick === qz.answer ? '✓ ' : '✗ ') + esc(qz.explain) + '</div>' : '') + '</div>'
           }).join('') +
-          '<div class="row wrap section-actions"><button type="button" class="btn primary" data-action="course-done" data-unit="' + esc(u.id) + '">' + (done ? '已完成本单元 ✓' : '标记本单元已完成') + '</button>' +
+          '<div class="row wrap section-actions"><button type="button" class="btn ' + (done ? 'ghost' : 'primary') + '" data-action="course-done" data-unit="' + esc(u.id) + '" aria-pressed="' + (done ? 'true' : 'false') + '">' + (done ? '已完成 ✓ · 点击取消' : '标记本单元已完成') + '</button>' +
           (next && next.id !== u.id ? '<button type="button" class="btn ghost" data-nav="course/' + esc(next.id) + '">下一单元 →</button>' : '') + '</div></section>' +
       '</section>' +
       '</div>'
@@ -12044,13 +12228,21 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
     var sc = placementScore()
     var finished = sc.answered >= sc.total
     var rec = placementLevel(sc.correct, sc.total)
+    var last = state.placement && state.placement.last
+    var hist = (state.placement && state.placement.history) || []
+    var lastLevel = last && last.level ? courseLevelById(last.level) : null
+    var histRows = hist.slice(-5).reverse().map(function (h) {
+      return '<div class="report-row"><span>' + esc(String(h.at || '').slice(0, 16).replace('T', ' ')) + '</span><b>答对 ' + h.correct + '/' + h.total + ' · ' + esc(h.label || (h.level || '')) + '</b></div>'
+    }).join('')
     return '<div class="page placement-page">' +
-      pageHead({ back: '今日', title: '分级测试', eyebrow: '12 题 · 约 6 分钟', desc: '覆盖 L1–L6 的语法、词汇与表达；答完给出建议起点与课程入口。结果只保存在本机。' }) +
-      '<section class="zone">' + zoneHead('01', '测试进度', finished ? '已完成 · 可重新测试' : '已答 ' + sc.answered + ' / ' + sc.total) +
-        '<section class="soft placement-top"><div class="between placement-top-row"><div><b>已答 ' + sc.answered + '/' + sc.total + '</b><span class="small muted"> · 答对 ' + sc.correct + '</span></div>' +
+      pageHead({ back: '今日', backTarget: 'today', title: '分级测试', eyebrow: '12 题 · 约 6 分钟', desc: '覆盖 L1–L6 的语法、词汇与表达；答完给出建议起点与课程入口。结果只保存在本机。' }) +
+      '<section class="zone">' + zoneHead('01', '测试进度', finished ? '已完成 · 可重新测试' : (last ? '上次结果 · 可重新测试' : '已答 ' + sc.answered + ' / ' + sc.total)) +
+        '<section class="soft placement-top"><div class="between placement-top-row"><div><b>' + (finished ? '本次已答 ' : '本次进度 ') + sc.answered + '/' + sc.total + '</b><span class="small muted"> · 答对 ' + sc.correct + '</span></div>' +
           '<button type="button" class="btn ghost small" data-action="placement-reset">重新测试</button></div>' +
           (finished ? '<div class="placement-result"><h2>建议起点：' + esc(rec.label) + '</h2><p class="small">' + esc(rec.note) + '</p><div class="row wrap placement-result-actions"><button type="button" class="btn primary" data-action="placement-apply" data-level="' + esc(rec.id) + '">设为我的当前等级</button><button type="button" class="btn ghost" data-nav="course">查看课程</button></div></div>'
+            : last ? '<div class="placement-result placement-result-last"><div class="between placement-result-head"><h2>上次结果：' + esc(last.label || last.level || '已测') + '</h2><span class="chip">' + esc(String(last.at || '').slice(0, 10)) + '</span></div><p class="small">答对 ' + last.correct + ' / ' + last.total + ' 题' + (lastLevel ? ' · 建议起点 ' + esc(lastLevel.title) : '') + '</p><div class="row wrap placement-result-actions"><button type="button" class="btn ghost small" data-action="placement-apply" data-level="' + esc(last.level || 'L1') + '">设为当前等级</button><button type="button" class="btn ghost small" data-nav="course">查看课程</button></div></div><p class="small muted placement-hint">下方可重新作答；点击「重新测试」会清空本次作答，但保留上面的历史结果。</p>'
             : '<p class="small muted placement-hint">逐题作答，答完后自动出现建议起点；也可以随时去 <button type="button" class="linklike" data-nav="course">课程总览</button> 自己选。</p>') +
+          (hist.length > 1 ? '<details class="placement-history"><summary>历史测试记录 · ' + hist.length + ' 次</summary><div class="placement-history-body">' + histRows + '</div></details>' : '') +
         '</section>' +
       '</section>' +
       '<section class="zone">' + zoneHead('02', '测试题目', qs.length + ' 题 · L1–L6') +
@@ -12061,7 +12253,7 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
             qz.options.map(function (opt, oi) {
               var cls = 'quiz-opt'
               if (pick !== undefined) cls += oi === qz.answer ? ' is-right' : (oi === pick ? ' is-wrong' : '')
-              return '<button type="button" class="' + cls + '" data-action="placement-pick" data-id="' + esc(qz.id) + '" data-oi="' + oi + '">' + esc(opt) + '</button>'
+              return '<button type="button" class="' + cls + '" data-action="placement-pick" data-id="' + esc(qz.id) + '" data-oi="' + oi + '"' + (finished ? ' disabled' : '') + '>' + esc(opt) + '</button>'
             }).join('') + '</div>' +
             (pick !== undefined ? '<div class="small placement-q-feedback ' + (pick === qz.answer ? 'ok-text' : 'err-text') + '">' + (pick === qz.answer ? '✓ ' : '✗ ') + esc(qz.explain) + '</div>' : '') + '</section>'
         }).join('') + '</div>' +
@@ -12071,16 +12263,24 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
 
   function grammarcatView(param) {
     var levels = ['全部', 'L1', 'L2', 'L3', 'L4', 'L5', 'L6']
-    var cur = param && param !== '全部' ? param : '全部'
-    var list = GRAMMAR_ALL.filter(function (g) { return cur === '全部' || g.level === cur || (cur === 'L1' && g.level === 'L1–L2') || (cur === 'L2' && g.level === 'L1–L2') })
+    var focus = null
+    if (param && String(param).indexOf('g:') === 0) {
+      var focusId = String(param).slice(2)
+      focus = GRAMMAR_ALL.filter(function (g) { return g.id === focusId })[0] || null
+    }
+    var cur = focus ? '' : (param && param !== '全部' ? param : '全部')
+    if (!focus && levels.indexOf(cur) < 0) cur = '全部'
+    var list = focus ? [focus] : GRAMMAR_ALL.filter(function (g) { return cur === '全部' || g.level === cur || (cur === 'L1' && g.level === 'L1–L2') || (cur === 'L2' && g.level === 'L1–L2') })
     var irregulars = CURRICULUM.irregulars || []
     return '<div class="page grammarcat-page">' +
-      pageHead({ back: '今日', title: '语法库', eyebrow: '核心句型 + 课程语法 + 不规则变活', desc: '共 ' + GRAMMAR_ALL.length + ' 个语法点（48 句型 + ' + COURSE_UNITS.reduce(function (n, u) { return n + u.grammar.length }, 0) + ' 课程语法），可按等级筛选，点例句可播放。' }) +
-      '<div class="scenechips grammarcat-filter">' + levels.map(function (x) {
-        return '<button type="button" class="chip' + (x === cur ? ' on' : '') + '" data-nav="' + (x === '全部' ? 'grammarcat' : 'grammarcat/' + x) + '">' + x + '</button>'
-      }).join('') + '</div>' +
-      '<p class="small muted filter-summary">筛选：' + esc(cur) + ' · ' + list.length + ' 条</p>' +
-      '<section class="zone">' + zoneHead('01', '语法条目', list.length + ' 条 · ' + cur) +
+      pageHead({ back: focus ? '语法库' : '今日', backTarget: focus ? 'grammarcat' : 'today', title: '语法库', eyebrow: '核心句型 + 课程语法 + 不规则变活', desc: '共 ' + GRAMMAR_ALL.length + ' 个语法点（48 句型 + ' + COURSE_UNITS.reduce(function (n, u) { return n + u.grammar.length }, 0) + ' 课程语法），可按等级筛选，点例句可播放。' }) +
+      (focus
+        ? '<div class="row wrap grammarcat-focus-bar"><button type="button" class="btn ghost small" data-nav="grammarcat">← 查看全部语法</button><span class="small muted">来自搜索的语法条目</span></div>'
+        : '<div class="scenechips grammarcat-filter">' + levels.map(function (x) {
+            return '<button type="button" class="chip' + (x === cur ? ' on' : '') + '" data-nav="' + (x === '全部' ? 'grammarcat' : 'grammarcat/' + x) + '">' + x + '</button>'
+          }).join('') + '</div>') +
+      '<p class="small muted filter-summary">' + (focus ? '语法条目 · ' + esc(focus.point) : '筛选：' + esc(cur) + ' · ' + list.length + ' 条') + '</p>' +
+      '<section class="zone">' + zoneHead('01', focus ? '语法详情' : '语法条目', focus ? (focus.level) + ' · ' + (focus.source || '课程') : list.length + ' 条 · ' + cur) +
         (list.length ? '<div class="soft grammar-lib">' + list.map(function (g) {
           return '<article class="grammar-row" id="' + esc(g.id) + '"><div class="between grammar-row-head"><h3 class="korean">' + esc(g.point) + '</h3><span class="chip">' + esc(g.level) + '</span></div>' +
             '<div class="small muted">' + esc(g.zh || '') + (g.formula ? ' · ' + esc(g.formula) : '') + '</div>' +
@@ -12089,14 +12289,14 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
             '<div class="small muted grammar-row-source">来源：' + esc(g.source || '课程') + (g.unitId ? ' · <button type="button" class="linklike" data-nav="course/' + esc(g.unitId) + '">去单元</button>' : '') + '</div></article>'
         }).join('') + '</div>' : '<div class="soft empty"><p class="muted">该等级暂无语法条目。</p></div>') +
       '</section>' +
-      '<section class="zone">' + zoneHead('02', '不规则变活全表', irregulars.length + ' 类') +
+      (!focus ? '<section class="zone">' + zoneHead('02', '不规则变活全表', irregulars.length + ' 类') +
         '<section class="soft irregular-box">' + irregulars.map(function (ir) {
           return '<details class="irregular-item"><summary><b>' + esc(ir.title) + '</b> <span class="small muted">' + esc(ir.rule) + '</span></summary>' +
             '<div class="row wrap irregular-examples">' + ir.examples.map(function (ex) {
               return '<span class="irregular-chip"><span class="korean">' + esc(ex.base) + ' → ' + esc(ex.conj) + '</span> <span class="muted">' + esc(ex.zh) + '</span></span>'
             }).join('') + '</div></details>'
         }).join('') + '</section>' +
-      '</section>' +
+      '</section>' : '') +
       '</div>'
   }
 
@@ -12123,19 +12323,56 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
       '</div>'
   }
 
+  var wlabSaveTimer = null
+  function flushWritingLabDraft(markResult) {
+    var ta = document.getElementById('wlabInput')
+    if (!ta || !state.writingLab) return false
+    var tid = state.writingLab.selected || ''
+    var task = WRITING_TASKS.filter(function (t) { return t.id === tid })[0]
+    if (!task) return false
+    if (!state.writingLab.drafts || typeof state.writingLab.drafts !== 'object') state.writingLab.drafts = {}
+    var val = ta.value
+    var changed = state.writingLab.drafts[tid] !== val
+    if (changed) state.writingLab.drafts[tid] = val
+    if (markResult) {
+      if (!state.writingLab.results || typeof state.writingLab.results !== 'object') state.writingLab.results = {}
+      var total = val.replace(/\s/g, '').length
+      state.writingLab.results[tid] = { total: total, withSpace: val.length, inRange: total >= task.minChars && total <= task.maxChars, at: new Date().toISOString() }
+      changed = true
+    }
+    if (wlabSaveTimer) { clearTimeout(wlabSaveTimer); wlabSaveTimer = null; changed = true }
+    if (changed) save()
+    return changed
+  }
+  function updateWritingLabCounter(val) {
+    var tid = state.writingLab && state.writingLab.selected
+    var task = WRITING_TASKS.filter(function (t) { return t.id === tid })[0]
+    if (!task) return
+    var text = String(val == null ? '' : val)
+    var total = text.replace(/\s/g, '').length
+    var inRange = total >= task.minChars && total <= task.maxChars
+    var cnt = document.getElementById('wlabCount')
+    if (cnt) { cnt.textContent = String(total); cnt.className = inRange ? 'ok-text' : '' }
+    var sp = document.getElementById('wlabCountSpace')
+    if (sp) sp.textContent = String(text.length)
+  }
   function writingLabView(taskId) {
     var sel = taskId || (state.writingLab && state.writingLab.selected) || 'w-01'
     var task = WRITING_TASKS.filter(function (t) { return t.id === sel })[0] || WRITING_TASKS[0]
-    if (!task) return '<div class="page">' + pageHead({ back: '今日', title: '写作实验室', desc: '写作任务尚未加载。' }) + '</div>'
-    state.writingLab.selected = task.id
+    if (!task) return '<div class="page">' + pageHead({ back: '今日', backTarget: 'today', title: '写作实验室', desc: '写作任务尚未加载。' }) + '</div>'
+    if (state.writingLab.selected !== task.id) {
+      state.writingLab.selected = task.id
+      save()
+    }
     var draft = (state.writingLab.drafts && state.writingLab.drafts[task.id]) || ''
     var res = state.writingLab.results && state.writingLab.results[task.id]
+    var chk = (state.writingLab.checks && state.writingLab.checks[task.id]) || {}
     var total = draft.replace(/\s/g, '').length
     var withSpace = draft.length
     var inRange = total >= task.minChars && total <= task.maxChars
     var nextTask = WRITING_TASKS.filter(function (t) { return t.level === task.level && t.id > task.id })[0]
     return '<div class="page writinglab-page">' +
-      pageHead({ back: '今日', title: '写作实验室', eyebrow: '句子扩写 → 段落 → 邮件通知 → 图表 → TOPIK 54', desc: WRITING_TASKS.length + ' 个原创任务，覆盖 TOPIK II 51–54 题型。写作只保存在本机，不自动上传。' }) +
+      pageHead({ back: '今日', backTarget: 'today', title: '写作实验室', eyebrow: '句子扩写 → 段落 → 邮件通知 → 图表 → TOPIK 54', desc: WRITING_TASKS.length + ' 个原创任务，覆盖 TOPIK II 51–54 题型。写作只保存在本机，不自动上传。' }) +
       '<div class="scenechips wlab-levels">' + ['L1','L2','L3','L4','L5','L6'].map(function (lv) {
         var active = task.level === lv
         return '<button type="button" class="chip' + (active ? ' on' : '') + '" data-action="wlab-cycle" data-level="' + lv + '">' + lv + '</button>'
@@ -12145,20 +12382,22 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
           '<p class="wlab-prompt korean">' + esc(task.prompt) + '</p>' +
           '<details class="wlab-guide"><summary>写作指导与提纲</summary><div class="wlab-guide-body"><p class="small">' + esc(task.guide) + '</p><ul class="small">' + (task.tips || []).map(function (t) { return '<li>' + esc(t) + '</li>' }).join('') + '</ul></div></details>' +
           '<label class="field-label small muted" for="wlabInput">你的作文</label><textarea id="wlabInput" class="drill-input wlab-input korean" rows="9" placeholder="在这里写韩语作文……">' + esc(draft) + '</textarea>' +
-          '<div class="between wlab-bar"><span class="small">字数（不含空格）：<b class="' + (inRange ? 'ok-text' : '') + '">' + total + '</b> / 含空格 ' + withSpace + ' · 目标 ' + task.minChars + '–' + task.maxChars + '</span>' +
+          '<div class="between wlab-bar"><span class="small">字数（不含空格）：<b id="wlabCount" class="' + (inRange ? 'ok-text' : '') + '">' + total + '</b> / 含空格 <span id="wlabCountSpace">' + withSpace + '</span> · 目标 ' + task.minChars + '–' + task.maxChars + ' · 草稿自动保存</span>' +
             '<button type="button" class="btn primary small" data-action="wlab-save" data-task="' + esc(task.id) + '">保存并统计</button></div>' +
           (res ? '<div class="small muted wlab-saved">上次保存：' + esc(String(res.at || '').slice(0, 16).replace('T', ' ')) + ' · ' + res.total + ' 字' + (res.inRange ? ' · 达标 ✓' : ' · 未达标') + '</div>' : '') +
           '<div class="row wrap section-actions"><button type="button" class="btn ghost small" data-action="wlab-sample" data-task="' + esc(task.id) + '">' + (LAB_UI.showSample === task.id ? '收起范文/提纲' : '查看范文/提纲') + '</button>' +
             (nextTask ? '<button type="button" class="btn ghost small" data-action="wlab-next" data-level="' + esc(task.level) + '" data-id="' + esc(task.id) + '">同等级下一题 →</button>' : '') + '</div>' +
           (LAB_UI.showSample === task.id ? '<div class="wlab-sample"><b>参考范文 / 提纲</b><p class="small korean">' + esc(task.sample) + '</p></div>' : '') +
           '<div class="wlab-checks">' + (task.checklist || []).map(function (c, i) {
-            return '<label class="wlab-check"><input type="checkbox" data-wlab-check="' + esc(task.id) + '" data-ci="' + i + '"> <span>' + esc(c) + '</span></label>'
+            return '<label class="wlab-check"><input type="checkbox" data-wlab-check="' + esc(task.id) + '" data-ci="' + i + '"' + (chk[i] ? ' checked' : '') + '> <span>' + esc(c) + '</span></label>'
           }).join('') + '</div></section>' +
       '</section>' +
       '<section class="zone">' + zoneHead('02', '任务列表', '按等级 · 共 ' + WRITING_TASKS.length + ' 题') +
         '<section class="soft wlab-panel"><div class="wlab-list">' + WRITING_TASKS.map(function (t) {
-          var saved = (state.writingLab.drafts && state.writingLab.drafts[t.id] || '').length > 0
-          return '<button type="button" class="course-unit' + (t.id === task.id ? ' is-done' : '') + '" data-nav="writinglab/' + esc(t.id) + '"><span class="cu-order">' + esc(t.level.replace('L', '')) + '</span><span class="cu-copy"><b>' + esc(t.title) + '</b><span class="small muted">' + esc(t.type) + ' · ' + t.minChars + '–' + t.maxChars + ' 字' + (saved ? ' · 已写草稿' : '') + '</span></span><span class="cu-state">→</span></button>'
+          var savedDraft = (state.writingLab.drafts && state.writingLab.drafts[t.id]) || ''
+          var savedRes = state.writingLab.results && state.writingLab.results[t.id]
+          var savedTxt = savedRes ? ' · 已保存 ' + savedRes.total + ' 字' + (savedRes.inRange ? ' 达标' : '') : (savedDraft ? ' · 草稿' : '')
+          return '<button type="button" class="course-unit' + (t.id === task.id ? ' is-done' : '') + '" data-nav="writinglab/' + esc(t.id) + '"><span class="cu-order">' + esc(t.level.replace('L', '')) + '</span><span class="cu-copy"><b>' + esc(t.title) + '</b><span class="small muted">' + esc(t.type) + ' · ' + t.minChars + '–' + t.maxChars + ' 字' + savedTxt + '</span></span><span class="cu-state">→</span></button>'
         }).join('') + '</div></section>' +
       '</section>' +
       '</div>'
@@ -12171,6 +12410,69 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
     if (pct >= 0.65) return 'TOPIK II 4 级水平'
     if (pct >= 0.4) return 'TOPIK II 3 级水平'
     return 'TOPIK II 冲刺 3 级'
+  }
+  var examTickTimer = null
+  function examFormatRemaining(sec) {
+    var s = Math.max(0, Math.floor(Number(sec) || 0))
+    return pad(Math.floor(s / 60)) + ':' + pad(s % 60)
+  }
+  function examRemainingSec(set) {
+    if (!set || !LAB_UI.examStart) return Number(set && set.durationMin ? set.durationMin * 60 : 0)
+    return Math.max(0, Number(set.durationMin || 0) * 60 - Math.floor((Date.now() - LAB_UI.examStart) / 1000))
+  }
+  function examRemainingLabel(set) {
+    var remain = examRemainingSec(set)
+    return remain > 0 ? '剩余 ' + examFormatRemaining(remain) : '时间到 · 正在自动交卷…'
+  }
+  function stopExamTimer() {
+    if (examTickTimer) { clearInterval(examTickTimer); examTickTimer = null }
+  }
+  function syncExamTimer() {
+    stopExamTimer()
+    var r = route()
+    if (r.name !== 'exam' || !r.param || !LAB_UI.examStart || LAB_UI.examDone) return
+    var set = EXAM_SETS.filter(function (s) { return s.id === r.param })[0]
+    if (!set) return
+    function tick() {
+      if (!LAB_UI.examStart || LAB_UI.examDone) { stopExamTimer(); return }
+      var remain = examRemainingSec(set)
+      var el = document.getElementById('examTimer')
+      if (el) el.textContent = examRemainingLabel(set)
+      if (remain <= 0) {
+        stopExamTimer()
+        submitExam(set.id, { timeout: true })
+      }
+    }
+    tick()
+    examTickTimer = setInterval(tick, 1000)
+  }
+  function submitExam(setId, opts) {
+    if (LAB_UI.examDone) return false
+    var set = EXAM_SETS.filter(function (s) { return s.id === setId })[0]
+    if (!set) return false
+    var ans = LAB_UI.examAns || {}
+    var score = 0, total = 0, bySection = [], weak = []
+    ;(set.sections || []).forEach(function (sec) {
+      var c = 0, n = 0
+      ;(sec.questions || []).forEach(function (qq) {
+        n++; total++
+        if (ans[qq.id] === qq.answer) { c++; score++ }
+        else if (qq.unitId && weak.indexOf(qq.unitId) < 0) weak.push(qq.unitId)
+      })
+      bySection.push({ title: sec.title, correct: c, total: n })
+    })
+    var elapsed = LAB_UI.examStart ? Math.max(0, Math.round((Date.now() - LAB_UI.examStart) / 1000)) : 0
+    var levelText = examLevelText(set, score, total)
+    var result = { setId: set.id, setTitle: set.title, score: score, total: total, bySection: bySection, weak: weak.slice(0, 5), levelText: levelText, elapsedSec: elapsed, at: new Date().toISOString(), timeout: !!(opts && opts.timeout) }
+    LAB_UI.examDone = true
+    LAB_UI.examResult = result
+    state.exam.runs = (state.exam.runs || []).concat([result]).slice(-20)
+    var prevBest = state.exam.best[set.id]
+    if (!prevBest || score > prevBest.score) state.exam.best[set.id] = { score: score, total: total, at: result.at }
+    save()
+    if (result.timeout) toast('考试时间到，已自动交卷')
+    render()
+    return true
   }
   function examView(setId) {
     if (!setId) {
@@ -12211,7 +12513,7 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
         '<div class="row wrap exam-bar-actions">' + (!LAB_UI.examStart && !LAB_UI.examDone ? '<button type="button" class="btn primary small" data-action="exam-start">开始计时</button>' : '') +
         '<button type="button" class="btn ghost small" data-action="exam-reset" data-set="' + esc(set.id) + '">重置本卷</button>' +
         (answered === allQ.length && !LAB_UI.examDone ? '<button type="button" class="btn primary small" data-action="exam-submit" data-set="' + esc(set.id) + '">交卷判分</button>' : '') + '</div></div>' +
-        (LAB_UI.examStart && !LAB_UI.examDone ? '<div class="small muted exam-timer-note">计时已开始 · 限时 ' + set.durationMin + ' 分钟（到点后建议自行交卷）</div>' : '') +
+        (LAB_UI.examStart && !LAB_UI.examDone ? '<div class="small muted exam-timer-note"><span id="examTimer" class="exam-timer" role="timer">' + esc(examRemainingLabel(set)) + '</span> · 限时 ' + set.durationMin + ' 分钟 · 到点自动交卷</div>' : '') +
         (lastRun && !LAB_UI.examDone ? '<div class="small muted exam-timer-note">上次成绩：' + lastRun.score + '/' + lastRun.total + ' · ' + esc(lastRun.levelText || '') + '</div>' : '') +
       '</section>' +
       (result ? '<section class="zone">' + zoneHead(nextZoneNo(), '本卷成绩', '自动判分') +
@@ -12240,7 +12542,7 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
                 if (showResult) cls += oi === qq.answer ? ' is-right' : (oi === pick ? ' is-wrong' : '')
                 return '<button type="button" class="' + cls + '" data-action="exam-pick" data-qid="' + esc(qq.id) + '" data-oi="' + oi + '"' + (LAB_UI.examDone ? ' disabled' : '') + '>' + esc(opt) + '</button>'
               }).join('') + '</div>' +
-              (showResult ? '<div class="small exam-q-feedback ' + (pick === qq.answer ? 'ok-text' : 'err-text') + '">' + (pick === qq.answer ? '✓ ' : '✗ ') + esc(qq.explain) + '</div>' : '') + '</section>'
+              (showResult ? '<div class="small exam-q-feedback ' + (pick === undefined ? 'muted' : pick === qq.answer ? 'ok-text' : 'err-text') + '">' + (pick === undefined ? '未作答 · ' : pick === qq.answer ? '✓ ' : '✗ ') + esc(qq.explain) + '</div>' : '') + '</section>'
           }).join('') + '</div>' +
         '</section>'
       }).join('') +
@@ -12295,10 +12597,26 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
     if (action === 'course-done') {
       var uid = t.dataset.unit
       if (uid) {
+        var unit = courseUnitById(uid)
+        if (state.course.done[uid]) {
+          delete state.course.done[uid]
+          toast('已取消本单元完成标记')
+          save(); render()
+          return true
+        }
         state.course.done[uid] = true
         state.course.lastUnit = uid
-        var next = nextCourseUnit(state.course.level)
-        toast(next ? '单元已完成，下一站：' + next.title : '单元已完成')
+        if (unit) {
+          var curLevel = courseLevelById(state.course.level)
+          if (curLevel.id === unit.level) {
+            var lvUnits = courseUnitsOf(curLevel.id)
+            var lvDone = lvUnits.length && lvUnits.every(function (x) { return courseUnitDone(x.id) })
+            var lvIdx = COURSE_LEVELS.findIndex(function (l) { return l.id === curLevel.id })
+            if (lvDone && lvIdx >= 0 && lvIdx < COURSE_LEVELS.length - 1) state.course.level = COURSE_LEVELS[lvIdx + 1].id
+          }
+        }
+        var next = nextCourseUnit(unit ? unit.level : state.course.level)
+        toast(next ? '单元已完成，下一站：' + next.title : '单元已完成，全部课程已通关')
         save(); render()
       }
       return true
@@ -12315,13 +12633,19 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
       return true
     }
     if (action === 'unit-quiz-pick') {
-      var unit = t.dataset.unit, qi = Number(t.dataset.qi), oi = Number(t.dataset.oi)
-      if (!LAB_UI.unitPick[unit]) LAB_UI.unitPick[unit] = {}
-      LAB_UI.unitPick[unit][qi] = oi
-      render()
+      var unitId = t.dataset.unit, qi = Number(t.dataset.qi), oi = Number(t.dataset.oi)
+      if (!state.course.quiz || typeof state.course.quiz !== 'object') state.course.quiz = {}
+      if (!state.course.quiz[unitId] || typeof state.course.quiz[unitId] !== 'object') state.course.quiz[unitId] = {}
+      state.course.quiz[unitId][qi] = oi
+      var uq = courseUnitById(unitId)
+      var uqPicks = state.course.quiz[unitId]
+      if (uq && uq.quiz.every(function (qz, i) { return uqPicks[i] === qz.answer })) toast('本课测验全部答对')
+      save(); render()
       return true
     }
     if (action === 'placement-pick') {
+      var psNow = placementScore()
+      if (psNow.answered >= psNow.total) return true
       var id = t.dataset.id, poi = Number(t.dataset.oi)
       LAB_UI.placementAns[id] = poi
       var ps = placementScore()
@@ -12337,7 +12661,7 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
     }
     if (action === 'placement-reset') {
       LAB_UI.placementAns = {}
-      render()
+      render(true)
       return true
     }
     if (action === 'placement-apply') {
@@ -12347,15 +12671,17 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
       return true
     }
     if (action === 'wlab-cycle') {
+      flushWritingLabDraft()
       var lv2 = t.dataset.level
       var first = WRITING_TASKS.filter(function (x) { return x.level === lv2 })[0]
-      if (first) { state.writingLab.selected = first.id; save(); navUser('writinglab/' + first.id) }
+      if (first) navUser('writinglab/' + first.id)
       return true
     }
     if (action === 'wlab-next') {
+      flushWritingLabDraft()
       var dl = t.dataset.level, did = t.dataset.id
       var nxt = WRITING_TASKS.filter(function (x) { return x.level === dl && x.id > did })[0]
-      if (nxt) { state.writingLab.selected = nxt.id; save(); navUser('writinglab/' + nxt.id) }
+      if (nxt) navUser('writinglab/' + nxt.id)
       return true
     }
     if (action === 'wlab-save') {
@@ -12364,6 +12690,7 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
       var val = ta ? ta.value : ''
       var task = WRITING_TASKS.filter(function (x) { return x.id === tid })[0]
       if (!task) return true
+      state.writingLab.selected = tid
       state.writingLab.drafts[tid] = val
       var total = val.replace(/\s/g, '').length
       var inRange = total >= task.minChars && total <= task.maxChars
@@ -12373,10 +12700,8 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
     }
     if (action === 'wlab-sample') {
       var sid = t.dataset.task
+      flushWritingLabDraft()
       LAB_UI.showSample = LAB_UI.showSample === sid ? '' : sid
-      // 先保存当前输入避免重渲染丢失
-      var ta2 = document.getElementById('wlabInput')
-      if (ta2 && state.writingLab.selected) state.writingLab.drafts[state.writingLab.selected] = ta2.value
       render()
       return true
     }
@@ -12398,29 +12723,7 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
       return true
     }
     if (action === 'exam-submit') {
-      var setId = t.dataset.set
-      var set = EXAM_SETS.filter(function (s) { return s.id === setId })[0]
-      if (!set) return true
-      var ans = LAB_UI.examAns || {}
-      var score = 0, total = 0, bySection = [], weak = []
-      ;(set.sections || []).forEach(function (sec) {
-        var c = 0, n = 0
-        ;(sec.questions || []).forEach(function (qq) {
-          n++; total++
-          if (ans[qq.id] === qq.answer) { c++; score++ }
-          else if (qq.unitId && weak.indexOf(qq.unitId) < 0) weak.push(qq.unitId)
-        })
-        bySection.push({ title: sec.title, correct: c, total: n })
-      })
-      var elapsed = LAB_UI.examStart ? Math.max(0, Math.round((Date.now() - LAB_UI.examStart) / 1000)) : 0
-      var levelText = examLevelText(set, score, total)
-      var result = { setId: set.id, setTitle: set.title, score: score, total: total, bySection: bySection, weak: weak.slice(0, 5), levelText: levelText, elapsedSec: elapsed, at: new Date().toISOString() }
-      LAB_UI.examDone = true
-      LAB_UI.examResult = result
-      state.exam.runs = (state.exam.runs || []).concat([result]).slice(-20)
-      var prevBest = state.exam.best[set.id]
-      if (!prevBest || score > prevBest.score) state.exam.best[set.id] = { score: score, total: total, at: result.at }
-      save(); render()
+      submitExam(t.dataset.set, { timeout: false })
       return true
     }
     return false
@@ -12537,6 +12840,7 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
 
   function postRenderPageHooks(r, motion) {
     if (r.name === 'check' && checkRun && !checkRun.done) startCheckClock()
+    syncExamTimer()
     if (r.name !== 'decode') {
       if (decodeHighlightTimer) { clearInterval(decodeHighlightTimer); decodeHighlightTimer = null }
       if (decodeObserver) { try { decodeObserver.disconnect() } catch (e) {} decodeObserver = null }
@@ -14467,7 +14771,7 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
       return true
     }
     if (action === 'reset') {
-      if (await ask('清空全部学习记录与录音，从今天重新开始 30 天？此操作不可撤销。')) {
+      if (await ask('清空全部学习进度、测验结果、写作草稿与录音，从今天重新开始全阶段课程？此操作不可撤销。')) {
         state = defaultState()
         session = null
         clearLastSession()
@@ -14483,13 +14787,17 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
         persistDialogueRun()
         typingRun = null
         if (typingTimer) { clearTimeout(typingTimer); typingTimer = null }
+        if (wlabSaveTimer) { clearTimeout(wlabSaveTimer); wlabSaveTimer = null }
+        stopExamTimer()
+        LAB_UI.examSet = ''; LAB_UI.examAns = {}; LAB_UI.examDone = false; LAB_UI.examStart = 0; LAB_UI.examResult = null
+        LAB_UI.placementAns = {}; LAB_UI.unitPick = {}; LAB_UI.showSample = ''
         try { localStorage.removeItem(SESSION_KEY) } catch (e) {}
         introDeadline = 0
         clipCache = []
         clipTotal = 0
         clipClear().catch(function () {})
         save()
-        toast('已重新开始')
+        toast('已重置全部学习进度')
         render(true)
       }
     }
@@ -14619,6 +14927,16 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
       saveWritingDraftSoon()
       return
     }
+    if (tid === 'wlabInput') {
+      if (state.writingLab && state.writingLab.selected) {
+        if (!state.writingLab.drafts || typeof state.writingLab.drafts !== 'object') state.writingLab.drafts = {}
+        state.writingLab.drafts[state.writingLab.selected] = e.target.value
+        updateWritingLabCounter(e.target.value)
+        if (wlabSaveTimer) clearTimeout(wlabSaveTimer)
+        wlabSaveTimer = setTimeout(function () { wlabSaveTimer = null; save() }, 400)
+      }
+      return
+    }
     if (tid === 'journalNote') {
       if (!hkbInternal) { hkbTargetId = tid; hkbBase = e.target.value; hkbKeys = [] }
       var jVal = e.target.value
@@ -14696,10 +15014,22 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
         else delete state.writing.drafts[writingPattern]
       }
     }
+    flushWritingLabDraft()
     save()
   })
 
   app.addEventListener('change', function (e) {
+    if (e.target && e.target.dataset && e.target.dataset.wlabCheck) {
+      var wtid = e.target.dataset.wlabCheck
+      var wci = Number(e.target.dataset.ci)
+      if (state.writingLab) {
+        if (!state.writingLab.checks || typeof state.writingLab.checks !== 'object') state.writingLab.checks = {}
+        if (!state.writingLab.checks[wtid] || typeof state.writingLab.checks[wtid] !== 'object') state.writingLab.checks[wtid] = {}
+        state.writingLab.checks[wtid][wci] = !!e.target.checked
+        save()
+      }
+      return
+    }
     if (e.target.id === 'newLimit') {
       state.settings.newLimit = Math.max(4, Math.min(30, Number(e.target.value) || 14))
       save(); render()

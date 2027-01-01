@@ -298,7 +298,7 @@ async function visible(page, sel) {
       recents: Array.from(document.querySelectorAll('#searchResults .search-recent-chip')).map(b => b.textContent.trim()),
       homeTip: !!document.querySelector('#searchResults .search-empty-tip')
     }))
-    check(searchHome.quick === 6 && searchHome.recents[0] === '물' && searchHome.recents.indexOf('안녕') >= 0 && searchHome.homeTip, S('搜索空状态显示最近搜索与 6 个常用入口'), searchHome)
+    check(searchHome.quick === 8 && searchHome.recents[0] === '물' && searchHome.recents.indexOf('안녕') >= 0 && searchHome.homeTip, S('搜索空状态显示最近搜索与 8 个常用入口'), searchHome)
     await page.locator('#searchResults .search-recent-chip').first().click()
     await page.waitForTimeout(150)
     const recentRecall = await page.evaluate(() => ({ val: document.getElementById('searchInput').value, rows: document.querySelectorAll('#searchResults .search-row').length }))
@@ -318,7 +318,7 @@ async function visible(page, sel) {
     await page.click('[data-action="search-clear-recent"]')
     await page.waitForTimeout(120)
     const afterClear = await page.evaluate(() => ({ chips: document.querySelectorAll('.search-recent-chip').length, quick: document.querySelectorAll('.search-quick').length }))
-    check(afterClear.chips === 0 && afterClear.quick === 6, S('清空最近搜索后仅保留常用入口'), afterClear)
+    check(afterClear.chips === 0 && afterClear.quick === 8, S('清空最近搜索后仅保留常用入口'), afterClear)
     await page.locator('#searchResults .search-quick[data-nav="grammar"]').click()
     await page.waitForTimeout(220)
     check((await currentHash(page)) === '#/grammar', S('搜索空状态常用入口可进入 48 句型'), await currentHash(page))
@@ -342,7 +342,7 @@ async function visible(page, sel) {
     await page.keyboard.press('Escape')
     await page.waitForTimeout(150)
     const escClear = await page.evaluate(() => ({ val: document.getElementById('searchInput').value, quick: document.querySelectorAll('.search-quick').length, rows: document.querySelectorAll('.search-row').length }))
-    check(escClear.val === '' && escClear.quick === 6 && escClear.rows === 0, S('0.34 搜索框按 Esc 清空关键词并回空状态'), escClear)
+    check(escClear.val === '' && escClear.quick === 8 && escClear.rows === 0, S('0.34 搜索框按 Esc 清空关键词并回空状态'), escClear)
 
     // 9. 表单保存/返回后浏览器 Back 不回到脏表单；未保存确认弹窗不穿透
     await goHash(page, '#/today')
@@ -643,7 +643,7 @@ async function visible(page, sel) {
         screens: document.documentElement.scrollHeight / window.innerHeight
       }
     })
-    check(statsInfo.foldExists && statsInfo.foldsClosed && statsInfo.settingsOk && statsInfo.metricRows === 19 && statsInfo.cpFlex && statsInfo.cpGridButtons === 0 && statsInfo.screens < 6.5, S031('stats 页设置卡纯净 + 3 折叠默认收起 + 明细 19 行完整 + 检查点四格等高对齐 + 页高减负'), statsInfo)
+    check(statsInfo.foldExists && statsInfo.foldsClosed && statsInfo.settingsOk && statsInfo.metricRows === 23 && statsInfo.cpFlex && statsInfo.cpGridButtons === 0 && statsInfo.screens < 6.5, S031('stats 页设置卡纯净 + 3 折叠默认收起 + 明细 23 行完整 + 检查点四格等高对齐 + 页高减负'), statsInfo)
     await page.click('[data-action="stats-jump"][data-target="statsMetricsFold"]')
     await page.waitForTimeout(250)
     check(await page.evaluate(() => document.getElementById('statsMetricsFold').open), S031('stats 快捷定位点击后自动展开成绩明细折叠区'))

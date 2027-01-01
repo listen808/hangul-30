@@ -5315,7 +5315,13 @@ main small, .collect-no, .method-tab span, .tok-tag, .letterstrip .letter-chip .
 .placement-result h2 { margin: 0 0 4px; font-size: 18px; font-weight: 500; }
 .placement-result p { margin: 0 0 10px; }
 .placement-result-actions { gap: 8px; }
+.placement-result-last { background: var(--paper-2); border: 1px solid var(--line); }
+.placement-result-head { align-items: center; gap: 8px; }
+.placement-history { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+.placement-history > summary { display: flex; align-items: center; min-height: var(--touch); font-size: 13px; color: var(--muted); cursor: pointer; }
+.placement-history-body { margin-top: 4px; }
 .placement-hint { margin: 10px 0 0; }
+.grammarcat-focus-bar { align-items: center; gap: 8px; margin-bottom: 8px; }
 .placement-list { display: grid; gap: 12px; }
 .placement-q { margin: 0; }
 .placement-q-head { align-items: center; gap: 10px; }
@@ -5400,6 +5406,7 @@ main small, .collect-no, .method-tab span, .tok-tag, .letterstrip .letter-chip .
 .exam-bar-row { flex-wrap: wrap; row-gap: 8px; }
 .exam-bar-actions { gap: 6px; }
 .exam-timer-note { margin-top: 6px; }
+.exam-timer { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--accent); }
 .exam-result { margin: 0; }
 .exam-result > h2 { font-size: 18px; }
 .exam-level { margin: 8px 0 4px; }
