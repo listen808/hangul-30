@@ -6684,7 +6684,7 @@ function normalize(s) {
         '<p class="small muted" style="margin:8px 0 0">适合放自己读过的短文、课文或歌词；按换行和句末标点自动切句，逐句可朗读（有离线音轨的句子）和拆读，只存本机。</p>' +
         '<label class="sr-only" for="torMyArticleTitle">文章标题</label><input id="torMyArticleTitle" class="drill-input tor-input" type="text" value="' + torEsc(myDraftTitle) + '" placeholder="文章标题（可不填）">' +
         '<label class="sr-only" for="torMyArticleInput">文章正文</label><textarea id="torMyArticleInput" class="drill-input tor-textarea" rows="5" placeholder="粘贴韩语文章，或选一个 .txt 文件…">' + torEsc(myDraftText) + '</textarea>' +
-        '<div class="row wrap" style="margin-top:var(--sp-2)"><input id="torMyArticleFile" type="file" accept=".txt,text/plain" class="tor-file"><span class="small muted">仅本地读取 .txt（UTF-8）</span></div>' +
+        '<div class="row wrap" style="margin-top:var(--sp-2)"><input id="torMyArticleFile" type="file" accept=".txt,text/plain" data-native-hidden hidden class="tor-file"><label class="btn ghost small" for="torMyArticleFile">选择 .txt 文件</label><span class="small muted">仅本地读取 .txt（UTF-8）</span></div>' +
         '<button type="button" class="btn primary small" data-action="tor-myarticle-add" style="margin-top:var(--sp-2)">保存并切句</button></section>' +
         (mine.length ? '<div class="tor-mylist">' + mine.map(function (m) {
           var read = !!state.readingPlus.done[m.id]
@@ -11643,7 +11643,7 @@ if (inSpell.last && (!out.spell.last || String(inSpell.last.at || '') > String(o
       '<div class="row wrap" style="margin-top:var(--sp-2)"><button class="btn primary small" data-action="tor-wb-spell-start"' + ((state.wordbook || []).length ? '' : ' disabled') + '>开始生词本拼写</button><button class="btn ghost small" data-nav="wordbook">回生词本</button></div></section>'
     var photoHtml = '<section class="soft tor-card"><div class="between"><div><div class="eyebrow">拍照做词卡</div><h2 style="margin-top:2px">选图 + 手动填词</h2></div><span class="chip">不接图像识别</span></div>' +
       '<p class="small muted" style="margin:8px 0 0">选一张照片做视觉记忆，韩语和中文由你自己填；图片只在本次显示，词卡文字会保存到自定义卡片。</p>' +
-      '<input id="torPhotoInput" type="file" accept="image/*" class="tor-file">' +
+      '<input id="torPhotoInput" type="file" accept="image/*" data-native-hidden hidden class="tor-file"><label class="btn ghost small" for="torPhotoInput">选择照片</label>' +
       (TOR_UI.photoData ? '<img src="' + TOR_UI.photoData + '" alt="已选照片预览" class="tor-photo-preview">' : '') +
       '<div class="row wrap" style="margin-top:var(--sp-2)"><input id="torPhotoKr" class="drill-input tor-input" type="text" value="' + torEsc(TOR_UI.photoKr) + '" placeholder="韩语词，如 커피">' +
       '<input id="torPhotoZh" class="drill-input tor-input" type="text" value="' + torEsc(TOR_UI.photoZh) + '" placeholder="中文释义，如 咖啡"></div>' +
