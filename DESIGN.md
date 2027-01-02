@@ -88,6 +88,28 @@
 - 宽屏左侧导航可见、底部导航隐藏；短页面不被播放条遮挡。
 - `prefers-reduced-motion` 下无进度条位移动画。
 
+## 主色登记
+
+- 朱红 `--accent: #B23A2A`（品牌主张与主操作专用），纸 `#F4EFE5`、墨 `#211F1A`，见 `brand/brand-tokens.json`。
+- 已登记进 `../../standards/docs/design/repos.json`；改色需同步 brand-tokens、样式 token 与该表。
+
+## 门禁
+
+```powershell
+npm run build        # 内容数据校验
+npm run build:web    # 生成 app/web/index.html（模板 + 字体注入）
+node --check app/web/app.js
+node ../standards/scripts/check-native.mjs --repo=hangul-30 --gate=0   # 或仓内 scripts/check-native.mjs --gate=0
+```
+
+## 豁免表
+
+| 位置 | 内容 | 理由 |
+|---|---|---|
+| `app/web/index.html` | 生成的单文件产物（内联压缩第三方代码） | 由 `index.template.html` + `scripts/build-web.mjs` 生成，源码门禁以模板 / `app.js` / `styles.css` 为准；产物里的压缩行由扫描器超长行规则跳过 |
+| `app/web/fonts/*.woff2`、`OFL.txt` | 字体与许可 | OFL 1.1 资产，非样式代码 |
+| `brand/*.svg` 文字转路径 | 标识自包含 SVG | 转路径是发布要求（不依赖字体），不回退为可编辑文本 |
+
 ## 0.38.0 开源发布与品牌资产 v2.1（2026-12-29）
 
 - **品牌单一事实源**：`brand/brand-tokens.json`（色板、主张、字体、母题、资产路径）；视觉规范 `docs/brand-guidelines.md` v2.1 与 `brand/README.md`；品牌手册 `docs/brand-board.html`。
