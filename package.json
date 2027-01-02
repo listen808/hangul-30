@@ -45,7 +45,7 @@
   },
   "dependencies": {
     "esbuild": "^0.28.2",
-    "sql.js": "^1.13.0",
+    "sql.js": "^1.17.0",
     "ts-fsrs": "^5.4.2"
   }
 }
